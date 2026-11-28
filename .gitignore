@@ -145,8 +145,6 @@ vite.config.ts.timestamp-*
 .chunkhound.json
 .chunkhound/
 
-# Reveal.js vendored source (pitch/ui/dist/) must not be excluded by the `dist` rule above
-!pitch/ui/dist/
 
 # OpenCode
 opencode.json
