@@ -1,0 +1,242 @@
+/* The docs zone: one tree, one breadcrumb, one content column. Every document
+   route renders this shell, so the position of a page lives in one place. */
+
+/* The shell consumes the generated grid utility; only the split and the gap
+   differ, so the utility keeps one owner of `display: grid`. */
+.docs-shell {
+  grid-template-columns: calc(var(--page-u) * 240) minmax(0, 1fr);
+  gap: var(--layout-gutter);
+  align-items: start;
+  padding-top: calc(var(--chrome-h) + calc(var(--page-u) * 24));
+  padding-bottom: calc(var(--page-u) * 96);
+}
+
+/* The sidebar is the only sticky box in the zone: it holds the page list, and
+   the content scrolls past it. */
+.docs-aside { position: sticky; top: calc(var(--chrome-h) + calc(var(--page-u) * 24)); align-self: start; }
+
+/* Desktop: the tree is always open and the summary is hidden. The author rule
+   outranks the UA's closed state; `::details-content` covers the modern
+   slot-based hiding, the child `display` covers the older one. */
+@media (min-width: 1024px) {
+  .docs-menu-summary { display: none; }
+  .docs-menu::details-content { content-visibility: visible; }
+  .docs-menu > .docs-tree { display: block; }
+  /* The tree's text sits on the page gutter; only the hover pill overhangs it,
+     so a row and the brand share one left edge. */
+  .docs-tree { margin-inline: calc(var(--page-u) * -8); }
+}
+
+.docs-tree ul { list-style: none; margin: 0; padding: 0; }
+.docs-tree ul ul { padding-left: calc(var(--page-u) * 12); margin-top: calc(var(--page-u) * 2); }
+.docs-tree a {
+  display: block; padding: calc(var(--page-u) * 5) calc(var(--page-u) * 8); border-radius: var(--radius-sm);
+  font-size: calc(var(--page-u) * 12.5); line-height: 1.4; color: var(--text-secondary);
+  text-decoration: none; transition: color 0.15s, background-color 0.15s;
+}
+.docs-tree a:hover, .docs-tree a:focus-visible { color: var(--text-primary); background: var(--surface-3); }
+/* The trail is the only active-state source: the leaf is current, and every
+   ancestor says it is on the path. */
+.docs-tree a[data-in-path] { color: var(--text-primary); font-weight: 600; }
+.docs-tree a[aria-current="page"] {
+  color: var(--color-primary-fg); background: var(--color-primary-subtle);
+  font-weight: 600;
+}
+/* The root row names the zone. The caption and the space below it group the
+   list, so it paints no rule of its own: the top band keeps one line, the
+   chrome edge. */
+.docs-tree .docs-tree-root {
+  margin-bottom: calc(var(--page-u) * 8);
+  font-family: var(--font-caption); font-size: calc(var(--page-u) * 10); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+
+.docs-trail { margin-inline: var(--docs-sheet-inset); margin-bottom: calc(var(--page-u) * 26); }
+.docs-trail ol {
+  list-style: none; display: flex; flex-wrap: wrap; align-items: center;
+  gap: calc(var(--page-u) * 6); margin: 0; padding: 0; font-size: calc(var(--page-u) * 11.5);
+}
+.docs-trail li { display: flex; align-items: center; gap: calc(var(--page-u) * 6); }
+.docs-trail li:not(:last-child)::after { content: "/"; color: var(--text-muted); }
+.docs-trail a { color: var(--text-secondary); text-decoration: none; }
+.docs-trail a:hover, .docs-trail a:focus-visible { color: var(--color-primary-fg); }
+.docs-trail [aria-current="page"] { color: var(--text-primary); }
+
+/* The docs column is narrower than the window, so the page sheets and the
+   tables query this box, not the viewport. The column already sits inside the
+   page grid, so a sheet takes half of the page gutter: one token owns the
+   document's content edge for the breadcrumb, the sheets and the page rails. */
+.docs-main {
+  container-type: inline-size;
+  --docs-sheet-inset: calc(var(--layout-gutter) / 2);
+}
+.docs-main .wrap { width: auto; margin-inline: var(--docs-sheet-inset); }
+/* The shell owns the chrome clearance, so a document hero starts at its
+   heading instead of clearing the nav a second time. */
+.docs-main > .arch-hero { padding-top: 0; }
+
+@media (max-width: 1023px) {
+  .docs-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--page-u) * 18);
+    padding-top: calc(var(--chrome-h) + calc(var(--page-u) * 16));
+    padding-bottom: calc(var(--page-u) * 72);
+  }
+  .docs-aside { position: static; }
+  .docs-menu-summary {
+    display: flex; align-items: center; gap: calc(var(--page-u) * 8);
+    min-height: calc(var(--page-u) * 44); padding: 0 calc(var(--page-u) * 12); cursor: pointer;
+    list-style: none;
+    border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+    background: var(--surface-2); color: var(--text-primary);
+    font-size: var(--font-size-label);
+  }
+  .docs-menu-summary::-webkit-details-marker { display: none; }
+  .docs-menu-summary::after {
+    content: ""; margin-left: auto; width: calc(var(--page-u) * 7); height: calc(var(--page-u) * 7);
+    border-right: calc(var(--page-u) * 1.5) solid currentColor; border-bottom: calc(var(--page-u) * 1.5) solid currentColor;
+    rotate: 45deg; translate: 0 calc(var(--page-u) * -2); transition: rotate 0.15s;
+  }
+  .docs-menu[open] > .docs-menu-summary::after { rotate: -135deg; translate: 0 calc(var(--page-u) * 1); }
+  .docs-menu-label {
+    font-family: var(--font-caption); font-size: calc(var(--page-u) * 10); letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .docs-menu-current { font-weight: 600; }
+  /* Closed is the default: the route links are one tap away, and the summary
+     already names the page. */
+  .docs-menu > .docs-tree { padding-top: calc(var(--page-u) * 8); }
+  .docs-menu:not([open]) > .docs-tree { display: none; }
+  .docs-tree a { min-height: calc(var(--page-u) * 44); display: flex; align-items: center; }
+  .docs-tree .docs-tree-root { margin-bottom: calc(var(--page-u) * 6); }
+  .docs-trail { margin-bottom: calc(var(--page-u) * 20); }
+}
+
+/* The page grid trades its gutter for the compact one at this breakpoint, so the
+   sheet inset follows it: the trail and the headings keep one edge. */
+@media (max-width: 720px) {
+  .docs-main { --docs-sheet-inset: calc(var(--layout-gutter-compact) / 2); }
+}
+
+/* The page rail: a third column on a wide screen, one disclosure above the
+   content on a phone. It repeats the sections the page renders; the shell never
+   invents an entry. */
+.docs-shell--toc { grid-template-columns: calc(var(--page-u) * 220) minmax(0, 1fr) calc(var(--page-u) * 180); }
+.docs-toc { align-self: start; min-width: 0; }
+.docs-toc > nav { margin-top: calc(var(--page-u) * 8); }
+.docs-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--page-u) * 7); }
+.docs-toc a {
+  display: block; font-size: calc(var(--page-u) * 12.5); line-height: 1.4;
+  color: var(--text-secondary); text-decoration: none;
+}
+.docs-toc a:hover, .docs-toc a:focus-visible { color: var(--color-primary-fg); }
+
+@media (min-width: 1024px) {
+  .docs-toc { position: sticky; top: calc(var(--chrome-h) + calc(var(--page-u) * 24)); }
+  .docs-toc-summary { display: none; }
+  /* Same author override as the tree: the rail is always open on a wide
+     screen, and the summary is the phone affordance. */
+  .docs-toc::details-content { content-visibility: visible; }
+  .docs-toc > nav { display: block; }
+}
+
+@media (max-width: 1023px) {
+  .docs-toc { order: 1; }
+  .docs-main { order: 2; }
+  .docs-toc-summary {
+    display: flex; align-items: center; gap: calc(var(--page-u) * 8);
+    min-height: calc(var(--page-u) * 44); padding: 0 calc(var(--page-u) * 12); cursor: pointer;
+    list-style: none;
+    border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+    background: var(--surface-2); color: var(--text-primary);
+    font-size: var(--font-size-label);
+  }
+  .docs-toc-summary::-webkit-details-marker { display: none; }
+  .docs-toc-summary::after {
+    content: ""; margin-left: auto; width: calc(var(--page-u) * 7); height: calc(var(--page-u) * 7);
+    border-right: calc(var(--page-u) * 1.5) solid currentColor; border-bottom: calc(var(--page-u) * 1.5) solid currentColor;
+    rotate: 45deg; translate: 0 calc(var(--page-u) * -2); transition: rotate 0.15s;
+  }
+  .docs-toc[open] > .docs-toc-summary::after { rotate: -135deg; translate: 0 calc(var(--page-u) * 1); }
+  .docs-toc:not([open]) > nav { display: none; }
+  .docs-toc > nav { margin-top: calc(var(--page-u) * 12); }
+}
+
+/* The pager closes every document page with the reading order. */
+.docs-pager {
+  display: flex; gap: calc(var(--page-u) * 12); flex-wrap: wrap;
+  margin-top: calc(var(--page-u) * 64); padding-top: calc(var(--page-u) * 20);
+  border-top: var(--border-width) solid var(--border-muted);
+}
+.docs-pager-link {
+  display: flex; flex-direction: column; gap: calc(var(--page-u) * 4);
+  min-width: calc(var(--page-u) * 180); padding: calc(var(--page-u) * 12) calc(var(--page-u) * 16);
+  border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+  background: var(--surface-2); color: var(--text-primary); text-decoration: none;
+}
+.docs-pager-link span {
+  font-family: var(--font-caption); font-size: calc(var(--page-u) * 10); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.docs-pager-link strong { font-weight: 600; font-size: calc(var(--page-u) * 13.5); }
+.docs-pager-link:hover, .docs-pager-link:focus-visible { border-color: var(--border-strong); }
+.docs-pager-link--next { text-align: end; margin-left: auto; }
+
+/* Search is an enhancement: the trigger appears only after the island is live,
+   so a no-JS reader never meets a dead control. The tree stays the full path. */
+.docs-search-wrap { margin-bottom: calc(var(--page-u) * 14); }
+.docs-search {
+  display: none; align-items: center; justify-content: space-between; gap: calc(var(--page-u) * 8);
+  width: 100%; min-height: calc(var(--page-u) * 36);
+  padding: 0 calc(var(--page-u) * 10) 0 calc(var(--page-u) * 12);
+  border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+  background: var(--surface-2); color: var(--text-secondary); font-size: calc(var(--page-u) * 12.5);
+  cursor: pointer;
+}
+html[data-islands="ready"] .docs-search { display: flex; }
+.docs-search:hover, .docs-search:focus-visible { border-color: var(--border-strong); color: var(--text-primary); }
+.docs-search kbd {
+  font-family: var(--font-code); font-size: calc(var(--page-u) * 10); color: var(--text-muted);
+  border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-sm);
+  padding: calc(var(--page-u) * 2) calc(var(--page-u) * 5);
+}
+
+.docs-search-dialog {
+  width: min(calc(var(--page-u) * 520), calc(100vw - calc(var(--page-u) * 32)));
+  max-height: min(70svh, calc(var(--page-u) * 520));
+  padding: 0; border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-lg);
+  background: var(--surface-2); color: var(--text-primary); box-shadow: var(--elevation-3);
+}
+.docs-search-dialog::backdrop { background: color-mix(in oklch, var(--text-primary) 24%, transparent); }
+.docs-search-panel { display: flex; flex-direction: column; gap: calc(var(--page-u) * 10); padding: calc(var(--page-u) * 14); }
+.docs-search-row { display: flex; align-items: center; gap: calc(var(--page-u) * 8); }
+.docs-search-row .docs-search-input { flex: 1; min-width: 0; }
+.docs-search-close {
+  flex: none; min-height: calc(var(--page-u) * 44); padding: 0 calc(var(--page-u) * 12);
+  border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+  background: var(--surface-1); color: var(--text-secondary); font-size: var(--font-size-label);
+  cursor: pointer;
+}
+.docs-search-close:hover, .docs-search-close:focus-visible { border-color: var(--border-strong); color: var(--text-primary); }
+.docs-search-close:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.docs-search-input {
+  width: 100%; min-height: calc(var(--page-u) * 44); padding: 0 calc(var(--page-u) * 12);
+  border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+  background: var(--surface-1); color: var(--text-primary); font-size: var(--font-size-label);
+}
+.docs-search-input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.docs-search-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--page-u) * 2); overflow: auto; }
+.docs-search-results a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--page-u) * 12);
+  padding: calc(var(--page-u) * 8) calc(var(--page-u) * 10); border-radius: var(--radius-sm);
+  text-decoration: none; color: var(--text-primary); font-size: calc(var(--page-u) * 12.5);
+}
+.docs-search-results a:hover, .docs-search-results a:focus-visible { background: var(--color-primary-subtle); color: var(--color-primary-fg); }
+.docs-search-results small { font-size: calc(var(--page-u) * 10.5); color: var(--text-muted); }
+.docs-search-empty { font-size: calc(var(--page-u) * 12); color: var(--text-secondary); }
+
+/* The three-column rail is a wide-screen layout. Below it the shell returns to
+   one column, so the trail and the page never scroll sideways. */
+@media (max-width: 1023px) {
+  .docs-shell--toc { grid-template-columns: minmax(0, 1fr); }
+}

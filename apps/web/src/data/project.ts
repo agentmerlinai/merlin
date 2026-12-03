@@ -3,8 +3,12 @@
 const url = 'https://github.com/agentmerlinai/merlin';
 
 export const repo = {
+  url,
   star: url,
   fork: `${url}/fork`,
+  /* One address for every repository link. A page never spells the host. */
+  blob: (path: string) => `${url}/blob/main/${path}`,
+  tree: (path: string) => `${url}/tree/main/${path}`,
 } as const;
 
 /* The team address is the site: the story and the ending both send the reader

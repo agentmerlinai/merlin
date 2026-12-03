@@ -1,8 +1,9 @@
 /* Position and navigation answer different questions. The spine says where the
-   deck rests across the whole document (one step per panel); the running head
-   names that panel and opens the one contents list. Both read the panels
-   themselves, so a panel's name has one source: its own label, index, eyebrow,
-   or heading. No second list exists anywhere in the chrome. */
+   deck rests across the whole document (one slot per panel, one painted mark);
+   the running head names the zone and that panel and opens the one contents
+   list. Both read the panels themselves, so a panel's name has one source: its
+   own label, index, eyebrow, or heading. No second list exists anywhere in the
+   chrome. */
 
 const PANEL_SELECTOR = '.hero, .story-beat, .section, .close';
 
@@ -78,14 +79,20 @@ function collectPanels(): Panel[] {
   return panels;
 }
 
-/* The spine is one continuous rule: one equal step per panel, no separators, no
-   passed shading. Only the current step is drawn, as a slice that slides to
-   its step, so the strip says where the deck rests and which way it travelled
-   without splitting the line. */
+/* The spine is the chrome edge with one slot per panel and one painted mark: the
+   track states the total, the fill states the rest. The slot count comes from
+   the same panel list as `--pager-segments`, so the drawn rail and the pitch
+   math cannot disagree. */
 function buildSpine(panels: Panel[]): HTMLElement | null {
   const spine = document.querySelector<HTMLElement>('[data-pager-spine]');
   if (!spine) return null;
   spine.style.setProperty('--pager-segments', String(panels.length));
+  const slots = panels.map(() => {
+    const slot = document.createElement('i');
+    slot.className = 'pager-spine-slot';
+    return slot;
+  });
+  spine.append(...slots);
   const fill = document.createElement('i');
   fill.className = 'pager-spine-fill';
   spine.append(fill);
@@ -144,10 +151,12 @@ function chevron(): SVGSVGElement {
   return svg;
 }
 
-/* The trigger states the current panel and opens the list: one control, one
-   label source, at every width. The prefix keeps the accessible name truthful
-   while the visible text stays the panel's own numeral and name. */
-function buildTrigger(root: HTMLElement): { button: HTMLButtonElement; num: HTMLElement; now: HTMLElement } {
+/* The trigger states the zone, the current panel, and opens the list: one
+   control, one label source, at every width. The zone prefix replaces the old
+   left caption, so the head is the band's only text and the rail owns the
+   gutter. The prefix keeps the accessible name truthful while the visible text
+   stays the panel's own numeral and name. */
+function buildTrigger(root: HTMLElement): { button: HTMLButtonElement; num: HTMLElement; sep: HTMLElement; now: HTMLElement } {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'pager-trigger';
@@ -155,15 +164,22 @@ function buildTrigger(root: HTMLElement): { button: HTMLButtonElement; num: HTML
   button.setAttribute('aria-controls', 'pager-contents');
   button.setAttribute('aria-expanded', 'false');
   const prefix = document.createElement('span');
-  prefix.className = 'pager-sr';
+  prefix.className = 'sr-only';
   prefix.textContent = 'Contents: ';
+  const zone = document.createElement('span');
+  zone.className = 'pager-zone';
+  zone.textContent = root.dataset.zone ?? '';
+  const sep = document.createElement('span');
+  sep.className = 'pager-sep';
+  sep.setAttribute('aria-hidden', 'true');
+  sep.textContent = '·';
   const num = document.createElement('span');
   num.className = 'pager-trigger-num';
   const now = document.createElement('span');
   now.className = 'pager-now';
-  button.append(prefix, num, now, chevron());
+  button.append(prefix, zone, sep, num, now, chevron());
   root.append(button);
-  return { button, num, now };
+  return { button, num, sep, now };
 }
 
 function markCurrent(
@@ -186,11 +202,11 @@ export function initPager(root: HTMLElement): void {
 
   const spine = buildSpine(panels);
   const contents = buildContents(panels);
-  const { button, num, now } = buildTrigger(root);
+  const { button, num, sep, now } = buildTrigger(root);
   root.append(contents.root);
 
   const live = document.createElement('p');
-  live.className = 'pager-live pager-sr';
+  live.className = 'pager-live sr-only';
   live.setAttribute('aria-live', 'polite');
   root.append(live);
 
@@ -208,6 +224,7 @@ export function initPager(root: HTMLElement): void {
     const panel = markCurrent(panels, contents.rows, spine, best);
     num.textContent = panel.index ?? '';
     num.hidden = !panel.index;
+    sep.hidden = !panel.index;
     now.textContent = panel.name;
     if (best !== current) {
       current = best;

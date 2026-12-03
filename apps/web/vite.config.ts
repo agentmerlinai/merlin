@@ -1,13 +1,26 @@
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { routes } from './routes.mjs';
 import { generateRouteEntries } from '../../scripts/route-entries.mjs';
 import { devSsr } from '../../scripts/dev-ssr.mjs';
+import { docsPipeline } from './plugins/docs-pipeline.ts';
 
-// The route HTML must exist before Vite resolves its MPA inputs. Regenerate it
-// on every build and on dev-server start so routes.ts/shell.html cannot drift.
-generateRouteEntries();
+const REPO_ROOT = resolve(import.meta.dirname, '../..');
+
+/* Route HTML must exist before Vite resolves its MPA inputs. The hooks below
+   replace the old import-time write, so a config import stays pure. Each hook
+   wraps the call: Vite hands a hook its own argument, and `generateRouteEntries`
+   takes options. */
+function routeEntries(): { name: string; config: () => void; buildStart: () => void; configureServer: () => void } {
+  const write = () => generateRouteEntries({ root: REPO_ROOT });
+  return {
+    name: 'merlin-route-entries',
+    config: write,
+    buildStart: write,
+    configureServer: write,
+  };
+}
 
 export default defineConfig({
   // Explicit root: every entry point (dev, build, tests, other cwds) must resolve
@@ -16,16 +29,9 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [
     react(),
+    routeEntries(),
+    docsPipeline(),
     devSsr(),
-    {
-      name: 'merlin-route-entries',
-      buildStart() {
-        generateRouteEntries();
-      },
-      configureServer() {
-        generateRouteEntries();
-      },
-    },
   ],
   build: {
     outDir: '../../dist/client',
