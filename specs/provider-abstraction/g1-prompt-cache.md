@@ -26,6 +26,8 @@ Resolve a cache retention tier and report provider cache usage correctly.
 
 ## Tests
 
+**Proof:** unit
+
 Eligibility matrix over short, long, and none. An ineligible tier yields a warning and no field. Adapter helper output per tier. Omitted cache fields, a reported zero one-hour count, invalid counters, and disjoint write counts with a missing total. Reasoning is not counted twice. Cost uses B4 rates.
 
 ## Out of scope

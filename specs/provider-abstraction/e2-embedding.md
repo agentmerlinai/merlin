@@ -26,6 +26,8 @@ Return one vector per input, with exact length and order.
 
 ## Tests
 
+**Proof:** protocol, property
+
 The embedding conformance suite runs against the local server: single string, batch, empty input, empty string, over-batch, over-bytes, dimension mismatch, count mismatch, non-finite value, normalized descriptor with a nonzero and a zero vector, zero vector with normalization off, and order preservation. Property test over random batches.
 
 ## Out of scope

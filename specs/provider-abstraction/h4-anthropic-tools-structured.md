@@ -23,6 +23,8 @@ Map tools, strict tool use, schema-bound output, and prompt-cache markers to Mes
 
 ## Tests
 
+**Proof:** protocol
+
 Two parallel tool calls. Split JSON deltas and malformed JSON. Strict arguments accepted and rejected. Cache marker per retention tier. Structured output with a nested schema. Capability mismatch with zero requests. Warmable and non-warmable requests.
 
 ## Out of scope

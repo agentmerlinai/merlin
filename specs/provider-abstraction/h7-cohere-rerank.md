@@ -23,6 +23,8 @@ Speak a rerank protocol and map its index-based result to caller ids.
 
 ## Tests
 
+**Proof:** protocol
+
 The rerank conformance suite runs against the local server: full ranking, `topN`, out-of-range index, empty results, units usage, missing usage, and the error matrix. No network.
 
 ## Out of scope

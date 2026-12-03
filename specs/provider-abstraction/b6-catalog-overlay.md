@@ -25,6 +25,8 @@ Merge three catalog layers with visible, per-entry conflicts.
 
 ## Tests
 
+**Proof:** unit
+
 Full precedence matrix. Field merge versus array replace. A key change attempt on each immutable field. Unknown override and unknown kind produce the exact warning code. One bad entry leaves the rest untouched. Idempotent merge. Frozen output.
 
 ## Out of scope

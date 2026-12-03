@@ -29,6 +29,8 @@ Ship the first public operation with a synchronous handle, a pull stream, and an
 
 ## Tests
 
+**Proof:** protocol
+
 The chat conformance suite runs against the local Responses server: success, setup error, abort before and after `start`, malformed chunk, empty stream, partial output then exhaustion, tool call, thinking block. Mutate a nested input right after `stream()` returns and verify the adapter saw the original. Invalid input returns a handle with one terminal error and zero adapter calls. Stopping mid-stream cancels the server request.
 
 **Size note:** 540 lines. The stream state machine and its conformance suite are one contract. Splitting them separates a rule from its proof.

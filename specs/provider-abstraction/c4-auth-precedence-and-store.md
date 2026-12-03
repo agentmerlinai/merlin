@@ -24,6 +24,8 @@ Resolve one credential per call with a fixed precedence and one serialized write
 
 ## Tests
 
+**Proof:** unit
+
 Full precedence matrix, including stored OAuth with and without a resolver and with ambient auth configured. Conflict detection. Concurrent `modify` serialization. A throwing callback preserves state. Keyless resolution. Error text never contains a key.
 
 ## Out of scope

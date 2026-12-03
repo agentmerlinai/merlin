@@ -22,6 +22,8 @@ Persist a catalog snapshot under a content-derived revision that survives restar
 
 ## Tests
 
+**Proof:** unit
+
 Hash stability across key order and array order. Hash change on any descriptor field. A corrupt entry is dropped with a warning and the revision matches the accepted list. Envelope failure yields no snapshot. Store round-trip preserves the revision. Frozen write.
 
 ## Out of scope

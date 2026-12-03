@@ -24,6 +24,8 @@ Map tools, tool choice, and schema-bound output to the Responses fields, with st
 
 ## Tests
 
+**Proof:** protocol
+
 Strict tools and `strict: false`. Parallel calls. Every `tool_choice` form. Structured output with a nested schema. Malformed JSON yields `argumentsError`. A schema violation yields `server`. A capability mismatch yields `unsupported` with zero requests. Warmable and non-warmable requests.
 
 ## Out of scope

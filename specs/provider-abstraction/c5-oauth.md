@@ -25,6 +25,8 @@ Keep an OAuth token fresh under the store lock without losing a good token.
 
 ## Tests
 
+**Proof:** unit
+
 Concurrent stale reads trigger one refresh; fresh reads trigger none. Concurrent failure: one provider call, unchanged credential, `auth` for every waiter despite an ambient key. A later call can retry. Rotated token persists. Abort during prompt writes nothing. Error text has no token.
 
 ## Out of scope

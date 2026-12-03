@@ -23,6 +23,8 @@ Turn a response or an XHR request into the pull-based `ByteStream` port without 
 
 ## Tests
 
+**Proof:** protocol
+
 A reader that splits chunks mid-codepoint. A response with no body. The XHR path in the browser project with a split SSE body. Abort before and after the first chunk. `collectText` on a multi-byte boundary. No test observes a buffered full body.
 
 ## Out of scope

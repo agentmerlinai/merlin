@@ -29,6 +29,8 @@ Serve cached results without changing behaviour or billing twice.
 
 ## Tests
 
+**Proof:** unit
+
 Compare hit and miss except volatile metadata. Verify retained usage and zero charge. The same request in two namespaces or scopes invokes the adapter twice. Exercise the policy and option matrix, including refresh under every policy. Verify no read or write without a scope, no write on error or abort at commit, and no TTL extension on hit. TTL override and policy fallback. Auth on hit both ways. One event per outcome. Recreate a client with `allowNetwork: false`, the same scoped record, and a fetch port that throws; verify zero fetch calls.
 
 ## Out of scope

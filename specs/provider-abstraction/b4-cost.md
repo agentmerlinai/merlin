@@ -25,6 +25,8 @@ Turn usage and a price into an exact cost with explicit provenance.
 
 ## Tests
 
+**Proof:** unit
+
 The four design examples. Every tier boundary, including a crossing caused only by one-hour writes. Combined write charges with and without a one-hour rate. Billed with and without a breakdown or usage. Null usage versus zero usage. Billed, estimated, free, and cached zero stay distinct. One warning per request.
 
 ## Out of scope

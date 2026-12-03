@@ -28,6 +28,8 @@ Store cache records with a hard TTL and bounded size.
 
 ## Tests
 
+**Proof:** unit
+
 TTL expiry with a fake clock. Oldest-first eviction at both limits. An unbounded store rejects a write. Schema mismatch deletion. Replacement does not touch other keys. Policy defaults and override. Frozen output. Cancel a pending write before commit and verify no replacement and no eviction. Cancelled get and delete.
 
 ## Out of scope

@@ -24,6 +24,8 @@ Build the request envelope: headers, base URL, URL safety, and timeout.
 
 ## Tests
 
+**Proof:** unit
+
 Header matrix with suppression and empty values. Base URL precedence and empty error. URL rejection cases. Timeout-first and caller-abort-first with a controlled `Sleep`. A settled attempt cannot abort later work. No header value appears in a thrown error.
 
 ## Out of scope

@@ -54,11 +54,11 @@ The shape has six parts:
 **What success looks like:**
 
 - Merlin adds a provider without changing host code.
-- Merlin adds a wire protocol without changing providers.
-- Merlin runs with `allowNetwork: false` and a persisted catalog.
-- Every result carries usage, cost, provenance, and version stamps.
-- A client cache hit never bills the session twice.
-- The package passes an isolated install with no Merlin modules present.
+- A new protocol changes adapters only, never providers.
+- Merlin runs offline, from a saved catalog.
+- Every result reports usage, cost, source, and version.
+- A cache hit never charges the session twice.
+- The package installs with no other Merlin package.
 - The same test suite passes on Node, Deno, three browser engines, and a React Native device.
 
 ---
@@ -73,11 +73,11 @@ Merlin's architecture promises multi-provider runs, majority review, cost optimi
 
 If Merlin does not draw this boundary, five failures follow:
 
-1. Provider-specific code spreads into the host.
-2. Each new model type adds another branch to every provider.
-3. Prices drift between the catalog, the UI, and the billing record.
-4. Cache hits and provider cache reads double-count cost.
-5. Tests need live provider APIs and become slow and unreliable.
+1. Host code imports provider SDKs.
+2. Each new model kind adds a branch to every provider.
+3. The catalog, the UI, and the billing record disagree on price.
+4. The client cache and the provider cache both charge the session.
+5. Tests call live provider APIs, so they are slow and unreliable.
 
 ### 2.2 Forces and trade-offs
 
@@ -126,17 +126,17 @@ Pi does not cover embeddings or reranking. It repeats pipeline work per operatio
 
 | In scope | Out of scope |
 |---|---|
-| Provider definitions and registration | Agent loop and turn control |
-| Auth methods and credential-store port | Login screens and UI |
-| API adapters for supported protocols | Prompt construction and context compaction |
-| Model descriptors and catalog snapshots | Tool definitions and tool execution |
-| Price book and cost calculation | Routing, majority voting, fallback policy |
-| Provider prompt-cache metadata and warmer | Session storage and audit persistence |
-| Client response cache and single-flight | Vector database and retrieval |
-| Usage, errors, retries, timeouts, abort | Config-file parsing and YAML/JSON loading |
-| Structured output and strict tool contract | Context-reliability or presentation data |
-| Observability events and redaction | Telemetry upload |
-| Local test kit and conformance suites | Product analytics |
+| Provider registry | Agent loop and turn control |
+| Auth methods and credential storage | Login screens |
+| API adapters | Prompt construction and compaction |
+| Model catalog and snapshots | Tool execution |
+| Price book and cost calculation | Routing, voting, and fallback |
+| Prompt-cache metadata and warming | Session and audit storage |
+| Response cache and single-flight | Vector storage and retrieval |
+| Usage, errors, retries, timeouts, cancellation | Config-file parsing |
+| Structured output and tool schemas | Context-reliability scores and presentation data |
+| Events and secret redaction | Telemetry upload |
+| Test kit and conformance suites | Product analytics |
 
 ### 4.1 Package rules
 

@@ -22,6 +22,8 @@ Map provider token candidates to typed classifier answers.
 
 ## Tests
 
+**Proof:** protocol
+
 The classifier conformance suite runs against the local server: one fixture per question type, an unknown label, a numeric token, a missing candidate, a two-way bool, and the error matrix. A missing logprob surface yields `unsupported`. No network.
 
 ## Out of scope

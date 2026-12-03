@@ -25,6 +25,8 @@ Give every later PR real local protocol servers and shared fixtures, so tests ne
 
 ## Tests
 
+**Proof:** protocol
+
 One smoke scenario per provider returns its fixture and records the request. SSE split mid-field and mid-frame. Preflight for the browser project. Recorder captures method, path, headers, and body. Mid-stream close surfaces as a network failure. A missing fixture fails loudly.
 
 ## Out of scope

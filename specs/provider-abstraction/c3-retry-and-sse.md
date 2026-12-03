@@ -23,6 +23,8 @@ Classify transient failures and parse a stream without buffering it.
 
 ## Tests
 
+**Proof:** unit, property
+
 Backoff bounds over 1000 samples. `retryAfterMs` cap. Non-retryable codes stop. Fixtures: split chunk mid-field, multi-line data, CRLF, comment-only keep-alive, truncated tail at `end`. A memory assertion proves no body copy.
 
 ## Out of scope

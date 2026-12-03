@@ -25,6 +25,8 @@ Deduplicate concurrent identical cacheable calls and let any caller leave.
 
 ## Tests
 
+**Proof:** unit
+
 Ten compatible reranks run once, commit once, and allocate the cost once. Abort the starter: its one `request.end` reports `aborted`, no usage, unknown cost; the earliest live joiner gets the original cost and the result is cached. Detach one joiner and leave the rest; detach all before commit and verify cancellation and no record. Differing timeout, retries, write capability, or TTL do not join and do not change the key. Refresh and chat never join. Overflow yields `overloaded`. Request IDs differ. Frozen results are independent.
 
 ## Out of scope

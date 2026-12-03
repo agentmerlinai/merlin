@@ -26,6 +26,8 @@ Resolve a price by model key from versioned, merged sources, and restore it offl
 
 ## Tests
 
+**Proof:** unit
+
 Precedence matrix across a snapshot and overrides. Version changes when a source or override changes. Mixed currency rejection. Miss returns `undefined`. Store round-trip. Restore without recomputing the version. A malformed snapshot cannot produce a book.
 
 ## Out of scope

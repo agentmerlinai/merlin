@@ -26,6 +26,8 @@ Speak the OpenAI Responses wire protocol behind `ChatApi`.
 
 ## Tests
 
+**Proof:** protocol
+
 The chat conformance suite runs against the local Responses server: text, reasoning, mixed content, split SSE chunks, trailing usage, clean EOF, truncated EOF, and the full error matrix. Usage is checked with and without cached and reasoning tokens. Input cost does not count cached tokens twice and reasoning is not added to output. No network.
 
 ## Out of scope

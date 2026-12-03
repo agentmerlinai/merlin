@@ -24,6 +24,8 @@ Guarantee one portable JSON Schema subset across providers, and reject unsupport
 
 ## Tests
 
+**Proof:** unit
+
 Accept and reject matrix for every allowed and banned keyword. Nested objects and arrays. Nullable required unions. Root `anyOf` rejected. Output validation catches a wrong type, a missing key, and an extra key. Capability gate for strict, json, and none. No downgrade.
 
 ## Out of scope

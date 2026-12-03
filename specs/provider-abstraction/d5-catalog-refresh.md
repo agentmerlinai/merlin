@@ -26,6 +26,8 @@ Refresh the catalog atomically and start with no network.
 
 ## Tests
 
+**Proof:** unit
+
 Block a store write and verify reads show the old descriptors, revision, and warnings until commit. Reject a write and verify all three stay unchanged while another provider commits. A bad list entry warns and preserves siblings; a malformed list preserves prior state. Start offline with conflicting stored and supplied prices: the persisted price and version win, the supplied book is the fallback, and no fetch occurs. Corrupt catalog fallback appears in `models.warnings`. One ID-less `refresh.end` per provider.
 
 ## Out of scope

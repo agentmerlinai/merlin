@@ -29,6 +29,8 @@ Run every operation through one ordered pipeline from a single `createAi` instan
 
 ## Tests
 
+**Proof:** unit, protocol
+
 Creation rejects invalid options. A later caller mutation cannot change the frozen request. Missing adapter yields `unsupported`. Dispose blocks later calls. Two instances stay isolated. A local server counter proves stage order. A per-call base URL wins over the other layers. Creation performs no network call.
 
 ## Out of scope

@@ -28,6 +28,8 @@ Make the package depend on no platform global. Every primitive is pure TypeScrip
 
 ## Tests
 
+**Proof:** unit
+
 NIST vectors for the empty string and `abc`. Unicode and emoji round-trip. Split every multibyte sequence at every byte boundary. Canonical output is identical under a non-English default locale. Rejection matrix for non-finite numbers, `-0`, and cycles. Deep freeze blocks nested mutation. Ten thousand ids are unique and non-decreasing. URL matrix: user info, `ftp:`, fragment, empty, relative join.
 
 ## Out of scope

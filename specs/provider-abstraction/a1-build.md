@@ -26,6 +26,8 @@ Create `packages/ai` so it builds, typechecks, and tests on Node, Deno, and a br
 
 ## Tests
 
+**Proof:** guard
+
 Import the package from `dist` and assert `PACKAGE_VERSION` is a non-empty string. Assert every `exports` key resolves to an existing file. Run one trivial test in `unit` and one in `browser`. Run the `deno` project and `deno check`. Fail the PR if Vitest cannot execute a worker under Deno.
 
 ## Out of scope

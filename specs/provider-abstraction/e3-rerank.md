@@ -27,6 +27,8 @@ Return a stable descending ranking over caller-owned document ids.
 
 ## Tests
 
+**Proof:** protocol, property
+
 The rerank conformance suite runs against the local server: full ranking; `topN` at 1 and at the document count; reject zero, negative, fractional, and oversized `topN` before dispatch; reject excess results, duplicate request or response ids, unknown ids, non-integer and out-of-range indexes, and an index paired with another valid id. Cover non-finite scores, equal scores, empty query, over-limit documents, and one document. Property test over random score sets.
 
 ## Out of scope

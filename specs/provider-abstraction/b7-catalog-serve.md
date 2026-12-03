@@ -27,6 +27,8 @@ Serve priced models synchronously from last-known-good state.
 
 ## Tests
 
+**Proof:** unit
+
 Empty catalog. Unknown key. Price join and stamp update after a price book change. Two instances stay isolated. List order is stable. Frozen output rejects mutation. Publishing replaces all three fields as one state. A warning-only change is visible without a new revision. A credential store spy sees no calls.
 
 ## Out of scope

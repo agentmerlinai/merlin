@@ -48,6 +48,8 @@ Documentation checks:
 
 ## Tests
 
+**Proof:** guard
+
 One fixture violation per rule must fail with the right rule id. Prefixed and bare builtin imports both fail. The real package passes both checkers. A missing import target fails. A spec over the token limit, a broken link, an unknown invariant, and a reversed `Needs` edge each fail.
 
 ## Out of scope

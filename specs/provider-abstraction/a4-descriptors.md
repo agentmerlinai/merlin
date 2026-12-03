@@ -25,6 +25,8 @@ Make model identity immutable, credential-blind, and JSON-serializable.
 
 ## Tests
 
+**Proof:** unit
+
 A shape matrix per kind. Duplicate key rejection. Cross-kind acceptance. Mutation after `freezeDescriptor` fails. JSON round-trip equality. Secret-shaped values are rejected. Capability defaults and unknown capability values are rejected.
 
 ## Out of scope

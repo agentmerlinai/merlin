@@ -1,0 +1,510 @@
+/* The architecture document: one rail and one content column. Surfaces come
+   from the shared stack; this sheet owns rhythm, grids, and the narrow-screen
+   transformations. Every colour, face, radius, and spacing step is a theme token. */
+
+/* ── Opening ───────────────────────────────────────────────── */
+.arch-hero {
+  padding: calc(var(--page-u) * 168) 0 calc(var(--page-u) * 42);
+  border-bottom: var(--border-width) solid var(--border-muted);
+}
+.arch-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(calc(var(--page-u) * 280), 0.85fr);
+  gap: clamp(calc(var(--page-u) * 28), 5vw, calc(var(--page-u) * 72));
+  align-items: center;
+}
+.arch-hero h1 { max-width: 14ch; }
+/* The stage line sits between the eyebrow and the claim, so the reader knows
+   this is a proposal before reading what it proposes. */
+.arch-status { margin: 0 0 var(--space-4); }
+.arch-hero .hero-sub { margin-top: var(--space-4); max-width: 52ch; }
+.arch-back { margin-top: calc(var(--page-u) * 18); font-size: calc(var(--page-u) * 12); }
+.arch-back a { color: var(--text-secondary); }
+
+.arch-stats {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+}
+.arch-stats li { display: flex; flex-direction: column; gap: var(--space-0_5); }
+.arch-stats strong {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-heading);
+  line-height: 1;
+  letter-spacing: var(--font-tracking-heading);
+}
+.arch-stats span {
+  font-family: var(--font-caption);
+  font-size: var(--font-size-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.arch-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
+.arch-links .icon, .arch-close-links .icon { width: var(--icon-size-4xl); height: var(--icon-size-4xl); }
+
+.arch-package {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  --panel-fill: var(--color-primary-subtle);
+}
+.arch-package-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.arch-package-head .eyebrow { margin: 0; }
+.arch-package-head p:last-child { font-size: var(--font-size-label); color: var(--text-secondary); }
+.arch-package-layers {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.arch-package-layers li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0_5);
+  padding: var(--space-3);
+}
+.arch-package-layers strong { font-family: var(--font-code); font-size: var(--font-size-label); }
+.arch-package-layers span { font-size: var(--font-size-meta); line-height: 1.45; color: var(--text-secondary); }
+.arch-package-foot { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ── Contents ──────────────────────────────────────────────── */
+/* The rail shares the document's content edge, so it cannot drift from the
+   headings when the page gutter changes. */
+.arch-toc {
+  margin: var(--space-6) var(--docs-sheet-inset) var(--space-10);
+  padding: var(--space-3);
+}
+.arch-toc ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.arch-toc a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-full);
+  font-family: var(--font-caption);
+  font-size: var(--font-size-meta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-secondary);
+  transition: border-color 0.15s, color 0.15s;
+}
+.arch-toc a:hover { border-color: var(--border-default); color: var(--text-primary); }
+.arch-toc-icon { width: calc(var(--page-u) * 12); height: calc(var(--page-u) * 12); flex: none; color: var(--color-accent-fg); }
+.arch-toc-num { font-family: var(--font-code); color: var(--color-accent-fg); }
+
+/* ── The rail and the content column ───────────────────────── */
+/* The fixed nav clears an anchored section, not just its own top edge. */
+#why, #architecture, #flow, #considerations, #roadmap, #agreement {
+  scroll-margin-top: calc(var(--chrome-h) + var(--space-4));
+}
+.arch-grid {
+  display: grid;
+  grid-template-columns: calc(var(--page-u) * 150) minmax(0, 1fr);
+  gap: clamp(calc(var(--page-u) * 24), 4vw, calc(var(--page-u) * 64));
+  align-items: start;
+}
+.arch-rail {
+  position: sticky;
+  top: calc(var(--chrome-h) + var(--space-6));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.arch-rail .eyebrow { margin: 0; }
+.arch-rail-index {
+  font-family: var(--font-code);
+  font-size: var(--font-size-meta);
+  color: var(--text-muted);
+}
+.arch-body { min-width: 0; }
+.arch-body h2 { max-width: 20ch; }
+.arch-body > .section-sub { margin-bottom: var(--space-6); }
+
+.arch-h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-heading);
+  line-height: 1.2;
+  letter-spacing: var(--font-tracking-heading);
+}
+.arch-body > .arch-h3:first-of-type { margin-top: var(--space-4); }
+.arch-h3 .icon {
+  width: calc(var(--page-u) * 16); height: calc(var(--page-u) * 16); flex: none;
+  color: var(--color-accent-fg);
+}
+
+/* ── The gap cards, scope, and success checklist ──────────── */
+.arch-gaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--page-u) * 190), 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.arch-gap { --card-gap: var(--space-2); }
+.arch-gap p { font-size: var(--font-size-label); line-height: 1.55; }
+
+/* The scope panel is two wells side by side; a two-class selector keeps the
+   page layout above the component's own flex default. */
+.arch-body .arch-scope {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  --card-pad: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.arch-scope-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.arch-scope-col li {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.arch-scope-col li::before {
+  content: "";
+  width: calc(var(--page-u) * 5);
+  height: calc(var(--page-u) * 5);
+  margin-top: 0.55em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.arch-checks {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--page-u) * 240), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.arch-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.arch-check .icon { width: var(--icon-size-3xl); height: var(--icon-size-3xl); margin-top: 0.2em; color: var(--color-success-fg); }
+.arch-check span { font-size: var(--font-size-label); line-height: 1.45; color: var(--text-secondary); }
+
+/* ── The layer diagram ────────────────────────────────────── */
+.arch-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--page-u) * 30) minmax(0, 1.25fr) calc(var(--page-u) * 30) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-5) 0;
+}
+.arch-node { --card-gap: var(--space-2); }
+.arch-node p { font-size: var(--font-size-meta); line-height: 1.45; color: var(--text-secondary); }
+.arch-node .eyebrow .icon { width: var(--icon-size-xl); height: var(--icon-size-xl); }
+.arch-diagram-arrow { display: grid; place-items: center; color: var(--text-muted); }
+.arch-diagram-arrow .icon { width: var(--icon-size-6xl); height: var(--icon-size-6xl); }
+.arch-core {
+  --card-gap: var(--space-2);
+  --card-pad: var(--space-3);
+}
+.arch-core .eyebrow { margin: 0; }
+.arch-plates { display: flex; flex-direction: column; gap: var(--space-1); }
+.arch-plate {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+.arch-plate strong { font-family: var(--font-code); font-size: var(--font-size-meta); }
+.arch-plate span { font-size: var(--font-size-meta); line-height: 1.35; color: var(--text-muted); }
+.arch-band {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--font-size-meta);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* ── Document tables ──────────────────────────────────────── */
+.arch-table-block { margin-top: var(--space-5); }
+
+/* The row icon marks the row, so it centres on the row's block, never on the
+   label's first line. The label centres with it: a glyph centred alone would
+   float away from the text it identifies.
+   The gap matches the cell's inline padding, so the glyph has the same space on
+   its left and its right: it reads as a column marker, not a text prefix. */
+.arch-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.arch-rule .icon {
+  width: calc(var(--page-u) * 16); height: calc(var(--page-u) * 16); flex: none;
+  color: var(--color-accent-fg);
+}
+/* Only the decorated first cell centres; every other value keeps top alignment,
+   so a long reason still starts on the row's first line. The `[scope="row"]`
+   outranks the table sheet's `vertical-align: top` whatever the sheet order. */
+th[scope="row"]:has(> .arch-rule) { vertical-align: middle; }
+
+/* Gate glyphs name direction: what the milestone takes in, and what it must
+   prove before the next one starts. */
+.arch-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.arch-gate .icon {
+  width: calc(var(--page-u) * 14); height: calc(var(--page-u) * 14); flex: none;
+  color: var(--color-accent-fg);
+}
+
+/* A toggle is a glyph plus its accessible name, never the word itself. Shape
+   and label carry the state; colour only reinforces it. */
+.arch-binary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-meta);
+  color: var(--text-muted);
+}
+.arch-binary .icon { width: var(--icon-size-3xl); height: var(--icon-size-3xl); }
+.arch-binary[data-binary="on"] { color: var(--color-success-fg); }
+.arch-binary-note { color: var(--text-muted); }
+
+/* ── The runtime rail ─────────────────────────────────────── */
+/* The Rail component owns the axis, markers, and text tracks. The page owns
+   only the gutter above the list. */
+.arch-flow { margin-top: var(--space-4); }
+.arch-note { margin-top: var(--space-4); }
+.arch-note p {
+  font-size: var(--font-size-label);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* ── Principles ───────────────────────────────────────────── */
+.arch-principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--page-u) * 230), 1fr));
+  gap: var(--space-3);
+}
+.arch-principle { --card-gap: var(--space-2); }
+.arch-principle p { font-size: var(--font-size-label); line-height: 1.5; color: var(--text-secondary); }
+
+/* ── Roadmap ──────────────────────────────────────────────── */
+.arch-milestone-rail {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-6);
+  padding: 0;
+}
+.arch-milestone-rail a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0_5);
+  height: 100%;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.arch-milestone-rail a:hover { border-color: var(--border-default); }
+.arch-rail-num {
+  display: flex; align-items: center; gap: var(--space-1);
+  font-family: var(--font-code); font-size: var(--font-size-meta); color: var(--color-accent-fg);
+}
+.arch-rail-num .icon { width: var(--icon-size-xl); height: var(--icon-size-xl); flex: none; }
+.arch-rail-name { font-size: var(--font-size-label); line-height: 1.3; }
+.arch-rail-count { font-family: var(--font-caption); font-size: var(--font-size-meta); color: var(--text-muted); }
+
+.arch-milestone {
+  margin-top: var(--space-4);
+  --card-pad: var(--space-5);
+  --card-gap: var(--space-4);
+  scroll-margin-top: calc(var(--chrome-h) + var(--space-4));
+}
+.arch-milestone .eyebrow .icon { width: var(--icon-size-3xl); height: var(--icon-size-3xl); }
+.arch-milestone-order { color: var(--color-accent-fg); }
+
+.arch-lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.arch-lane {
+  --card-pad: var(--space-3);
+  --card-gap: var(--space-1);
+}
+.arch-lane p { font-size: var(--font-size-meta); line-height: 1.45; color: var(--text-muted); }
+.arch-lane-note { font-size: var(--font-size-meta); color: var(--text-muted); }
+.arch-lane-note strong { color: var(--text-secondary); }
+
+.arch-pr-link { display: flex; flex-direction: column; gap: var(--space-0_5); text-decoration: none; }
+.arch-pr-id { font-family: var(--font-code); font-size: var(--font-size-meta); color: var(--color-accent-fg); }
+.arch-pr-title { font-size: var(--font-size-label); font-weight: 700; line-height: 1.35; color: var(--text-primary); }
+.arch-pr-link:hover .arch-pr-title { color: var(--color-primary-fg); }
+
+/* Each PR row reads as one sentence: the surface it adds, what it needs, and
+   what it leaves for a later owner. The lead line carries the scan. */
+.arch-pr-adds, .arch-pr-next { display: flex; flex-direction: column; gap: var(--space-0_5); }
+.arch-pr-concern { font-size: var(--font-size-label); font-weight: 700; line-height: 1.35; color: var(--text-primary); }
+.arch-pr-goal, .arch-pr-gap { font-size: var(--font-size-meta); line-height: 1.45; color: var(--text-muted); }
+.arch-pr-chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-inline-xs); font-family: var(--font-code); font-size: var(--font-size-meta); }
+.arch-pr-chip {
+  color: var(--color-accent-fg); text-decoration: none;
+  /* WCAG 2.2 SC 2.5.8: 24 CSS px is a physical floor, not a rhythm step. */
+  display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.5rem; min-height: 1.5rem;
+}
+.arch-pr-chip:hover { text-decoration: underline; }
+.arch-pr-loc { font-family: var(--font-code); font-size: var(--font-size-meta); color: var(--text-muted); }
+
+/* Proof is a kind plus a count, never a paragraph. The tag shares one shape in
+   the PR row and the milestone gate, so the two scans read as one language.
+   The PR cell holds two roles, so the budget takes its own line: at 116px the
+   inline gap cannot clear the proximity floor. See the `spacing.*` rules in
+   `design-system.json`. */
+.arch-proof-mix { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-inline-sm); }
+.arch-pr-proof { display: grid; justify-items: end; gap: var(--space-stack-sm); }
+.arch-pr-proof-kinds { display: inline-flex; flex-wrap: wrap; justify-content: end; gap: var(--space-inline-sm); }
+.arch-pr-proof .arch-pr-loc { white-space: nowrap; }
+.arch-proof {
+  padding: 0 var(--space-inset-xs);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-code);
+  font-size: var(--font-size-meta);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.arch-proof-total { font-size: var(--font-size-meta); color: var(--text-muted); }
+
+/* Two columns keep the list scannable while the full sentence stays intact,
+   so a reviewer judges the claim, not a label. The control and its state live
+   in the kit; a page owns only the evidence layout. */
+.arch-check-list { display: grid; gap: var(--space-1); }
+.arch-check-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+.arch-check-list li { font-size: var(--font-size-meta); line-height: 1.45; color: var(--text-secondary); }
+.arch-check-list li::marker { color: var(--text-muted); }
+.arch-check-list code { font-family: var(--font-code); font-size: 0.95em; color: var(--text-primary); }
+
+/* A spec chip jumps to its row; the row clears the fixed chrome above it. */
+tr[data-spec] { scroll-margin-top: calc(var(--chrome-h) + var(--space-4)); }
+.arch-gate-next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-xs); }
+.arch-gate-next a { color: var(--color-accent-fg); }
+
+/* ── Delivery ─────────────────────────────────────────────── */
+.arch-budget {
+  margin-top: var(--space-5);
+  --card-pad: var(--space-5);
+}
+.arch-budget > p { font-size: var(--font-size-label); color: var(--text-secondary); }
+
+.arch-anatomy {
+  margin-top: var(--space-3);
+  --card-pad: var(--space-5);
+}
+
+/* ── Close ────────────────────────────────────────────────── */
+.arch-close { min-height: auto; padding: calc(var(--page-u) * 78) 0 calc(var(--page-u) * 96); }
+/* Two classes keep the document layout above the card's flex default. */
+.arch-close .arch-close-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  align-items: center;
+  --card-pad: clamp(24px, 4vw, 48px);
+}
+.arch-close-inner h2 { margin-bottom: var(--space-2); }
+.arch-close-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: calc(var(--page-u) * 220);
+}
+
+/* ── Narrow screens ───────────────────────────────────────── */
+/* The docs column is the measure here, so the rail goes horizontal as soon as
+   the column cannot hold a six-column table beside it. */
+@container (max-width: 1000px) {
+  .arch-hero { padding-top: calc(var(--page-u) * 132); }
+  .arch-hero-grid { grid-template-columns: 1fr; }
+  .arch-hero h1 { max-width: 16ch; }
+
+  .arch-toc { margin-bottom: var(--space-6); overflow-x: auto; }
+  .arch-toc ol {
+    display: flex;
+    gap: var(--space-2);
+    width: max-content;
+    padding-bottom: var(--space-1);
+  }
+  .arch-toc a { white-space: nowrap; }
+
+  .arch-grid { grid-template-columns: 1fr; gap: var(--space-2); }
+  .arch-rail {
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .arch-diagram { grid-template-columns: 1fr; }
+  .arch-diagram-arrow { transform: rotate(90deg); padding: var(--space-1) 0; }
+
+  .arch-body .arch-scope, .arch-lanes { grid-template-columns: 1fr; }
+  .arch-milestone-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arch-milestone { --card-pad: var(--space-4); }
+  .arch-close .arch-close-inner { grid-template-columns: 1fr; }
+  .arch-close-links { min-width: 0; }
+}
+
+@container (max-width: 700px) {
+  .arch-check-list ul { grid-template-columns: 1fr; }
+  /* The table drops its end alignment here; the cell's grid follows it. */
+  .arch-pr-proof { justify-items: start; }
+}
+
+@container (max-width: 520px) {
+  .arch-hero { padding-top: calc(var(--page-u) * 120); }
+  .arch-stats { gap: var(--space-4); }
+  .arch-milestone-rail { grid-template-columns: 1fr; }
+  .arch-budget, .arch-anatomy, .arch-milestone { --card-pad: var(--space-3); }
+  .arch-milestone-head h3 { font-size: var(--font-size-heading); }
+  .arch-close { padding: calc(var(--page-u) * 64) 0 calc(var(--page-u) * 72); }
+}

@@ -24,6 +24,8 @@ Represent money as integers and define rate data with no float path.
 
 ## Tests
 
+**Proof:** unit, property
+
 Property test: component sum equals total and every value is an integer. Rounding boundaries at `0.5` nano-USD. Rejection matrix for non-finite, negative, and string rates. Tier order validation. Overflow guard.
 
 ## Out of scope

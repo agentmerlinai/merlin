@@ -26,6 +26,8 @@ Block a release when an invariant or the isolated install is unproven.
 
 ## Tests
 
+**Proof:** guard
+
 The gate rejects a missing or misnamed test and a skipped, todo, or filtered-out test in an otherwise passing file. The real suite executes every mapping. The isolated install imports its own package, resolves no other Merlin package, and makes zero calls to the injected fetch port.
 
 ## Out of scope

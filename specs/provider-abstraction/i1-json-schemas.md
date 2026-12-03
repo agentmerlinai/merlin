@@ -28,6 +28,8 @@ Publish machine-readable schemas so a host can validate files before it builds o
 
 ## Tests
 
+**Proof:** unit, guard
+
 Shared positive and negative fixtures per schema and variant, checked in both directions against TypeScript and the schema. Required fields, value types, extra keys on closed objects, and arbitrary keys with valid and invalid values on open maps. Fresh object literals for TypeScript excess-property checks. `SCHEMA_FILES` paths exist after pack. No remote `$ref`.
 
 ## Out of scope

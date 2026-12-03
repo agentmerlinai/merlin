@@ -26,6 +26,8 @@ Return typed answers to typed questions about JSON state.
 
 ## Tests
 
+**Proof:** protocol
+
 The classifier conformance suite runs against the local server: one valid answer per question type, missing key, extra key dropped with a warning, unknown label, non-finite score, invalid probability, missing probability, and image rejection. An adapter response with an invalid bool never returns a public result.
 
 ## Out of scope

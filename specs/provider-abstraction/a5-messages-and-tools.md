@@ -27,6 +27,8 @@ Define one normalized message and tool shape for every chat adapter. Providers n
 
 ## Tests
 
+**Proof:** unit
+
 Round-trip of every message and block shape. Frozen input rejects mutation. Tool call and result pairing accepted; an orphan result rejected. Image in an assistant message rejected. Provider-shaped fields rejected. A raw-string argument rejected.
 
 ## Out of scope

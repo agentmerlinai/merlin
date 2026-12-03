@@ -26,6 +26,8 @@ Separate provider identity from wire protocol, and dispatch on `(kind, api)`.
 
 ## Tests
 
+**Proof:** unit
+
 Defaults fill. Missing `api` fails. Two model ids share one `(kind, api)`. Duplicate registration fails. Miss returns `undefined`. The context is frozen. A keyless provider resolves an empty material with a source.
 
 ## Out of scope

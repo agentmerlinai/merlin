@@ -25,6 +25,8 @@ Speak the Anthropic Messages protocol behind `ChatApi`, including thinking block
 
 ## Tests
 
+**Proof:** protocol
+
 The chat conformance suite runs against the local Messages server: thinking then text, split blocks, two parallel tool calls in H4, `ping` keep-alive, trailing usage, refusal with one terminal error, upstream overload mapped to `server`, and mixed ordinary and one-hour writes. No network.
 
 ## Out of scope

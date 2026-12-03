@@ -26,6 +26,8 @@ Declare every host port and every auth data type, with working defaults.
 
 ## Tests
 
+**Proof:** unit
+
 Abort during `systemSleep` rejects once. Defaults satisfy their interfaces. An observer narrows on `event.type`, including a `refresh.end` with no `requestId`. `defaultFetch` is lazy. An auth projection carries `source` and no key material.
 
 ## Out of scope

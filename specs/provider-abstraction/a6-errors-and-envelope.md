@@ -24,6 +24,8 @@ Give every failure and every success one stable, serializable shape.
 
 ## Tests
 
+**Proof:** unit
+
 Every code maps to the retryable set. `toAiError` keeps an existing `AiError`. JSON round-trip of the envelope. Missing total with both write categories counts each once. A reported total is preserved. Reasoning is not added twice. No secret sentinel survives serialization.
 
 ## Out of scope

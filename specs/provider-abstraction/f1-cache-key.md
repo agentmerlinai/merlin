@@ -25,6 +25,8 @@ Produce one deterministic key per logical request, on every runtime.
 
 ## Tests
 
+**Proof:** unit
+
 Golden key vectors committed as fixtures and run in every Vitest project. Field-substitution matrix: each included field changes the key, each excluded field does not. Locale independence under a non-English default locale. Non-finite and `-0` rejection. Scope precedence, different deployments under one namespace, no-scope bypass, and bypass for each routing override without a per-call scope.
 
 ## Out of scope

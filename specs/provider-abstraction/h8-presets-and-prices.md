@@ -27,6 +27,8 @@ Ship provider data that a host can register without writing code.
 
 ## Tests
 
+**Proof:** protocol, guard
+
 Register each preset and run one local-server scenario per kind. Descriptor coverage against the bundled snapshot. Keyless resolution. Frozen values. Import isolation: loading `providers/openai` loads no Anthropic module. Price lookup for every descriptor.
 
 ## Out of scope

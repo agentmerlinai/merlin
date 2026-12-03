@@ -26,6 +26,8 @@ Replay a replay-safe chat request before its prompt cache expires.
 
 ## Tests
 
+**Proof:** unit
+
 Warm before expiry with a fake clock. Provider overrides select the same adapter for the hook and the replay. Stop on a matching real call, not on a different key or the replay itself. Refuse a thinking-budget change and a missing or false hook. Verify `maxRuns`, idempotent `stop`, usage reporting without session billing, and no cache I/O even when the caller enables it.
 
 ## Out of scope

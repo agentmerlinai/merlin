@@ -28,6 +28,8 @@ Add the retry loop, one abort rule, and the structured event stream to the pipel
 
 ## Tests
 
+**Proof:** unit, protocol
+
 Abort at each stage with a server counter. A timeout retries and the next attempt gets a full timeout. Abort during backoff starts no attempt and emits one `request.end`. Retry exhaustion emits one `request.end` with the final error. Observer exceptions do not change results. Serialized events contain no secret or content sentinel. Injected ids are used.
 
 ## Out of scope

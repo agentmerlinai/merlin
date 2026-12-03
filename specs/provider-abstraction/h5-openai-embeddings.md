@@ -22,6 +22,8 @@ Speak the OpenAI embeddings protocol behind `EmbeddingApi`.
 
 ## Tests
 
+**Proof:** protocol
+
 The embedding conformance suite runs against the local server: out-of-order indexes, index gap, duplicate index, dimension request, missing dimensions, task rejection, and the error matrix. No network.
 
 ## Out of scope
