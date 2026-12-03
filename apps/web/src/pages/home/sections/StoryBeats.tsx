@@ -8,7 +8,7 @@ import { Icon } from '../../../components/Icon';
 function Chip({ icon, children }: { icon: string; children: string }) {
   return (
     <li>
-      <span className="story-chip surface-plate">
+      <span className="chip surface-plate">
         <Icon name={icon} className="icon" />
         {children}
       </span>

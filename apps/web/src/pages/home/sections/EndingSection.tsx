@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Button, Card } from '@merlin/ui';
 import { Icon } from '../../../components/Icon';
 import { project, repo } from '../../../data/project';
 
@@ -45,7 +46,7 @@ export function EndingSection() {
               and lend a hand. Interfaces, APIs, and behavior will change.
             </p>
           </div>
-          <div className="repo surface-panel">
+          <Card className="repo">
             {/* The head states one thing: which checkout, on which branch. Two
                 bare words in the panel's corners read as two unrelated labels,
                 so each carries the glyph that names its role. */}
@@ -72,15 +73,17 @@ export function EndingSection() {
               <Icon name="icon-wifi-slash" className="icon" />
               The whole shape crosses the air gap in one bundle.
             </p>
-          </div>
+          </Card>
           {/* The doors follow the sentence that explains what they open. */}
           <div className="cta-row end-doors">
             {DOORS.map((door) => (
-              <a className={door.primary ? 'btn btn-primary' : 'btn btn-outline'} href={repo[door.href]} target="_blank" rel="noopener" key={door.href}>
-                {/* The star door wears the partner's mark; the fork door is a UI glyph. */}
-                {door.primary ? <svg className="icon" viewBox="0 0 98 96" fill="currentColor" aria-hidden="true"><use href="#gh-logo" /></svg> : <Icon name={door.icon} />}
-                {door.label}
-              </a>
+              <Button asChild variant={door.primary ? 'action' : 'outline'} size="lg" key={door.href}>
+                <a href={repo[door.href]} target="_blank" rel="noopener">
+                  {/* The star door wears the partner's mark; the fork door is a UI glyph. */}
+                  {door.primary ? <svg className="icon" viewBox="0 0 98 96" fill="currentColor" aria-hidden="true"><use href="#gh-logo" /></svg> : <Icon name={door.icon} />}
+                  {door.label}
+                </a>
+              </Button>
             ))}
           </div>
         </div>

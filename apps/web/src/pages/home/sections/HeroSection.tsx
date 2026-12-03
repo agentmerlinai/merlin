@@ -1,3 +1,4 @@
+import { Button } from '@merlin/ui';
 import { repo } from '../../../data/project';
 import { StoryBeats } from './StoryBeats';
 import { StoryStage } from './StoryStage';
@@ -33,10 +34,12 @@ export function HeroSection() {
               record, and every change is cryptographically signed.
             </p>
             <div className="cta-row">
-              <a className="btn btn-primary" href={repo.star} target="_blank" rel="noopener">
-                <svg className="icon" viewBox="0 0 98 96" fill="currentColor" aria-hidden="true"><use href="#gh-logo" /></svg>
-                Star on GitHub
-              </a>
+              <Button asChild variant="action" size="lg">
+                <a href={repo.star} target="_blank" rel="noopener">
+                  <svg className="icon" viewBox="0 0 98 96" fill="currentColor" aria-hidden="true"><use href="#gh-logo" /></svg>
+                  Star on GitHub
+                </a>
+              </Button>
             </div>
           </div>
         </div>

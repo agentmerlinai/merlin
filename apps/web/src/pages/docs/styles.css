@@ -1,0 +1,51 @@
+/* The hub: three ways in, then the map the manifest carries. */
+
+.docs-hero { padding: 0 0 calc(var(--page-u) * 56); border-bottom: var(--border-width) solid var(--border-muted); }
+.docs-hero h1 { max-width: 22ch; }
+.docs-hero .hero-sub { margin-top: calc(var(--page-u) * 18); }
+
+.docs-journeys { padding-top: calc(var(--page-u) * 48); }
+.docs-journeys h2, .docs-hub h2 {
+  font: var(--font-weight-heading) var(--font-metrics-heading) var(--font-heading);
+  letter-spacing: var(--font-tracking-heading); margin: 0;
+}
+.docs-journey-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--page-u) * 16); margin: calc(var(--page-u) * 20) 0 0; padding: 0;
+  list-style: none;
+}
+.docs-journey { display: flex; flex-direction: column; gap: calc(var(--page-u) * 8); padding: calc(var(--page-u) * 20); }
+.docs-journey h3 { margin: 0; font: var(--font-weight-subhead) var(--font-metrics-subhead) var(--font-heading); }
+.docs-journey p { font-size: calc(var(--page-u) * 12.5); color: var(--text-secondary); }
+.docs-journey ol { margin: auto 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: calc(var(--page-u) * 6); }
+.docs-journey a { font-size: calc(var(--page-u) * 12.5); color: var(--color-primary-fg); }
+
+.docs-hub { padding: calc(var(--page-u) * 56) 0 calc(var(--page-u) * 96); }
+.docs-hub-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--page-u) * 20); padding-top: calc(var(--page-u) * 20);
+}
+.docs-card {
+  display: flex; flex-direction: column; gap: calc(var(--page-u) * 12);
+  padding: calc(var(--page-u) * 28);
+  background: var(--surface-2); border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-lg);
+}
+.docs-card h3 {
+  margin: 0; font-family: var(--font-heading); font-size: calc(var(--page-u) * 22);
+  letter-spacing: -0.02em;
+}
+.docs-card h3 a { color: inherit; text-decoration: none; }
+.docs-card h3 a:hover, .docs-card h3 a:focus-visible { color: var(--color-primary-fg); }
+.docs-card p { font-size: calc(var(--page-u) * 13); color: var(--text-secondary); max-width: 46ch; }
+.docs-map-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--page-u) * 6); }
+.docs-map-list .docs-map-list { margin-top: calc(var(--page-u) * 6); padding-left: calc(var(--page-u) * 14); }
+.docs-map-list a { font-size: calc(var(--page-u) * 12.5); color: var(--text-secondary); }
+.docs-map-list a:hover, .docs-map-list a:focus-visible { color: var(--color-primary-fg); }
+
+@media (max-width: 900px) {
+  .docs-journey-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .docs-hub-grid { grid-template-columns: 1fr; }
+}
