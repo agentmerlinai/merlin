@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { hydrateStore } from '../theme-lab/store';
 import {
   THEME_ICONS,
   THEME_LABELS,
@@ -17,6 +18,11 @@ export function ThemeToggle() {
   const [pref, setPref] = useState<ThemePref>('auto');
 
   useEffect(() => {
+    /* The toggle is the one island on every page, so it restores the stored
+       brand before any page-specific island reads the store. The boot script
+       paints the faces and corners; this applies the hue layer and keeps one
+       writer. */
+    hydrateStore();
     setPref(readThemePref());
     const media = window.matchMedia?.('(prefers-color-scheme: dark)');
     if (!media?.addEventListener) return;

@@ -57,3 +57,25 @@ export const RADIUS_VIEWS: RadiusView[] = (Object.entries(RADIUS_STYLES) as [
   RadiusStyle,
   (typeof RADIUS_STYLES)[RadiusStyle],
 ][]).map(([key, style]) => ({ key, label: style.label, sample: style.scale.md }));
+
+/* Chroma and state knobs are listed from the engine's own resolved output: the
+   axis modules ship no key export the web package can import, and a hardcoded
+   copy would drift from the axes. */
+const RESOLVED = computeTheme({}) as unknown as {
+  chroma: Record<string, number>;
+  states: Record<string, number>;
+};
+
+const title = (key: string) => `${key[0].toUpperCase()}${key.slice(1)}`;
+
+export type BlockView = { key: string; label: string };
+
+export const CHROMA_VIEWS: BlockView[] = Object.keys(RESOLVED.chroma).map((key) => ({
+  key,
+  label: title(key),
+}));
+
+export const STATE_VIEWS: BlockView[] = Object.keys(RESOLVED.states).map((key) => ({
+  key,
+  label: title(key),
+}));

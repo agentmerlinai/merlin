@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { toThemeConfig } from '@merlin/theme/brand';
+import { useState } from 'react';
 import { AgentCard, Badge, Button, Input } from '@merlin/ui';
 import { Icon } from '../../components/Icon';
+import { siteHref } from '../../data/site';
 import { KIT_VIEWS, PRESET_VIEWS, RADIUS_VIEWS, TYPE_VIEWS, type PresetView } from '../theme-lab/options';
 import {
-  hydrateStore,
   resetTheme,
   selectIconKit,
   selectPreset,
@@ -32,22 +33,19 @@ const KIT_SAMPLES = ['icon-chat-circle', 'icon-lightning', 'icon-cube', 'icon-ch
    because it has no height left beside the controls. */
 export function KitBench() {
   const state = useThemeStudio();
+  const config = toThemeConfig(state);
   const [group, setGroup] = useState<Group>('colour');
-
-  useEffect(() => {
-    hydrateStore();
-  }, []);
 
   const usePreset = (view: PresetView) => {
     setHues({ primaryHue: view.target.primaryHue, accentHue: view.target.accentHue });
   };
 
   const preset = PRESET_VIEWS.find(
-    (view) => view.target.primaryHue === state.primaryHue && view.target.accentHue === state.accentHue
+    (view) => view.target.primaryHue === config.primaryHue && view.target.accentHue === config.accentHue
   );
-  const face = TYPE_VIEWS.find((view) => view.key === state.type.preset);
-  const kit = KIT_VIEWS.find((view) => view.key === state.iconKit);
-  const corners = RADIUS_VIEWS.find((view) => view.key === state.radius);
+  const face = TYPE_VIEWS.find((view) => view.key === config.families.preset);
+  const kit = KIT_VIEWS.find((view) => view.key === config.iconKit);
+  const corners = RADIUS_VIEWS.find((view) => view.key === config.radius);
   const summary = [preset?.label ?? 'Custom', face?.label, kit?.label, corners?.label].filter(Boolean).join(' · ');
 
   return (
@@ -150,7 +148,7 @@ export function KitBench() {
                 type="button"
                 data-preset={view.key}
                 aria-pressed={
-                  view.target.primaryHue === state.primaryHue && view.target.accentHue === state.accentHue
+                  view.target.primaryHue === config.primaryHue && view.target.accentHue === config.accentHue
                 }
                 title={view.target.snapped ? `Snapped to ${view.target.primaryHue}° / ${view.target.accentHue}°` : undefined}
                 onClick={() => usePreset(view)}
@@ -166,10 +164,10 @@ export function KitBench() {
           <div className="kit-knobs">
             <label className="knob" htmlFor="kit-primary-hue">
               <span className="knob-head">
-                <span className="knob-swatch" aria-hidden="true" style={{ background: 'var(--color-primary-cta-light)' }} />
+                <span className="knob-swatch knob-swatch--primary" aria-hidden="true" />
                 <span className="knob-name">Primary</span>
                 <output className="knob-value" id="kit-primary-hue-value" htmlFor="kit-primary-hue">
-                  {state.primaryHue}°
+                  {config.primaryHue}°
                 </output>
               </span>
               <input
@@ -179,17 +177,17 @@ export function KitBench() {
                 min={0}
                 max={360}
                 step={1}
-                value={state.primaryHue}
-                aria-valuetext={`${state.primaryHue} degrees`}
-                onChange={(event) => setHues({ primaryHue: Number(event.target.value), accentHue: state.accentHue })}
+                value={config.primaryHue}
+                aria-valuetext={`${config.primaryHue} degrees`}
+                onChange={(event) => setHues({ primaryHue: Number(event.target.value), accentHue: config.accentHue })}
               />
             </label>
             <label className="knob" htmlFor="kit-accent-hue">
               <span className="knob-head">
-                <span className="knob-swatch" aria-hidden="true" style={{ background: 'var(--color-accent-cta-light)' }} />
+                <span className="knob-swatch knob-swatch--accent" aria-hidden="true" />
                 <span className="knob-name">Accent</span>
                 <output className="knob-value" id="kit-accent-hue-value" htmlFor="kit-accent-hue">
-                  {state.accentHue}°
+                  {config.accentHue}°
                 </output>
               </span>
               <input
@@ -199,9 +197,9 @@ export function KitBench() {
                 min={0}
                 max={360}
                 step={1}
-                value={state.accentHue}
-                aria-valuetext={`${state.accentHue} degrees`}
-                onChange={(event) => setHues({ primaryHue: state.primaryHue, accentHue: Number(event.target.value) })}
+                value={config.accentHue}
+                aria-valuetext={`${config.accentHue} degrees`}
+                onChange={(event) => setHues({ primaryHue: config.primaryHue, accentHue: Number(event.target.value) })}
               />
             </label>
           </div>
@@ -216,7 +214,7 @@ export function KitBench() {
                 className="kit-tile kit-tile--type"
                 type="button"
                 data-typeface={view.key}
-                aria-pressed={state.type.preset === view.key}
+                aria-pressed={config.families.preset === view.key}
                 title={view.note}
                 onClick={() => selectPreset(view.key)}
               >
@@ -236,7 +234,7 @@ export function KitBench() {
                 className="kit-tile kit-tile--kit"
                 type="button"
                 data-kit-choice={view.key}
-                aria-pressed={state.iconKit === view.key}
+                aria-pressed={config.iconKit === view.key}
                 title={`${view.label} icon kit`}
                 onClick={() => selectIconKit(view.key)}
               >
@@ -257,7 +255,7 @@ export function KitBench() {
                 className="kit-tile kit-tile--corner"
                 type="button"
                 data-radius={view.key}
-                aria-pressed={state.radius === view.key}
+                aria-pressed={config.radius === view.key}
                 title={`${view.label} corners`}
                 onClick={() => selectRadius(view.key)}
               >
@@ -270,10 +268,10 @@ export function KitBench() {
 
         <div className="kit-actions">
           <p className="kit-state" aria-hidden="true">{summary}</p>
-          <button className="theme-reset" type="button" onClick={resetTheme} title="Restore the default colour, type, kit, and corners">
+          <Button variant="outline" size="sm" data-reset onClick={resetTheme} title="Restore the default colour, type, kit, and corners">
             Reset
-          </button>
-          <a className="kit-ds" href="/design-system/">
+          </Button>
+          <a className="kit-ds" href={siteHref('/design-system/')}>
             Open the design system <Icon name="icon-arrow-right" className="icon" />
           </a>
         </div>
