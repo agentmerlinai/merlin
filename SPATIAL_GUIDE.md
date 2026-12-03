@@ -1,5 +1,7 @@
 # Spatial Design System Generation Guide for AI Agents
 
+**Token names in this guide are illustrative.** Merlin's shipped vocabulary and exact values live in `DESIGN_SYSTEM.md` and `/design-system/reference/`.
+
 Production spatial system generation using psychophysical shape perception, Gestalt grouping thresholds, Fitts' law motor modeling, modular proportion scales, and PAD-mapped geometric emotion. Designed as agent-executable specification — every formula is code-ready. Domain-agnostic: works for any brand category.
 
 This guide is the spatial counterpart to `COLOR_GUIDE.md`. It takes three inputs — a validated color palette, a chosen typography stack, and a brand emotional profile (target PAD vector) — and produces a complete, validated spatial token system: spacing scale, border radii, line weights, surface hierarchy, proportion ratios, and target sizes.
@@ -9,6 +11,72 @@ Two phases: **Spatial Strategy** (human-driven brand geometry decisions grounded
 **Prerequisite:** Complete COLOR_GUIDE.md Phases 1–3 first. This guide references the PAD emotional model, font-color congruence framework, and three-tier token architecture defined there.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
+
+---
+
+## Merlin engine contract
+
+This guide teaches methodology. The shipped engine applies it as follows.
+
+### Layout axis
+
+`layout` owns the container and the grid: `maxWidth`, `gutter`,
+`gutterCompact`, `columns`, `breakpoints`, `stackBelow`, `gridGap`, and
+`responsive`. It emits `--layout-max`, `--layout-gutter`,
+`--layout-gutter-compact`, `--grid-columns`, `--grid-gap`, and the
+`--breakpoint-*` values.
+
+### Generated grid
+
+`layoutCss` writes `packages/theme/layout.css` inside `@layer tokens.components`:
+`.wrap` (container), `.grid` (CSS grid), `.grid-span-<n>` (one class per
+column), and a collapse at `stackBelow` where every child spans the row.
+`stackBelow` is a breakpoint key, never a length, so the query reads the same
+table the page names.
+
+### Responsive ladder
+
+A rung is `{ columns?, gutter? }` under a breakpoint key:
+`layout.responsive = { md: { columns: 8 }, lg: { gutter: … } }`. Each rung is one
+media query that redefines `--grid-columns` or `--layout-gutter` from that
+breakpoint up, so one pack can step 4 → 8 → 12 columns without a second grid
+utility. The span classes are emitted up to the widest count any rung names.
+
+### Surface ladder
+
+Fills are one ordered ladder: `--surface-1` (the page) through `--surface-5`
+(the most subtle step), plus `--bg-inverse`, `--scrim`, and `--surface-tint`.
+Three recipes consume it — `panel`, `well`, `plate` — and a page tints one by
+overriding its fill variable, never by forking the recipe.
+
+### Elevation
+
+`elevation.levels` is a dictionary of numeric levels; each is `{ shadow,
+shadowDark?, surface?, surfaceDark? }`. Levels `1` and `2` are required because
+components read them. A level that names a surface emits
+`--elevation-<n>-surface`, which is tonal elevation: depth expressed as a
+background step instead of, or beside, a shadow. Both themes come from the one
+ladder, so a level cannot exist in light and be missing in dark.
+
+### Page unit
+
+`--page-u` is the art unit: a quarter of `--space-1`, so it is one pixel at the
+default density and scales with `--density`. Artwork geometry reads it; there
+is no second dimension system.
+
+### Line widths and screen-reader size
+
+`--border-width` and `--border-width-strong` are the two stroke widths; they
+cover every hairline and border in the kit and the artwork. `--sr-size` is the
+size for visually hidden, screen-reader-only elements.
+
+### Density
+
+`--density` scales space steps and component controls; `--type-density`
+multiplies every type role size. Type sizes are declared per role in `scale`, so
+there is no base-and-ratio pair in `sizing`; a modular ratio is an authoring
+shortcut you may use to choose the role values, not a shipped axis. Both density
+multipliers live in the range listed under `density` in `design-system.json`.
 
 ---
 
@@ -142,7 +210,7 @@ The only human judgment calls. Everything downstream is computable math.
 | Target Pleasure | Low / Medium / High | From brand PAD profile |
 | Target Arousal | Low / Medium / High | From brand PAD profile |
 | Target Dominance | Low / Medium / High | From brand PAD profile |
-| Base spacing unit | 4px or 8px | 8px default; 4px for dense data UIs |
+| Base spacing unit | 4px or 8px | Brand decision; industry converges on 4 or 8; Merlin ships 4px |
 | Type scale ratio | 1.125–1.618 | See Proportion System section |
 | Base font size | 14–18px | From typography decisions |
 | Primary surface strategy | Flat / Flat 2.0 / Elevated | From design philosophy |
@@ -151,7 +219,7 @@ The only human judgment calls. Everything downstream is computable math.
 
 ### Base Unit Selection
 
-The 8px base unit is the industry-converged standard (Google Material, Apple HIG, IBM Carbon, Shopify Polaris). It works because:
+The base unit is a brand decision. The industry converges on 4 or 8px (Google Material, Apple HIG, IBM Carbon, Shopify Polaris). Merlin ships a 4px grid: steps 2/4/6/8/12/16/20/24/32/40/48/64/80/96. An 8px unit works because:
 
 1. **Divisibility:** 8 divides cleanly into common viewport widths (320, 360, 375, 390, 414, 768, 1024, 1440)
 2. **Sub-pixel avoidance:** Halving yields 4px → 2px → 1px — all integers on 1×, 2×, and 3× displays
@@ -215,7 +283,7 @@ The ratio between adjacent tiers should be ≥ 2× for the grouping boundary to 
 
 **Source:** Robert Bringhurst, *The Elements of Typographic Style* (2004); Gamma UX (2023), "Types of grids: The evolution toward the 4-point grid system."
 
-All vertical spacing should snap to multiples of the base unit to create a consistent visual rhythm. This is the typographic equivalent of rhythmic regularity in music — predictable patterns reduce cognitive effort.
+All vertical spacing should snap to multiples of the base unit to create a consistent vertical cadence. This is the typographic equivalent of regular beats in music — predictable patterns reduce cognitive effort.
 
 ```
 line_height = ceil(font_size × line_height_ratio / base_unit) × base_unit
@@ -308,24 +376,17 @@ pleasure_multiplier:
   high   = 1.5   → base_r = 12px
 ```
 
-**Token naming:**
-
-| Token | Formula | Low Pleasure | Medium Pleasure | High Pleasure |
-|---|---|---|---|---|
-| `--radius-none` | 0 | 0px | 0px | 0px |
-| `--radius-sm` | base_r × 0.5 | 2px | 4px | 6px |
-| `--radius-md` | base_r | 4px | 8px | 12px |
-| `--radius-lg` | base_r × 1.5 | 6px | 12px | 18px |
-| `--radius-xl` | base_r × 2 | 8px | 16px | 24px |
-| `--radius-2xl` | base_r × 3 | 12px | 24px | 36px |
-| `--radius-full` | 9999px | pill | pill | pill |
+The shipped corner tokens are `--radius-none … --radius-full … --radius-dot`; exact values live in `DESIGN_SYSTEM.md` and `/design-system/reference/`.
 
 ### Shipped presets
 
 The runtime ships three coherent styles (Soft, Sharp, Round) rather than a
-free multiplier. Their values, and the rule that `--radius-full` follows the
-style, live in DESIGN_SYSTEM.md § Border radius. `packages/theme/kits.js` is the
-single source; this guide owns the derivation, not the shipped numbers.
+free multiplier. A control and a field then pick their own rung by name —
+`radius.control` and `radius.field` — so a brand can square its panels while it
+pills its buttons. The values, and the rule that `--radius-full` follows the
+style, live in the `radius` axis row of DESIGN_SYSTEM.md and
+`packages/theme/kits.js`, the single source. This guide owns the derivation, not
+the shipped numbers.
 
 ## Line Weight System
 
@@ -375,15 +436,7 @@ A border's visual weight is contrast × thickness. A 1px border at high contrast
 perceived_border_weight = thickness_px × |L_border − L_background|
 ```
 
-The agent should compute perceived weight, not just pixel thickness. Token assignment should specify both thickness and color:
-
-| Token | Thickness | Color (Light) | Color (Dark) | Perceived Weight |
-|---|---|---|---|---|
-| `--border-subtle` | 1px | neutral-200 | neutral-800 | ~0.04 |
-| `--border-default` | 1px | neutral-300 | neutral-700 | ~0.10 |
-| `--border-emphasis` | 1px | neutral-500 | neutral-500 | ~0.20 |
-| `--border-strong` | 2px | neutral-700 | neutral-300 | ~0.72 |
-| `--border-accent` | 3px | semantic color | semantic color | Variable (semantic) |
+The agent should compute perceived weight, not just pixel thickness. Merlin ships three border tokens: `--border-muted`, `--border-default`, `--border-strong`. Exact values live in `DESIGN_SYSTEM.md` and `/design-system/reference/`. Border weight stays a dominance lever: thicker borders assert authority, thinner borders defer.
 
 ## Surface Hierarchy
 
@@ -428,12 +481,12 @@ Higher dominance brands use **more contrast between tiers** (bolder surface diff
 
 **Source:** Johannes Itten, *The Art of Color* (1961); applied to UI by Material Design.
 
-The proportion of each surface tier controls visual rhythm and accent impact:
+The proportion of each surface tier controls visual cadence and accent impact:
 
 | Proportion | Surface Role | Emotional Effect |
 |---|---|---|
 | 60% | Page background (dominant surface) | Sets base arousal — low chroma, extreme L = calm |
-| 30% | Raised/muted surfaces (secondary) | Creates structure, rhythm, moderate contrast |
+| 30% | Raised/muted surfaces (secondary) | Creates structure, cadence, moderate contrast |
 | 10% | Accent (semantic color, borders, interactive) | Draws attention — high arousal and dominance |
 
 For content-heavy pages (documentation, articles), use 95/5 — nearly all page background with minimal accent. For diagram-heavy or interactive pages, use 60-30-10. The agent should compute based on content type.
@@ -573,15 +626,6 @@ secondary_action_height ≥ tertiary_action_height × 1.15
 
 This creates a natural visual weight hierarchy driven by Fitts' law (larger = faster to acquire = more important) without relying on color differentiation.
 
-**Token output:**
-
-| Token | Height | Padding (horizontal) | Use |
-|---|---|---|---|
-| `--target-sm` | 32px | step 2 (16px) | Tertiary actions, inline buttons, tags |
-| `--target-md` | 40px | step 3 (24px) | Secondary actions, form inputs |
-| `--target-lg` | 48px | step 4 (32px) | Primary actions, main CTAs |
-| `--target-xl` | 56px | step 5 (48px) | Hero CTAs, prominent actions |
-
 ### Content Width & Line Length
 
 **Source:** Bringhurst (2004); WCAG SC 1.4.8. See also COLOR_GUIDE.md Phase 3 § Typography Layout and Color Fatigue.
@@ -645,7 +689,7 @@ For every generated spatial system, verify:
 - [ ] All spacing values are whole pixels (no sub-pixel rendering)
 - [ ] Within-group spacing < between-group spacing × 0.5 (Gestalt proximity threshold)
 - [ ] Component padding and section gaps assigned from appropriate scale steps
-- [ ] Vertical rhythm: all line-heights snap to base unit multiples
+- [ ] Vertical cadence: all line-heights snap to base unit multiples
 
 **Border radius:**
 - [ ] Radius scale generated from brand pleasure target
@@ -708,7 +752,7 @@ For every generated spatial system, verify:
 - **Kubovy, M., & van den Berg, M.** — "The whole is equal to the sum of its parts: A probabilistic model of grouping by proximity and similarity in regular patterns" (*Psychological Review*, 2008). Mathematical model of proximity-based grouping.
 - **Springer** — "Objective measurement of Gestalts using Tilt Aftereffect" (*Behavior Research Methods*, 2017). Proximity produces larger TAE (stronger grouping) than color similarity.
 - **Wagemans, J., et al.** — "A century of Gestalt psychology in visual perception" (*Psychological Bulletin*, 2012, 138(6), 1172–1217). Comprehensive review of Gestalt principles.
-- **Bringhurst, R.** — *The Elements of Typographic Style* (Hartley & Marks, 2004). Modular scales, vertical rhythm, line length (45–75 characters).
+- **Bringhurst, R.** — *The Elements of Typographic Style* (Hartley & Marks, 2004). Modular scales, vertical cadence, line length (45–75 characters).
 - **Gamma UX** — "Types of grids: The evolution toward the 4-point grid system" (2023). 4pt and 8pt grid systems, baseline alignment.
 - **Mapletree Studio** — "The Psychology Behind Clean Website Design" (2024). Whitespace increases comprehension up to 20%.
 - **Parallel HQ** — "Improving Visual Hierarchy" (2026). Grid-based alignment improves usability ratings.

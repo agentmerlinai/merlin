@@ -10,6 +10,23 @@ Four phases: **Illustration Strategy** (human-driven shape semantics and concept
 
 ---
 
+## Merlin engine contract
+
+This guide teaches methodology. The shipped engine applies it as follows.
+
+- Brand inks are tokens: `--brand-outline`, `--brand-body`, `--brand-shadow`,
+  and `--brand-accent` are computed by the engine from the primary palette. Do
+  not add a second palette. The contour stays the darkest ink in both themes;
+  dark lifts only the body and shadow fills, never the outline.
+- Micro-radii and the marker shape read `--radius-dot`, the one micro-shape
+  that follows the corner preset. `--radius-dot` carries the shape directly for
+  every preset.
+- Art geometry reads `--page-u`, the art unit derived from `--space-1`.
+  Illustration scale follows the controls, so a density change rescales the
+  whole illustration with the page.
+
+---
+
 ## Phase 1: Illustration Strategy (Human Judgment)
 
 Before generating shapes or composing diagrams, ground the decisions in shape perception science, conceptual metaphor theory, and multimedia learning research. The agent assists with shape-emotion mapping and constraint validation; the human makes the judgment call on visual vocabulary and metaphor selection.

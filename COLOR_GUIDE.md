@@ -1,8 +1,93 @@
 # Color Scheme Generation Guide for AI Agents
 
+**Token names in this guide are illustrative.** Merlin's shipped vocabulary and exact values live in `DESIGN_SYSTEM.md` and `/design-system/reference/`.
+
 Production color palette generation using OKLCH color science, color emotion psychophysics, WCAG/APCA contrast validation, three-tier token architecture, and typography-aware accessibility engineering. Designed as agent-executable specification — every formula is code-ready. Domain-agnostic: works for any brand category.
 
 This guide has three phases: **Brand Strategy** (human-driven research and hue selection), **Palette Engineering** (agent-executable math), and **Typography, Localization & Accessibility** (agent verification when applying the palette to content). The first phase grounds the human operator in marketing science, color emotion research, and competitor analysis before they commit to a hue. The second phase takes that hue and generates a complete, validated token system. The third phase verifies that the palette produces legible, accessible results across font sizes, weights, scripts, and user capabilities.
+
+---
+
+## Merlin engine contract
+
+This guide teaches methodology. The shipped engine applies it as follows.
+
+### Semantic override axis
+
+`semantic` is a per-theme token map. It has two keys, `light` and `dark`,
+each mapping a declared token name to a value: the surface ladder
+(`--surface-1` … `--surface-5`, plus `--bg-inverse`, `--scrim`, and
+`--surface-tint`), inks (`--text-*`, `--color-<role>-fg`), the role pairs and
+containers, elevations, code inks, and brand inks. Only names the engine
+actually emits are accepted; an unknown name is a definition-time error, not a
+silent no-op. Values are sanitized; anything that could escape a declaration is
+rejected.
+
+### Chroma axis
+
+`chroma` sets saturation per palette role — primary, accent, tertiary, neutral,
+error, warning, success — each 0–1. Zero is an achromatic brand, expressed as one
+number instead of a wall of hex overrides. The semantic three keep their solved
+peak as the default, so the climate rule stays the single source.
+
+### Role hue map
+
+`roleHues` pins one hue for the semantic roles `neutral`, `tertiary`, `error`,
+`warning`, and `success`, each in 0–360. Primary and accent have their own axes
+(`primaryHue`, `accentHue`) and are not part of this map. Unpinned roles keep
+the solved climate: semantic chroma follows the hue pair, so no semantic token
+is ever static.
+
+### Role outputs
+
+Six roles ship: primary, accent, tertiary, error, warning, success. Each emits a
+fill (`--color-<role>`), the ink that is legible on it (`--on-<role>`), a text
+ink for a page surface (`--color-<role>-fg`), a quiet fill
+(`--color-<role>-subtle`), a tinted container (`--color-<role>-container`), and
+the ink for that container (`--on-<role>-container`).
+
+### Action fill
+
+A page reads one name for the fill a reader clicks: `--color-action` and its five
+siblings. The `action` axis picks the role they copy. Two lawful shapes:
+
+- **A hued action** — the default. The accent CTA is the button; the brand hue
+  carries the click.
+- **An ink action** — `action: "primary"`, with the primary CTA pinned to the
+  page ink (`palette.primary.cta-light` / `cta-dark`). The accent stays
+  decoration: chips, marks, selection.
+
+A role with zero chroma has no hue to fill: the CTA solver returns a mid-grey,
+which reads as disabled. The pack must declare the action. `pack.js` rejects a
+zero-chroma action with no declared CTA at definition time, and
+`tests/unit/pack.test.mjs` sweeps every pack for the same rule.
+
+### State layers
+
+Interaction is four unitless multipliers: `--state-hover`, `--state-focus`,
+`--state-pressed`, `--state-disabled`. A component composites the matching ink
+over its own fill with `color-mix`, so one value works on every surface and every
+hue. Do not author a per-role hover colour: it is a second source that drifts
+from the state axis.
+
+### Elevation
+
+Depth is the elevation ladder (`--elevation-1` upward), and a level may name a
+surface (`--elevation-<n>-surface`) for tonal elevation. No component owns a
+shadow.
+
+### Contrast advisory stance
+
+Contrast is advisory. `contrastReport` names a pair and its shortfall when an
+explicit override lands below AA; it never throws and never rejects the
+override. A reader may choose a low-contrast pair deliberately.
+
+### Computed floor AA
+
+The computed floor is AA-tested: `tokens.test.js` checks the default theme's
+light and dark pairs against WCAG AA on every run. Overrides are reported, not
+re-checked. If you override a pair, verify the result yourself; the report
+lists what needs your eye.
 
 ---
 
@@ -524,27 +609,11 @@ Components reference semantic tokens, never primitives. A theme swap changes onl
 
 Use shade **600** for light-mode semantic colors (passes AA on white). Use shade **400** for dark-mode semantic colors (passes AA on dark backgrounds).
 
-| Semantic Token | Light Theme | Dark Theme |
-|----------------|-------------|------------|
-| `--bg-page` | neutral-50 | neutral-900 |
-| `--bg-surface` | tinted near-white | neutral-800 |
-| `--bg-muted` | neutral-100 | neutral-700 |
-| `--text-primary` | neutral-900 | neutral-50 |
-| `--text-secondary` | neutral-500 | neutral-400 |
-| `--border` | neutral-200 | neutral-700 |
-| `--primary` | primary-600 | primary-400 |
-| `--on-primary` | white | primary-950 |
-| `--error` | error-600 | error-400 |
-| `--on-error` | white | error-950 |
-| `--error-subtle` | error-50 | error-950 |
-| `--warning` | warning-600 | warning-400 |
-| `--warning-subtle` | warning-50 | warning-950 |
-| `--success` | success-600 | success-400 |
-| `--success-subtle` | success-50 | success-950 |
+Merlin's shipped names for both tiers are listed under "Merlin engine contract" above. Values are generated per theme by the token engine; see `/design-system/reference/`.
 
 ### Paired Foreground Tokens
 
-Every semantic background needs a paired foreground with guaranteed contrast ≥ 4.5:1. Material Design 3 calls these `on-primary`, `on-error`. Without explicit pairs, agents pick arbitrary text colors and contrast breaks silently.
+Every semantic background needs a paired foreground with guaranteed contrast ≥ 4.5:1. Material Design 3 calls these `on-primary`, `on-error`. Without explicit pairs, agents pick arbitrary text colors and contrast breaks silently. Merlin pairs a fill three ways: `--on-<role>` sits on the fill itself, `--on-<role>-container` sits on the tinted container, and `--color-<role>-fg` is the ink that survives on the page surface.
 
 ## Color Harmony (Decorative Only)
 
@@ -966,7 +1035,7 @@ Users may activate Windows High Contrast Mode (now "Contrast Themes"), browser z
 ```
 
 - WCAG SC 1.4.12 requires that user-overridden text spacing (line-height 1.5×, letter-spacing 0.12em, word-spacing 0.16em, paragraph-spacing 2×) does not break layout. Never use fixed `height` on text containers; use `min-height` or no height constraint.
-- Token naming must be purpose-based (`--text-primary`, `--bg-surface`), not appearance-based (`--dark-gray`, `--light-bg`). Purpose-based names remain meaningful after user overrides remap the actual colors.
+- Token naming must be purpose-based (`--text-primary`, `--surface-2`), not appearance-based (`--dark-gray`, `--light-bg`). Purpose-based names remain meaningful after user overrides remap the actual colors.
 
 #### Color-Only Information (WCAG 1.4.1)
 
@@ -1068,7 +1137,7 @@ CJK: max-width: 40ch (WCAG SC 1.4.8)
 
 - High contrast + long lines (>75ch) = increased saccade fatigue. If line length exceeds 75ch and cannot be reduced, target Lc 80 rather than 90 for body text.
 - Saturated backgrounds + sustained reading = chromatic adaptation stress. Use backgrounds at OKLCH C < 0.02 for content surfaces.
-- **Paper reading experience** (Somers): Surround the text block with a neutral surface (`--bg-surface`) at ~85% of page background luminance, creating a comfortable luminance transition. This reduces peak luminance while maintaining high Lc within the reading area.
+- **Paper reading experience** (Somers): Surround the text block with a neutral surface (`--surface-2`) at ~85% of page background luminance, creating a comfortable luminance transition. This reduces peak luminance while maintaining high Lc within the reading area.
 
 ### Extended Validation Checklist (Phase 3)
 
