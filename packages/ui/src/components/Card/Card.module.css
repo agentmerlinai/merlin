@@ -1,0 +1,57 @@
+/* Layout only. The root also wears one of the global surface roles, so this
+   sheet never declares a fill, a border, a radius, or a shadow. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: var(--card-pad);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--card-header-gap);
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-heading-gap);
+  min-width: 0;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--card-eyebrow-gap);
+  font: var(--weight-regular) var(--font-metrics-meta) var(--font-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--card-icon-gap);
+  letter-spacing: var(--font-tracking-heading);
+}
+/* A size names a role; the role carries its own leading. */
+.titleSm { font: var(--weight-regular) var(--font-metrics-label) var(--font-heading); }
+.titleMd { font: var(--weight-regular) var(--font-metrics-lede) var(--font-heading); }
+.titleLg { font: var(--weight-regular) var(--font-metrics-heading) var(--font-heading); }
+.titleXl { font: var(--weight-regular) var(--font-metrics-title) var(--font-heading); }
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-accent-fg);
+}
+.icon svg {
+  inline-size: var(--card-icon, var(--icon-size-4xl));
+  block-size: var(--card-icon, var(--icon-size-4xl));
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--card-actions-gap); }
+.index {
+  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
+  color: var(--color-accent-fg);
+}

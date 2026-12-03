@@ -5,8 +5,7 @@ import styles from './Button.module.css';
 const button = cva(styles.root, {
   variants: {
     variant: {
-      primary: styles.primary,
-      accent: styles.accent,
+      action: styles.action,
       outline: styles.outline,
       ghost: styles.ghost,
       danger: styles.danger,
@@ -18,7 +17,7 @@ const button = cva(styles.root, {
     },
   },
   defaultVariants: {
-    variant: 'primary',
+    variant: 'action',
     size: 'md',
   },
 });

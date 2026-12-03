@@ -1,0 +1,28 @@
+{
+  "a11y": {
+    "roles": [
+      "group",
+      "button"
+    ],
+    "keyboard": [
+      "Enter",
+      "Space"
+    ],
+    "nameFrom": "summary"
+  },
+  "behavior": [
+    "The native details and summary own the open state and the keyboard toggle.",
+    "The label is the summary title; meta is a descriptor.",
+    "The plus and minus mark is decorative."
+  ],
+  "docs": {
+    "tier": "structures",
+    "when": "Put optional detail behind a native summary.",
+    "instead": "Do not hide content the reader must see.",
+    "a11y": "details and summary. Keyboard behaviour is native. The mark is decorative.",
+    "related": [
+      "table"
+    ],
+    "order": 5
+  }
+}

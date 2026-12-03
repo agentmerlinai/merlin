@@ -1,12 +1,10 @@
 .root {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 8px;
+  font: var(--weight-semibold) var(--font-metrics-caption) var(--font-body);
+  padding: var(--badge-pad);
   border-radius: var(--radius-full);
-  gap: 4px;
+  gap: var(--badge-gap);
 }
 
 /* Variants */
@@ -37,9 +35,9 @@
 
 /* Dot indicator */
 .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: var(--badge-dot);
+  height: var(--badge-dot);
+  border-radius: var(--radius-dot);
   background: currentColor;
   flex-shrink: 0;
 }

@@ -1,0 +1,82 @@
+/* Two layers: `.rail` is the standalone axis; `.root` builds the rows that
+   place it. Track and row definitions live here once and are inherited by
+   both subgrids, so a marker is always on its row and its text's left edge. */
+.root {
+  --rail-number-track: calc(var(--rail-marker-gap) + var(--rail-index) + var(--rail-gap));
+  display: grid;
+  grid-template-columns: var(--rail-marker) var(--rail-number-track) minmax(0, 1fr);
+  /* One role for the row: the marker's `1lh` offset then centres on the same
+     line the text paints. */
+  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+}
+
+.sm { --rail-marker: var(--rail-marker-sm); }
+.md { --rail-marker: var(--rail-marker-md); }
+.lg { --rail-marker: var(--rail-marker-lg); }
+
+.rail {
+  /* The public rail variables may come from the list or from a standalone
+     consumer; these aliases supply defaults without shadowing the list. */
+  --rail-dot: var(--rail-marker, var(--rail-marker-sm));
+  /* The preset owns the marker shape. A rail that must not follow it can set
+     --rail-marker-radius (the design-system shape preview does). */
+  --rail-dot-radius: var(--rail-marker-radius, var(--radius-dot, 50%));
+  /* The theme has no line-weight token; this is the one place the 1 px lives. */
+  --rail-line-width: var(--rail-line, var(--border-width));
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+  inline-size: var(--rail-line-width);
+  background: var(--rail-line-color, var(--border-muted));
+}
+
+.marker {
+  /* `1lh` is the entry leading, so the dot centres on the first text line by
+     construction. No typed-in half-line offset can drift with the type scale. */
+  align-self: start;
+  inline-size: var(--rail-dot);
+  block-size: var(--rail-dot);
+  margin-block-start: calc(var(--rail-pad) + (1lh - var(--rail-dot)) / 2);
+  border-radius: var(--rail-dot-radius);
+  background: var(--rail-marker-color, var(--color-accent));
+  position: relative;
+  z-index: 1;
+}
+
+.items {
+  grid-column: 2 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding-block: var(--rail-pad);
+}
+
+.index {
+  grid-column: 1;
+  padding-inline-start: var(--rail-marker-gap);
+  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
+  color: var(--color-accent-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.body { grid-column: 2; color: var(--text-secondary); }

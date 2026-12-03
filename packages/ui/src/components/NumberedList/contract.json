@@ -1,0 +1,24 @@
+{
+  "a11y": {
+    "roles": [
+      "list"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "The native ordered list preserves source order.",
+    "The visible index is decorative; assistive technology reads the list order.",
+    "The list takes an optional accessible label."
+  ],
+  "docs": {
+    "tier": "structures",
+    "when": "Order steps or rules.",
+    "instead": "Use a rail when the sequence needs a spine.",
+    "a11y": "ol. The visible index is decorative because the list carries the order.",
+    "related": [
+      "rail"
+    ],
+    "order": 4
+  }
+}

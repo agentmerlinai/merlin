@@ -1,0 +1,24 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "The badge names a status or a count with its own text.",
+    "The optional dot is decorative.",
+    "The badge is not a control."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "when": "Name a status, a count, or a live marker.",
+    "instead": "Do not use it as a control.",
+    "a11y": "The text is the label. The dot is decorative.",
+    "related": [
+      "agent-card"
+    ],
+    "order": 2
+  }
+}

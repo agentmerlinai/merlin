@@ -1,0 +1,24 @@
+{
+  "a11y": {
+    "roles": [
+      "list"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "RailList derives one marker per child row.",
+    "The list is a named ordered list; the marker and line are decorative.",
+    "The rail owns no text."
+  ],
+  "docs": {
+    "tier": "structures",
+    "when": "Guide the reader through a sequence with a visible spine.",
+    "instead": "Use a numbered list for rules without a spine.",
+    "a11y": "ol with role=list and a label. The marker is decorative.",
+    "related": [
+      "numbered-list"
+    ],
+    "order": 6
+  }
+}

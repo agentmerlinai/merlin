@@ -1,0 +1,45 @@
+/* Two type roles, one grid. `metric` makes the detail a value; `term` makes
+   it prose. Colour and face come from tokens, never from this sheet. */
+.root {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--definition-min, 16ch), 1fr));
+  gap: var(--definition-gap-block) var(--definition-gap-inline);
+  margin: 0;
+}
+.item { display: flex; flex-direction: column; gap: var(--definition-item-gap); min-width: 0; }
+.term {
+  font: var(--weight-regular) var(--font-metrics-meta) var(--font-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.detail {
+  margin: 0;
+  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  color: var(--text-secondary);
+}
+
+.metricVariant .detail {
+  /* A metric is one numeral block: the brand keeps it tighter than the lede
+     role allows, so the leading is its own token. */
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lede);
+  line-height: var(--definition-metric-leading);
+  letter-spacing: var(--font-tracking-heading);
+  color: var(--text-primary);
+}
+.termVariant .term {
+  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-accent-fg);
+}
+
+.ruleTop {
+  padding-top: var(--definition-rule-gap);
+  border-top: var(--border-width) solid var(--border-muted);
+}
+.ruleBoth {
+  padding-block: var(--definition-rule-pad);
+  border-block: var(--border-width) solid var(--border-muted);
+}

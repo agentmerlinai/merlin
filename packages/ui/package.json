@@ -8,7 +8,11 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./styles": "./src/styles/global.css"
+    "./styles": "./src/styles/global.css",
+    "./kit-manifest": "./kit-manifest.json",
+    "./artifacts": "./artifacts.mjs",
+    "./contract": "./contract.mjs",
+    "./styles/components": "./src/styles/components.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -23,5 +27,9 @@
     "typescript": "^5.8.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0"
-  }
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./src/styles/components.ts"
+  ]
 }

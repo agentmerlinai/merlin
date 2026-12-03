@@ -1,0 +1,39 @@
+{
+  "a11y": {
+    "roles": [
+      "button",
+      "link"
+    ],
+    "keyboard": [
+      "Enter",
+      "Space"
+    ],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "One action per button.",
+    "The native button keeps its focus, disabled, and keyboard behavior.",
+    "asChild moves the recipe onto one child element, such as a link."
+  ],
+  "variants": {
+    "action": "The brand action fill. The pack chooses the source role; a page never names a hue.",
+    "outline": "A secondary action with a boundary.",
+    "ghost": "A tertiary action with no fill or boundary.",
+    "danger": "A destructive action."
+  },
+  "typography": {
+    "sizes": {
+      "sm": "label",
+      "md": "control",
+      "lg": "control"
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "when": "Trigger one action.",
+    "instead": "Use a link to navigate. Use asChild when the control is a link.",
+    "a11y": "Native button. The focus ring is a token. Disabled is native.",
+    "related": [],
+    "order": 1
+  }
+}

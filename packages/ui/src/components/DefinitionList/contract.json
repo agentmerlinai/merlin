@@ -1,0 +1,24 @@
+{
+  "a11y": {
+    "roles": [
+      "list"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "Each item pairs one term with one detail.",
+    "The list takes an optional accessible label.",
+    "Columns reflow by available width without a breakpoint."
+  ],
+  "docs": {
+    "tier": "structures",
+    "when": "Name the values of one record.",
+    "instead": "Use a table to compare records.",
+    "a11y": "dl, dt, and dd. The list has a label.",
+    "related": [
+      "table"
+    ],
+    "order": 3
+  }
+}

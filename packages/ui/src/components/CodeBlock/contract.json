@@ -1,0 +1,21 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "The block renders preformatted text and scrolls horizontally when needed.",
+    "Token spans add syntax colour and no meaning."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "when": "Show code, configuration, or a literal block.",
+    "instead": "Use prose and inline code for one short token.",
+    "a11y": "Rendered as pre. Token spans carry colour, not meaning.",
+    "related": [],
+    "order": 4
+  }
+}

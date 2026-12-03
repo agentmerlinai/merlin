@@ -1,0 +1,51 @@
+/* The root is one well; the summary is a row inside it. Content shares the
+   well's boundary, so the open state reads as one object, not two surfaces.
+   `surface-well` supplies fill, border, and the preset radius. */
+
+/* The row is one optical axis: the seam is an inset shadow, not a border, so
+   nothing shifts the content off centre. */
+.root { margin-top: var(--disclosure-top-gap); }
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--disclosure-gap);
+  /* 44 px keeps the row a full touch target (WCAG 2.5.5). */
+  min-block-size: var(--disclosure-min-block);
+  padding: var(--disclosure-pad-block) var(--disclosure-pad-inline);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-caption);
+  font-size: var(--font-size-label);
+  line-height: var(--disclosure-leading);
+  letter-spacing: var(--font-tracking-label);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.root[open] .summary { box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border-muted); }
+.summary::-webkit-details-marker { display: none; }
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-accent-fg);
+}
+.icon svg { inline-size: var(--icon-size-4xl); block-size: var(--icon-size-4xl); }
+/* Title stops at the label; the descriptor is meta, one tier down. Weight and
+   colour split them at the same size, so both keep AA contrast. */
+.label { min-width: 0; font-weight: var(--weight-semibold); }
+.meta { min-width: 0; color: var(--text-secondary); }
+.meta::before {
+  content: "·";
+  margin-inline-end: var(--disclosure-mark-gap);
+}
+.mark {
+  margin-left: auto;
+  font-family: var(--font-code);
+  font-size: var(--font-size-label);
+  line-height: var(--disclosure-leading);
+  color: var(--color-accent-fg);
+}
+.mark::before { content: "+"; }
+.root[open] .mark::before { content: "−"; }
+/* Edge-to-edge: a child owns its inset. `Table` pads `--space-4`, which lines
+   the first column up with the summary icon. */
+.body { padding: 0; }

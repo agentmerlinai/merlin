@@ -1,0 +1,27 @@
+{
+  "a11y": {
+    "roles": [
+      "generic",
+      "list"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "One card groups a header, body, ordered steps, and footer for one agent run.",
+    "Steps render as a native ordered list; each status dot is decorative.",
+    "Status and step meta are text, so they do not depend on colour."
+  ],
+  "docs": {
+    "tier": "compositions",
+    "when": "Show one agent run: role, steps, and result.",
+    "instead": "Use a card for static content.",
+    "a11y": "Steps are an ol. Status is text. The dots are decorative.",
+    "related": [
+      "card",
+      "badge",
+      "numbered-list"
+    ],
+    "order": 1
+  }
+}

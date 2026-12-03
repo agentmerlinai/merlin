@@ -1,0 +1,30 @@
+{
+  "a11y": {
+    "roles": [
+      "table",
+      "button"
+    ],
+    "keyboard": [
+      "Enter",
+      "Space"
+    ],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "The label names the table and the first column is each row's header.",
+    "The header keeps column scope when the layout stacks.",
+    "Every row must match the column count or the render throws.",
+    "An expandable row's summary opens one content strip through the native disclosure; the strip starts closed unless `defaultOpen` states another pose."
+  ],
+  "docs": {
+    "tier": "structures",
+    "when": "Compare rows across named columns.",
+    "instead": "Use a definition list for one record.",
+    "a11y": "The table has a label and column scopes. Each cell keeps its column name when the layout stacks.",
+    "related": [
+      "definition-list",
+      "disclosure"
+    ],
+    "order": 2
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "A card groups one subject on a named surface role.",
+    "The header renders one heading at the level titleAs selects.",
+    "The card owns layout only; the surface owns fill, border, radius, and shadow."
+  ],
+  "docs": {
+    "tier": "structures",
+    "when": "Group one subject on a surface.",
+    "instead": "Use a table to compare rows. Use a definition list for one record.",
+    "a11y": "The header is a real heading. Pick titleAs to keep the outline.",
+    "related": [
+      "agent-card",
+      "table"
+    ],
+    "order": 1
+  }
+}

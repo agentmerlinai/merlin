@@ -4,39 +4,35 @@
 }
 
 .root {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--elevation-2);
 }
 
 .header {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-default);
+  padding: var(--agent-pad-block) var(--agent-pad-inline);
+  border-bottom: var(--border-width) solid var(--border-default);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--agent-gap);
 }
 
 .icon {
-  width: 28px;
-  height: 28px;
+  width: var(--agent-icon);
+  height: var(--agent-icon);
   border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 700;
+  font: var(--weight-bold) var(--font-metrics-control) var(--font-heading);
 }
 
 .title {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
+  font: var(--weight-semibold) var(--font-metrics-control) var(--font-body);
   color: var(--text-primary);
 }
 
@@ -45,51 +41,50 @@
 }
 
 .body {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--agent-pad-block) var(--agent-pad-inline);
 }
 
 .note {
-  font-family: var(--font-agent);
-  font-size: 11px;
+  font: var(--weight-regular) var(--font-metrics-caption) var(--font-agent);
   color: var(--text-secondary);
-  background: var(--bg-muted);
-  padding: var(--space-1_5) var(--space-2);
+  background: var(--surface-1);
+  padding: var(--agent-tile-pad-block) var(--agent-tile-pad-inline);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-muted);
-  margin-bottom: var(--space-2);
+  border: var(--border-width) solid var(--border-muted);
+  margin-bottom: var(--agent-gap);
 }
 
 .note::before {
   content: 'agent ';
-  font-weight: 600;
-  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-fg);
 }
 
 .steps {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1_5);
+  gap: var(--agent-list-gap);
   padding: 0;
   margin: 0;
 }
 
 .steps li {
-  font-family: var(--font-body);
-  font-size: 12px;
+  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1_5) var(--space-2);
+  gap: var(--agent-gap);
+  padding: var(--agent-tile-pad-block) var(--agent-tile-pad-inline);
   border-radius: var(--radius-md);
-  background: var(--bg-muted);
-  border: 1px solid var(--border-muted);
+  /* A well, not a fourth fill rung: the surface stack owns the depth. */
+  background: var(--surface-1);
+  border: var(--border-width) solid var(--border-muted);
 }
 
 .stepDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: var(--agent-dot);
+  height: var(--agent-dot);
+  border-radius: var(--radius-dot);
   flex-shrink: 0;
 }
 
@@ -99,7 +94,7 @@
 
 .stepActive {
   background: var(--color-accent);
-  animation: pulse 1.5s infinite;
+  animation: pulse var(--agent-pulse) infinite;
 }
 
 .stepPending {
@@ -108,14 +103,14 @@
 
 .stepMeta {
   margin-left: auto;
-  font-size: 10px;
+  font: var(--weight-regular) var(--font-metrics-caption) var(--font-body);
   color: var(--text-muted);
 }
 
 .footer {
-  padding: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--border-default);
+  padding: var(--agent-foot-pad-block) var(--agent-pad-inline);
+  border-top: var(--border-width) solid var(--border-default);
   display: flex;
-  gap: var(--space-2);
+  gap: var(--agent-gap);
   justify-content: flex-end;
 }

@@ -1,50 +1,80 @@
-.root {
-  --_bg: var(--color-primary);
-  --_color: var(--on-primary);
-  --_border: transparent;
+/* The hover wash is a gradient layer, so `background-color` cannot carry it.
+   A typed property is the only colour a gradient interpolates, and registering
+   it keeps the state's delta on the resting rule's timeline. */
+@property --_state {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
 
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--_border);
+.root {
+  --_bg: var(--color-action);
+  --_color: var(--on-action);
+  --_border: transparent;
+  /* A fill control spends no border. The ring is opt-in per variant, so a
+     bordered and a borderless button share one box. */
+  --_ring: 0;
+
+  /* Size and leading travel as one token, so the control's height cannot
+     follow an ancestor's leading. A pack owns both numbers. */
+  font: var(--weight-semibold) var(--font-metrics-control) var(--font-body);
+  border-radius: var(--control-radius);
+  border: var(--_ring) solid var(--_border);
   background: var(--_bg);
+  /* State layer: one translucent wash of the button's own text colour, painted
+     over the fill. `--_state` stays transparent until a state sets it. */
+  background-image: linear-gradient(var(--_state, transparent), var(--_state, transparent));
   color: var(--_color);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--control-gap);
   text-decoration: none;
-  transition: opacity 0.15s;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard),
+    --_state var(--motion-fast) var(--ease-standard);
 }
 
 .root:hover {
-  opacity: 0.85;
+  --_state: color-mix(in oklch, var(--_color) calc(var(--state-hover) * 100%), transparent);
+}
+
+.root:active {
+  --_state: color-mix(in oklch, var(--_color) calc(var(--state-pressed) * 100%), transparent);
 }
 
 .root:disabled {
-  opacity: 0.4;
+  opacity: var(--state-disabled);
   cursor: not-allowed;
 }
 
-/* Variants */
-.primary {
-  --_bg: var(--color-primary);
-  --_color: var(--on-primary);
-  --_border: transparent;
+/* A toggle reads as selected through the same fill/ink/border trio every
+   variant sets, so a pressed chip needs no variant of its own. The trio is
+   spelled as longhands because the resting rule schedules them; a state rule
+   may not paint what the timeline does not carry. */
+.root[aria-pressed="true"] {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-fg);
+  border-color: var(--color-primary);
 }
 
-.accent {
-  --_bg: var(--color-accent);
-  --_color: var(--on-accent);
+/* Variants */
+/* One brand fill: the pack decides which role it is. Outline, ghost, and
+   danger carry the other intents. */
+.action {
+  --_bg: var(--color-action);
+  --_color: var(--on-action);
   --_border: transparent;
 }
 
 .outline {
   --_bg: transparent;
-  --_color: var(--color-primary);
+  --_color: var(--color-primary-fg);
   --_border: var(--border-strong);
+  --_ring: var(--control-border-width);
 }
 
 .ghost {
@@ -59,18 +89,17 @@
   --_border: transparent;
 }
 
-/* Sizes */
+/* A size swaps a pad; `sm` also swaps the type role. `lg` keeps the control
+   role: the brand's CTA grows its box, not its prose. */
 .sm {
-  font-size: 11px;
-  padding: 4px 10px;
+  font: var(--weight-semibold) var(--font-metrics-label) var(--font-body);
+  padding: var(--control-pad-sm);
 }
 
 .md {
-  font-size: 13px;
-  padding: 8px 16px;
+  padding: var(--control-pad-md);
 }
 
 .lg {
-  font-size: 15px;
-  padding: 12px 24px;
+  padding: var(--control-pad-lg);
 }

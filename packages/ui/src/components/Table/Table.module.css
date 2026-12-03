@@ -1,0 +1,180 @@
+/* The root is a well; the table owns only its rhythm and its two layouts.
+   Radius, fill, and border come from `surfaces.css`, so the corner preset and
+   the theme paint every table without a local recipe. */
+.root {
+  overflow: hidden;
+  /* The table stacks when the table is narrow, not when the window is: the
+     docs column is narrower than the viewport, so a viewport query would let a
+     five-column table squeeze into unreadable cells. */
+  container-type: inline-size;
+}
+/* The parent owns the boundary: no radius to clip. Used inside a
+   `Disclosure`. */
+.flush { overflow: visible; }
+.sm {
+  --table-pad-block: var(--table-pad-block-sm);
+  --table-pad-inline: var(--table-pad-inline-sm);
+}
+
+.root table { width: 100%; border-collapse: collapse; }
+.root th, .root td {
+  padding: var(--table-pad-block) var(--table-pad-inline);
+  text-align: left;
+  vertical-align: top;
+  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  overflow-wrap: anywhere;
+}
+/* The head row is field meta, not content: small, bold, and one tint below the
+   values. `--text-muted` fails AA at this size, so the head takes secondary.
+   Block padding stays symmetric: the cap block then lands within a pixel of
+   the band centre, and no cell breaks the table's inner rhythm. */
+.root thead th {
+  min-width: var(--table-col-min);
+  font: var(--weight-bold) var(--font-metrics-meta) var(--font-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom: var(--border-width) solid var(--border-default);
+}
+/* A short first column is the row's identity; the browser would otherwise
+   squeeze it to fit a long neighbouring cell. */
+.root tbody th { min-width: var(--table-col-lead); font-weight: var(--weight-bold); }
+.root tbody tr + tr th, .root tbody tr + tr td {
+  border-top: var(--border-width) solid var(--border-muted);
+}
+/* An expandable strip: the control is the strip's first line, so cause and
+   effect share one left edge and one reading position. The row owns the whole
+   strip, so a page never places the control in a column. */
+.root tbody tr.expand td { border-top: 0; padding: 0; }
+.detail > summary { list-style: none; }
+.detail > summary::-webkit-details-marker { display: none; }
+.summary {
+  /* Full-width control: the row is the target and the mark holds the far edge,
+     so the strip reads as a disclosure line, not a label. */
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap);
+  /* 32 px is the desktop control height; the stacked rule keeps 44 px. Density
+     0.8 still yields 25.6 px, above the WCAG 2.2 24 px floor. */
+  min-block-size: var(--table-summary-min);
+  padding: var(--table-summary-pad-block) var(--table-pad-inline);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: var(--weight-semibold) var(--font-metrics-label) var(--font-body);
+  color: var(--text-secondary);
+  text-align: start;
+  cursor: pointer;
+  /* The seam joins the control to its evidence; a fill would make the control
+     the panel's header. It enters on the reveal's clock: an instant seam would
+     paint a line before the panel it bounds. */
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-base) var(--ease-standard);
+}
+/* The wash shows the target spans the row; it is transient, so it cannot read
+   as the panel header the way the old open fill did. */
+.summary:hover {
+  color: var(--text-primary);
+  background-color: color-mix(in oklch, var(--text-primary) calc(var(--state-hover) * 100%), transparent);
+}
+.summary:active {
+  background-color: color-mix(in oklch, var(--text-primary) calc(var(--state-pressed) * 100%), transparent);
+}
+/* Inset: `.root` clips overflow, so an outer ring would lose its sides. */
+.summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+/* A seam joins the control to its evidence. The closed pose paints none, so the
+   line can only fade in with the panel. */
+.detail[open] > .summary {
+  color: var(--text-primary);
+  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border-muted);
+}
+.mark::before { content: "+"; color: var(--color-accent-fg); }
+.detail[open] > .summary .mark::before { content: "−"; }
+/* The disclosure is native: the platform removes the closed content slot. The
+   sheet animates that slot, so it needs no measured height and the evidence
+   owns its own size. `interpolate-size` lets `block-size` reach `auto`; without
+   the selector the platform still toggles, it just snaps. */
+@supports selector(::details-content) {
+  .root { interpolate-size: allow-keywords; }
+  .detail::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--motion-base) var(--ease-standard),
+      opacity var(--motion-fast) var(--ease-standard),
+      content-visibility var(--motion-base) allow-discrete;
+  }
+  .detail[open]::details-content { block-size: auto; opacity: 1; }
+}
+/* The panel sits inside the clipped slot, so it owns the evidence's breathing
+   room and the slot still reaches zero. Evidence clears the seam by the
+   proximity floor (2 x the 4 px inset). */
+.panel {
+  padding: var(--table-panel-pad-start) var(--table-pad-inline) var(--table-panel-pad-end);
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail::details-content { transition: none; }
+}
+.root th[data-align="end"], .root td[data-align="end"] { text-align: right; }
+
+@container (max-width: 700px) {
+  .root table, .root tbody, .root tr, .root th, .root td {
+    display: block;
+    width: 100%;
+  }
+  /* Keep the header in the accessibility tree. It is visually replaced by the
+     per-cell names, but a screen reader still needs the column association. */
+  .root thead {
+    position: absolute;
+    width: var(--sr-size);
+    height: var(--sr-size);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .root tbody { padding: var(--table-stack-pad); }
+  /* A stacked row takes the plate role. Markup cannot branch on a media
+     query, so the row reads the plate variables directly. */
+  .root tbody tr {
+    padding: var(--table-stack-pad) var(--table-stack-row-pad-inline);
+    background: var(--plate-fill, var(--surface-2));
+    border: var(--border-width) solid var(--plate-border, var(--border-muted));
+    border-radius: var(--radius-md);
+  }
+  .root tbody tr + tr { margin-top: var(--table-stack-pad); }
+  /* The strip is the row's own body: it shares the plate and its seam, so the
+     row, its control, and its evidence read as one object, not two cards. */
+  .root tbody tr:has(+ tr.expand) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .root tbody tr.expand {
+    margin-top: 0;
+    padding: 0;
+    border-block-start: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  .root tbody tr.expand td::before { content: none; }
+  .summary { min-block-size: var(--disclosure-min-block); padding: 0 var(--table-pad-inline-sm); }
+  .panel { padding: var(--table-panel-pad-start) var(--table-pad-inline-sm); }
+  .root th, .root td { min-width: 0; padding: var(--table-stack-cell-pad-block) 0; border: 0; }
+  .root tbody th { font: var(--weight-bold) var(--font-metrics-label) var(--font-heading); }
+  .root td::before {
+    content: attr(data-label);
+    display: block;
+    font: var(--weight-regular) var(--font-metrics-meta) var(--font-caption);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .root th[data-align="end"], .root td[data-align="end"] { text-align: left; }
+}

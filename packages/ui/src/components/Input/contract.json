@@ -1,0 +1,23 @@
+{
+  "a11y": {
+    "roles": [
+      "textbox"
+    ],
+    "keyboard": [
+      "Tab"
+    ],
+    "nameFrom": "label"
+  },
+  "behavior": [
+    "The optional label is bound to the input with htmlFor and id.",
+    "The native input keeps its keyboard, disabled, and focus behavior.",
+    "The input is a native tab stop."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "when": "Collect one line of text.",
+    "a11y": "The label is bound with htmlFor and id. Focus uses the shared ring.",
+    "related": [],
+    "order": 3
+  }
+}
