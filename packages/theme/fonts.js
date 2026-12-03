@@ -7,6 +7,9 @@
    files are vendored unmodified from the distributor; do not subset or rename
    them locally. See ./fonts/licenses and ./fonts/sources.json. */
 
+import { FONT_FAMILY_NAME } from './runtime-fonts.js';
+import { assertResetKeys, splitResets } from './merge.js';
+
 export const FONT_ROLES = ['body', 'heading', 'caption', 'code', 'agent', 'prose'];
 export const CODE_ROLES = ['keyword', 'string', 'fn', 'comment'];
 
@@ -15,8 +18,6 @@ export const CODE_ROLES = ['keyword', 'string', 'fn', 'comment'];
 export const FONT_VAR_KEYS = [
   ...FONT_ROLES.map((role) => `--font-${role}`),
   ...CODE_ROLES.map((role) => `--font-code-${role}`),
-  '--tracking-display',
-  '--tracking-heading',
 ];
 
 export const FONT_CATEGORIES = { sans: 'Sans', serif: 'Serif', mono: 'Mono' };
@@ -53,6 +54,11 @@ export const FONT_FAMILIES = {
 
   'Atkinson Hyperlegible Next': { label: 'Atkinson Hyperlegible Next', category: 'sans',  stack: sans('Atkinson Hyperlegible Next'), weights: [200, 800], license: 'OFL-1.1', reserved: false },
   'Atkinson Hyperlegible Mono': { label: 'Atkinson Hyperlegible Mono', category: 'mono',  stack: mono('Atkinson Hyperlegible Mono'), weights: [200, 800], license: 'OFL-1.1', reserved: false },
+
+  /* The Material family. Bundled so a pack that names Roboto ships the real
+     face instead of substituting one. */
+  Roboto:      { label: 'Roboto',      category: 'sans', stack: sans('Roboto'),      weights: [100, 900], license: 'OFL-1.1', reserved: false },
+  'Roboto Mono': { label: 'Roboto Mono', category: 'mono', stack: mono('Roboto Mono'), weights: [100, 700], license: 'OFL-1.1', reserved: false },
 };
 
 const codeAll = (family) => ({ keyword: family, string: family, fn: family, comment: family });
@@ -96,6 +102,12 @@ export const TYPE_PRESETS = {
     fonts: { body: 'Atkinson Hyperlegible Next', heading: 'Atkinson Hyperlegible Next', caption: 'Atkinson Hyperlegible Mono', code: 'Atkinson Hyperlegible Mono', agent: 'Atkinson Hyperlegible Mono', prose: 'Newsreader' },
     code: codeAll('Atkinson Hyperlegible Mono'),
   },
+  roboto: {
+    label: 'Roboto',
+    note: 'Material',
+    fonts: { body: 'Roboto', heading: 'Roboto', caption: 'Roboto', code: 'Roboto Mono', agent: 'Roboto Mono', prose: 'Roboto' },
+    code: codeAll('Roboto Mono'),
+  },
 };
 
 export const DEFAULT_TYPE = { preset: 'monaspace' };
@@ -104,13 +116,47 @@ export function isFontFamily(value) {
   return typeof value === 'string' && Object.hasOwn(FONT_FAMILIES, value);
 }
 
+const CATEGORY_BUILDER = { sans, serif, mono };
+
+/* A brand that owns a licence supplies its own face. Registration is a
+   definition-time act: the family enters the same registry the presets read,
+   so `resolveFonts`, the preload, and the boot script see it without a second
+   vocabulary. The file itself is loaded at runtime by `runtime-fonts.js`. */
+export function registerFontFamily({ family, category, label, weights = [100, 900], license = 'supplied' } = {}) {
+  if (!FONT_FAMILY_NAME.test(family ?? '')) throw new Error(`font family: invalid "${family}"`);
+  if (Object.hasOwn(FONT_FAMILIES, family)) throw new Error(`font family "${family}" is already registered`);
+  if (!Object.hasOwn(FONT_CATEGORIES, category)) throw new Error(`font family ${family}: unknown category "${category}"`);
+  if (!Array.isArray(weights) || weights.length !== 2
+    || weights.some((w) => !Number.isInteger(w) || w < 100 || w > 900)
+    || weights[0] > weights[1]) {
+    throw new Error(`font family ${family}: weights must be [min, max] between 100 and 900`);
+  }
+  FONT_FAMILIES[family] = {
+    label: label?.trim() || family,
+    category,
+    stack: CATEGORY_BUILDER[category](family),
+    weights: [...weights],
+    license,
+    reserved: false,
+  };
+  return family;
+}
+
 export function isTypePreset(value) {
   return typeof value === 'string' && Object.hasOwn(TYPE_PRESETS, value);
 }
 
+/* The preset a selection names. An absent or cleared (`null`, the reset marker
+   in `merge.js`) preset asks for the default one, so a layer may state only the
+   role overrides it cares about while the merge keeps the preset from below. A
+   stated name is still checked. */
+function presetKey(selection) {
+  return selection?.preset ?? DEFAULT_TYPE.preset;
+}
+
 function requirePreset(selection) {
-  const preset = TYPE_PRESETS[selection?.preset];
-  if (!preset) throw new Error(`Unknown type preset "${selection?.preset}"`);
+  const preset = TYPE_PRESETS[presetKey(selection)];
+  if (!preset) throw new Error(`Unknown type preset "${presetKey(selection)}"`);
   return preset;
 }
 
@@ -121,13 +167,15 @@ function requireFamily(family) {
 }
 
 /* Resolve a selection to the six role families. Overrides are per role so a
-   preset stays a starting point, not a lock. */
+   preset stays a starting point, not a lock. A null override is the reset
+   marker (`merge.js`): that role returns to the preset's own face. */
 export function resolveFonts(selection = DEFAULT_TYPE) {
   const preset = requirePreset(selection);
   const fonts = { ...preset.fonts };
-  const overrides = selection.overrides ?? {};
+  const { concrete, reset } = splitResets(selection.overrides);
+  assertResetKeys('families.overrides', 'role', FONT_ROLES, reset);
   for (const role of FONT_ROLES) {
-    if (overrides[role] !== undefined) fonts[role] = overrides[role];
+    if (concrete[role] !== undefined) fonts[role] = concrete[role];
   }
   for (const role of FONT_ROLES) requireFamily(fonts[role]);
   return fonts;
@@ -138,8 +186,8 @@ export function resolveFonts(selection = DEFAULT_TYPE) {
 export function resolveCode(selection = DEFAULT_TYPE) {
   const preset = requirePreset(selection);
   const fonts = resolveFonts(selection);
-  const overrides = selection.overrides ?? {};
-  if (selection.preset === 'monaspace' && overrides.code === undefined) return { ...preset.code };
+  const { concrete } = splitResets(selection.overrides);
+  if (presetKey(selection) === 'monaspace' && concrete.code === undefined) return { ...preset.code };
   return codeAll(fonts.code);
 }
 
@@ -190,15 +238,12 @@ export function fontStack(family) {
 
 /* The single writer for the CSS font layer. `body` and `code` are the two
    groups the UI edits; `code` may be partial (missing sub-roles fall back to
-   the code face). */
+   the code face). Tracking is not here: `scale.js` owns it per role, from the
+   same family category. */
 export function fontVars(fonts, code) {
   const vars = {};
   for (const role of FONT_ROLES) vars[`--font-${role}`] = fontStack(fonts[role]);
   const codeMap = { ...codeAll(fonts.code), ...code };
   for (const role of CODE_ROLES) vars[`--font-code-${role}`] = fontStack(codeMap[role]);
-  const heading = requireFamily(fonts.heading);
-  const serif = heading.category === 'serif';
-  vars['--tracking-display'] = serif ? '-0.012em' : '-0.03em';
-  vars['--tracking-heading'] = serif ? '-0.005em' : '-0.02em';
   return vars;
 }

@@ -3,237 +3,1280 @@
   "$id": "https://merlin.dev/theme/schema.json",
   "title": "Merlin Theme",
   "type": "object",
-  "required": [
-    "primaryHue"
-  ],
+  "additionalProperties": false,
   "properties": {
     "name": {
       "type": "string"
     },
+    "pack": {
+      "type": "string",
+      "description": "Named pack; its axes sit under the reader overrides",
+      "enum": [
+        "merlin",
+        "blueprint",
+        "material-3",
+        "claude",
+        "chatgpt",
+        "paper",
+        "madder",
+        "field"
+      ]
+    },
     "primaryHue": {
-      "type": "number",
+      "type": [
+        "number",
+        "null"
+      ],
       "minimum": 0,
-      "maximum": 360,
-      "description": "OKLCH hue angle for primary color role (0-360)"
+      "maximum": 360
     },
     "accentHue": {
-      "type": "number",
+      "type": [
+        "number",
+        "null"
+      ],
       "minimum": 0,
-      "maximum": 360,
-      "description": "OKLCH hue angle for accent color role (0-360)"
+      "maximum": 360
     },
-    "fonts": {
-      "type": "object",
+    "roleHues": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "body": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "neutral": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
         },
-        "heading": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "tertiary": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
         },
-        "caption": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
         },
-        "code": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "warning": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
         },
-        "agent": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
-        },
-        "prose": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "success": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
         }
-      },
-      "additionalProperties": false
+      }
     },
-    "code": {
-      "type": "object",
+    "chroma": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "keyword": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "primary": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
         },
-        "string": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "accent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
         },
-        "fn": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "tertiary": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
         },
-        "comment": {
-          "enum": [
-            "MNeon",
-            "MXenon",
-            "MArgon",
-            "MKrypton",
-            "MRadon",
-            "Geist",
-            "Geist Mono",
-            "Newsreader",
-            "IBM Plex Sans",
-            "IBM Plex Serif",
-            "IBM Plex Mono",
-            "Source Sans 3",
-            "Source Serif 4",
-            "Source Code Pro",
-            "Atkinson Hyperlegible Next",
-            "Atkinson Hyperlegible Mono"
-          ]
+        "neutral": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "warning": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "success": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
         }
+      }
+    },
+    "palette": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "primary": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "accent": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "tertiary": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "warning": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "success": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "neutral": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "50",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "950",
+              "cta",
+              "cta-light",
+              "cta-dark"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "action": {
+      "enum": [
+        "accent",
+        "primary",
+        null
+      ]
+    },
+    "families": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "enum": [
+            "monaspace",
+            "geist",
+            "plex",
+            "source",
+            "hyperlegible",
+            "roboto",
+            null
+          ]
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "enum": [
+                "Atkinson Hyperlegible Mono",
+                "Atkinson Hyperlegible Next",
+                "Geist",
+                "Geist Mono",
+                "IBM Plex Mono",
+                "IBM Plex Sans",
+                "IBM Plex Serif",
+                "MArgon",
+                "MKrypton",
+                "MNeon",
+                "MRadon",
+                "MXenon",
+                "Newsreader",
+                "Roboto",
+                "Roboto Mono",
+                "Source Code Pro",
+                "Source Sans 3",
+                "Source Serif 4",
+                null
+              ]
+            },
+            "heading": {
+              "enum": [
+                "Atkinson Hyperlegible Mono",
+                "Atkinson Hyperlegible Next",
+                "Geist",
+                "Geist Mono",
+                "IBM Plex Mono",
+                "IBM Plex Sans",
+                "IBM Plex Serif",
+                "MArgon",
+                "MKrypton",
+                "MNeon",
+                "MRadon",
+                "MXenon",
+                "Newsreader",
+                "Roboto",
+                "Roboto Mono",
+                "Source Code Pro",
+                "Source Sans 3",
+                "Source Serif 4",
+                null
+              ]
+            },
+            "caption": {
+              "enum": [
+                "Atkinson Hyperlegible Mono",
+                "Atkinson Hyperlegible Next",
+                "Geist",
+                "Geist Mono",
+                "IBM Plex Mono",
+                "IBM Plex Sans",
+                "IBM Plex Serif",
+                "MArgon",
+                "MKrypton",
+                "MNeon",
+                "MRadon",
+                "MXenon",
+                "Newsreader",
+                "Roboto",
+                "Roboto Mono",
+                "Source Code Pro",
+                "Source Sans 3",
+                "Source Serif 4",
+                null
+              ]
+            },
+            "code": {
+              "enum": [
+                "Atkinson Hyperlegible Mono",
+                "Atkinson Hyperlegible Next",
+                "Geist",
+                "Geist Mono",
+                "IBM Plex Mono",
+                "IBM Plex Sans",
+                "IBM Plex Serif",
+                "MArgon",
+                "MKrypton",
+                "MNeon",
+                "MRadon",
+                "MXenon",
+                "Newsreader",
+                "Roboto",
+                "Roboto Mono",
+                "Source Code Pro",
+                "Source Sans 3",
+                "Source Serif 4",
+                null
+              ]
+            },
+            "agent": {
+              "enum": [
+                "Atkinson Hyperlegible Mono",
+                "Atkinson Hyperlegible Next",
+                "Geist",
+                "Geist Mono",
+                "IBM Plex Mono",
+                "IBM Plex Sans",
+                "IBM Plex Serif",
+                "MArgon",
+                "MKrypton",
+                "MNeon",
+                "MRadon",
+                "MXenon",
+                "Newsreader",
+                "Roboto",
+                "Roboto Mono",
+                "Source Code Pro",
+                "Source Sans 3",
+                "Source Serif 4",
+                null
+              ]
+            },
+            "prose": {
+              "enum": [
+                "Atkinson Hyperlegible Mono",
+                "Atkinson Hyperlegible Next",
+                "Geist",
+                "Geist Mono",
+                "IBM Plex Mono",
+                "IBM Plex Sans",
+                "IBM Plex Serif",
+                "MArgon",
+                "MKrypton",
+                "MNeon",
+                "MRadon",
+                "MXenon",
+                "Newsreader",
+                "Roboto",
+                "Roboto Mono",
+                "Source Code Pro",
+                "Source Sans 3",
+                "Source Serif 4",
+                null
+              ]
+            }
+          }
+        }
+      }
+    },
+    "weights": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "regular": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 900
+        },
+        "medium": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 900
+        },
+        "semibold": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 900
+        },
+        "bold": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 900
+        }
+      }
+    },
+    "scale": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "roles": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "size": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "leading": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tracking": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "weight": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 900
+              },
+              "fluid": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "size",
+              "leading"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "iconKit": {
+      "enum": [
+        "phosphor",
+        "lucide",
+        "pixel",
+        "material-symbols",
+        null
+      ]
+    },
+    "radius": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "enum": [
+                "soft",
+                "sharp",
+                "round"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "scale": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "dot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "control": {
+                  "enum": [
+                    "none",
+                    "sm",
+                    "md",
+                    "lg",
+                    "xl",
+                    "full",
+                    null
+                  ]
+                },
+                "field": {
+                  "enum": [
+                    "none",
+                    "sm",
+                    "md",
+                    "lg",
+                    "xl",
+                    "full",
+                    null
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sizing": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "steps": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "density": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.8,
+          "maximum": 1.2
+        },
+        "typeDensity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.8,
+          "maximum": 1.2
+        }
+      }
+    },
+    "layout": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "maxWidth": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gutter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gutterCompact": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "columns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "breakpoints": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:px|em|rem)$"
+          }
+        },
+        "stackBelow": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gridGap": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "responsive": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "columns": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "gutter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "elevation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "levels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "shadow": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "shadowDark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "surface": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "surfaceDark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "states": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hover": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "focus": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pressed": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "disabled": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "semantic": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "--surface-1",
+              "--surface-2",
+              "--surface-3",
+              "--surface-4",
+              "--surface-5",
+              "--bg-inverse",
+              "--scrim",
+              "--surface-tint",
+              "--text-primary",
+              "--text-secondary",
+              "--text-muted",
+              "--text-inverse",
+              "--code-keyword",
+              "--code-string",
+              "--code-fn",
+              "--code-comment",
+              "--color-primary",
+              "--on-primary",
+              "--color-primary-fg",
+              "--color-primary-subtle",
+              "--color-primary-container",
+              "--on-primary-container",
+              "--color-accent",
+              "--on-accent",
+              "--color-accent-fg",
+              "--color-accent-subtle",
+              "--color-accent-container",
+              "--on-accent-container",
+              "--color-tertiary",
+              "--on-tertiary",
+              "--color-tertiary-fg",
+              "--color-tertiary-subtle",
+              "--color-tertiary-container",
+              "--on-tertiary-container",
+              "--color-error",
+              "--on-error",
+              "--color-error-fg",
+              "--color-error-subtle",
+              "--color-error-container",
+              "--on-error-container",
+              "--color-warning",
+              "--on-warning",
+              "--color-warning-fg",
+              "--color-warning-subtle",
+              "--color-warning-container",
+              "--on-warning-container",
+              "--color-success",
+              "--on-success",
+              "--color-success-fg",
+              "--color-success-subtle",
+              "--color-success-container",
+              "--on-success-container",
+              "--border-default",
+              "--border-muted",
+              "--border-strong",
+              "--focus-ring",
+              "--elevation-1",
+              "--elevation-2",
+              "--elevation-3",
+              "--brand-outline",
+              "--brand-body",
+              "--brand-shadow",
+              "--brand-accent",
+              "--color-action",
+              "--on-action",
+              "--color-action-fg",
+              "--color-action-subtle",
+              "--color-action-container",
+              "--on-action-container"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "dark": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "enum": [
+              "--surface-1",
+              "--surface-2",
+              "--surface-3",
+              "--surface-4",
+              "--surface-5",
+              "--bg-inverse",
+              "--scrim",
+              "--surface-tint",
+              "--text-primary",
+              "--text-secondary",
+              "--text-muted",
+              "--text-inverse",
+              "--code-keyword",
+              "--code-string",
+              "--code-fn",
+              "--code-comment",
+              "--color-primary",
+              "--on-primary",
+              "--color-primary-fg",
+              "--color-primary-subtle",
+              "--color-primary-container",
+              "--on-primary-container",
+              "--color-accent",
+              "--on-accent",
+              "--color-accent-fg",
+              "--color-accent-subtle",
+              "--color-accent-container",
+              "--on-accent-container",
+              "--color-tertiary",
+              "--on-tertiary",
+              "--color-tertiary-fg",
+              "--color-tertiary-subtle",
+              "--color-tertiary-container",
+              "--on-tertiary-container",
+              "--color-error",
+              "--on-error",
+              "--color-error-fg",
+              "--color-error-subtle",
+              "--color-error-container",
+              "--on-error-container",
+              "--color-warning",
+              "--on-warning",
+              "--color-warning-fg",
+              "--color-warning-subtle",
+              "--color-warning-container",
+              "--on-warning-container",
+              "--color-success",
+              "--on-success",
+              "--color-success-fg",
+              "--color-success-subtle",
+              "--color-success-container",
+              "--on-success-container",
+              "--border-default",
+              "--border-muted",
+              "--border-strong",
+              "--focus-ring",
+              "--elevation-1",
+              "--elevation-2",
+              "--elevation-3",
+              "--brand-outline",
+              "--brand-body",
+              "--brand-shadow",
+              "--brand-accent",
+              "--color-action",
+              "--on-action",
+              "--color-action-fg",
+              "--color-action-subtle",
+              "--color-action-container",
+              "--on-action-container"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "components": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "enum": [
+          "--control-pad-sm",
+          "--control-pad-md",
+          "--control-pad-lg",
+          "--control-gap",
+          "--control-radius",
+          "--control-border-width",
+          "--field-radius",
+          "--focus-ring-width",
+          "--focus-ring-offset",
+          "--badge-pad",
+          "--badge-gap",
+          "--badge-dot",
+          "--input-pad",
+          "--input-label-gap",
+          "--code-pad",
+          "--code-leading",
+          "--definition-metric-leading",
+          "--disclosure-leading",
+          "--agent-icon",
+          "--agent-dot",
+          "--agent-pulse",
+          "--disclosure-min-block",
+          "--card-pad",
+          "--card-gap",
+          "--card-header-gap",
+          "--card-heading-gap",
+          "--card-eyebrow-gap",
+          "--card-icon-gap",
+          "--card-actions-gap",
+          "--disclosure-top-gap",
+          "--disclosure-gap",
+          "--disclosure-pad-block",
+          "--disclosure-pad-inline",
+          "--disclosure-mark-gap",
+          "--agent-pad-block",
+          "--agent-pad-inline",
+          "--agent-gap",
+          "--agent-tile-pad-block",
+          "--agent-tile-pad-inline",
+          "--agent-list-gap",
+          "--agent-foot-pad-block",
+          "--rail-marker-gap",
+          "--rail-index",
+          "--rail-gap",
+          "--rail-pad",
+          "--rail-marker-sm",
+          "--rail-marker-md",
+          "--rail-marker-lg",
+          "--numbered-gap",
+          "--numbered-index",
+          "--numbered-item-gap",
+          "--numbered-item-pad",
+          "--definition-gap-block",
+          "--definition-gap-inline",
+          "--definition-item-gap",
+          "--definition-rule-gap",
+          "--definition-rule-pad",
+          "--table-pad-block",
+          "--table-pad-inline",
+          "--table-pad-block-sm",
+          "--table-pad-inline-sm",
+          "--table-summary-min",
+          "--table-summary-pad-block",
+          "--table-panel-pad-start",
+          "--table-panel-pad-end",
+          "--table-stack-pad",
+          "--table-stack-row-pad-inline",
+          "--table-stack-cell-pad-block",
+          "--table-col-min",
+          "--table-col-lead",
+          "--icon-size-2xs",
+          "--icon-size-xs",
+          "--icon-size-sm",
+          "--icon-size-md",
+          "--icon-size-lg",
+          "--icon-size-xl",
+          "--icon-size-2xl",
+          "--icon-size-3xl",
+          "--icon-size-4xl",
+          "--icon-size-5xl",
+          "--icon-size-6xl",
+          "--icon-size-7xl",
+          "--icon-size-8xl",
+          "--icon-size-9xl"
+        ]
       },
-      "additionalProperties": false
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "motion": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "durations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "instant": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fast": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "base": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "slow": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "easing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "standard": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "entrance": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
     }
-  },
-  "additionalProperties": false
+  }
 }

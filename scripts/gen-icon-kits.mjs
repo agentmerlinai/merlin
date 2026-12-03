@@ -1,5 +1,5 @@
-/* Regenerates the two vendored kits from pinned upstream releases. Phosphor
-   art is not refetched: its registry is hand-maintained and unchanged.
+/* Regenerates the vendored kits from pinned upstream releases. Phosphor art is
+   not refetched: its registry is hand-maintained and unchanged.
    Run: node scripts/gen-icon-kits.mjs */
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ const LUCIDE = {
   package: 'lucide-static',
   version: '1.66.0',
   license: 'ISC',
+  licenseFile: 'licenses/lucide-ISC.txt',
   viewBox: '0 0 24 24',
   url: (name) => `https://unpkg.com/lucide-static@1.66.0/icons/${name}.svg`,
 };
@@ -19,8 +20,21 @@ const PIXEL = {
   package: 'pixelarticons',
   version: '2.4.2',
   license: 'MIT',
+  licenseFile: 'licenses/pixelarticons-MIT.txt',
   viewBox: '0 0 24 24',
   url: (name) => `https://unpkg.com/pixelarticons@2.4.2/svg/${name}.svg`,
+};
+
+/* Material Symbols draws on a 960 grid anchored at y=-960, and its paths carry
+   no fill, so the solo wrapper is enough: the symbol inherits `currentColor`
+   from the .icon svg. Outlined weight 400 is Material's own default. */
+const MATERIAL = {
+  package: '@material-symbols/svg-400',
+  version: '0.49.0',
+  license: 'Apache-2.0',
+  licenseFile: 'licenses/material-symbols-Apache-2.0.txt',
+  viewBox: '0 -960 960 960',
+  url: (name) => `https://unpkg.com/@material-symbols/svg-400@0.49.0/outlined/${name}.svg`,
 };
 
 /* Upstream SVGs open with a license comment. Strip comments, then keep only
@@ -56,8 +70,15 @@ const lucide = await buildKit({ ...LUCIDE, key: 'lucide' }, (body) =>
   `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>`
 );
 const pixel = await buildKit({ ...PIXEL, key: 'pixel' });
+const material = await buildKit({ ...MATERIAL, key: 'material-symbols' });
 
-for (const [kit, data] of [['lucide', lucide], ['pixel', pixel]]) {
+const KITS = [
+  ['lucide', LUCIDE, lucide],
+  ['pixel', PIXEL, pixel],
+  ['material-symbols', MATERIAL, material],
+];
+
+for (const [kit, , data] of KITS) {
   for (const content of Object.values(data.icons)) {
     if (/<svg\b/.test(content)) throw new Error(`${kit}: nested <svg> leaked into a symbol`);
   }
@@ -76,17 +97,23 @@ function moduleSource(source, data) {
   ].join('\n');
 }
 
-writeFileSync('scripts/icon-kits/lucide.mjs', moduleSource(LUCIDE, lucide));
-writeFileSync('scripts/icon-kits/pixel.mjs', moduleSource(PIXEL, pixel));
+for (const [kit, source, data] of KITS) {
+  writeFileSync(`scripts/icon-kits/${kit}.mjs`, moduleSource(source, data));
+}
+
 writeFileSync(
   'scripts/icon-kits/sources.json',
   JSON.stringify(
-    {
-      lucide: { ...LUCIDE, url: undefined, urlTemplate: LUCIDE.url('<name>'), hashes: lucide.hashes },
-      pixel: { ...PIXEL, url: undefined, urlTemplate: PIXEL.url('<name>'), hashes: pixel.hashes },
-    },
+    Object.fromEntries(
+      KITS.map(([kit, source, data]) => [
+        kit,
+        { ...source, url: undefined, urlTemplate: source.url('<name>'), hashes: data.hashes },
+      ])
+    ),
     null,
     2
   ) + '\n'
 );
-console.log(`wrote ${Object.keys(lucide.icons).length} lucide + ${Object.keys(pixel.icons).length} pixel icons`);
+console.log(
+  `wrote ${KITS.map(([kit, , data]) => `${Object.keys(data.icons).length} ${kit}`).join(' + ')} icons`
+);

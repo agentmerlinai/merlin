@@ -16,7 +16,7 @@ import {
   resolveCode,
   resolveFonts,
 } from './fonts.js';
-import { DEFAULT_THEME, computeTheme } from './tokens.js';
+import { computeTheme } from './tokens.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const css = fs.readFileSync(path.join(root, 'fonts.css'), 'utf8');
@@ -60,7 +60,7 @@ test('fonts: the default preset is Monaspace with its code mix', () => {
   assert.equal(DEFAULT_TYPE.preset, 'monaspace');
   assert.deepEqual(resolveFonts(DEFAULT_TYPE), TYPE_PRESETS.monaspace.fonts);
   assert.deepEqual(resolveCode(DEFAULT_TYPE), TYPE_PRESETS.monaspace.code);
-  assert.deepEqual(DEFAULT_THEME.fonts, TYPE_PRESETS.monaspace.fonts);
+  assert.deepEqual(resolveFonts(DEFAULT_TYPE), TYPE_PRESETS.monaspace.fonts);
 });
 
 test('fonts: a non-Monaspace preset keeps code on one face', () => {
@@ -104,16 +104,22 @@ test('fonts: every bundled file has provenance and a license', () => {
   }
 });
 
+/* The schema lists the reset marker beside every choice (`null` clears the
+   leaf), so the gate reads the stated names and asserts the marker is there. */
 test('fonts: the schema lists exactly the registered families', () => {
   const families = Object.keys(FONT_FAMILIES).sort();
-  for (const [group, keys] of [['fonts', FONT_ROLES], ['code', CODE_ROLES]]) {
-    const properties = schema.properties[group].properties;
-    for (const key of keys) assert.deepEqual([...properties[key].enum].sort(), families, `${group}.${key}`);
+  const named = (schema) => schema.enum.filter((name) => name !== null).sort();
+  const axis = schema.properties.families.properties;
+  assert.deepEqual(named(axis.preset), Object.keys(TYPE_PRESETS).sort(), 'preset choices');
+  assert.ok(axis.preset.enum.includes(null), 'a preset may be cleared');
+  for (const role of FONT_ROLES) {
+    assert.deepEqual(named(axis.overrides.properties[role]), families, `overrides.${role}`);
+    assert.ok(axis.overrides.properties[role].enum.includes(null), `overrides.${role}: a face may be cleared`);
   }
 });
 
 test('fonts: generated defaults match the static semantic CSS', () => {
-  const vars = fontVars(DEFAULT_THEME.fonts, DEFAULT_THEME.code);
+  const vars = fontVars(resolveFonts(DEFAULT_TYPE), resolveCode(DEFAULT_TYPE));
   assert.deepEqual(Object.keys(vars).sort(), [...FONT_VAR_KEYS].sort(), 'the var list and the writer agree');
   for (const [key, value] of Object.entries(vars)) {
     const line = semantic.match(new RegExp(`^\\s*${key}: (.+);$`, 'm'));
@@ -122,18 +128,21 @@ test('fonts: generated defaults match the static semantic CSS', () => {
   }
 });
 
-test('theme: a face change reaches the primitives without a monospace tail', () => {
-  const geist = resolveFonts({ preset: 'geist', overrides: {} });
-  const theme = computeTheme({ fonts: geist, code: resolveCode({ preset: 'geist', overrides: {} }) });
+test('theme: a face change reaches the primitives', () => {
+  const theme = computeTheme({ families: { preset: 'geist' } });
   assert.match(theme.primitives['--font-body'], /^'Geist', system-ui/);
-  assert.doesNotMatch(theme.primitives['--font-body'], /, monospace$/);
+  assert.match(theme.primitives['--font-heading'], /^'Geist',/);
+  assert.doesNotMatch(theme.primitives['--font-body'], /, monospace$/, 'the body is not the mono preset');
   assert.match(theme.primitives['--font-code-keyword'], /^'Geist Mono',/);
-  assert.equal(theme.primitives['--tracking-display'], '-0.03em');
+  assert.equal(theme.primitives['--font-tracking-display'], '-0.03em', 'a sans heading keeps its tight tracking');
 });
 
 test('theme: a serif heading loosens display tracking', () => {
-  const plex = TYPE_PRESETS.plex.fonts;
-  const theme = computeTheme({ fonts: plex, code: resolveCode({ preset: 'plex', overrides: {} }) });
-  assert.equal(theme.primitives['--tracking-display'], '-0.012em');
-  assert.equal(theme.primitives['--tracking-heading'], '-0.005em');
+  const theme = computeTheme({ families: { preset: 'plex' } });
+  assert.match(theme.primitives['--font-heading'], /^'IBM Plex Serif',/);
+  const serif = parseFloat(theme.primitives['--font-tracking-display']);
+  const sans = parseFloat(computeTheme({ families: { preset: 'geist' } }).primitives['--font-tracking-display']);
+  assert.ok(serif > sans, `the serif is looser (${serif} vs ${sans})`);
+  assert.equal(theme.primitives['--font-tracking-heading'], theme.primitives['--font-tracking-display'],
+    'display, title, and heading share the heading optics');
 });

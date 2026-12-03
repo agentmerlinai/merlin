@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { CSS_HEADER, computeTheme, generateCSS } from './tokens.js';
-import { RADIUS_KEYS, RADIUS_STYLES } from './kits.js';
+import {
+  CSS_HEADER, COLOR_ROLES, CONTRAST_PAIRS, applyTheme, computeTheme, generateCSS, paintThemeSheet,
+} from './tokens.js';
+import { RADIUS_KEYS, RADIUS_STYLES, radiusVars } from './kits.js';
+import { REQUIRED_ROLES } from './scale.js';
 import { computeOptimalShade, maxGamutChroma, contrastRatio, oklchToHex } from './oklch.js';
 
 describe('computeTheme()', () => {
@@ -12,17 +15,31 @@ describe('computeTheme()', () => {
     assert.doesNotThrow(() => computeTheme());
   });
 
+  it('rejects null reset markers in direct input', () => {
+    for (const input of [
+      { action: null },
+      { roleHues: { error: null } },
+      { palette: { primary: { 500: null } } },
+    ]) assert.throws(() => computeTheme(input));
+  });
+
   it('does not throw for boundary hues', () => {
     assert.doesNotThrow(() => computeTheme({ primaryHue: 0, accentHue: 0 }));
     assert.doesNotThrow(() => computeTheme({ primaryHue: 360, accentHue: 360 }));
   });
 
-  it('returns required top-level keys', () => {
+  it('returns every resolved axis and token layer', () => {
     const result = computeTheme();
-    assert.ok('palettes' in result);
-    assert.ok('primitives' in result);
-    assert.ok('semanticLight' in result);
-    assert.ok('semanticDark' in result);
+    for (const layer of ['palettes', 'primitives', 'semanticLight', 'semanticDark',
+      'spacingSemantic', 'componentSemantic', 'layoutSemantic']) {
+      assert.ok(layer in result, layer);
+    }
+    for (const axis of ['scale', 'weights', 'chroma', 'elevation', 'states']) {
+      assert.ok(axis in result, axis);
+    }
+    /* Rhythm was never an axis a pack could name: the scale carries leading
+       and tracking per role. A `rhythm` key would be a second vocabulary. */
+    assert.equal('rhythm' in result, false, 'no rhythm tier');
   });
 
   it('primary palette has exactly 11 steps (50–950)', () => {
@@ -88,6 +105,39 @@ const luminance = (hex) => {
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 };
 
+/* Every ink family is calibrated for the surface it sits on. This gate keeps
+   a role from being reused on a surface where its contrast falls under AA.
+   The pair list is the engine's: one source, no local copy. */
+describe('foreground tokens hold AA on their paired surfaces', () => {
+  const { semanticLight, semanticDark } = computeTheme();
+  const pairs = CONTRAST_PAIRS.filter(({ min = 4.5 }) => min === 4.5);
+  for (const [theme, semantic] of [['light', semanticLight], ['dark', semanticDark]]) {
+    it(`${theme}: ink pairs reach 4.5:1`, () => {
+      for (const { fg, bg, min } of pairs) {
+        const floor = min ?? 4.5;
+        const ratio = contrastRatio(semantic[fg], semantic[bg]);
+        assert.ok(ratio >= floor, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+      }
+    });
+  }
+});
+
+/* WCAG 2.2 SC 1.4.11: a focus ring and a control boundary are parts of the
+   interface, not decoration. Each holds 3:1 against every surface it may sit
+   on, so a keyboard ring never disappears on a raised panel. */
+describe('non-text tokens hold 3:1 on the surfaces they mark', () => {
+  const { semanticLight, semanticDark } = computeTheme();
+  const pairs = CONTRAST_PAIRS.filter(({ min }) => min === 3);
+  for (const [theme, semantic] of [['light', semanticLight], ['dark', semanticDark]]) {
+    it(`${theme}: ring and control border reach 3:1`, () => {
+      for (const { fg, bg, min } of pairs) {
+        const ratio = contrastRatio(semantic[fg], semantic[bg]);
+        assert.ok(ratio >= min, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+      }
+    });
+  }
+});
+
 describe('brand ink roles', () => {
   for (const primaryHue of [280, 235, 135, 12]) {
     it(`keeps the contour darkest at hue ${primaryHue}`, () => {
@@ -112,6 +162,17 @@ describe('radius styles', () => {
     }
   });
 
+  it('gives every style one distinct marker shape', () => {
+    assert.deepEqual(
+      Object.values(RADIUS_STYLES).map((preset) => preset.dot),
+      ['50%', '0', '25%'],
+      'circle, sharp square, rounded square'
+    );
+    for (const [style, preset] of Object.entries(RADIUS_STYLES)) {
+      assert.equal(computeTheme({ radius: style }).primitives['--radius-dot'], preset.dot, style);
+    }
+  });
+
   it('keeps every style complete and nested panel > well > plate', () => {
     for (const [style, preset] of Object.entries(RADIUS_STYLES)) {
       assert.deepEqual(Object.keys(preset.scale).sort(), [...RADIUS_KEYS].sort(), `${style}: keys`);
@@ -126,10 +187,28 @@ describe('radius styles', () => {
     const css = generateCSS({ radius: 'round' });
     assert.match(css, /--radius-xl: 28px;/);
     assert.match(css, /--radius-full: 9999px;/);
+    assert.match(css, /--radius-dot: 25%;/);
   });
 
   it('fails loudly on an unknown style', () => {
     assert.throws(() => computeTheme({ radius: 'nope' }), /Unknown radius style/);
+  });
+
+  it('lets a control and a field pick their own rung', () => {
+    const { componentSemantic } = computeTheme({ radius: { control: 'full', field: 'sm' } });
+    assert.equal(componentSemantic['--control-radius'], 'var(--radius-full)');
+    assert.equal(componentSemantic['--field-radius'], 'var(--radius-sm)');
+  });
+
+  it('defaults every part to the md rung', () => {
+    const { componentSemantic } = computeTheme({ radius: { scale: { md: '10px' } } });
+    assert.equal(componentSemantic['--control-radius'], 'var(--radius-md)');
+    assert.equal(componentSemantic['--field-radius'], 'var(--radius-md)');
+  });
+
+  it('rejects a part that is not a rung and an unknown radius key', () => {
+    assert.throws(() => computeTheme({ radius: { control: '9999px' } }), /radius\.control/);
+    assert.throws(() => computeTheme({ radius: { scale: { '2xl': '40px' } } }), /unknown step/);
   });
 });
 
@@ -173,20 +252,18 @@ describe('generated file sync-check', () => {
 
   it('semantic.css matches generateCSS() output', () => {
     const onDisk = readFileSync(join(__dir, 'semantic.css'), 'utf8');
-    const expected = CSS_HEADER + generateCSS();
+    const expected = CSS_HEADER + generateCSS(undefined, false);
     assert.strictEqual(onDisk, expected, 'semantic.css is stale — run npm run generate');
   });
 
   it('properties.css initial-values match default theme semanticLight', () => {
     const onDisk = readFileSync(join(__dir, 'properties.css'), 'utf8');
     const { semanticLight } = computeTheme();
-    const shadowKeys = new Set(['--shadow-sm', '--shadow-md', '--shadow-lg']);
-    for (const [k, v] of Object.entries(semanticLight)) {
-      if (shadowKeys.has(k)) continue;
-      assert.ok(
-        onDisk.includes(`initial-value: ${v}`),
-        `properties.css stale: missing initial-value: ${v} for ${k} — run npm run generate`
-      );
+    const declared = [...onDisk.matchAll(/^@property (--[a-z0-9-]+) \{ syntax: '<color>'; inherits: true; initial-value: (.+); \}$/gm)];
+    assert.ok(declared.length > 0, 'the sheet declares typed semantic tokens');
+    for (const [, key, value] of declared) {
+      assert.equal(value, semanticLight[key],
+        `properties.css stale: ${key} — run npm run generate`);
     }
   });
 
@@ -207,4 +284,113 @@ describe('generated file sync-check', () => {
       }
     }
   });
+});
+
+
+describe('explicit overrides', () => {
+  it('replaces one palette step and keeps the rest computed', () => {
+    const base = computeTheme();
+    const { primitives } = computeTheme({ palette: { primary: { 500: '#123456' } } });
+    assert.equal(primitives['--color-primary-500'], '#123456');
+    assert.equal(primitives['--color-primary-400'], base.primitives['--color-primary-400']);
+  });
+
+  it('replaces the CTA pair through the cta key', () => {
+    const { primitives, semanticLight } = computeTheme({ palette: { primary: { cta: '#654321' } } });
+    assert.equal(primitives['--color-primary-cta-light'], '#654321');
+    assert.equal(semanticLight['--color-primary'], '#654321');
+  });
+
+  it('accepts non-hex CSS colours without inventing a contrast result', () => {
+    const { primitives, contrast } = computeTheme({ palette: { primary: { 500: 'oklch(0.6 0.2 280)' } } });
+    assert.equal(primitives['--color-primary-500'], 'oklch(0.6 0.2 280)');
+    assert.equal(contrast.ok, true);
+  });
+
+  it('rejects an unknown role, step, or hostile value', () => {
+    assert.throws(() => computeTheme({ palette: { nope: { 500: '#ffffff' } } }), /unknown role/);
+    assert.throws(() => computeTheme({ palette: { primary: { 1234: '#ffffff' } } }), /unknown step/);
+    assert.throws(() => computeTheme({ palette: { primary: { 500: 'red;}body{}' } } }), /not a CSS colour/);
+  });
+
+  it('moves one semantic role hue without touching the brand pair', () => {
+    const base = computeTheme();
+    const { primitives } = computeTheme({ roleHues: { error: 20 } });
+    assert.notEqual(primitives['--color-error-500'], base.primitives['--color-error-500']);
+    assert.equal(primitives['--color-primary-500'], base.primitives['--color-primary-500']);
+  });
+
+  it('reports low contrast instead of rejecting it', () => {
+    /* An explicit fill re-solves its own ink, so the pair that can still break
+       is the semantic override: it is the escape hatch and stays advisory. */
+    const { contrast } = computeTheme({ semantic: { light: { '--color-primary': '#ffffff' } } });
+    assert.equal(contrast.ok, false);
+    assert.ok(contrast.violations.some((violation) => violation.fg === '--on-primary'));
+  });
+
+  it('rejects a CTA fill that is not a hex, because its ink is solved from it', () => {
+    assert.throws(
+      () => computeTheme({ palette: { primary: { cta: 'var(--color-accent-cta-light)' } } }),
+      /CTA fill must be a 6-digit hex/,
+    );
+  });
+
+  it('accepts a partial numeric radius scale and enforces nesting', () => {
+    const vars = radiusVars({ scale: { md: '10px', lg: '14px' } });
+    assert.equal(vars['--radius-md'], '10px');
+    assert.equal(vars['--radius-lg'], '14px');
+    assert.equal(vars['--radius-sm'], '4px');
+    assert.throws(() => radiusVars({ scale: { md: '20px', lg: '4px' } }), /must grow/);
+  });
+
+  it('gives components no second type tier: the one scale owns every size', () => {
+    const { componentSemantic, primitives } = computeTheme();
+    const typeKeys = Object.keys(componentSemantic).filter((key) => /(font|title|note|step|meta)/.test(key));
+    assert.deepEqual(typeKeys, [], 'a component type size belongs in the scale, not a component token');
+    for (const role of REQUIRED_ROLES) {
+      assert.ok(`--font-size-${role}` in primitives, `${role}: missing from the scale`);
+    }
+  });
+
+  it('accepts a sizing override and clamps density', () => {
+    const { primitives, sizing } = computeTheme({
+      sizing: { base: 5, density: 9 },
+    });
+    assert.equal(primitives['--space-4'], 'calc(20px * var(--density, 1))');
+    assert.equal(sizing.density, 1.2);
+  });
+
+  it('rejects a broken sizing scale', () => {
+    assert.throws(() => computeTheme({ sizing: { steps: [8, 4] } }), /strictly increasing/);
+    assert.throws(() => computeTheme({ sizing: { typeRatio: 3 } }), /unknown key/);
+  });
+});
+
+/* The live sheet has one writer. `applyTheme` computes then paints, so a config
+   that cannot resolve leaves the page exactly as it was — the primitive the
+   brand store uses to treat a write as one transaction. */
+describe('sheet painting', () => {
+  function withPage(run) {
+    const nodes = new Map();
+    globalThis.document = {
+      documentElement: { setAttribute() {} },
+      getElementById: (id) => nodes.get(id) ?? null,
+      createElement: () => ({ id: 'merlin-primitives', textContent: '' }),
+      head: { appendChild(node) { nodes.set(node.id, node); } },
+    };
+    try { return run(); } finally { delete globalThis.document; }
+  }
+
+  it('writes the sheet once and returns it', () => withPage(() => {
+    const css = applyTheme({ primaryHue: 210 });
+    assert.equal(css, generateCSS({ primaryHue: 210 }), 'applyTheme is generateCSS plus one paint');
+    assert.equal(document.getElementById('merlin-primitives').textContent, css);
+    assert.equal(paintThemeSheet(css), css, 'a pre-resolved sheet paints the same node');
+  }));
+
+  it('leaves the painted sheet untouched when a config cannot resolve', () => withPage(() => {
+    const css = applyTheme({ primaryHue: 210 });
+    assert.throws(() => applyTheme({ states: { hover: 2 } }), /states.hover: expected a number/);
+    assert.equal(document.getElementById('merlin-primitives').textContent, css, 'no partial write');
+  }));
 });

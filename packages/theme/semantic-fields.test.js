@@ -4,7 +4,7 @@ import {
   SEMANTIC_FIELDS, SEMANTIC_ROLES, MIN_BRAND_GAP, MIN_SEMANTIC_GAP,
   brandClimate, resolveSemanticHues, snapTheme, shortestDelta,
 } from './semantic-fields.js';
-import { computeTheme } from './tokens.js';
+import { CONTRAST_PAIRS, computeTheme } from './tokens.js';
 import { contrastRatio } from './oklch.js';
 
 const PRESETS = {
@@ -89,28 +89,26 @@ describe('dynamic semantic tokens', () => {
     const b = computeTheme({ primaryHue: snapped.primaryHue, accentHue: snapped.accentHue });
     for (const mode of ['semanticLight', 'semanticDark']) {
       for (const role of SEMANTIC_ROLES) {
-        for (const suffix of ['', '-fg', '-subtle', '-hover']) {
+        for (const suffix of ['', '-fg', '-subtle', '-container']) {
           const key = `--color-${role}${suffix}`;
           assert.notEqual(a[mode][key], b[mode][key], `${mode} ${key} did not move`);
         }
       }
     }
-    assert.notEqual(a.semanticLight['--bg-page'], b.semanticLight['--bg-page']);
-    assert.notEqual(a.semanticLight['--bg-surface'], b.semanticLight['--bg-surface']);
-    assert.notEqual(a.semanticLight['--bg-surface'], '#ffffff');
+    assert.notEqual(a.semanticLight['--surface-1'], b.semanticLight['--surface-1']);
+    assert.notEqual(a.semanticLight['--surface-2'], b.semanticLight['--surface-2']);
+    assert.notEqual(a.semanticLight['--surface-2'], '#ffffff');
   });
 
-  it('keeps the working status pairs above 4.5:1 on every snapped preset', () => {
+  it('keeps every declared pair above its floor on every snapped preset', () => {
     for (const [name, [primaryHue, accentHue]] of Object.entries(PRESETS)) {
       const { theme } = snappedTheme(primaryHue, accentHue);
-      const light = theme.semanticLight;
-      const panel = light['--color-primary-subtle'];
-      for (const role of SEMANTIC_ROLES) {
-        const fg = light[`--color-${role}-fg`];
-        assert.ok(contrastRatio(fg, light['--bg-surface']) >= 4.5, `${name}/${role} fg on surface`);
-        assert.ok(contrastRatio(fg, light[`--color-${role}-subtle`]) >= 4.5, `${name}/${role} fg on subtle`);
-        assert.ok(contrastRatio(fg, panel) >= 4.5, `${name}/${role} fg on primary panel`);
-        assert.ok(contrastRatio(light[`--color-${role}`], light[`--on-${role}`]) >= 4.5, `${name}/${role} cta`);
+      for (const mode of ['semanticLight', 'semanticDark']) {
+        const semantic = theme[mode];
+        for (const { fg, bg, min = 4.5 } of CONTRAST_PAIRS) {
+          const ratio = contrastRatio(semantic[fg], semantic[bg]);
+          assert.ok(ratio >= min, `${name} ${mode} ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+        }
       }
     }
   });

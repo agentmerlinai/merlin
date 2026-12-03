@@ -14,20 +14,20 @@
    role in markup and own only layout. */
 
 .surface-panel {
-  background: var(--panel-fill, var(--bg-surface));
+  background: var(--panel-fill, var(--surface-2));
   border: 1px solid var(--panel-border, var(--border-muted));
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-3);
 }
 
 .surface-well {
-  background: var(--well-fill, var(--bg-page));
+  background: var(--well-fill, var(--surface-1));
   border: 1px solid var(--well-border, var(--border-muted));
   border-radius: var(--radius-lg);
 }
 
 .surface-plate {
-  background: var(--plate-fill, var(--bg-surface));
+  background: var(--plate-fill, var(--surface-2));
   border: 1px solid var(--plate-border, var(--border-muted));
   border-radius: var(--radius-md);
 }

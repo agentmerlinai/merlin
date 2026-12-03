@@ -8,7 +8,16 @@ export type TypePresetKey = string;
 
 export type TypeSelection = {
   preset: TypePresetKey;
-  overrides?: Partial<Record<FontRole, FontFamily>>;
+  /* A null role is the reset marker (`merge.js`): the reader unpinned that role,
+     so the preset's own face is back in charge. */
+  overrides?: Partial<Record<FontRole, FontFamily | null>>;
+};
+
+/* A selection as a layer states it: `preset: null` asks for the default preset
+   rather than failing the lookup, which is how a pack stops owning the face. */
+export type TypeInput = {
+  preset?: TypePresetKey | null;
+  overrides?: TypeSelection['overrides'];
 };
 
 export type FontFace = {
@@ -33,8 +42,8 @@ export const DEFAULT_TYPE: TypeSelection;
 
 export function isFontFamily(value: unknown): value is FontFamily;
 export function isTypePreset(value: unknown): value is TypePresetKey;
-export function resolveFonts(selection?: TypeSelection): Record<FontRole, FontFamily>;
-export function resolveCode(selection?: TypeSelection): Record<CodeRole, FontFamily>;
+export function resolveFonts(selection?: TypeInput): Record<FontRole, FontFamily>;
+export function resolveCode(selection?: TypeInput): Record<CodeRole, FontFamily>;
 export function presetFamilies(preset: TypePresetKey): FontFamily[];
 export function allFamilies(): FontFamily[];
 export function preloadTypefaces(): Promise<void>;

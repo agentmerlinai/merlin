@@ -103,9 +103,14 @@ export function generateScale(hue, peakChromaFraction) {
  * chromatic hues (e.g. purple) where white text is perceptually superior even
  * when black has marginally higher contrast ratio.
  *
+ * `chromaFraction` scales the solve toward the role's chroma. 1 keeps the
+ * today's fully saturated fill; 0 yields a neutral one. Without it an
+ * achromatic brand would still ship a saturated CTA, which silently breaks the
+ * chroma axis.
+ *
  * Returns {L, C, hex, textColor, textCR, score} or null.
  */
-export function computeOptimalShade(hue, bgHex, forceWhiteText = false) {
+export function computeOptimalShade(hue, bgHex, forceWhiteText = false, chromaFraction = 1) {
   const bgL = Math.cbrt(relativeLuminance(bgHex)); // OKLCH L ≈ ∛Y (achromatic approx)
   // Normal mode: comfort band that avoids peak-chroma extremes.
   //   Light: [0.60, bgL-0.15] — no near-black shades, no washed-out shades
@@ -117,7 +122,7 @@ export function computeOptimalShade(hue, bgHex, forceWhiteText = false) {
 
   let best = null;
   for (let L = lFloor; L <= lMax; L += 0.005) {
-    const C = maxGamutChroma(L, hue) * 0.98;
+    const C = maxGamutChroma(L, hue) * 0.98 * Math.min(1, Math.max(0, chromaFraction));
     const hex = oklchToHex(L, C, hue);
     const textColor = forceWhiteText ? '#ffffff' : bestTextColor(hex);
     const textCR = contrastRatio(hex, textColor);

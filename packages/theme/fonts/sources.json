@@ -185,6 +185,30 @@
       "original": "Monaspace Radon Var.woff2",
       "license": "licenses/Monaspace-OFL.txt",
       "sha256": "6411b3c2b3e02e3913248184800d6c5a83bb1ccd1472daeb7bfee605c176cb33"
+    },
+    {
+      "family": "Roboto",
+      "file": "Roboto Var Roman.woff2",
+      "source": "@fontsource-variable/roboto@5.3.0",
+      "original": "files/roboto-latin-wght-normal.woff2",
+      "license": "licenses/Roboto-OFL.txt",
+      "sha256": "1404ca348bd75ef836f4dd8b6f2cc719458642d1237c368296b2fc652dca47dc"
+    },
+    {
+      "family": "Roboto",
+      "file": "Roboto Var Italic.woff2",
+      "source": "@fontsource-variable/roboto@5.3.0",
+      "original": "files/roboto-latin-wght-italic.woff2",
+      "license": "licenses/Roboto-OFL.txt",
+      "sha256": "14f23757c6b41b4b6c0b967ca3fa74ff47a868728158373461c4e6e4b6368f19"
+    },
+    {
+      "family": "Roboto Mono",
+      "file": "Roboto Mono Var Roman.woff2",
+      "source": "@fontsource-variable/roboto-mono@5.3.0",
+      "original": "files/roboto-mono-latin-wght-normal.woff2",
+      "license": "licenses/Roboto-Mono-OFL.txt",
+      "sha256": "b81cd55177300649be8f95b3b747d721ce607e8ed2856e25bd0c630cfd631faf"
     }
   ]
 }

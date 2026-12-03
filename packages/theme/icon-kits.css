@@ -1,0 +1,11 @@
+/* Generated from packages/theme/kits.js — do not edit manually */
+
+/* A kit switch is a paint change: one <use> per kit is present, the root
+   attribute reveals exactly one. */
+.icon > use[data-kit] { display: none; }
+:root[data-icon-kit="phosphor"] .icon > use[data-kit="phosphor"],
+:root[data-icon-kit="lucide"] .icon > use[data-kit="lucide"],
+:root[data-icon-kit="pixel"] .icon > use[data-kit="pixel"],
+:root[data-icon-kit="material-symbols"] .icon > use[data-kit="material-symbols"],
+:root:not([data-icon-kit]) .icon > use[data-kit="phosphor"] { display: inline; }
+:root[data-icon-kit="pixel"] .icon > use[data-kit="pixel"] { shape-rendering: crispEdges; }

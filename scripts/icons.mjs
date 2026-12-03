@@ -2,12 +2,16 @@
    kit switch only changes which symbol the markup paints. Source code names a
    canonical id (`icon-*`); sprite ids carry the kit prefix (`ph-`, `lx-`,
    `px-`). `gh-logo` is a partner mark, not UI chrome, and never swaps. */
-import { ICON_KITS } from '../packages/theme/kits.js';
+import { ICON_KITS, ICON_KIT_KEYS } from '../packages/theme/kits.js';
 import * as phosphor from './icon-kits/phosphor.mjs';
 import * as lucide from './icon-kits/lucide.mjs';
 import * as pixel from './icon-kits/pixel.mjs';
+import * as material from './icon-kits/material-symbols.mjs';
 
-const KIT_ART = { phosphor, lucide, pixel };
+const KIT_ART = { phosphor, lucide, pixel, 'material-symbols': material };
+if (ICON_KIT_KEYS.join() !== Object.keys(KIT_ART).join()) {
+  throw new Error(`icon kits: registered ${ICON_KIT_KEYS.join(', ')}, built ${Object.keys(KIT_ART).join(', ')}`);
+}
 export const CANONICAL_NAMES = Object.keys(phosphor.icons);
 
 /* A missing glyph in any kit is a build error, not an empty box at runtime. */

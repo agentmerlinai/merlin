@@ -11,15 +11,32 @@
     "./fonts": "./fonts.js",
     "./oklch": "./oklch.js",
     "./semantic-fields": "./semantic-fields.js",
-    "./generate": "./generate.js",
+    "./artifacts": "./artifacts.js",
     "./fonts.css": "./fonts.css",
     "./properties.css": "./properties.css",
     "./semantic.css": "./semantic.css",
     "./surfaces.css": "./surfaces.css",
-    "./assets/logo.svg": "./assets/logo.svg"
+    "./layout.css": "./layout.css",
+    "./schema.json": "./schema.json",
+    "./design-system.json": "./design-system.json",
+    "./llms.txt": "./llms.txt",
+    "./design-system/*": "./design-system/*",
+    "./axis-spec": "./axis-spec.js",
+    "./defaults": "./defaults.js",
+    "./assets/logo.svg": "./assets/logo.svg",
+    "./axes": "./axes.js",
+    "./rules": "./rules.js",
+    "./roles": "./roles.js",
+    "./merge": "./merge.js",
+    "./sizing": "./sizing.js",
+    "./layout": "./layout.js",
+    "./runtime-fonts": "./runtime-fonts.js",
+    "./icon-kits.css": "./icon-kits.css",
+    "./pack": "./pack.js",
+    "./packs": "./packs/index.js",
+    "./dtcg": "./dtcg.js"
   },
   "scripts": {
-    "generate": "node generate.js",
     "test": "node --test tokens.test.js semantic-fields.test.js fonts.test.js brand.test.js"
   }
 }
