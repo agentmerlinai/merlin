@@ -1,0 +1,44 @@
+name: Visual
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Screenshots are rasterised by the host: the committed baselines were made on
+# macOS 26 (arm64). GitHub's macos-14 image is an older macOS, so a pixel diff
+# here can be the runner's font stack rather than a regression. The job stays
+# advisory until the baselines and runners agree; it still reports the diff.
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: macos-14
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npx playwright install chromium
+
+      - run: npm run test:visual
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diff
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7

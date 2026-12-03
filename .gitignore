@@ -155,3 +155,9 @@ opencode.json
 # Generated route HTML (scripts/route-entries.mjs)
 apps/web/index.html
 apps/web/design-system/
+apps/web/architecture/
+apps/web/docs/
+
+# Playwright run artifacts (baselines live in tests/visual/snapshots)
+test-results/
+playwright-report/

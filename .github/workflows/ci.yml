@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Every generated artifact is committed, so CI checks the tree before
+      # anything can repair it. `generate` first, then `generate:check`, is a
+      # gate that can only ever pass.
+      - run: npm run generate:check
+
+      # Lint is the first gate: it is fast, local, and names the line.
+      - run: npm run lint
+
+      # `build` already runs generate, prerender, typecheck, the unit suites,
+      # and the render contract.
+      - run: npm run build
+
+      # Chromium drives the document, hero, and runtime-observation contracts;
+      # WebKit drives the Safari motion and deck-end contracts. Without the
+      # browser a suite cannot launch, and a placeholder test reports the gap
+      # rather than failing, so both are installed to keep the gate real.
+      - run: npx playwright install --with-deps chromium webkit
+
+      # The whole browser suite against the built artifact: pages, dev SSR,
+      # hero story, deck end, Safari motion, and the runtime observation.
+      - run: npm run test:e2e
+
+      # The same page contracts against `npm run dev`, so the dev server cannot
+      # drift from the artifact.
+      - run: npm run test:pages:dev
