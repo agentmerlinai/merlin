@@ -1,0 +1,9 @@
+/* Injected before every screenshot. Scrollbars are the one piece of browser
+   chrome whose width differs by OS, and their width moves the layout. Hide
+   them so a baseline compares the page, not the host. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}

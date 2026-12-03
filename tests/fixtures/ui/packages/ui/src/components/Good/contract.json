@@ -1,0 +1,4 @@
+{
+  "a11y": { "roles": ["generic"], "keyboard": [], "nameFrom": "content" },
+  "behavior": ["Fixture contract."]
+}
