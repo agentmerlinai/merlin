@@ -1,0 +1,75 @@
+# Merlin design system
+
+> A design system for agents to edit: every value has one owner, the build
+> parses the source, and this file, the JSON contract, and the pages are
+> generated from it. Read `design-system.json` first. Read the pages for the
+> reasoning.
+
+Base URL: https://agentmerlin.ai/
+
+## Contract
+
+- [design-system.json](/design-system.json): axes, rules, packs, grid, counts, file paths.
+- [tokens.json](/design-system/tokens.json): resolved values by group.
+- [components.json](/design-system/components.json): props, defaults, parts, seams.
+- [model.json](/design-system/model.json): page facts.
+- [dtcg.json](/design-system/dtcg.json): DTCG 2025.10 light tokens.
+- [dtcg.dark.json](/design-system/dtcg.dark.json): DTCG 2025.10 dark tokens.
+
+## Axes
+
+`primaryHue`, `accentHue`, `roleHues`, `chroma`, `palette`, `action`, `families`, `weights`, `scale`, `iconKit`, `radius`, `sizing`, `layout`, `elevation`, `states`, `semantic`, `components`, `motion`
+
+## Commands
+
+- `npm run generate` — rewrite every generated artifact.
+- `npm run dev` — the site at :5173.
+- `npm run build` — generate, prerender, typecheck, unit tests, render tests.
+- `npm run test:pages` — serves the built client and asserts computed styles.
+
+## Hard constraints
+
+1. Change a token in its owning registry (`tokens.js`, `sizing.js`, `layout.js`,
+   `scale.js`, `elevation.js`, `states.js`, `fonts.js`, `kits.js`), then run
+   `npm run generate`. The CSS, `schema.json`, `kit-manifest.json` and this file are generated.
+2. Never write a raw hex colour, a raw spacing length, or a component-specific shadow.
+   Read the role token.
+3. A surface is a role: `.surface-panel`, `.surface-well`, `.surface-plate`
+   (`packages/theme/surfaces.css`). Tint it by overriding `--panel-fill` /
+   `--panel-border`; never fork the recipe.
+4. Compose `@merlin/ui`, never re-implement it. `<Button asChild>` covers links.
+   No page opens a second table, card, badge, or button recipe.
+5. Tokens over literals in `packages/`; a page sheet owns layout only. A component
+   that paints text reads one type role and nothing else:
+   `font: var(--weight-<name>) var(--font-metrics-<role>) var(--font-<family>)`.
+   Size and leading travel together, so an ancestor cannot decide a box.
+6. Text ink uses `--text-*` or `--color-<role>-fg`; a fill token as text fails AA.
+7. `!important` is reserved for stopping motion and pinning a measured pose.
+8. One owner per selector. A page may not add to `--chrome-h` / `--nav-h`.
+9. Icons are registry ids (`icon-chat-circle`); markup never names a kit.
+10. Add a contract and a showcase; `npm run generate` adds the page, count, and index.
+
+## Recipes
+
+- Re-hue the brand: `{ "primaryHue": 210, "accentHue": 25 }` in a pack.
+- Retune one ramp step: `palette.primary.500`.
+- Change a face: `families.preset` or `families.overrides.heading`.
+- Point the action at ink: `action: "primary"` + the primary CTA pinned to the ink.
+- Corners: `radius: "sharp"`, or `radius.control` / `radius.field` rungs.
+- Respace the page: `sizing.base`, `sizing.density`, `sizing.typeDensity`.
+- Rebuild the grid: `layout.columns`, `layout.gridGap`, `layout.stackBelow`, `layout.responsive`.
+- Move one role: `semantic.light` / `semantic.dark`; one metric: `components`.
+- Match a brand's control: `scale.roles.control`; focus ring and outline
+  border component tokens. Verify with `npm run test:pages`.
+
+## Where each fact lives
+
+- Values: `design-system/tokens.json`.
+- Contract index: `design-system.json`.
+- Component contracts and seams: `design-system/components.json`.
+- DTCG 2025.10: `design-system/dtcg.json` and `design-system/dtcg.dark.json`.
+- Axes, precedence, guards: `/design-system/reference/rules/`.
+- Design rules: `design-system.json` → `rules` (`spacing.roles`, `spacing.proximity`, `disclosure.anchor`, `motion.reveal`, `motion.delta`, `color.ink-roles`, `spacing.collapse`). Read it there.
+- Prose contracts: `DESIGN_SYSTEM.md`.
+- Agent skill: `.agents/skills/merlin-design-system/SKILL.md`.
+- Build and verification: `/design-system/reference/operating/#workflow`.

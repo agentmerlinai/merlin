@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { routes } from '../apps/web/routes.mjs';
-import { fillRouteDocument } from './route-entries.mjs';
+import { fillRouteDocument, readRoutes } from './route-entries.mjs';
 import { assertDrawSync, CSS_FILE, inlineSprites } from './sprites.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -13,10 +12,27 @@ const SSR_ENTRY = '/src/entry-server.tsx';
    Only the delivery differs — Vite transforms the document and serves it. */
 const trim = (path) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
-function routeFor(url) {
+function routeFor(routes, url) {
   const path = trim(url.split('?')[0]);
   return routes.find((route) => path === trim(route.path) || path === `/${route.out}`);
 }
+
+/* Under a non-root base only prefixed URLs are documents. The bare prefix
+   (query or not) is the home route; anything outside the prefix falls
+   through so Vite answers 404 instead of leaking the unprefixed route.
+   The original URL still drives Vite's asset rewriting. */
+const stripBase = (url, base) => {
+  if (!base) return url;
+  const path = url.split('?')[0];
+  if (path === base) return `/${url.slice(path.length)}`;
+  if (path.startsWith(`${base}/`)) return url.slice(base.length);
+  return null;
+};
+
+const normalizeBase = (value) => {
+  if (!value || !value.startsWith('/')) return '';
+  return value.replace(/\/+$/, '');
+};
 
 // Route match is unambiguous, so only the method needs guarding; asset requests
 // never reach `routeFor`.
@@ -38,11 +54,14 @@ function respond(res, status, type, body) {
   res.end(body);
 }
 
-function handle(server) {
+function handle(server, routes) {
+  const base = normalizeBase(server.config.base);
   return async (req, res, next) => {
     if (!wantsDocument(req)) return next();
-    const route = routeFor(req.url);
-    if (!route) return next();
+    const url = stripBase(req.url, base);
+    if (url === null) return next();
+    const route = routeFor(routes, url);
+    if (!route || route.ssr === false) return next();
     try {
       const html = await renderDocument(server, route, req.url);
       respond(res, 200, 'text/html', req.method === 'HEAD' ? undefined : html);
@@ -61,7 +80,9 @@ export function devSsr() {
     configureServer(server) {
       // Fail at startup on the same invariant CI checks after the build.
       assertDrawSync(readFileSync(CSS_FILE, 'utf8'));
-      server.middlewares.use(handle(server));
+      /* Read the manifest when the server starts: the docs pipeline may have
+         rewritten it during config, after this module was imported. */
+      server.middlewares.use(handle(server, readRoutes({ root: ROOT })));
     },
     handleHotUpdate({ modules, server }) {
       // SSR-only modules (page sections) have no client module to patch, so

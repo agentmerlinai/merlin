@@ -9,6 +9,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = join(ROOT, 'dist/client');
 
 for (const route of routes) {
+  if (route.ssr === false) continue;
   const file = join(CLIENT, route.out);
   const template = readFileSync(file, 'utf8');
   writeFileSync(file, fillRouteDocument(template, renderRoute(route.id), route.out));
@@ -16,6 +17,7 @@ for (const route of routes) {
 
 mkdirSync(CLIENT, { recursive: true });
 const urls = routes
+  .filter((route) => route.ssr !== false)
   .map((route) => `  <url><loc>${route.canonical}</loc></url>`)
   .join('\n');
 writeFileSync(

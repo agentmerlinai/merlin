@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://merlin.dev/docs-model.schema.json",
+  "title": "Merlin documentation model",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "theme",
+    "axes",
+    "rules",
+    "packs",
+    "iconKits",
+    "radius",
+    "components",
+    "grid",
+    "repo",
+    "system",
+    "icons",
+    "fonts",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "theme": {
+      "type": "object"
+    },
+    "axes": {
+      "type": "object",
+      "required": [
+        "config",
+        "groups",
+        "runtime",
+        "layers",
+        "density"
+      ]
+    },
+    "rules": {
+      "type": "object"
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "config"
+        ]
+      }
+    },
+    "iconKits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "sprite"
+        ]
+      }
+    },
+    "radius": {
+      "type": "object",
+      "required": [
+        "keys",
+        "styles",
+        "styleKeys",
+        "defaultStyle"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "contract",
+          "props",
+          "variants",
+          "defaults",
+          "parts",
+          "seams",
+          "inherits"
+        ],
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "props",
+                "variants",
+                "defaults",
+                "required",
+                "inherits"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "required": [
+        "className",
+        "spanClass",
+        "columns",
+        "gapToken",
+        "stackBelow",
+        "breakpoints"
+      ]
+    },
+    "repo": {
+      "type": "object",
+      "required": [
+        "scripts"
+      ]
+    },
+    "system": {
+      "type": "object",
+      "required": [
+        "precedence",
+        "seams",
+        "runtime",
+        "rails",
+        "limits",
+        "flow",
+        "writers",
+        "guarantees",
+        "readOrder",
+        "stance",
+        "samples"
+      ]
+    },
+    "icons": {
+      "type": "object",
+      "required": [
+        "canonical"
+      ],
+      "properties": {
+        "canonical": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "required": [
+        "families",
+        "presets"
+      ]
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "producer",
+          "inputs"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "producer": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

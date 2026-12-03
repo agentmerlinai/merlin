@@ -1,28 +1,34 @@
-/* Route manifest: one entry per prerendered page. Add a page here and create
-   src/pages/<id>/; the entry generator and prerender do the rest. */
-export const routes = [
-  {
-    id: 'home',
-    path: '/',
-    out: 'index.html',
-    entry: '/src/pages/home/client.tsx',
-    // One cascade for both routes, then the page's own sheet. Order matters:
-    // base defines the roles, the page sheet overrides them.
-    styles: ['/src/styles/base.css', '/src/pages/home/styles.css'],
-    title: 'Merlin — a minimal base for collaborative agentic experiences',
-    description:
-      'Merlin is a minimal base for collaborative agentic experiences. One signed, live record that people and agents share. One process, inside your perimeter.',
-    canonical: 'https://agentmerlin.ai/',
-  },
-  {
-    id: 'design-system',
-    path: '/design-system/',
-    out: 'design-system/index.html',
-    entry: '/src/pages/design-system/client.tsx',
-    styles: ['/src/styles/base.css', '/src/pages/design-system/styles.css'],
-    title: 'Merlin design system',
-    description:
-      'The Merlin design system: semantic colour roles, type, spacing, surfaces, and the React component kit that builds the product surface.',
-    canonical: 'https://agentmerlin.ai/design-system/',
-  },
-];
+/* The route manifest. Membership is generated into `routes.json` from the IA
+   plan, the component contracts, and the section metas. Never edit the JSON;
+   run `npm run generate`.
+
+   The runtime probe is the one exception: it is a dev-only route, so its
+   presence depends on an env flag that must be read when this module runs, not
+   when the manifest is generated. */
+import data from './routes.json' with { type: 'json' };
+
+export const PROBE = {
+  id: 'design-system-probe',
+  nav: null,
+  path: '/design-system/probe/',
+  out: 'design-system/probe/index.html',
+  kind: 'probe',
+  entry: '/src/pages/design-system-probe/client.tsx',
+  styles: ['/src/styles/base.css', '/src/pages/design-system/styles.css'],
+  title: 'Merlin design system — runtime probe',
+  description: 'Runtime observation of every discovered component.',
+  canonical: 'https://agentmerlin.ai/design-system/probe/',
+  ssr: false,
+};
+
+/* The one composition rule. A dev process rewrites `routes.json` while it runs,
+   so a caller that must see the new bytes passes a fresh read here instead of
+   using the module-level `routes`. */
+export function composeRoutes(manifest) {
+  return [
+    ...manifest,
+    ...(typeof process !== 'undefined' && process.env.MERLIN_PROBE ? [PROBE] : []),
+  ];
+}
+
+export const routes = composeRoutes(data);

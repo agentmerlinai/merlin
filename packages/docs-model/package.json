@@ -1,0 +1,16 @@
+{
+  "name": "@merlin/docs-model",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./pipeline": "./pipeline.mjs",
+    "./model.json": "./model.json",
+    "./schema.json": "./schema.json",
+    "./docs-index.json": "./docs-index.json"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  }
+}

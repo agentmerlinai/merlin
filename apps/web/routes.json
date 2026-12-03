@@ -1,0 +1,590 @@
+[
+  {
+    "id": "home",
+    "nav": null,
+    "path": "/",
+    "out": "index.html",
+    "kind": "home",
+    "entry": "/src/pages/home/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/home/styles.css"
+    ],
+    "title": "Merlin — a minimal base for collaborative agentic experiences",
+    "description": "Merlin is a minimal base for collaborative agentic experiences. One signed, live record that people and agents share. One process, inside your perimeter.",
+    "canonical": "https://agentmerlin.ai/"
+  },
+  {
+    "id": "docs",
+    "nav": {
+      "label": "Docs",
+      "parent": null
+    },
+    "path": "/docs/",
+    "out": "docs/index.html",
+    "kind": "docs",
+    "entry": "/src/pages/docs/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/docs/styles.css"
+    ],
+    "title": "Merlin documentation",
+    "description": "One home per decision, and a build that proves it. The model abstraction owns its boundary; the design system owns its values. Start with either; each keeps its own trail.",
+    "canonical": "https://agentmerlin.ai/docs/",
+    "lead": "One home per decision, and a build that proves it. The model boundary and the design system boundary."
+  },
+  {
+    "id": "architecture",
+    "nav": {
+      "label": "Model abstraction",
+      "parent": "docs"
+    },
+    "path": "/architecture/",
+    "out": "architecture/index.html",
+    "kind": "architecture",
+    "entry": "/src/pages/architecture/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/architecture/styles.css"
+    ],
+    "title": "Merlin model abstraction — design proposal and roadmap",
+    "description": "A design proposal for @merlin/ai, one module inside Merlin’s architecture. It separates provider identity, wire protocol, and kernel policy, and tracks the milestones that ship 44 pull requests.",
+    "canonical": "https://agentmerlin.ai/architecture/",
+    "lead": "A design proposal for @merlin/ai: one stable contract for chat, classifier, embedding, and rerank, and the milestones that ship it."
+  },
+  {
+    "id": "architecture-roadmap",
+    "nav": {
+      "label": "Roadmap",
+      "parent": "architecture"
+    },
+    "path": "/architecture/roadmap/",
+    "out": "architecture/roadmap/index.html",
+    "kind": "roadmap",
+    "entry": "/src/pages/architecture-roadmap/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/architecture/styles.css"
+    ],
+    "title": "Merlin model abstraction — roadmap",
+    "description": "Every milestone and pull request in the model abstraction, with the entry needs, the contract each one adds, and the proof it ships.",
+    "canonical": "https://agentmerlin.ai/architecture/roadmap/",
+    "lead": "Every milestone, spec, and pull request, with its entry needs and its proof."
+  },
+  {
+    "id": "design-system",
+    "nav": {
+      "label": "Design system",
+      "parent": "docs"
+    },
+    "path": "/design-system/",
+    "out": "design-system/index.html",
+    "kind": "story",
+    "entry": "/src/pages/design-system/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Merlin design system",
+    "description": "Designed knobs, one owner per value, and deterministic proof. The problem, the principles, the computed sheet, the three component tiers, and the seams that let an agent change it safely.",
+    "canonical": "https://agentmerlin.ai/design-system/",
+    "lead": "A design system built for agents to edit: designed knobs, one owner per value, and a build that proves the pages."
+  },
+  {
+    "id": "design-system-components",
+    "nav": {
+      "label": "Components",
+      "parent": "design-system"
+    },
+    "path": "/design-system/components/",
+    "out": "design-system/components/index.html",
+    "kind": "catalog",
+    "entry": "/src/pages/design-system-components/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Merlin design system — components",
+    "description": "Blocks, structures, and compositions, grouped by the decision each one makes. Every page is generated from the parsed contract.",
+    "canonical": "https://agentmerlin.ai/design-system/components/",
+    "lead": "Every piece, its parsed contract, and the tier it belongs to."
+  },
+  {
+    "id": "design-system-components-blocks",
+    "nav": {
+      "label": "Blocks",
+      "parent": "design-system-components"
+    },
+    "path": "/design-system/components/blocks/",
+    "out": "design-system/components/blocks/index.html",
+    "kind": "catalog-tier",
+    "params": {
+      "tier": "blocks"
+    },
+    "entry": "/src/pages/design-system-components-tier/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Merlin design system — blocks",
+    "description": "The pieces you place. One decision each.",
+    "canonical": "https://agentmerlin.ai/design-system/components/blocks/",
+    "lead": "The pieces you place."
+  },
+  {
+    "id": "design-system-components-button",
+    "nav": {
+      "label": "Button",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/button/",
+    "out": "design-system/components/button/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "button"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Button — Merlin design system",
+    "description": "Trigger one action.",
+    "canonical": "https://agentmerlin.ai/design-system/components/button/",
+    "lead": "Trigger one action."
+  },
+  {
+    "id": "design-system-components-badge",
+    "nav": {
+      "label": "Badge",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/badge/",
+    "out": "design-system/components/badge/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "badge"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Badge — Merlin design system",
+    "description": "Name a status, a count, or a live marker.",
+    "canonical": "https://agentmerlin.ai/design-system/components/badge/",
+    "lead": "Name a status, a count, or a live marker."
+  },
+  {
+    "id": "design-system-components-input",
+    "nav": {
+      "label": "Input",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/input/",
+    "out": "design-system/components/input/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "input"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Input — Merlin design system",
+    "description": "Collect one line of text.",
+    "canonical": "https://agentmerlin.ai/design-system/components/input/",
+    "lead": "Collect one line of text."
+  },
+  {
+    "id": "design-system-components-code-block",
+    "nav": {
+      "label": "CodeBlock",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/code-block/",
+    "out": "design-system/components/code-block/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "code-block"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "CodeBlock — Merlin design system",
+    "description": "Show code, configuration, or a literal block.",
+    "canonical": "https://agentmerlin.ai/design-system/components/code-block/",
+    "lead": "Show code, configuration, or a literal block."
+  },
+  {
+    "id": "design-system-components-structures",
+    "nav": {
+      "label": "Structures",
+      "parent": "design-system-components"
+    },
+    "path": "/design-system/components/structures/",
+    "out": "design-system/components/structures/index.html",
+    "kind": "catalog-tier",
+    "params": {
+      "tier": "structures"
+    },
+    "entry": "/src/pages/design-system-components-tier/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Merlin design system — structures",
+    "description": "The pieces that arrange content. They compose blocks.",
+    "canonical": "https://agentmerlin.ai/design-system/components/structures/",
+    "lead": "The pieces that arrange content."
+  },
+  {
+    "id": "design-system-components-card",
+    "nav": {
+      "label": "Card",
+      "parent": "design-system-components-structures"
+    },
+    "path": "/design-system/components/card/",
+    "out": "design-system/components/card/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "card"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Card — Merlin design system",
+    "description": "Group one subject on a surface.",
+    "canonical": "https://agentmerlin.ai/design-system/components/card/",
+    "lead": "Group one subject on a surface."
+  },
+  {
+    "id": "design-system-components-table",
+    "nav": {
+      "label": "Table",
+      "parent": "design-system-components-structures"
+    },
+    "path": "/design-system/components/table/",
+    "out": "design-system/components/table/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "table"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Table — Merlin design system",
+    "description": "Compare rows across named columns.",
+    "canonical": "https://agentmerlin.ai/design-system/components/table/",
+    "lead": "Compare rows across named columns."
+  },
+  {
+    "id": "design-system-components-definition-list",
+    "nav": {
+      "label": "DefinitionList",
+      "parent": "design-system-components-structures"
+    },
+    "path": "/design-system/components/definition-list/",
+    "out": "design-system/components/definition-list/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "definition-list"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "DefinitionList — Merlin design system",
+    "description": "Name the values of one record.",
+    "canonical": "https://agentmerlin.ai/design-system/components/definition-list/",
+    "lead": "Name the values of one record."
+  },
+  {
+    "id": "design-system-components-numbered-list",
+    "nav": {
+      "label": "NumberedList",
+      "parent": "design-system-components-structures"
+    },
+    "path": "/design-system/components/numbered-list/",
+    "out": "design-system/components/numbered-list/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "numbered-list"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "NumberedList — Merlin design system",
+    "description": "Order steps or rules.",
+    "canonical": "https://agentmerlin.ai/design-system/components/numbered-list/",
+    "lead": "Order steps or rules."
+  },
+  {
+    "id": "design-system-components-disclosure",
+    "nav": {
+      "label": "Disclosure",
+      "parent": "design-system-components-structures"
+    },
+    "path": "/design-system/components/disclosure/",
+    "out": "design-system/components/disclosure/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "disclosure"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Disclosure — Merlin design system",
+    "description": "Put optional detail behind a native summary.",
+    "canonical": "https://agentmerlin.ai/design-system/components/disclosure/",
+    "lead": "Put optional detail behind a native summary."
+  },
+  {
+    "id": "design-system-components-rail",
+    "nav": {
+      "label": "Rail",
+      "parent": "design-system-components-structures"
+    },
+    "path": "/design-system/components/rail/",
+    "out": "design-system/components/rail/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "rail"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Rail — Merlin design system",
+    "description": "Guide the reader through a sequence with a visible spine.",
+    "canonical": "https://agentmerlin.ai/design-system/components/rail/",
+    "lead": "Guide the reader through a sequence with a visible spine."
+  },
+  {
+    "id": "design-system-components-compositions",
+    "nav": {
+      "label": "Compositions",
+      "parent": "design-system-components"
+    },
+    "path": "/design-system/components/compositions/",
+    "out": "design-system/components/compositions/index.html",
+    "kind": "catalog-tier",
+    "params": {
+      "tier": "compositions"
+    },
+    "entry": "/src/pages/design-system-components-tier/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Merlin design system — compositions",
+    "description": "The pieces that assemble a job. They compose blocks and structures.",
+    "canonical": "https://agentmerlin.ai/design-system/components/compositions/",
+    "lead": "The pieces that assemble a job."
+  },
+  {
+    "id": "design-system-components-agent-card",
+    "nav": {
+      "label": "AgentCard",
+      "parent": "design-system-components-compositions"
+    },
+    "path": "/design-system/components/agent-card/",
+    "out": "design-system/components/agent-card/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "agent-card"
+    },
+    "entry": "/src/pages/design-system-component/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "AgentCard — Merlin design system",
+    "description": "Show one agent run: role, steps, and result.",
+    "canonical": "https://agentmerlin.ai/design-system/components/agent-card/",
+    "lead": "Show one agent run: role, steps, and result."
+  },
+  {
+    "id": "design-system-reference",
+    "nav": {
+      "label": "Reference",
+      "parent": "design-system"
+    },
+    "path": "/design-system/reference/",
+    "out": "design-system/reference/index.html",
+    "kind": "reference",
+    "entry": "/src/pages/design-system-reference/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Merlin design system — reference",
+    "description": "Every token, axis, guard, and seam in the Merlin design system. Values are imported from the live registries, and every table reads the same object the engine and the tests read.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/",
+    "lead": "The sheet, unfolded."
+  },
+  {
+    "id": "design-system-reference-values",
+    "nav": {
+      "label": "Values",
+      "parent": "design-system-reference"
+    },
+    "path": "/design-system/reference/values/",
+    "out": "design-system/reference/values/index.html",
+    "kind": "reference-domain",
+    "params": {
+      "domain": "values"
+    },
+    "entry": "/src/pages/design-system-reference-domain/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Values — Merlin design system reference",
+    "description": "Every value the engine computes, in the shape the build writes.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/values/",
+    "lead": "Every value the engine computes, in the shape the build writes."
+  },
+  {
+    "id": "design-system-reference-rules",
+    "nav": {
+      "label": "Rules",
+      "parent": "design-system-reference"
+    },
+    "path": "/design-system/reference/rules/",
+    "out": "design-system/reference/rules/index.html",
+    "kind": "reference-domain",
+    "params": {
+      "domain": "rules"
+    },
+    "entry": "/src/pages/design-system-reference-domain/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Rules — Merlin design system reference",
+    "description": "The axes a pack may move, the order that decides a value, and the guards that stop a second source.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/rules/",
+    "lead": "The axes a pack may move, the order that decides a value, and the guards that stop a second source."
+  },
+  {
+    "id": "design-system-reference-seams",
+    "nav": {
+      "label": "Seams",
+      "parent": "design-system-reference"
+    },
+    "path": "/design-system/reference/seams/",
+    "out": "design-system/reference/seams/index.html",
+    "kind": "reference-domain",
+    "params": {
+      "domain": "seams"
+    },
+    "entry": "/src/pages/design-system-reference-domain/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Seams — Merlin design system reference",
+    "description": "Every supported extension point, with the validation each one carries.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/seams/",
+    "lead": "Every supported extension point, with the validation each one carries."
+  },
+  {
+    "id": "design-system-reference-customize",
+    "nav": {
+      "label": "Customize",
+      "parent": "design-system-reference"
+    },
+    "path": "/design-system/reference/customize/",
+    "out": "design-system/reference/customize/index.html",
+    "kind": "reference-domain",
+    "params": {
+      "domain": "customize"
+    },
+    "entry": "/src/pages/design-system-reference-domain/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Customize — Merlin design system reference",
+    "description": "Move an axis, choose a rung, and retune one region. Each rung owns less than the one before.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/customize/",
+    "lead": "Move an axis, choose a rung, and retune one region. Each rung owns less than the one before."
+  },
+  {
+    "id": "design-system-reference-agent",
+    "nav": {
+      "label": "Agent",
+      "parent": "design-system-reference"
+    },
+    "path": "/design-system/reference/agent/",
+    "out": "design-system/reference/agent/index.html",
+    "kind": "reference-domain",
+    "params": {
+      "domain": "agent"
+    },
+    "entry": "/src/pages/design-system-reference-domain/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Agent — Merlin design system reference",
+    "description": "The read order, the hard constraints, and the commands an agent runs.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/agent/",
+    "lead": "The read order, the hard constraints, and the commands an agent runs."
+  },
+  {
+    "id": "design-system-reference-operating",
+    "nav": {
+      "label": "Operating",
+      "parent": "design-system-reference"
+    },
+    "path": "/design-system/reference/operating/",
+    "out": "design-system/reference/operating/index.html",
+    "kind": "reference-domain",
+    "params": {
+      "domain": "operating"
+    },
+    "entry": "/src/pages/design-system-reference-domain/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Operating — Merlin design system reference",
+    "description": "The known gaps and the order of proof.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/operating/",
+    "lead": "The known gaps and the order of proof."
+  },
+  {
+    "id": "design-system-brands",
+    "nav": {
+      "label": "Brands",
+      "parent": "design-system"
+    },
+    "path": "/design-system/brands/",
+    "out": "design-system/brands/index.html",
+    "kind": "brands",
+    "entry": "/src/pages/design-system-brands/client.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system-brands/styles.css"
+    ],
+    "title": "Merlin design system — brands",
+    "description": "Brands from one engine: established systems and systems built on Merlin. Every card is live engine output for its pack.",
+    "canonical": "https://agentmerlin.ai/design-system/brands/",
+    "lead": "Brands from one engine."
+  }
+]

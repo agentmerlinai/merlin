@@ -1,0 +1,128 @@
+/* The pipeline is the only writer. It has no Vite and no React imports, so the
+   CLI, the dev adapter, and tests can all call the same build. Each output
+   reports its producer and inputs; the write set, `outputPaths()`, and the
+   model provenance all read that one plan. */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DEFAULT_THEME, computeTheme } from '@merlin/theme/tokens';
+import { themeArtifacts } from '@merlin/theme/artifacts';
+import { kitManifest } from '@merlin/ui/artifacts';
+import { buildModel } from './model.mjs';
+import { buildDocsIndex, buildRoutes } from './routes.mjs';
+import { agentArtifacts } from './emit.mjs';
+import { assertModel } from './validate.mjs';
+import { assertClaims } from './claims.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+const THEME_INPUTS = [
+  'packages/theme/tokens.js',
+  'packages/theme/kits.js',
+  'packages/theme/layout.js',
+  'packages/theme/schema.js',
+];
+const UI_INPUTS = ['packages/ui/src', 'packages/ui/contract.mjs'];
+const MODEL_INPUTS = [
+  'packages/theme',
+  'packages/ui/kit-manifest.json',
+  'packages/docs-model/model.mjs',
+  'packages/docs-model/system.mjs',
+  'scripts/icons.mjs',
+];
+const AGENT_INPUTS = ['packages/docs-model/emit.mjs', 'packages/docs-model/model.mjs'];
+const ROUTE_INPUTS = [
+  'apps/web/src/docs',
+  'apps/web/src/pages/architecture/meta.mjs',
+  'apps/web/src/pages/design-system/component-meta.mjs',
+  'apps/web/src/pages/design-system/reference-meta.mjs',
+  'apps/web/src/pages/design-system/story-meta.mjs',
+  'packages/ui/src/components',
+];
+
+const row = (path, body, producer, inputs) => ({ path, producer, inputs, body });
+
+/* One plan: a builder, its bytes, and the files it derives from. */
+function artifactPlan(theme, manifest) {
+  const themeRows = [...themeArtifacts(theme)].map(([name, body]) =>
+    row(`packages/theme/${name}`, () => body, '@merlin/theme/artifacts', THEME_INPUTS),
+  );
+  const agent = agentArtifacts(theme, manifest);
+  const agentRows = Object.entries(agent).flatMap(([name, body]) => [
+    row(`packages/theme/${name}`, () => body, '@merlin/docs-model/emit', AGENT_INPUTS),
+    row(`apps/web/public/${name}`, () => body, '@merlin/docs-model/emit', AGENT_INPUTS),
+  ]);
+  return [
+    ...themeRows,
+    row('packages/ui/kit-manifest.json', () => `${JSON.stringify(manifest, null, 2)}\n`, '@merlin/ui/artifacts', UI_INPUTS),
+    row('packages/ui/src/styles/components.ts', () => componentStyles(manifest), '@merlin/docs-model/pipeline', ['packages/ui/kit-manifest.json', 'packages/ui/src']),
+    row('packages/docs-model/model.json', (model) => `${JSON.stringify(model, null, 2)}\n`, '@merlin/docs-model/model', MODEL_INPUTS),
+    row('apps/web/public/design-system/model.json', (model) => `${JSON.stringify(model, null, 2)}\n`, '@merlin/docs-model/model', MODEL_INPUTS),
+    row('apps/web/routes.json', (model) => `${JSON.stringify(buildRoutes(model), null, 2)}\n`, '@merlin/docs-model/routes', ROUTE_INPUTS),
+    row('packages/docs-model/docs-index.json', (model) => `${JSON.stringify(buildDocsIndex(model, buildRoutes(model)), null, 2)}\n`, '@merlin/docs-model/routes', ROUTE_INPUTS),
+    ...agentRows,
+  ];
+}
+
+/* Build every artifact in memory. No writes, no process exit. */
+export function buildArtifacts({ root = ROOT } = {}) {
+  const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
+  const theme = computeTheme(DEFAULT_THEME);
+  const manifest = kitManifest();
+  const plan = artifactPlan(theme, manifest);
+  const provenance = plan.map(({ path, producer, inputs }) => ({ path, producer, inputs }));
+  const model = buildModel({ theme, manifest, scripts, provenance });
+  assertModel(model);
+  assertClaims(model, { root });
+
+  const files = new Map(plan.map((entry) => [entry.path, entry.body(model)]));
+  return { files, outputs: provenance, model, theme, manifest };
+}
+
+/* The dev server must never treat an output as an input. The list is the
+   build's own plan, so a new artifact cannot be forgotten here. */
+let cached;
+export function outputPaths() {
+  cached ??= buildArtifacts();
+  return cached.outputs.map((output) => output.path);
+}
+
+/* SSR-only pages never enter the client graph, so their component CSS would
+   miss the client bundle. One generated side-effect module imports every
+   component sheet; hydrateIslands imports it on every route. */
+function componentStyles(manifest) {
+  const sheets = manifest.components
+    .map((component) => component.sheet)
+    .filter(Boolean)
+    .map((sheet) => sheet.replace('packages/ui/src/', '../'))
+    .sort();
+  const imports = sheets.map((sheet, index) => `import styles${index} from '${sheet}';`);
+  const spread = sheets.map((_, index) => `...styles${index}`).join(', ');
+  return `/* Generated by @merlin/docs-model — do not edit. */\n${imports.join('\n')}\n\n/* The spread keeps every module in the client graph. */\nexport const COMPONENT_STYLES = { ${spread} };\n`;
+}
+
+/* Compare the built bytes to the tree. Never writes. */
+export function checkArtifacts(files, { root = ROOT } = {}) {
+  const stale = [];
+  for (const [rel, body] of files) {
+    const file = join(root, rel);
+    if (!existsSync(file) || readFileSync(file, 'utf8') !== body) stale.push(rel);
+  }
+  return stale;
+}
+
+/* Write only files whose bytes changed. A no-op regeneration must not wake the
+   dev watcher or dirty git. */
+export function writeArtifacts(files, { root = ROOT, outDir } = {}) {
+  const target = outDir ? (isAbsolute(outDir) ? outDir : join(root, outDir)) : root;
+  const changed = [];
+  for (const [rel, body] of files) {
+    const file = join(target, rel);
+    if (existsSync(file) && readFileSync(file, 'utf8') === body) continue;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, body, 'utf8');
+    changed.push(rel);
+  }
+  return changed;
+}

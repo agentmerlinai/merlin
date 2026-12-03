@@ -13,6 +13,7 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.xml': 'application/xml; charset=utf-8',
   '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

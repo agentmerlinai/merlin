@@ -1,0 +1,3514 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Merlin design tokens (dark theme)",
+  "color": {
+    "primary-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9529,
+          0.9569,
+          1
+        ],
+        "hex": "#f3f4ff"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-50",
+          "cssValue": "#f3f4ff"
+        }
+      }
+    },
+    "primary-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8902,
+          0.902,
+          1
+        ],
+        "hex": "#e3e6ff"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-100",
+          "cssValue": "#e3e6ff"
+        }
+      }
+    },
+    "primary-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7961,
+          0.8157,
+          0.9961
+        ],
+        "hex": "#cbd0fe"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-200",
+          "cssValue": "#cbd0fe"
+        }
+      }
+    },
+    "primary-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6627,
+          0.6863,
+          0.9961
+        ],
+        "hex": "#a9affe"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-300",
+          "cssValue": "#a9affe"
+        }
+      }
+    },
+    "primary-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5373,
+          0.5529,
+          0.9922
+        ],
+        "hex": "#898dfd"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-400",
+          "cssValue": "#898dfd"
+        }
+      }
+    },
+    "primary-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4314,
+          0.4235,
+          0.9294
+        ],
+        "hex": "#6e6ced"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-500",
+          "cssValue": "#6e6ced"
+        }
+      }
+    },
+    "primary-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3412,
+          0.3059,
+          0.8118
+        ],
+        "hex": "#574ecf"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-600",
+          "cssValue": "#574ecf"
+        }
+      }
+    },
+    "primary-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2627,
+          0.2118,
+          0.6941
+        ],
+        "hex": "#4336b1"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-700",
+          "cssValue": "#4336b1"
+        }
+      }
+    },
+    "primary-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2,
+          0.149,
+          0.5608
+        ],
+        "hex": "#33268f"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-800",
+          "cssValue": "#33268f"
+        }
+      }
+    },
+    "primary-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1412,
+          0.1059,
+          0.4039
+        ],
+        "hex": "#241b67"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-900",
+          "cssValue": "#241b67"
+        }
+      }
+    },
+    "primary-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1059,
+          0.0902,
+          0.3059
+        ],
+        "hex": "#1b174e"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-950",
+          "cssValue": "#1b174e"
+        }
+      }
+    },
+    "primary-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3333,
+          0.0627,
+          0.9882
+        ],
+        "hex": "#5510fc"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-cta-light",
+          "cssValue": "#5510fc"
+        }
+      }
+    },
+    "primary-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3333,
+          0.0627,
+          0.9882
+        ],
+        "hex": "#5510fc"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-cta-dark",
+          "cssValue": "#5510fc"
+        }
+      }
+    },
+    "accent-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.9608,
+          0.851
+        ],
+        "hex": "#fff5d9"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-50",
+          "cssValue": "#fff5d9"
+        }
+      }
+    },
+    "accent-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.902,
+          0.6431
+        ],
+        "hex": "#ffe6a4"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-100",
+          "cssValue": "#ffe6a4"
+        }
+      }
+    },
+    "accent-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.8078,
+          0.2039
+        ],
+        "hex": "#fece34"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-200",
+          "cssValue": "#fece34"
+        }
+      }
+    },
+    "accent-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8706,
+          0.6941,
+          0.0667
+        ],
+        "hex": "#deb111"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-300",
+          "cssValue": "#deb111"
+        }
+      }
+    },
+    "accent-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7412,
+          0.5882,
+          0.0471
+        ],
+        "hex": "#bd960c"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-400",
+          "cssValue": "#bd960c"
+        }
+      }
+    },
+    "accent-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6118,
+          0.4863,
+          0.0275
+        ],
+        "hex": "#9c7c07"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-500",
+          "cssValue": "#9c7c07"
+        }
+      }
+    },
+    "accent-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4902,
+          0.3843,
+          0.0118
+        ],
+        "hex": "#7d6203"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-600",
+          "cssValue": "#7d6203"
+        }
+      }
+    },
+    "accent-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3843,
+          0.302,
+          0
+        ],
+        "hex": "#624d00"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-700",
+          "cssValue": "#624d00"
+        }
+      }
+    },
+    "accent-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.298,
+          0.2314,
+          0
+        ],
+        "hex": "#4c3b00"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-800",
+          "cssValue": "#4c3b00"
+        }
+      }
+    },
+    "accent-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2157,
+          0.1608,
+          0
+        ],
+        "hex": "#372900"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-900",
+          "cssValue": "#372900"
+        }
+      }
+    },
+    "accent-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1725,
+          0.1255,
+          0
+        ],
+        "hex": "#2c2000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-950",
+          "cssValue": "#2c2000"
+        }
+      }
+    },
+    "accent-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9529,
+          0.7608,
+          0.0824
+        ],
+        "hex": "#f3c215"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-cta-light",
+          "cssValue": "#f3c215"
+        }
+      }
+    },
+    "accent-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.7961,
+          0.0863
+        ],
+        "hex": "#fecb16"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-cta-dark",
+          "cssValue": "#fecb16"
+        }
+      }
+    },
+    "tertiary-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.9451,
+          0.9647
+        ],
+        "hex": "#fff1f6"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-50",
+          "cssValue": "#fff1f6"
+        }
+      }
+    },
+    "tertiary-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8667,
+          0.9216
+        ],
+        "hex": "#ffddeb"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-100",
+          "cssValue": "#ffddeb"
+        }
+      }
+    },
+    "tertiary-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.749,
+          0.8549
+        ],
+        "hex": "#febfda"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-200",
+          "cssValue": "#febfda"
+        }
+      }
+    },
+    "tertiary-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9843,
+          0.5647,
+          0.7608
+        ],
+        "hex": "#fb90c2"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-300",
+          "cssValue": "#fb90c2"
+        }
+      }
+    },
+    "tertiary-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8706,
+          0.4431,
+          0.651
+        ],
+        "hex": "#de71a6"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-400",
+          "cssValue": "#de71a6"
+        }
+      }
+    },
+    "tertiary-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.749,
+          0.3373,
+          0.5451
+        ],
+        "hex": "#bf568b"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-500",
+          "cssValue": "#bf568b"
+        }
+      }
+    },
+    "tertiary-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6235,
+          0.2392,
+          0.4353
+        ],
+        "hex": "#9f3d6f"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-600",
+          "cssValue": "#9f3d6f"
+        }
+      }
+    },
+    "tertiary-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.502,
+          0.1686,
+          0.3451
+        ],
+        "hex": "#802b58"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-700",
+          "cssValue": "#802b58"
+        }
+      }
+    },
+    "tertiary-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3961,
+          0.1176,
+          0.2667
+        ],
+        "hex": "#651e44"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-800",
+          "cssValue": "#651e44"
+        }
+      }
+    },
+    "tertiary-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2902,
+          0.0745,
+          0.1922
+        ],
+        "hex": "#4a1331"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-900",
+          "cssValue": "#4a1331"
+        }
+      }
+    },
+    "tertiary-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2314,
+          0.0549,
+          0.149
+        ],
+        "hex": "#3b0e26"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-950",
+          "cssValue": "#3b0e26"
+        }
+      }
+    },
+    "tertiary-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9882,
+          0.0627,
+          0.6392
+        ],
+        "hex": "#fc10a3"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-cta-light",
+          "cssValue": "#fc10a3"
+        }
+      }
+    },
+    "tertiary-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9843,
+          0.0627,
+          0.6392
+        ],
+        "hex": "#fb10a3"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-cta-dark",
+          "cssValue": "#fb10a3"
+        }
+      }
+    },
+    "neutral-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9529,
+          0.9569,
+          1
+        ],
+        "hex": "#f3f4ff"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-50",
+          "cssValue": "#f3f4ff"
+        }
+      }
+    },
+    "neutral-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.898,
+          0.9059,
+          0.9608
+        ],
+        "hex": "#e5e7f5"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-100",
+          "cssValue": "#e5e7f5"
+        }
+      }
+    },
+    "neutral-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8196,
+          0.8275,
+          0.8863
+        ],
+        "hex": "#d1d3e2"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-200",
+          "cssValue": "#d1d3e2"
+        }
+      }
+    },
+    "neutral-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7059,
+          0.7137,
+          0.7804
+        ],
+        "hex": "#b4b6c7"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-300",
+          "cssValue": "#b4b6c7"
+        }
+      }
+    },
+    "neutral-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5961,
+          0.6039,
+          0.6706
+        ],
+        "hex": "#989aab"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-400",
+          "cssValue": "#989aab"
+        }
+      }
+    },
+    "neutral-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4902,
+          0.498,
+          0.5647
+        ],
+        "hex": "#7d7f90"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-500",
+          "cssValue": "#7d7f90"
+        }
+      }
+    },
+    "neutral-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3882,
+          0.3961,
+          0.4588
+        ],
+        "hex": "#636575"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-600",
+          "cssValue": "#636575"
+        }
+      }
+    },
+    "neutral-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.302,
+          0.3059,
+          0.3686
+        ],
+        "hex": "#4d4e5e"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-700",
+          "cssValue": "#4d4e5e"
+        }
+      }
+    },
+    "neutral-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2275,
+          0.2353,
+          0.2863
+        ],
+        "hex": "#3a3c49"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-800",
+          "cssValue": "#3a3c49"
+        }
+      }
+    },
+    "neutral-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1608,
+          0.1686,
+          0.2039
+        ],
+        "hex": "#292b34"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-900",
+          "cssValue": "#292b34"
+        }
+      }
+    },
+    "neutral-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1255,
+          0.1294,
+          0.1569
+        ],
+        "hex": "#202128"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-950",
+          "cssValue": "#202128"
+        }
+      }
+    },
+    "neutral-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4275,
+          0.3961,
+          0.9922
+        ],
+        "hex": "#6d65fd"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-cta-light",
+          "cssValue": "#6d65fd"
+        }
+      }
+    },
+    "neutral-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4392,
+          0.4118,
+          0.9922
+        ],
+        "hex": "#7069fd"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-neutral-cta-dark",
+          "cssValue": "#7069fd"
+        }
+      }
+    },
+    "error-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.9451,
+          0.9451
+        ],
+        "hex": "#fff1f1"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-50",
+          "cssValue": "#fff1f1"
+        }
+      }
+    },
+    "error-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8745,
+          0.8706
+        ],
+        "hex": "#ffdfde"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-100",
+          "cssValue": "#ffdfde"
+        }
+      }
+    },
+    "error-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.7647,
+          0.7608
+        ],
+        "hex": "#fec3c2"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-200",
+          "cssValue": "#fec3c2"
+        }
+      }
+    },
+    "error-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.5843,
+          0.5843
+        ],
+        "hex": "#fe9595"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-300",
+          "cssValue": "#fe9595"
+        }
+      }
+    },
+    "error-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9216,
+          0.4353,
+          0.451
+        ],
+        "hex": "#eb6f73"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-400",
+          "cssValue": "#eb6f73"
+        }
+      }
+    },
+    "error-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8,
+          0.3255,
+          0.3451
+        ],
+        "hex": "#cc5358"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-500",
+          "cssValue": "#cc5358"
+        }
+      }
+    },
+    "error-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6667,
+          0.2275,
+          0.2549
+        ],
+        "hex": "#aa3a41"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-600",
+          "cssValue": "#aa3a41"
+        }
+      }
+    },
+    "error-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5412,
+          0.1529,
+          0.1843
+        ],
+        "hex": "#8a272f"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-700",
+          "cssValue": "#8a272f"
+        }
+      }
+    },
+    "error-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4275,
+          0.102,
+          0.1333
+        ],
+        "hex": "#6d1a22"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-800",
+          "cssValue": "#6d1a22"
+        }
+      }
+    },
+    "error-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3137,
+          0.0627,
+          0.0902
+        ],
+        "hex": "#501017"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-900",
+          "cssValue": "#501017"
+        }
+      }
+    },
+    "error-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.251,
+          0.0471,
+          0.0667
+        ],
+        "hex": "#400c11"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-950",
+          "cssValue": "#400c11"
+        }
+      }
+    },
+    "error-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9882,
+          0.0706,
+          0.2667
+        ],
+        "hex": "#fc1244"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-cta-light",
+          "cssValue": "#fc1244"
+        }
+      }
+    },
+    "error-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9843,
+          0.0706,
+          0.2667
+        ],
+        "hex": "#fb1244"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-cta-dark",
+          "cssValue": "#fb1244"
+        }
+      }
+    },
+    "warning-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.949,
+          0.9176
+        ],
+        "hex": "#fff2ea"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-50",
+          "cssValue": "#fff2ea"
+        }
+      }
+    },
+    "warning-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8824,
+          0.8078
+        ],
+        "hex": "#ffe1ce"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-100",
+          "cssValue": "#ffe1ce"
+        }
+      }
+    },
+    "warning-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.7804,
+          0.6314
+        ],
+        "hex": "#fec7a1"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-200",
+          "cssValue": "#fec7a1"
+        }
+      }
+    },
+    "warning-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.6118,
+          0.3137
+        ],
+        "hex": "#fe9c50"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-300",
+          "cssValue": "#fe9c50"
+        }
+      }
+    },
+    "warning-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.902,
+          0.4824,
+          0.0549
+        ],
+        "hex": "#e67b0e"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-400",
+          "cssValue": "#e67b0e"
+        }
+      }
+    },
+    "warning-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.749,
+          0.3961,
+          0.0275
+        ],
+        "hex": "#bf6507"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-500",
+          "cssValue": "#bf6507"
+        }
+      }
+    },
+    "warning-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6,
+          0.3137,
+          0.0118
+        ],
+        "hex": "#995003"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-600",
+          "cssValue": "#995003"
+        }
+      }
+    },
+    "warning-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4784,
+          0.2392,
+          0
+        ],
+        "hex": "#7a3d00"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-700",
+          "cssValue": "#7a3d00"
+        }
+      }
+    },
+    "warning-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3725,
+          0.1804,
+          0
+        ],
+        "hex": "#5f2e00"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-800",
+          "cssValue": "#5f2e00"
+        }
+      }
+    },
+    "warning-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2745,
+          0.1216,
+          0
+        ],
+        "hex": "#461f00"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-900",
+          "cssValue": "#461f00"
+        }
+      }
+    },
+    "warning-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2196,
+          0.0902,
+          0
+        ],
+        "hex": "#381700"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-950",
+          "cssValue": "#381700"
+        }
+      }
+    },
+    "warning-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9882,
+          0.5333,
+          0.0667
+        ],
+        "hex": "#fc8811"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-cta-light",
+          "cssValue": "#fc8811"
+        }
+      }
+    },
+    "warning-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9922,
+          0.5373,
+          0.0745
+        ],
+        "hex": "#fd8913"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-cta-dark",
+          "cssValue": "#fd8913"
+        }
+      }
+    },
+    "success-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8627,
+          1,
+          0.9333
+        ],
+        "hex": "#dcffee"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-50",
+          "cssValue": "#dcffee"
+        }
+      }
+    },
+    "success-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6353,
+          1,
+          0.8392
+        ],
+        "hex": "#a2ffd6"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-100",
+          "cssValue": "#a2ffd6"
+        }
+      }
+    },
+    "success-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4784,
+          0.9373,
+          0.749
+        ],
+        "hex": "#7aefbf"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-200",
+          "cssValue": "#7aefbf"
+        }
+      }
+    },
+    "success-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3059,
+          0.8275,
+          0.6314
+        ],
+        "hex": "#4ed3a1"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-300",
+          "cssValue": "#4ed3a1"
+        }
+      }
+    },
+    "success-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0627,
+          0.7137,
+          0.5176
+        ],
+        "hex": "#10b684"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-400",
+          "cssValue": "#10b684"
+        }
+      }
+    },
+    "success-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0392,
+          0.5922,
+          0.4275
+        ],
+        "hex": "#0a976d"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-500",
+          "cssValue": "#0a976d"
+        }
+      }
+    },
+    "success-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0196,
+          0.4745,
+          0.3373
+        ],
+        "hex": "#057956"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-600",
+          "cssValue": "#057956"
+        }
+      }
+    },
+    "success-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0078,
+          0.3725,
+          0.2627
+        ],
+        "hex": "#025f43"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-700",
+          "cssValue": "#025f43"
+        }
+      }
+    },
+    "success-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0.2863,
+          0.2
+        ],
+        "hex": "#004933"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-800",
+          "cssValue": "#004933"
+        }
+      }
+    },
+    "success-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0.2078,
+          0.1373
+        ],
+        "hex": "#003523"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-900",
+          "cssValue": "#003523"
+        }
+      }
+    },
+    "success-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0.1647,
+          0.1059
+        ],
+        "hex": "#002a1b"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-950",
+          "cssValue": "#002a1b"
+        }
+      }
+    },
+    "success-cta-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1137,
+          0.9216,
+          0.6745
+        ],
+        "hex": "#1debac"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-cta-light",
+          "cssValue": "#1debac"
+        }
+      }
+    },
+    "success-cta-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1255,
+          0.9922,
+          0.7255
+        ],
+        "hex": "#20fdb9"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-cta-dark",
+          "cssValue": "#20fdb9"
+        }
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{color.primary-cta-light}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary"
+        }
+      }
+    },
+    "primary-fg": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-fg"
+        }
+      }
+    },
+    "primary-subtle": {
+      "$type": "color",
+      "$value": "{color.primary-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-subtle"
+        }
+      }
+    },
+    "primary-container": {
+      "$type": "color",
+      "$value": "{color.primary-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-container"
+        }
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{color.accent-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent"
+        }
+      }
+    },
+    "accent-fg": {
+      "$type": "color",
+      "$value": "{color.accent-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-fg"
+        }
+      }
+    },
+    "accent-subtle": {
+      "$type": "color",
+      "$value": "{color.accent-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-subtle"
+        }
+      }
+    },
+    "accent-container": {
+      "$type": "color",
+      "$value": "{color.accent-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-container"
+        }
+      }
+    },
+    "tertiary": {
+      "$type": "color",
+      "$value": "{color.tertiary-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary"
+        }
+      }
+    },
+    "tertiary-fg": {
+      "$type": "color",
+      "$value": "{color.tertiary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-fg"
+        }
+      }
+    },
+    "tertiary-subtle": {
+      "$type": "color",
+      "$value": "{color.tertiary-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-subtle"
+        }
+      }
+    },
+    "tertiary-container": {
+      "$type": "color",
+      "$value": "{color.tertiary-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-tertiary-container"
+        }
+      }
+    },
+    "error": {
+      "$type": "color",
+      "$value": "{color.error-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error"
+        }
+      }
+    },
+    "error-fg": {
+      "$type": "color",
+      "$value": "{color.error-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-fg"
+        }
+      }
+    },
+    "error-subtle": {
+      "$type": "color",
+      "$value": "{color.error-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-subtle"
+        }
+      }
+    },
+    "error-container": {
+      "$type": "color",
+      "$value": "{color.error-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-error-container"
+        }
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "{color.warning-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning"
+        }
+      }
+    },
+    "warning-fg": {
+      "$type": "color",
+      "$value": "{color.warning-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-fg"
+        }
+      }
+    },
+    "warning-subtle": {
+      "$type": "color",
+      "$value": "{color.warning-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-subtle"
+        }
+      }
+    },
+    "warning-container": {
+      "$type": "color",
+      "$value": "{color.warning-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-warning-container"
+        }
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{color.success-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success"
+        }
+      }
+    },
+    "success-fg": {
+      "$type": "color",
+      "$value": "{color.success-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-fg"
+        }
+      }
+    },
+    "success-subtle": {
+      "$type": "color",
+      "$value": "{color.success-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-subtle"
+        }
+      }
+    },
+    "success-container": {
+      "$type": "color",
+      "$value": "{color.success-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-success-container"
+        }
+      }
+    },
+    "action": {
+      "$type": "color",
+      "$value": "{color.accent-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-action"
+        }
+      }
+    },
+    "action-fg": {
+      "$type": "color",
+      "$value": "{color.accent-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-action-fg"
+        }
+      }
+    },
+    "action-subtle": {
+      "$type": "color",
+      "$value": "{color.accent-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-action-subtle"
+        }
+      }
+    },
+    "action-container": {
+      "$type": "color",
+      "$value": "{color.accent-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-action-container"
+        }
+      }
+    }
+  },
+  "space": {
+    "0": {
+      "$type": "string",
+      "$value": "calc(0px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-0",
+          "cssValue": "calc(0px * var(--density, 1))"
+        }
+      }
+    },
+    "1": {
+      "$type": "string",
+      "$value": "calc(4px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-1",
+          "cssValue": "calc(4px * var(--density, 1))"
+        }
+      }
+    },
+    "2": {
+      "$type": "string",
+      "$value": "calc(8px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-2",
+          "cssValue": "calc(8px * var(--density, 1))"
+        }
+      }
+    },
+    "3": {
+      "$type": "string",
+      "$value": "calc(12px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-3",
+          "cssValue": "calc(12px * var(--density, 1))"
+        }
+      }
+    },
+    "4": {
+      "$type": "string",
+      "$value": "calc(16px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-4",
+          "cssValue": "calc(16px * var(--density, 1))"
+        }
+      }
+    },
+    "5": {
+      "$type": "string",
+      "$value": "calc(20px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-5",
+          "cssValue": "calc(20px * var(--density, 1))"
+        }
+      }
+    },
+    "6": {
+      "$type": "string",
+      "$value": "calc(24px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-6",
+          "cssValue": "calc(24px * var(--density, 1))"
+        }
+      }
+    },
+    "8": {
+      "$type": "string",
+      "$value": "calc(32px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-8",
+          "cssValue": "calc(32px * var(--density, 1))"
+        }
+      }
+    },
+    "10": {
+      "$type": "string",
+      "$value": "calc(40px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-10",
+          "cssValue": "calc(40px * var(--density, 1))"
+        }
+      }
+    },
+    "12": {
+      "$type": "string",
+      "$value": "calc(48px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-12",
+          "cssValue": "calc(48px * var(--density, 1))"
+        }
+      }
+    },
+    "16": {
+      "$type": "string",
+      "$value": "calc(64px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-16",
+          "cssValue": "calc(64px * var(--density, 1))"
+        }
+      }
+    },
+    "20": {
+      "$type": "string",
+      "$value": "calc(80px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-20",
+          "cssValue": "calc(80px * var(--density, 1))"
+        }
+      }
+    },
+    "24": {
+      "$type": "string",
+      "$value": "calc(96px * var(--density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--space-24",
+          "cssValue": "calc(96px * var(--density, 1))"
+        }
+      }
+    }
+  },
+  "density": {
+    "$type": "number",
+    "$value": 1,
+    "$extensions": {
+      "dev.merlin": {
+        "cssVar": "--density",
+        "cssValue": "1"
+      }
+    }
+  },
+  "type": {
+    "density": {
+      "$type": "number",
+      "$value": 1,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--type-density",
+          "cssValue": "1"
+        }
+      }
+    }
+  },
+  "radius": {
+    "none": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-none",
+          "cssValue": "0"
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-sm",
+          "cssValue": "4px"
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-md",
+          "cssValue": "8px"
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-lg",
+          "cssValue": "12px"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-xl",
+          "cssValue": "16px"
+        }
+      }
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-full",
+          "cssValue": "9999px"
+        }
+      }
+    },
+    "dot": {
+      "$type": "string",
+      "$value": "50%",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--radius-dot",
+          "cssValue": "50%"
+        }
+      }
+    }
+  },
+  "font": {
+    "body": {
+      "$type": "fontFamily",
+      "$value": [
+        "MNeon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-body",
+          "cssValue": "'MNeon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "heading": {
+      "$type": "fontFamily",
+      "$value": [
+        "MXenon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-heading",
+          "cssValue": "'MXenon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "caption": {
+      "$type": "fontFamily",
+      "$value": [
+        "MArgon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-caption",
+          "cssValue": "'MArgon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code": {
+      "$type": "fontFamily",
+      "$value": [
+        "MNeon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code",
+          "cssValue": "'MNeon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "agent": {
+      "$type": "fontFamily",
+      "$value": [
+        "MKrypton",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-agent",
+          "cssValue": "'MKrypton', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "prose": {
+      "$type": "fontFamily",
+      "$value": [
+        "MRadon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-prose",
+          "cssValue": "'MRadon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code-keyword": {
+      "$type": "fontFamily",
+      "$value": [
+        "MKrypton",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code-keyword",
+          "cssValue": "'MKrypton', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code-string": {
+      "$type": "fontFamily",
+      "$value": [
+        "MArgon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code-string",
+          "cssValue": "'MArgon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code-fn": {
+      "$type": "fontFamily",
+      "$value": [
+        "MXenon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code-fn",
+          "cssValue": "'MXenon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code-comment": {
+      "$type": "fontFamily",
+      "$value": [
+        "MRadon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code-comment",
+          "cssValue": "'MRadon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "size-display": {
+      "$type": "string",
+      "$value": "calc(2.4375rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-display",
+          "cssValue": "calc(2.4375rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-display": {
+      "$type": "number",
+      "$value": 1.05,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-display",
+          "cssValue": "1.05"
+        }
+      }
+    },
+    "metrics-display": {
+      "$type": "string",
+      "$value": "calc(2.4375rem * var(--type-density, 1))/1.05",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-display",
+          "cssValue": "calc(2.4375rem * var(--type-density, 1))/1.05"
+        }
+      }
+    },
+    "tracking-display": {
+      "$type": "string",
+      "$value": "-0.03em",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-display",
+          "cssValue": "-0.03em"
+        }
+      }
+    },
+    "weight-display": {
+      "$type": "number",
+      "$value": 700,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-display",
+          "cssValue": "700"
+        }
+      }
+    },
+    "size-title": {
+      "$type": "string",
+      "$value": "calc(1.9375rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-title",
+          "cssValue": "calc(1.9375rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-title": {
+      "$type": "number",
+      "$value": 1.15,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-title",
+          "cssValue": "1.15"
+        }
+      }
+    },
+    "metrics-title": {
+      "$type": "string",
+      "$value": "calc(1.9375rem * var(--type-density, 1))/1.15",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-title",
+          "cssValue": "calc(1.9375rem * var(--type-density, 1))/1.15"
+        }
+      }
+    },
+    "tracking-title": {
+      "$type": "string",
+      "$value": "-0.03em",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-title",
+          "cssValue": "-0.03em"
+        }
+      }
+    },
+    "weight-title": {
+      "$type": "number",
+      "$value": 600,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-title",
+          "cssValue": "600"
+        }
+      }
+    },
+    "size-heading": {
+      "$type": "string",
+      "$value": "calc(1.5625rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-heading",
+          "cssValue": "calc(1.5625rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-heading": {
+      "$type": "number",
+      "$value": 1.25,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-heading",
+          "cssValue": "1.25"
+        }
+      }
+    },
+    "metrics-heading": {
+      "$type": "string",
+      "$value": "calc(1.5625rem * var(--type-density, 1))/1.25",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-heading",
+          "cssValue": "calc(1.5625rem * var(--type-density, 1))/1.25"
+        }
+      }
+    },
+    "tracking-heading": {
+      "$type": "string",
+      "$value": "-0.03em",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-heading",
+          "cssValue": "-0.03em"
+        }
+      }
+    },
+    "weight-heading": {
+      "$type": "number",
+      "$value": 600,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-heading",
+          "cssValue": "600"
+        }
+      }
+    },
+    "size-subhead": {
+      "$type": "string",
+      "$value": "calc(1.25rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-subhead",
+          "cssValue": "calc(1.25rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-subhead": {
+      "$type": "number",
+      "$value": 1.4,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-subhead",
+          "cssValue": "1.4"
+        }
+      }
+    },
+    "metrics-subhead": {
+      "$type": "string",
+      "$value": "calc(1.25rem * var(--type-density, 1))/1.4",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-subhead",
+          "cssValue": "calc(1.25rem * var(--type-density, 1))/1.4"
+        }
+      }
+    },
+    "tracking-subhead": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-subhead",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-subhead": {
+      "$type": "number",
+      "$value": 500,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-subhead",
+          "cssValue": "500"
+        }
+      }
+    },
+    "size-lede": {
+      "$type": "string",
+      "$value": "calc(1.25rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-lede",
+          "cssValue": "calc(1.25rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-lede": {
+      "$type": "number",
+      "$value": 1.55,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-lede",
+          "cssValue": "1.55"
+        }
+      }
+    },
+    "metrics-lede": {
+      "$type": "string",
+      "$value": "calc(1.25rem * var(--type-density, 1))/1.55",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-lede",
+          "cssValue": "calc(1.25rem * var(--type-density, 1))/1.55"
+        }
+      }
+    },
+    "tracking-lede": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-lede",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-lede": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-lede",
+          "cssValue": "400"
+        }
+      }
+    },
+    "size-body": {
+      "$type": "string",
+      "$value": "calc(1rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-body",
+          "cssValue": "calc(1rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-body": {
+      "$type": "number",
+      "$value": 1.6,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-body",
+          "cssValue": "1.6"
+        }
+      }
+    },
+    "metrics-body": {
+      "$type": "string",
+      "$value": "calc(1rem * var(--type-density, 1))/1.6",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-body",
+          "cssValue": "calc(1rem * var(--type-density, 1))/1.6"
+        }
+      }
+    },
+    "tracking-body": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-body",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-body": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-body",
+          "cssValue": "400"
+        }
+      }
+    },
+    "size-control": {
+      "$type": "string",
+      "$value": "calc(0.8125rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-control",
+          "cssValue": "calc(0.8125rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-control": {
+      "$type": "number",
+      "$value": 1.4,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-control",
+          "cssValue": "1.4"
+        }
+      }
+    },
+    "metrics-control": {
+      "$type": "string",
+      "$value": "calc(0.8125rem * var(--type-density, 1))/1.4",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-control",
+          "cssValue": "calc(0.8125rem * var(--type-density, 1))/1.4"
+        }
+      }
+    },
+    "tracking-control": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-control",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-control": {
+      "$type": "number",
+      "$value": 500,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-control",
+          "cssValue": "500"
+        }
+      }
+    },
+    "size-label": {
+      "$type": "string",
+      "$value": "calc(0.8rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-label",
+          "cssValue": "calc(0.8rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-label": {
+      "$type": "number",
+      "$value": 1.45,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-label",
+          "cssValue": "1.45"
+        }
+      }
+    },
+    "metrics-label": {
+      "$type": "string",
+      "$value": "calc(0.8rem * var(--type-density, 1))/1.45",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-label",
+          "cssValue": "calc(0.8rem * var(--type-density, 1))/1.45"
+        }
+      }
+    },
+    "tracking-label": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-label",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-label": {
+      "$type": "number",
+      "$value": 500,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-label",
+          "cssValue": "500"
+        }
+      }
+    },
+    "size-caption": {
+      "$type": "string",
+      "$value": "calc(0.6875rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-caption",
+          "cssValue": "calc(0.6875rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-caption": {
+      "$type": "number",
+      "$value": 1.4,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-caption",
+          "cssValue": "1.4"
+        }
+      }
+    },
+    "metrics-caption": {
+      "$type": "string",
+      "$value": "calc(0.6875rem * var(--type-density, 1))/1.4",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-caption",
+          "cssValue": "calc(0.6875rem * var(--type-density, 1))/1.4"
+        }
+      }
+    },
+    "tracking-caption": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-caption",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-caption": {
+      "$type": "number",
+      "$value": 500,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-caption",
+          "cssValue": "500"
+        }
+      }
+    },
+    "size-meta": {
+      "$type": "string",
+      "$value": "calc(0.64rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-meta",
+          "cssValue": "calc(0.64rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-meta": {
+      "$type": "number",
+      "$value": 1.35,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-meta",
+          "cssValue": "1.35"
+        }
+      }
+    },
+    "metrics-meta": {
+      "$type": "string",
+      "$value": "calc(0.64rem * var(--type-density, 1))/1.35",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-meta",
+          "cssValue": "calc(0.64rem * var(--type-density, 1))/1.35"
+        }
+      }
+    },
+    "tracking-meta": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-meta",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-meta": {
+      "$type": "number",
+      "$value": 500,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-meta",
+          "cssValue": "500"
+        }
+      }
+    }
+  },
+  "page": {
+    "u": {
+      "$type": "string",
+      "$value": "calc(var(--space-1) * 0.25)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--page-u",
+          "cssValue": "calc(var(--space-1) * 0.25)"
+        }
+      }
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--border-width",
+          "cssValue": "1px"
+        }
+      }
+    },
+    "width-strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--border-width-strong",
+          "cssValue": "2px"
+        }
+      }
+    },
+    "default": {
+      "$type": "color",
+      "$value": "{color.neutral-400}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--border-default"
+        }
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.neutral-600}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--border-muted"
+        }
+      }
+    },
+    "strong": {
+      "$type": "color",
+      "$value": "{color.neutral-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--border-strong"
+        }
+      }
+    }
+  },
+  "sr": {
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--sr-size",
+          "cssValue": "1px"
+        }
+      }
+    }
+  },
+  "weight": {
+    "regular": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--weight-regular",
+          "cssValue": "400"
+        }
+      }
+    },
+    "medium": {
+      "$type": "number",
+      "$value": 500,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--weight-medium",
+          "cssValue": "500"
+        }
+      }
+    },
+    "semibold": {
+      "$type": "number",
+      "$value": 600,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--weight-semibold",
+          "cssValue": "600"
+        }
+      }
+    },
+    "bold": {
+      "$type": "number",
+      "$value": 700,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--weight-bold",
+          "cssValue": "700"
+        }
+      }
+    }
+  },
+  "state": {
+    "hover": {
+      "$type": "number",
+      "$value": 0.08,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--state-hover",
+          "cssValue": "0.08"
+        }
+      }
+    },
+    "focus": {
+      "$type": "number",
+      "$value": 0.12,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--state-focus",
+          "cssValue": "0.12"
+        }
+      }
+    },
+    "pressed": {
+      "$type": "number",
+      "$value": 0.12,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--state-pressed",
+          "cssValue": "0.12"
+        }
+      }
+    },
+    "disabled": {
+      "$type": "number",
+      "$value": 0.4,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--state-disabled",
+          "cssValue": "0.4"
+        }
+      }
+    }
+  },
+  "motion": {
+    "instant": {
+      "$type": "duration",
+      "$value": {
+        "value": 80,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--motion-instant",
+          "cssValue": "80ms"
+        }
+      }
+    },
+    "fast": {
+      "$type": "duration",
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--motion-fast",
+          "cssValue": "150ms"
+        }
+      }
+    },
+    "base": {
+      "$type": "duration",
+      "$value": {
+        "value": 240,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--motion-base",
+          "cssValue": "240ms"
+        }
+      }
+    },
+    "slow": {
+      "$type": "duration",
+      "$value": {
+        "value": 400,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--motion-slow",
+          "cssValue": "400ms"
+        }
+      }
+    }
+  },
+  "ease": {
+    "standard": {
+      "$type": "string",
+      "$value": "cubic-bezier(0.2, 0, 0, 1)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--ease-standard",
+          "cssValue": "cubic-bezier(0.2, 0, 0, 1)"
+        }
+      }
+    },
+    "entrance": {
+      "$type": "string",
+      "$value": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--ease-entrance",
+          "cssValue": "cubic-bezier(0.05, 0.7, 0.1, 1)"
+        }
+      }
+    },
+    "exit": {
+      "$type": "string",
+      "$value": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--ease-exit",
+          "cssValue": "cubic-bezier(0.3, 0, 0.8, 0.15)"
+        }
+      }
+    }
+  },
+  "surface": {
+    "1": {
+      "$type": "color",
+      "$value": "{color.neutral-900}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--surface-1"
+        }
+      }
+    },
+    "2": {
+      "$type": "color",
+      "$value": "{color.neutral-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--surface-2"
+        }
+      }
+    },
+    "3": {
+      "$type": "color",
+      "$value": "{color.neutral-700}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--surface-3"
+        }
+      }
+    },
+    "4": {
+      "$type": "color",
+      "$value": "{color.neutral-600}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--surface-4"
+        }
+      }
+    },
+    "5": {
+      "$type": "color",
+      "$value": "{color.neutral-500}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--surface-5"
+        }
+      }
+    },
+    "tint": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--surface-tint"
+        }
+      }
+    }
+  },
+  "bg": {
+    "inverse": {
+      "$type": "color",
+      "$value": "{color.neutral-50}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--bg-inverse"
+        }
+      }
+    }
+  },
+  "scrim": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "hex": "#000000",
+      "alpha": 0.6
+    },
+    "$extensions": {
+      "dev.merlin": {
+        "cssVar": "--scrim",
+        "cssValue": "oklch(0 0 0 / .6)"
+      }
+    }
+  },
+  "text": {
+    "primary": {
+      "$type": "color",
+      "$value": "{color.neutral-50}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-primary"
+        }
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{color.neutral-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-secondary"
+        }
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6471,
+          0.6588,
+          0.7216
+        ],
+        "hex": "#a5a8b8"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-muted",
+          "cssValue": "#a5a8b8"
+        }
+      }
+    },
+    "inverse": {
+      "$type": "color",
+      "$value": "{color.neutral-900}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-inverse"
+        }
+      }
+    }
+  },
+  "code": {
+    "keyword": {
+      "$type": "color",
+      "$value": "{color.primary-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--code-keyword"
+        }
+      }
+    },
+    "string": {
+      "$type": "color",
+      "$value": "{color.success-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--code-string"
+        }
+      }
+    },
+    "fn": {
+      "$type": "color",
+      "$value": "{color.accent-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--code-fn"
+        }
+      }
+    },
+    "comment": {
+      "$type": "color",
+      "$value": "{color.neutral-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--code-comment"
+        }
+      }
+    }
+  },
+  "on": {
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-primary",
+          "cssValue": "#ffffff"
+        }
+      }
+    },
+    "primary-container": {
+      "$type": "color",
+      "$value": "{color.primary-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-primary-container"
+        }
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-accent",
+          "cssValue": "#000000"
+        }
+      }
+    },
+    "accent-container": {
+      "$type": "color",
+      "$value": "{color.accent-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-accent-container"
+        }
+      }
+    },
+    "tertiary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-tertiary",
+          "cssValue": "#000000"
+        }
+      }
+    },
+    "tertiary-container": {
+      "$type": "color",
+      "$value": "{color.tertiary-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-tertiary-container"
+        }
+      }
+    },
+    "error": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-error",
+          "cssValue": "#000000"
+        }
+      }
+    },
+    "error-container": {
+      "$type": "color",
+      "$value": "{color.error-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-error-container"
+        }
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-warning",
+          "cssValue": "#000000"
+        }
+      }
+    },
+    "warning-container": {
+      "$type": "color",
+      "$value": "{color.warning-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-warning-container"
+        }
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-success",
+          "cssValue": "#000000"
+        }
+      }
+    },
+    "success-container": {
+      "$type": "color",
+      "$value": "{color.success-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-success-container"
+        }
+      }
+    },
+    "action": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-action",
+          "cssValue": "#000000"
+        }
+      }
+    },
+    "action-container": {
+      "$type": "color",
+      "$value": "{color.accent-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--on-action-container"
+        }
+      }
+    }
+  },
+  "focus": {
+    "ring": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--focus-ring"
+        }
+      }
+    }
+  },
+  "elevation": {
+    "1": {
+      "$type": "string",
+      "$value": "0 1px 2px oklch(0 0 0 / .20)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--elevation-1",
+          "cssValue": "0 1px 2px oklch(0 0 0 / .20)"
+        }
+      }
+    },
+    "2": {
+      "$type": "string",
+      "$value": "0 2px 8px oklch(0 0 0 / .30), 0 1px 2px oklch(0 0 0 / .15)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--elevation-2",
+          "cssValue": "0 2px 8px oklch(0 0 0 / .30), 0 1px 2px oklch(0 0 0 / .15)"
+        }
+      }
+    },
+    "3": {
+      "$type": "string",
+      "$value": "0 4px 16px oklch(0 0 0 / .40), 0 2px 4px oklch(0 0 0 / .20)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--elevation-3",
+          "cssValue": "0 4px 16px oklch(0 0 0 / .40), 0 2px 4px oklch(0 0 0 / .20)"
+        }
+      }
+    }
+  },
+  "brand": {
+    "outline": {
+      "$type": "color",
+      "$value": "{color.primary-950}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--brand-outline"
+        }
+      }
+    },
+    "body": {
+      "$type": "color",
+      "$value": "{color.primary-400}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--brand-body"
+        }
+      }
+    },
+    "shadow": {
+      "$type": "color",
+      "$value": "{color.primary-600}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--brand-shadow"
+        }
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{color.accent-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--brand-accent"
+        }
+      }
+    }
+  }
+}
