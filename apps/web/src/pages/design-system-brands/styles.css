@@ -1,0 +1,143 @@
+/* The brands page composes the kit; every value below comes from a token.
+   The scoped blocks carry a pack's own custom properties, so the card chrome
+   (borders, gaps) reads the site theme while the specimens read the pack. */
+
+.ds-brands {
+  padding: var(--space-8) 0 var(--space-12);
+}
+
+.ds-brands-note {
+  max-width: calc(var(--page-u) * 520);
+  margin: 0 0 var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-leading-body);
+}
+
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--page-u) * 300)), 1fr));
+  gap: var(--space-6);
+}
+
+.brand-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.brand-head h2 {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  line-height: var(--font-leading-heading);
+  letter-spacing: var(--font-tracking-heading);
+  color: var(--text-primary);
+}
+
+.brand-meta {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-meta);
+  letter-spacing: var(--font-tracking-label);
+  text-transform: uppercase;
+}
+
+.brand-meta code {
+  font-family: var(--font-code);
+  text-transform: none;
+}
+
+/* One scope per theme: the pack's own primitives and semantics land here, so
+   every descendant reads that brand without a second stylesheet. */
+.brand-scope {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-primary);
+}
+
+.brand-scope--dark {
+  padding-block: var(--space-3);
+}
+
+.brand-strip {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.brand-surface,
+.brand-role {
+  flex: 1;
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border-muted);
+}
+
+.brand-role {
+  border-radius: var(--radius-full);
+}
+
+.brand-specimen {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.brand-display {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-display);
+  line-height: var(--font-leading-display);
+  letter-spacing: var(--font-tracking-display);
+  font-weight: var(--font-weight-display);
+  color: var(--text-primary);
+}
+
+.brand-body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-leading-body);
+  font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
+}
+
+.brand-label {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--font-leading-caption);
+  letter-spacing: var(--font-tracking-label);
+  font-weight: var(--font-weight-caption);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.brand-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.brand-axes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand-axes li {
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  font-family: var(--font-code);
+  font-size: var(--font-size-meta);
+  line-height: var(--font-leading-meta);
+}

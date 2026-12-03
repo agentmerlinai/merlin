@@ -1,4 +1,5 @@
 import { Button } from '@merlin/ui';
+import { siteHref } from '../../../data/site';
 
 export const buttonShowcase = {
   id: 'button',
@@ -7,8 +8,7 @@ export const buttonShowcase = {
   render: () => (
     <div className="ds-stack">
       <div className="ds-row">
-        <Button>Primary</Button>
-        <Button variant="accent">Accent</Button>
+        <Button variant="action">Action</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="danger">Danger</Button>
@@ -21,7 +21,7 @@ export const buttonShowcase = {
       </div>
       <div className="ds-row">
         <Button asChild variant="outline">
-          <a href="#components">Button as a link</a>
+          <a href={siteHref('/design-system/components/')}>Button as a link</a>
         </Button>
       </div>
     </div>
