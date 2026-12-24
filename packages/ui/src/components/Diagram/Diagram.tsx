@@ -1,4 +1,4 @@
-import { Children, useId, type CSSProperties, type ReactNode } from 'react';
+import { Children, type CSSProperties, type ReactNode } from 'react';
 import { DIAGRAM } from '@merlin/theme/diagram';
 import type {
   DiagramDrawing,
@@ -12,6 +12,7 @@ import artFrameStyles from '../../internal/ArtFrame.module.css';
 import { Connector } from '../Connector/Connector';
 import { Shape } from '../Shape/Shape';
 import { WavyArrow } from '../WavyArrow/WavyArrow';
+import { svgIdPart } from '../../internal/DiagramLine';
 import { connectorTone, rectStyle, u } from '../../internal/scene';
 import { SceneKey, SceneTile } from '../../internal/diagram-scene';
 import styles from './Diagram.module.css';
@@ -25,6 +26,9 @@ export type DiagramPresentation = 'standard' | 'abstract';
 export type DiagramProps = {
   /** One drawing, one or more compiled readings. The compiler owns them; the page picks none. */
   diagram: DiagramDrawing;
+  /** Instance namespace for generated SVG/structure ids. Pass a stable id when
+      the same drawing mounts twice on one page, or inside an island. */
+  id?: string;
   /** Abstract paints the same compiled topology as a small, flat, text-free
    * motif. It changes styling only; geometry and readings stay compiler-owned. */
   presentation?: DiagramPresentation;
@@ -97,9 +101,10 @@ function GroupLabel({ group }: { group: DiagramGroup }) {
 /* One frame paints one reading of the drawing. The generated switch sheet
    paints exactly one reading, so hidden frames are neither in the a11y tree nor
    in the tab order. */
-function Frame({ geometry, reading, caption, footer, nodeContent, className, abstract, embedded }: {
+function Frame({ geometry, reading, scope, caption, footer, nodeContent, className, abstract, embedded }: {
   geometry: DiagramGeometry;
   reading: number;
+  scope: string;
   caption?: string | undefined;
   footer?: ReactNode;
   nodeContent?: Record<string, ReactNode> | undefined;
@@ -107,7 +112,8 @@ function Frame({ geometry, reading, caption, footer, nodeContent, className, abs
   abstract: boolean;
   embedded: boolean;
 }) {
-  const structureId = `diagram-structure-${useId().replaceAll(':', '')}`;
+  const base = `${svgIdPart(scope)}-${String(reading)}`;
+  const structureId = `diagram-structure-${base}`;
   const { bounds, groups, nodes, edges, stops, text } = geometry;
   const canvasStyle = {
     '--diagram-w': String(bounds.width),
@@ -172,9 +178,10 @@ function Frame({ geometry, reading, caption, footer, nodeContent, className, abs
           {edges.map((edge) => (
             <g key={edge.id} data-diagram-edge={edge.id}>
               {edge.channel === 'wavy' ? (
-                <WavyArrow points={edge.points} arrow={edge.arrow} tone={connectorTone(edge.tone)} />
+                <WavyArrow id={`${base}-edge-${svgIdPart(edge.id)}`} points={edge.points} arrow={edge.arrow} tone={connectorTone(edge.tone)} />
               ) : (
                 <Connector
+                  id={`${base}-edge-${svgIdPart(edge.id)}`}
                   points={edge.points}
                   arrow={edge.arrow}
                   dashed={edge.channel === 'dashed'}
@@ -184,7 +191,7 @@ function Frame({ geometry, reading, caption, footer, nodeContent, className, abs
             </g>
           ))}
           {!abstract ? stops.map((stop) => (
-            <Connector key={stop.id} points={stop.points} arrow="end" tone="line" />
+            <Connector key={stop.id} id={`${base}-stop-${svgIdPart(stop.id)}`} points={stop.points} arrow="end" tone="line" />
           )) : null}
         </svg>
         {!abstract ? groups.map((group) => <GroupLabel key={group.id} group={group} />) : null}
@@ -229,7 +236,7 @@ function Frame({ geometry, reading, caption, footer, nodeContent, className, abs
   );
 }
 
-export function Diagram({ diagram, presentation = 'standard', caption, nodeContent, footer, inspector, inspectorAlign = 'flow', className }: DiagramProps) {
+export function Diagram({ diagram, id: instanceId, presentation = 'standard', caption, nodeContent, footer, inspector, inspectorAlign = 'flow', className }: DiagramProps) {
   const abstract = presentation === 'abstract';
   if (abstract && nodeContent !== undefined) throw new Error('diagram: abstract presentation cannot render node content');
   if (abstract && inspector !== undefined) throw new Error('diagram: abstract presentation cannot render an inspector');
@@ -289,6 +296,7 @@ export function Diagram({ diagram, presentation = 'standard', caption, nodeConte
               key={`${id}-${index}`}
               geometry={geometry}
               reading={index}
+              scope={instanceId ?? id}
               caption={caption}
               footer={footerNode}
               nodeContent={nodeContent}

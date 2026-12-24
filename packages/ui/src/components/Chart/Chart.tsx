@@ -15,6 +15,9 @@ export type ChartLegendItem = {
 };
 
 export type ChartProps = {
+  /** Pattern-id prefix base. Pass a stable id when the chart is server-rendered
+      inside an island, where a generated id can differ at hydration. */
+  id?: string;
   label: string;
   caption?: string;
   series?: readonly ChartLegendItem[];
@@ -82,9 +85,10 @@ export function ChartPatternDefs() {
 }
 
 function ChartSwatch({ series }: { series: number }) {
-  const prefix = useChartPrefix();
+  const contextPrefix = useContext(ChartContext);
+  const generated = useChartPrefix();
   const config = chartSeriesOf(series);
-  const local = `${prefix}-swatch-${String(config.index)}`;
+  const local = `${contextPrefix ?? generated}-swatch-${String(config.index)}`;
   return (
     <svg className={styles['swatch']} viewBox="0 0 16 16" aria-hidden="true" focusable="false" style={{ color: `var(${config.token})` }}>
       <PatternDefs prefix={local} />
@@ -108,8 +112,9 @@ export function ChartLegend({ items }: { items: readonly ChartLegendItem[] }) {
   );
 }
 
-export function Chart({ label, caption, series, footer, className, framed = true, children }: ChartProps) {
-  const prefix = useChartPrefix();
+export function Chart({ id, label, caption, series, footer, className, framed = true, children }: ChartProps) {
+  const generated = useChartPrefix();
+  const prefix = id === undefined ? generated : `chart-${id}`;
   return (
     <ChartContext.Provider value={prefix}>
       <ArtFrame

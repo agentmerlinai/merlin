@@ -10,6 +10,7 @@ import { ArtScene } from '../ArtScene/ArtScene';
 import { Connector } from '../Connector/Connector';
 import { Shape } from '../Shape/Shape';
 import { WavyArrow } from '../WavyArrow/WavyArrow';
+import { svgIdPart } from '../../internal/DiagramLine';
 import { Icon } from '../../internal/Icon';
 import styles from './Illustration.module.css';
 
@@ -223,10 +224,11 @@ export function ArtFigure({
 
 /* Two orientations share one mark recipe: each viewBox matches its CSS box in
    graphics units, so the shared stroke and marker keep their declared size. */
-function LinkMark({ link }: { link: IllustrationLink }): ReactNode {
+function LinkMark({ link, scope }: { link: IllustrationLink; scope?: string | undefined }): ReactNode {
   const tone = link.state === 'retired' ? 'muted' : linkTone(link.tone);
   const dashed = link.state !== 'active';
   const mark = (orientation: 'horizontal' | 'vertical'): ReactNode => {
+    const markerId = scope === undefined ? undefined : `${svgIdPart(scope)}-${svgIdPart(link.id)}-${orientation}`;
     const points = orientation === 'horizontal'
       ? (link.kind === 'wave'
         ? [[4, 15], [44, 9]]
@@ -245,9 +247,9 @@ function LinkMark({ link }: { link: IllustrationLink }): ReactNode {
           data-art-detail={link.kind === 'wave' ? 'wave' : 'path'}
         >
           {link.kind === 'wave' ? (
-            <WavyArrow points={points} arrow="end" tone={tone} />
+            <WavyArrow id={markerId} points={points} arrow="end" tone={tone} />
           ) : (
-            <Connector points={points} arrow="end" tone={tone} dashed={dashed} />
+            <Connector id={markerId} points={points} arrow="end" tone={tone} dashed={dashed} />
           )}
         </svg>
       );
@@ -262,9 +264,9 @@ function LinkMark({ link }: { link: IllustrationLink }): ReactNode {
         data-art-detail={link.kind === 'wave' ? 'wave' : 'path'}
       >
         {link.kind === 'wave' ? (
-          <WavyArrow points={points} arrow="end" tone={tone} />
+          <WavyArrow id={markerId} points={points} arrow="end" tone={tone} />
         ) : (
-          <Connector points={points} arrow="end" tone={tone} />
+          <Connector id={markerId} points={points} arrow="end" tone={tone} />
         )}
       </svg>
     );
@@ -274,10 +276,14 @@ function LinkMark({ link }: { link: IllustrationLink }): ReactNode {
 
 export function ArtLink({
   link,
+  scope,
   column,
   stackOrder,
 }: {
   link: IllustrationLink;
+  /** Drawing namespace for marker ids. Scene passes drawing.id; direct
+      callers inside an island should pass a stable scope. */
+  scope?: string | undefined;
   column?: number;
   stackOrder?: number | undefined;
 }): ReactNode {
@@ -290,7 +296,7 @@ export function ArtLink({
       data-art-state={link.state}
       style={Object.keys(style).length > 0 ? style : undefined}
     >
-      <LinkMark link={link} />
+      <LinkMark link={link} scope={scope} />
       {hasCopy ? (
         <span className={styles['linkCopy']} data-art-link-copy>
           {link.label ? <span className={styles['linkLabel']} data-art-text data-art-role="link-label">{link.label}</span> : null}
@@ -465,10 +471,12 @@ function ThresholdMark({
 
 function HorizonMark({
   mark,
+  scope,
   column,
   order,
 }: {
   mark: IllustrationTimelineMark & { kind: 'horizon' };
+  scope: string;
   column: number;
   order: number;
 }): ReactNode {
@@ -480,7 +488,7 @@ function HorizonMark({
       focusable="false"
       data-art-mark-node
     >
-      <Connector points={[[4, 12], [68, 12]]} arrow="end" tone="accent" />
+      <Connector id={`${svgIdPart(scope)}-${svgIdPart(mark.id)}-horizontal`} points={[[4, 12], [68, 12]]} arrow="end" tone="accent" />
       <Shape kind="diamond" x={66} y={4} width={16} height={16} tone="accent" />
     </svg>
   );
@@ -492,7 +500,7 @@ function HorizonMark({
       focusable="false"
       data-art-mark-node
     >
-      <Connector points={[[12, 4], [12, 40]]} arrow="end" tone="accent" />
+      <Connector id={`${svgIdPart(scope)}-${svgIdPart(mark.id)}-vertical`} points={[[12, 4], [12, 40]]} arrow="end" tone="accent" />
       <Shape kind="diamond" x={4} y={32} width={16} height={16} tone="accent" />
     </svg>
   );
@@ -561,7 +569,7 @@ function TimelineMarks({
         /* Only 'horizon' remains: the guards above consumed epoch, milestone,
            and threshold, so every other kind renders the horizon mark. */
         const column = layout.horizonColumn;
-        return column === undefined ? null : <HorizonMark key={mark.id} mark={mark} column={column} order={order} />;
+        return column === undefined ? null : <HorizonMark key={mark.id} mark={mark} scope={drawing.id} column={column} order={order} />;
       })}
     </>
   );
@@ -696,6 +704,7 @@ function Scene({ drawing }: { drawing: IllustrationDrawing }): ReactNode {
         {link ? (
           <ArtLink
             link={link}
+            scope={drawing.id}
             column={column + 1}
             stackOrder={stackOrders?.get(`link:${link.id}`)}
           />

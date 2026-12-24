@@ -84,9 +84,9 @@ const PIE_SERIES = PIE.slices.map((slice, index) => ({
   series: index + 1,
 }));
 
-function ChartScene({ label, children }: { label: string; children: ReactNode }) {
+function ChartScene({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <Chart className="home-deck__chart" label={label} framed={false}>
+    <Chart id={id} className="home-deck__chart" label={label} framed={false}>
       {children}
     </Chart>
   );
@@ -123,6 +123,7 @@ function XLabels({ labels }: { labels: readonly string[] }) {
 }
 
 function CartesianChart(props: {
+  id: string;
   label: string;
   x: readonly string[];
   ticks: readonly number[];
@@ -130,7 +131,7 @@ function CartesianChart(props: {
   children: ReactNode;
 }) {
   return (
-    <ChartScene label={props.label}>
+    <ChartScene id={props.id} label={props.label}>
       <div className="home-deck__chart-body home-deck__chart-body--cartesian">
         <TickLabels ticks={props.ticks} max={props.max} />
         <div className="home-deck__plot-column">
@@ -157,7 +158,7 @@ function LineChart() {
     y: yOf(value, LINE.max),
   }));
   return (
-    <CartesianChart label={LINE.label} x={LINE.x} ticks={LINE.ticks} max={LINE.max}>
+    <CartesianChart id="home-deck-line" label={LINE.label} x={LINE.x} ticks={LINE.ticks} max={LINE.max}>
       <ChartSeries series={2}>
         <g className="home-deck__series">
           <path className="home-deck__series-line" d={linePath(LINE.values, LINE.max)} />
@@ -177,7 +178,7 @@ function BarChart() {
     height: PLOT - yOf(value, BAR.max),
   }));
   return (
-    <CartesianChart label={BAR.label} x={BAR.x} ticks={BAR.ticks} max={BAR.max}>
+    <CartesianChart id="home-deck-bar" label={BAR.label} x={BAR.x} ticks={BAR.ticks} max={BAR.max}>
       <ChartSeries series={1}>
         <g className="home-deck__series">
           {bars.map((bar) => (
@@ -201,7 +202,7 @@ function PieSlice({ slice, index }: { slice: (typeof PIE_GEOMETRY)[number]; inde
 
 function PieChart() {
   return (
-    <Chart className="home-deck__chart" label={PIE.label} series={PIE_SERIES} framed={false}>
+    <Chart id="home-deck-pie" className="home-deck__chart" label={PIE.label} series={PIE_SERIES} framed={false}>
       <div className="home-deck__chart-body home-deck__chart-body--pie">
         <svg className="home-deck__pie-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
           <ChartPatternDefs />

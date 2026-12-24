@@ -9,6 +9,43 @@ import type { HomeProbe } from '../support/pages-harness.ts';
 registerPagesHarness();
 
 
+/* Island SVG ids are data-derived, never generated per render: a generated id
+   differs between the whole-page server tree and the island client root, and
+   React cannot flag a duplicate id collision between roots. Every url(#id)
+   or aria-describedby reference must resolve to exactly one element. */
+test('hydration ids: home and batch carry no duplicate or unresolved svg references', async () => {
+  for (const pathName of ['/', '/batch/']) {
+    await navigate(pathName);
+    await waitFor(() => evaluate('document.documentElement.dataset.islands === "ready"'), 5000, 'islands');
+    const probe = await evaluate<{ duplicates: string[]; unresolved: string[]; refs: number }>(`(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((node) => node.id).filter(Boolean);
+      const counts = new Map();
+      for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+      const refs = new Set();
+      const urlOf = (value) => { const m = /^url\\(#(.+)\\)$/.exec(value ?? ''); return m ? m[1] : null; };
+      for (const node of document.querySelectorAll('[marker-end], [marker-start], [fill]')) {
+        for (const attr of ['marker-end', 'marker-start', 'fill']) {
+          const ref = urlOf(node.getAttribute(attr));
+          if (ref) refs.add(ref);
+        }
+      }
+      for (const node of document.querySelectorAll('[aria-describedby]')) {
+        for (const ref of (node.getAttribute('aria-describedby') ?? '').split(/\\s+/)) if (ref) refs.add(ref);
+      }
+      return {
+        duplicates: [...counts].filter(([, c]) => c > 1).map(([id]) => id),
+        unresolved: [...refs].filter((ref) => counts.get(ref) !== 1),
+        refs: refs.size,
+      };
+    })()`);
+    assert.ok(probe.refs > 0, `${pathName}: probe found no svg references`);
+    assert.deepEqual(probe.duplicates, [], `${pathName}: duplicate element ids`);
+    assert.deepEqual(probe.unresolved, [], `${pathName}: unresolved svg references`);
+    assert.deepEqual(errors, [], `${pathName}: hydration must be error-free`);
+  }
+});
+
+
 
 /* First paint is a user-facing frame: the mark must already be its intended
    size. An unstyled paint draws the attribute-less SVG at 100% of its box,

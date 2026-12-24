@@ -13,6 +13,9 @@ export type ConnectorArrow = DiagramLineArrow;
 export type ConnectorTone = DiagramLineTone;
 
 export type ConnectorProps = {
+  /** Marker id. Pass a stable id when the connector is server-rendered inside
+      an island, where a generated id can differ at hydration. */
+  id?: string | undefined;
   points: number[][];
   arrow?: ConnectorArrow;
   tone?: ConnectorTone;
@@ -24,14 +27,16 @@ const route = (points: number[][]) =>
   points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
 
 export function Connector({
+  id,
   points,
   arrow = 'end',
   tone = 'line',
   dashed = false,
   className,
 }: ConnectorProps) {
+  const generated = useId();
   if (points.length < 2) return null;
-  const marker = `connector-${useId().replaceAll(':', '')}`;
+  const marker = id ?? `connector-${generated.replaceAll(':', '')}`;
   return (
     <g className={className} data-component="Connector" aria-hidden="true">
       {arrow === 'none' ? null : <ArrowMarker id={marker} tone={tone} />}

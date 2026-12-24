@@ -985,6 +985,12 @@
       },
       "props": [
         {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "description": "Pattern-id prefix base. Pass a stable id when the chart is server-rendered inside an island, where a generated id can differ at hydration."
+        },
+        {
           "name": "label",
           "type": "string",
           "optional": false,
@@ -1328,6 +1334,12 @@
       },
       "props": [
         {
+          "name": "id",
+          "type": "string | undefined",
+          "optional": true,
+          "description": "Marker id. Pass a stable id when the connector is server-rendered inside an island, where a generated id can differ at hydration."
+        },
+        {
           "name": "points",
           "type": "number[][]",
           "optional": false,
@@ -1626,6 +1638,12 @@
           "type": "DiagramDrawing",
           "optional": false,
           "description": "One drawing, one or more compiled readings. The compiler owns them; the page picks none."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "description": "Instance namespace for generated SVG/structure ids. Pass a stable id when the same drawing mounts twice on one page, or inside an island."
         },
         {
           "name": "presentation",
@@ -2216,6 +2234,12 @@
               "type": "IllustrationLink",
               "optional": false,
               "description": ""
+            },
+            {
+              "name": "scope",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Drawing namespace for marker ids. Scene passes drawing.id; direct callers inside an island should pass a stable scope."
             },
             {
               "name": "column",
@@ -4198,6 +4222,12 @@
         "overlap": "art"
       },
       "props": [
+        {
+          "name": "id",
+          "type": "string | undefined",
+          "optional": true,
+          "description": "Marker id. Pass a stable id when the arrow is server-rendered inside an island, where a generated id can differ at hydration."
+        },
         {
           "name": "points",
           "type": "number[][]",

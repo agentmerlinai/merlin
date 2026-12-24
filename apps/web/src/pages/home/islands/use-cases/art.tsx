@@ -45,7 +45,7 @@ function PrototypeArtBackdrop() {
       <Connector points={[[118, 88], [174, 88]]} arrow="none" />
       <Connector points={[[118, 106], [150, 106]]} arrow="none" />
       <Shape kind="rect" x={164} y={104} width={116} height={82} radius={12} tone="outline" />
-      <Connector points={[[52, 120], [112, 142]]} arrow="end" tone="accent" />
+      <Connector id="home-prototype-art-accent" points={[[52, 120], [112, 142]]} arrow="end" tone="accent" />
     </svg>
   );
 }

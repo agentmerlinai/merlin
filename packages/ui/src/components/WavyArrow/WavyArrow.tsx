@@ -14,15 +14,19 @@ import styles from './WavyArrow.module.css';
    meaning lives in the diagram contract; the primitive owns only geometry,
    stroke, and arrowhead. */
 export type WavyArrowProps = {
+  /** Marker id. Pass a stable id when the arrow is server-rendered inside an
+      island, where a generated id can differ at hydration. */
+  id?: string | undefined;
   points: number[][];
   arrow?: DiagramLineArrow;
   tone?: DiagramLineTone;
   className?: string;
 };
 
-export function WavyArrow({ points, arrow = 'end', tone = 'line', className }: WavyArrowProps) {
+export function WavyArrow({ id, points, arrow = 'end', tone = 'line', className }: WavyArrowProps) {
+  const generated = useId();
   if (points.length < 2) return null;
-  const marker = `wavy-${useId().replaceAll(':', '')}`;
+  const marker = id ?? `wavy-${generated.replaceAll(':', '')}`;
   const head = DIAGRAM.connector.marker;
   const trim = {
     start: arrow === 'both' ? head : 0,
