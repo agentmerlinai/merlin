@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-icon-kit="phosphor" data-page="{{PAGE_ID}}">
+<html lang="en" data-theme="dark" data-icon-kit="phosphor" data-page="{{PAGE_ID}}" data-kind="{{PAGE_KIND}}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Which source this document came from. The dev server and the deployed
+       artifact print the same value for the same tree, so a stale page is one
+       glance away. `npm run check:site` compares it with the live site. -->
+  <meta name="merlin-build" content="{{BUILD}}">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESCRIPTION}}">
   <meta name="robots" content="index,follow">
@@ -31,7 +35,7 @@
   <script defer src="https://cloud.umami.is/script.js" data-website-id="78942879-823e-4d53-8b0c-9abf7752e7d0"></script>
 
   <!-- Theme before paint: the document must never flash the wrong paper.
-       The body is generated from src/theme-boot.js, the same module the island uses. -->
+       The body is generated from src/theme-boot.ts, the same module the island uses. -->
   <script>{{THEME_BOOT}}</script>
 </head>
 <body>
@@ -45,15 +49,6 @@
         <circle cx="1" cy="1" r="1" fill="currentColor"></circle>
       </pattern>
     </defs>
-  </svg>
-
-  <!-- GoatDB mark: official art (MIT). Do not redraw. -->
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-    <symbol id="goatdb-mark" viewBox="0 0 90.6 90.6">
-      <path class="goat-nose" d="m14.939 40.842 4.454 4.455-4.454 4.454-4.455-4.454z"/>
-      <path class="goat-eye" d="m45.238 34.591 4.455 4.455-4.455 4.455-4.454-4.455z"/>
-      <path fill="currentColor" d="M80.1 45.3 59.3 24.5 73.9 9.9l-4.5-4.5L54.8 20l-5.1-5.1L64.4.3l-.3-.3h-8.3L45.4 10.4l-35 34.9 10.2 10.2v27h6.2v8.1H33v-8.1h6.2V74l6.2 6.2v10.4h45.3V45.2H80.2Zm-65.2 4.5-4.5-4.5 4.5-4.5 4.5 4.5zm30.4-6.3L40.8 39l4.5-4.5 4.5 4.5z"/>
-    </symbol>
   </svg>
 
   <div id="app"><!--app-html--></div>

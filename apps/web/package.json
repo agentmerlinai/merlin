@@ -5,14 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir ../../dist/server && node ../../scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir ../../dist/server && node --import tsx ../../scripts/prerender.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@merlin/site": "*",
+    "@merlin/surface": "*",
     "@merlin/theme": "*",
     "@merlin/ui": "*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@merlin/preset-docs": "*",
+    "@merlin/engine": "*",
+    "@merlin/provider-merlin": "*"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

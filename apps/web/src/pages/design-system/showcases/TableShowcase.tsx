@@ -7,9 +7,9 @@ const COLUMNS: TableColumn[] = [
 ];
 
 const ROWS = [
-  ['Provider', 'Identity and auth', 'A vendor or account model changes'],
-  ['API adapter', 'Wire protocol', 'A provider quirk changes'],
-  ['Client kernel', 'Cross-cutting policy', 'A kernel rule changes'],
+  ['Tokens', 'Values and roles', 'A brand or palette moves'],
+  ['Kit', 'Components and layouts', 'A component contract changes'],
+  ['Surface', 'The page tree and content', 'The page intent changes'],
   {
     cells: ['Evidence', 'Its own strip', 'A reviewer asks for the checks'],
     expand: {

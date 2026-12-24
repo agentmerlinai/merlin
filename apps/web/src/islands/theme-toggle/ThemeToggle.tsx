@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icon } from '../../components/Icon';
+import { Icon } from '@merlin/ui';
 import { hydrateStore } from '../theme-lab/store';
 import {
   THEME_ICONS,
@@ -9,7 +9,7 @@ import {
   resolveTheme,
   writeThemePref,
   type ThemePref,
-} from '../../theme-boot.js';
+} from '../../theme-boot.ts';
 
 /* The boot script owns the first paint. This island owns later changes.
    Its initial state is always 'auto', which is also the server markup, so
@@ -24,14 +24,14 @@ export function ThemeToggle() {
        writer. */
     hydrateStore();
     setPref(readThemePref());
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const media = (window as { matchMedia?: (query: string) => MediaQueryList }).matchMedia?.('(prefers-color-scheme: dark)');
     if (!media?.addEventListener) return;
     const sync = () => {
       if (readThemePref() !== 'auto') return;
       document.documentElement.dataset.theme = resolveTheme('auto', media.matches);
     };
     media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
+    return () => { media.removeEventListener('change', sync); };
   }, []);
 
   const next = () => {

@@ -1,9 +1,9 @@
 import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { routes } from './routes.mjs';
-import { generateRouteEntries } from '../../scripts/route-entries.mjs';
-import { devSsr } from '../../scripts/dev-ssr.mjs';
+import { routes } from './routes.ts';
+import { generateRouteEntries } from '../../scripts/route-entries.ts';
+import { devSsr } from '../../scripts/dev-ssr.ts';
 import { docsPipeline } from './plugins/docs-pipeline.ts';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../..');
@@ -13,7 +13,7 @@ const REPO_ROOT = resolve(import.meta.dirname, '../..');
    wraps the call: Vite hands a hook its own argument, and `generateRouteEntries`
    takes options. */
 function routeEntries(): { name: string; config: () => void; buildStart: () => void; configureServer: () => void } {
-  const write = () => generateRouteEntries({ root: REPO_ROOT });
+  const write = () => { generateRouteEntries({ root: REPO_ROOT }); };
   return {
     name: 'merlin-route-entries',
     config: write,
@@ -37,7 +37,7 @@ export default defineConfig({
     outDir: '../../dist/client',
     emptyOutDir: true,
     assetsDir: 'assets',
-    rollupOptions: {
+    rolldownOptions: {
       input: Object.fromEntries(
         routes.map((route) => [route.id, join(import.meta.dirname, route.out)])
       ),

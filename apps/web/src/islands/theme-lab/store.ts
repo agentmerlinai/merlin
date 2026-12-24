@@ -18,9 +18,8 @@ import type { IconKit, RadiusStyle } from '@merlin/theme/kits';
 
 export type Hues = { primaryHue: number; accentHue: number };
 
-/* The reader's brand outlives the page they met it on. The home kit section
-   and the design-system lab share this store, so one token layer has one
-   writer. */
+/* The reader's brand outlives the page they met it on. The design-system lab
+   owns the only writer, so one token layer has one owner. */
 let current: BrandState = DEFAULT_BRAND;
 let restored = false;
 const listeners = new Set<() => void>();
@@ -234,7 +233,7 @@ export function setHues(hues: Hues) {
 
 /* A block knob writes a delta, so the pack's other keys survive the move
    instead of being pinned into the reader's record. A `null` leaf is the reset
-   marker (`merge.js`): it unpins one nested value back to the computed floor —
+   marker (`merge.ts`): it unpins one nested value back to the computed floor —
    the way to undo a chroma the reader moved and cannot read again. */
 export function patchAxis(key: 'sizing' | 'chroma' | 'states', patch: Record<string, number | null>) {
   const next = { ...current } as BrandState & Record<string, unknown>;

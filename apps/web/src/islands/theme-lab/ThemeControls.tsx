@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@merlin/ui';
+import { useMemo, useState } from 'react';
+import { Button, Cluster, Icon, Select, Slider } from '@merlin/ui';
 import { DENSITY_RANGE } from '@merlin/theme/axes';
 import { PACK_KEYS, THEME_PACKS } from '@merlin/theme/packs';
 import { toThemeConfig } from '@merlin/theme/brand';
 import { computeTheme } from '@merlin/theme/tokens';
-import { Icon } from '../../components/Icon';
 import {
   CHROMA_VIEWS,
   KIT_VIEWS,
@@ -40,56 +39,6 @@ type Resolved = {
   states: Record<string, number>;
 };
 
-type KnobProps = {
-  id: string;
-  name: string;
-  value: number;
-  display: string;
-  min: number;
-  max: number;
-  step: number;
-  ariaText: string;
-  swatch?: 'primary' | 'accent';
-  onChange: (value: number) => void;
-};
-
-/* One knob recipe: the hue pair, density, chroma, and the state opacities all
-   read the same markup and the same range styles.
-
-   The store is the source of truth, and it can refuse a move — a chroma that
-   leaves the pack's action with no fill never paints. A refused drag would
-   otherwise leave the native thumb where the pointer dropped it, so every pass
-   hands the thumb back the value the page actually paints. */
-function Knob({ id, name, value, display, min, max, step, ariaText, swatch, onChange }: KnobProps) {
-  const range = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const node = range.current;
-    if (node && Number(node.value) !== value) node.value = String(value);
-  });
-  return (
-    <label className="knob" htmlFor={id}>
-      <span className="knob-head">
-        {swatch ? <span className={`knob-swatch knob-swatch--${swatch}`} aria-hidden="true" /> : null}
-        <span className="knob-name">{name}</span>
-        <output className="knob-value" id={`${id}-value`} htmlFor={id}>
-          {display}
-        </output>
-      </span>
-      <input
-        className="knob-range"
-        ref={range}
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        aria-valuetext={ariaText}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-    </label>
-  );
-}
 
 /* The design-system page's full control set. The home kit section composes
    the same store and option lists in its own layout; this file keeps one
@@ -146,7 +95,7 @@ export function ThemeControls() {
               data-pack={id}
               aria-pressed={state.pack === id}
               title={`Start from the ${THEME_PACKS[id].label} pack`}
-              onClick={() => selectPack(id)}
+              onClick={() => { selectPack(id); }}
             >
               {THEME_PACKS[id].label}
             </Button>
@@ -166,7 +115,7 @@ export function ThemeControls() {
               view.target.primaryHue === config.primaryHue && view.target.accentHue === config.accentHue
             }
             title={view.target.snapped ? `Snapped to ${view.target.primaryHue}° / ${view.target.accentHue}°` : undefined}
-            onClick={() => usePreset(view)}
+            onClick={() => { usePreset(view); }}
           >
             <span className="swatch-pair" aria-hidden="true">
               <span style={{ background: view.primary }} />
@@ -177,10 +126,10 @@ export function ThemeControls() {
         ))}
       </div>
 
-      <div className="knobs">
-        <Knob
+      <Cluster gap="normal" className="lab-sliders">
+        <Slider
           id="primary-hue"
-          name="Primary hue"
+          label="Primary hue"
           swatch="primary"
           value={config.primaryHue}
           display={`${config.primaryHue}°`}
@@ -188,11 +137,11 @@ export function ThemeControls() {
           max={360}
           step={1}
           ariaText={`${config.primaryHue} degrees`}
-          onChange={(value) => setHues({ primaryHue: value, accentHue: config.accentHue })}
+          onChange={(value) => { setHues({ primaryHue: value, accentHue: config.accentHue }); }}
         />
-        <Knob
+        <Slider
           id="accent-hue"
-          name="Accent hue"
+          label="Accent hue"
           swatch="accent"
           value={config.accentHue}
           display={`${config.accentHue}°`}
@@ -200,35 +149,34 @@ export function ThemeControls() {
           max={360}
           step={1}
           ariaText={`${config.accentHue} degrees`}
-          onChange={(value) => setHues({ primaryHue: config.primaryHue, accentHue: value })}
+          onChange={(value) => { setHues({ primaryHue: config.primaryHue, accentHue: value }); }}
         />
-        <Knob
+        <Slider
           id="lab-density"
-          name="Density"
+          label="Density"
           value={sizing.density}
           display={`${sizing.density}×`}
           min={DENSITY_RANGE[0]}
           max={DENSITY_RANGE[1]}
           step={0.05}
           ariaText={`${sizing.density} times`}
-          onChange={(value) => patchAxis('sizing', { density: value })}
+          onChange={(value) => { patchAxis('sizing', { density: value }); }}
         />
-      </div>
+      </Cluster>
 
       <label className="typeface" htmlFor="typeface">
         <span className="typeface-name">Typeface</span>
-        <select
-          className="typeface-select"
+        <Select
           id="typeface"
           value={config.families.preset}
-          onChange={(event) => selectPreset(event.target.value)}
+          onChange={(event) => { selectPreset(event.target.value); }}
         >
           {TYPE_VIEWS.map((view) => (
             <option key={view.key} value={view.key}>
               {view.label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <div className="theme-kits">
@@ -244,9 +192,9 @@ export function ThemeControls() {
                 data-kit-choice={view.key}
                 aria-pressed={config.iconKit === view.key}
                 title={`${view.label} icon kit`}
-                onClick={() => selectIconKit(view.key)}
+                onClick={() => { selectIconKit(view.key); }}
               >
-                <Icon name="icon-cube" kit={view.key} className="choice-glyph" />
+                <Icon name="cube" kit={view.key} className="choice-glyph" />
                 {view.label}
               </Button>
             ))}
@@ -265,7 +213,7 @@ export function ThemeControls() {
                 data-radius={view.key}
                 aria-pressed={config.radius === view.key}
                 title={`${view.label} corners`}
-                onClick={() => selectRadius(view.key)}
+                onClick={() => { selectRadius(view.key); }}
               >
                 <span className="choice-radius" aria-hidden="true" style={{ borderRadius: view.sample }} />
                 {view.label}
@@ -275,22 +223,22 @@ export function ThemeControls() {
         </div>
       </div>
 
-      <div className="knobs">
+      <Cluster gap="normal" className="lab-sliders">
         {CHROMA_VIEWS.map((view: BlockView) => (
-          <Knob
+          <Slider
             key={view.key}
             id={`lab-chroma-${view.key}`}
-            name={`Chroma · ${view.label}`}
+            label={`Chroma · ${view.label}`}
             value={chroma[view.key]}
             display={chroma[view.key].toFixed(2)}
             min={0}
             max={1}
             step={0.01}
             ariaText={`${chroma[view.key]} chroma`}
-            onChange={(value) => patchAxis('chroma', { [view.key]: value })}
+            onChange={(value) => { patchAxis('chroma', { [view.key]: value }); }}
           />
         ))}
-      </div>
+      </Cluster>
       {/* The dial that was refused, and why. The store kept the brand the page
           paints; `null` on that leaf of the record hands it back to the pack. */}
       {refusal ? (
@@ -300,22 +248,22 @@ export function ThemeControls() {
         </p>
       ) : null}
 
-      <div className="knobs">
+      <Cluster gap="normal" className="lab-sliders">
         {STATE_VIEWS.map((view: BlockView) => (
-          <Knob
+          <Slider
             key={view.key}
             id={`lab-state-${view.key}`}
-            name={`State · ${view.label}`}
+            label={`State · ${view.label}`}
             value={states[view.key]}
             display={states[view.key].toFixed(2)}
             min={0}
             max={1}
             step={0.01}
             ariaText={`${states[view.key]} opacity`}
-            onChange={(value) => patchAxis('states', { [view.key]: value })}
+            onChange={(value) => { patchAxis('states', { [view.key]: value }); }}
           />
         ))}
-      </div>
+      </Cluster>
 
       <div className="token-tape" aria-hidden="true">
         <div className="tape-row">
@@ -361,13 +309,13 @@ export function ThemeControls() {
           placeholder="Export the current record, or paste one to move an axis this lab has no dial for."
           aria-describedby="lab-json-hint lab-brand-json-error"
           aria-invalid={jsonError ? true : undefined}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => { setDraft(event.target.value); }}
         />
         <div className="lab-json-actions">
           <Button variant="outline" size="sm" type="button" onClick={runExport} title="Write the current brand into the field">
             Export
           </Button>
-          <Button variant="outline" size="sm" type="button" onClick={runCopy} title="Copy the record to the clipboard">
+          <Button variant="outline" size="sm" type="button" onClick={() => { void runCopy(); }} title="Copy the record to the clipboard">
             Copy
           </Button>
           <Button variant="outline" size="sm" type="button" onClick={runImport} title="Apply the record in the field">

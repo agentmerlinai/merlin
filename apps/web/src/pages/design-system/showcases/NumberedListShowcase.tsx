@@ -10,9 +10,9 @@ export const numberedListShowcase = {
       <NumberedList
         label="Dependency rules"
         items={[
-          'The host imports one package. The package never imports the host.',
-          'Identity and protocol change on separate schedules.',
-          'Policy lives in the kernel, not in an adapter.',
+          'The surface imports the catalog. The catalog never imports a surface.',
+          'The kit owns components. A page owns composition.',
+          'Every value has one owner. A page writes no CSS.',
         ]}
       />
       {/* `start` is the list's own number: the visible index repeats the
@@ -22,6 +22,13 @@ export const numberedListShowcase = {
         label="NumberedList from four"
         start={4}
         items={['Resume the count.', 'Keep the native order.', 'Hide the index from assistive technology.']}
+      />
+      {/* `mark` signs one step: the product's own turn replaces its ordinal
+          with the brand mark, so the step reads as part of the list. */}
+      <NumberedList
+        label="NumberedList with a signed step"
+        mark={2}
+        items={['Write the spec.', 'Present it as the product renders it.']}
       />
     </>
   ),

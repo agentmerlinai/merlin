@@ -1,5 +1,5 @@
 import { Component, type ReactNode, useEffect } from 'react';
-import { MODEL } from '../../docs/model';
+import { MERLIN } from '../../docs/model';
 
 /* The probe observes rendered components. It never registers them: the set is
    the model's discovered surface, and the module map is a Vite glob. Errors are
@@ -38,27 +38,88 @@ type Observation = {
   errors: string[];
 };
 
-const components = MODEL.components as unknown as ComponentModel[];
-const modules = Object.fromEntries(
-  Object.entries(
-    import.meta.glob('../../../../../packages/ui/src/components/*/index.ts', { eager: true }) as Record<
-      string,
-      Record<string, unknown>
-    >,
-  ).map(([path, module]) => [path.match(/components\/([^/]+)\/index\.ts$/)?.[1], module]),
-);
+const components = MERLIN.components as unknown as ComponentModel[];
+const modules: Record<string, Record<string, unknown> | undefined> = {};
+for (const [path, entry] of Object.entries(
+  import.meta.glob<Record<string, unknown>>('../../../../../packages/ui/src/components/*/*.tsx', { eager: true }),
+)) {
+  /* Key by file base name, not folder: a folder can hold several components
+     (Rail/RailList), and the last file must not shadow the first. */
+  const baseName = path.match(/components\/([^/]+)\/([^/]+)\.tsx$/)?.[2];
+  if (baseName) modules[baseName] = entry;
+}
 
-const specimens = import.meta.glob('./specimens/*.specimen.tsx', { eager: true }) as Record<
-  string,
-  { default: () => ReactNode }
->;
+import { PROBE_DRAWING } from './specimens/illustration-fixture';
+import homePipeline from '../../diagrams/generated/home-pipeline';
+import reviewPipeline from '../../diagrams/generated/review-pipeline';
+
+const specimens: Record<string, { default: () => ReactNode } | undefined> =
+  import.meta.glob<{ default: () => ReactNode }>('./specimens/*.specimen.tsx', { eager: true });
+
+/* Type-derived placeholders cannot compose structured required props (arrays,
+   custom contracts). Fixtures supply the minimal valid values so every
+   instance and part renders real DOM instead of tripping a component guard.
+   Keyed by component or part name. */
+const FIXTURES: Record<string, Record<string, unknown>> = {
+  Tabs: {
+    items: [
+      { id: 'one', label: 'One' },
+      { id: 'two', label: 'Two' },
+    ],
+  },
+  ChartLegend: {
+    items: [
+      { label: 'Alpha', value: '1', series: 1 },
+      { label: 'Beta', series: 2 },
+    ],
+  },
+  CTAGroup: {
+    primary: { label: 'Primary action', href: '#' },
+  },
+  Diagram: {
+    diagram: homePipeline,
+    inspector: 'Inspector content',
+  },
+  Illustration: {
+    drawing: PROBE_DRAWING,
+  },
+  ArtFigure: {
+    figure: PROBE_DRAWING.figures[0],
+  },
+  ArtLink: {
+    link: PROBE_DRAWING.links[0],
+  },
+  ArtBypass: {
+    link: { ...PROBE_DRAWING.links[0], kind: 'bypass' },
+    startColumn: 1,
+    endColumn: 3,
+  },
+};
+
+/* Some variants are mutually exclusive on the same prop (Diagram's abstract
+   presentation forbids an inspector, while `bands` alignment requires one with
+   a matching count). Per-variant overrides let each instance stay valid. */
+const VARIANT_FIXTURES: Record<string, Record<string, unknown>> = {
+  'Diagram:presentation=abstract': {
+    inspector: undefined,
+    nodeContent: undefined,
+  },
+  'Diagram:inspectorAlign=bands': {
+    // review-pipeline's first reading is drawn with seven stacked band groups;
+    // one inspector note per band.
+    diagram: reviewPipeline,
+    inspector: Array.from({ length: 7 }, (_, index) => (
+      <p key={index}>Band {String(index + 1)}</p>
+    )),
+  },
+};
 
 const errors: Record<string, string[]> = {};
 const record = (name: string, message: string) => {
   (errors[name] ??= []).push(message);
 };
 
-const ROLES: Record<string, string> = {
+const ROLES: Record<string, string | undefined> = {
   a: 'link',
   button: 'button',
   input: 'textbox',
@@ -81,8 +142,9 @@ const isComponent = (value: unknown) =>
 
 /* Type-derived placeholders keep the matrix generic. A required shape the
    analyzer cannot fill is reported, and the component needs a specimen. */
-function valueFor(prop: Prop, variants: Record<string, string[]>): { ok: boolean; value?: unknown } {
-  if (variants[prop.name]?.length) return { ok: true, value: variants[prop.name][0] };
+function valueFor(prop: Prop, variants: Record<string, string[] | undefined>): { ok: boolean; value?: unknown } {
+  const choices = variants[prop.name];
+  if (choices?.length) return { ok: true, value: choices[0] };
   if (prop.type.endsWith('[]')) return { ok: true, value: [] };
   if (prop.type.includes('ReactNode') || prop.name === 'children') return { ok: true, value: 'Content' };
   if (prop.type === 'string') return { ok: true, value: prop.name === 'label' ? 'Label' : 'Text' };
@@ -98,8 +160,18 @@ const acceptsChildren = (model: ComponentModel | Part) =>
   model.inherits.some((base) => base.includes('HTMLAttributes') && !/Input|Textarea|Img/.test(base));
 
 function propsFor(model: ComponentModel | Part, overrides: Record<string, unknown>, owner: string) {
-  const props: Record<string, unknown> = { ...(acceptsChildren(model) ? { children: 'Content' } : {}), ...model.defaults, ...overrides };
+  const fixture = FIXTURES[model.name] ?? {};
+  const props: Record<string, unknown> = { ...(acceptsChildren(model) ? { children: 'Content' } : {}), ...model.defaults, ...fixture, ...overrides };
   if (model.props.some((prop) => prop.name === 'label') && props.label === undefined) props.label = 'Label';
+  /* NestedList owns a `role="list"` root, so its probe children must be list
+     items; plain text would trip axe's aria-required-children. */
+  if (model.name === 'NestedList' && props.children === 'Content') {
+    const NestedItem = modules['NestedList']?.['NestedItem'];
+    if (NestedItem) {
+      const Item = NestedItem as (props: Record<string, unknown>) => ReactNode;
+      props.children = [Item({ key: 'a', children: 'First' }), Item({ key: 'b', children: 'Second' })];
+    }
+  }
   for (const prop of model.props) {
     if (prop.optional || prop.name in props) continue;
     const value = valueFor(prop, model.variants);
@@ -117,29 +189,36 @@ function instances(model: ComponentModel) {
   if (!base) return [];
   const list = [{ label: 'default', props: base }];
   for (const [group, values] of Object.entries(model.variants)) {
-    for (const value of values) list.push({ label: `${group}=${value}`, props: { ...base, [group]: value } });
+    for (const value of values) {
+      const variantFixture = VARIANT_FIXTURES[`${model.name}:${group}=${value}`] ?? {};
+      list.push({ label: `${group}=${value}`, props: { ...base, [group]: value, ...variantFixture } });
+    }
   }
   return list;
 }
 
 class ProbeBoundary extends Component<{ name: string; onError: (name: string, message: string) => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     this.props.onError(this.props.name, error.message);
   }
 
-  render() {
+  override render() {
     return this.state.failed ? null : this.props.children;
   }
 }
 
 function PartProbe({ name, part, main }: { name: string; part: Part; main: unknown }) {
-  const PartComponent = (main as Record<string, unknown> | undefined)?.[part.name] ?? modules[name]?.[part.name];
+  const PartComponent =
+    (main as Record<string, unknown> | undefined)?.[part.name] ??
+    modules[name]?.[part.name] ??
+    modules[part.name]?.[part.name] ??
+    Object.values(modules).find((module) => module?.[part.name] !== undefined)?.[part.name];
   if (!isComponent(PartComponent)) {
     record(name, `part "${part.name}" is not a component`);
     return null;
@@ -147,11 +226,20 @@ function PartProbe({ name, part, main }: { name: string; part: Part; main: unkno
   const props = propsFor(part, {}, name);
   if (!props) return null;
   const Element = PartComponent as (props: Record<string, unknown>) => ReactNode;
+  /* Chart parts (ChartPatternDefs in particular) read context only a real
+     <Chart> provides. Probe them inside one so the guard does not fire. */
+  const Chart = (name === 'Chart' ? modules['Chart']?.['Chart'] : undefined) as
+    ((props: Record<string, unknown>) => ReactNode) | undefined;
+  const content = Chart ? (
+    <Chart label="Label" framed={true}>
+      <Element {...props} />
+    </Chart>
+  ) : (
+    <Element {...props} />
+  );
   return (
     <ProbeBoundary name={name} onError={record}>
-      <div data-probe-part={part.name}>
-        <Element {...props} />
-      </div>
+      <div data-probe-part={part.name}>{content}</div>
     </ProbeBoundary>
   );
 }
@@ -164,19 +252,19 @@ function ComponentProbe({ model }: { model: ComponentModel }) {
     return null;
   }
   const Element = Main as (props: Record<string, unknown>) => ReactNode;
+  const instancesList = instances(model);
   return (
     <section data-probe-component={model.name}>
-      {specimen ? (
+      {specimen && (
         <div data-probe-instance data-probe-variant="specimen">{specimen()}</div>
-      ) : (
-        instances(model).map(({ label, props }) => (
-          <ProbeBoundary name={model.name} onError={record} key={label}>
-            <div data-probe-instance data-probe-variant={label}>
-              <Element {...props} />
-            </div>
-          </ProbeBoundary>
-        ))
       )}
+      {instancesList.map(({ label, props }) => (
+        <ProbeBoundary name={model.name} onError={record} key={label}>
+          <div data-probe-instance data-probe-variant={label}>
+            <Element {...props} />
+          </div>
+        </ProbeBoundary>
+      ))}
       {model.parts.map((part) => (
         <PartProbe name={model.name} part={part} main={Main} key={part.name} />
       ))}
@@ -210,8 +298,8 @@ function observe() {
 
 export function ProbeHost() {
   useEffect(() => {
-    const frame = requestAnimationFrame(() => requestAnimationFrame(observe));
-    return () => cancelAnimationFrame(frame);
+    const frame = requestAnimationFrame(() => { requestAnimationFrame(observe); });
+    return () => { cancelAnimationFrame(frame); };
   }, []);
 
   return (

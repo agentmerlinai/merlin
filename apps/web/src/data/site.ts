@@ -2,7 +2,9 @@
    the deployment base (BASE_PATH), while external URLs and same-page anchors
    stay as written. The base comes from Vite's configured `base`, so dev,
    build, and SSR agree on the same string. */
-const ENV = import.meta.env;
+/* Vite fills `import.meta.env` at build time; plain Node (unit tests) leaves it
+   undefined, so the base falls back to the root. */
+const ENV = import.meta.env as ImportMetaEnv | undefined;
 
 const ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 

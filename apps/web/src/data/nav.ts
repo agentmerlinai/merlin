@@ -1,8 +1,8 @@
-/* Navigation is derived from the route manifest: `routes.generated.mjs` owns
+/* Navigation is derived from the route manifest: `routes.json` owns
    each page's label, parent, and order, so the header, the docs tree, the
    breadcrumb, and the pager cannot drift from the page list. Home declares
    `nav: null` and stays out. */
-import { routes } from '../../routes.mjs';
+import { routes } from '../../routes.ts';
 
 type Route = (typeof routes)[number];
 type NavRoute = Route & { nav: { label: string; parent: string | null }; lead?: string };
@@ -47,6 +47,14 @@ export const navTree: NavItem[] = childItems(null);
 
 export function navChildren(id: RouteId): NavItem[] {
   return childItems(id);
+}
+
+/* The header's Docs door targets the docs root page, so the label and the
+   landing stay together regardless of manifest reorders or renames. */
+export function docsEntry(): NavNode {
+  const node = navNode('docs');
+  if (!node) throw new Error('nav: missing docs root');
+  return node;
 }
 
 /* Root first, the page itself last. The trail is the breadcrumb and the tree's

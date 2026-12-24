@@ -1,0 +1,7 @@
+/* The shared gates are one cross-cutting contract band, not a third set of
+   angles. One plate and start keyline bind both gates; the marker names their
+   scope over the six angles above. */
+#shared [data-surface-el='shared-band'] {
+  padding: var(--space-inset-lg);
+  border-inline-start: var(--border-width-strong) solid var(--color-primary-fg);
+}

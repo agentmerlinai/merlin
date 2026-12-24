@@ -22,12 +22,12 @@ function panelName(el: HTMLElement): string {
   const explicit = el.dataset.label;
   if (explicit) return explicit;
   if (el.classList.contains('story-beat')) {
-    const chapter = el.querySelector('.story-index')?.textContent?.split('·')[1]?.trim();
+    const chapter = el.querySelector('.story-index')?.textContent.split('·').at(1)?.trim();
     if (chapter) return chapter;
   }
-  const eyebrow = el.querySelector(':scope > .wrap > .eyebrow')?.textContent?.trim();
+  const eyebrow = el.querySelector(':scope > .wrap > .eyebrow')?.textContent.trim();
   if (eyebrow) return eyebrow;
-  return el.querySelector('h1, h2')?.textContent?.trim() ?? '';
+  return el.querySelector('h1, h2')?.textContent.trim() ?? '';
 }
 
 /* A panel's numeral has one source: its explicit `data-index` (the intro's
@@ -126,6 +126,8 @@ function buildContents(panels: Panel[]): { root: HTMLElement; rows: HTMLAnchorEl
   const root = document.createElement('nav');
   root.className = 'pager-contents';
   root.id = 'pager-contents';
+  root.dataset.role = 'transient';
+  root.dataset.slot = 'contents';
   root.setAttribute('popover', 'auto');
   root.setAttribute('aria-label', 'Contents');
   const list = document.createElement('ul');

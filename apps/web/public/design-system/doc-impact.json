@@ -1,0 +1,589 @@
+{
+  "schemaVersion": 1,
+  "modelSchemaVersion": 4,
+  "protocol": 1,
+  "topics": [
+    {
+      "id": "process/premise",
+      "title": "The premise",
+      "kind": "doctrine",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/",
+      "source": "apps/web/src/doctrine/process.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    },
+    {
+      "id": "process/split",
+      "title": "The split",
+      "kind": "doctrine",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/",
+      "source": "apps/web/src/doctrine/process.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    },
+    {
+      "id": "process/grounding",
+      "title": "The grounding layer",
+      "kind": "doctrine",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/",
+      "source": "apps/web/src/doctrine/process.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    },
+    {
+      "id": "process/impact",
+      "title": "The impact",
+      "kind": "doctrine",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/",
+      "source": "apps/web/src/doctrine/process.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    },
+    {
+      "id": "process/design/chain",
+      "title": "The design chain",
+      "kind": "procedure",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/design/",
+      "source": "apps/web/src/doctrine/design.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    },
+    {
+      "id": "process/design/sheets",
+      "title": "The design sheets",
+      "kind": "procedure",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/design/",
+      "source": "apps/web/src/doctrine/design.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    },
+    {
+      "id": "process/execution/loop",
+      "title": "The execution loop",
+      "kind": "procedure",
+      "owner": "process",
+      "status": "review",
+      "page": "/process/execution/",
+      "source": "apps/web/src/doctrine/execution.ts",
+      "boundFacts": [],
+      "dependencies": [
+        {
+          "kind": "fact",
+          "id": "workflows.prReview.steps"
+        }
+      ],
+      "claims": [
+        {
+          "id": "rounds",
+          "text": "A PR usually takes 2–7 rounds from the one-shot implementation to merge.",
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "process/execution/gates",
+      "title": "The human gates",
+      "kind": "procedure",
+      "owner": "process",
+      "status": "stable",
+      "page": "/process/execution/",
+      "source": "apps/web/src/doctrine/execution.ts",
+      "boundFacts": [],
+      "dependencies": [],
+      "claims": []
+    }
+  ],
+  "refs": [
+    {
+      "id": "precommit-workflows-precommit-review-js",
+      "owner": "workflows",
+      "fact": "workflows.precommit",
+      "path": "workflows/precommit-review.js",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "prReview-workflows-pr-review-ensemble-js",
+      "owner": "workflows",
+      "fact": "workflows.prReview",
+      "path": "workflows/pr-review-ensemble.js",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "precommit-workflows-docs-precommit-review-json",
+      "owner": "workflows",
+      "fact": "workflows.precommit",
+      "path": "workflows/docs/precommit-review.json",
+      "hash": "c2ad9b19c21a0599",
+      "provider": "workflows"
+    },
+    {
+      "id": "prReview-workflows-docs-pr-review-ensemble-json",
+      "owner": "workflows",
+      "fact": "workflows.prReview",
+      "path": "workflows/docs/pr-review-ensemble.json",
+      "hash": "b8813805254343f7",
+      "provider": "workflows"
+    },
+    {
+      "id": "reviewGates-workflows-docs-review-gates-json",
+      "owner": "workflows",
+      "fact": "workflows.reviewGates",
+      "path": "workflows/docs/review-gates.json",
+      "hash": "3879dece582056eb",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-reviewSpec-prompts-shared-review-spec-json",
+      "owner": "workflows",
+      "fact": "workflows.shared.reviewSpec",
+      "path": "prompts/_shared/review-spec.json",
+      "hash": "5f9e47dbc02fbd11",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-core-prompts-shared-review-core-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.core",
+      "path": "prompts/_shared/review-core.md",
+      "hash": "b5da97419b2f9893",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-scope-prompts-shared-review-scope-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.scope",
+      "path": "prompts/_shared/review-scope.md",
+      "hash": "e2a38c6be5e2e60d",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-architecture-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.gates",
+      "path": "prompts/_shared/gates-architecture.md",
+      "hash": "dd6a66fb6414e2b7",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-code-quality-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.gates",
+      "path": "prompts/_shared/gates-code-quality.md",
+      "hash": "8be33e9543964247",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-correctness-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.gates",
+      "path": "prompts/_shared/gates-correctness.md",
+      "hash": "8be66c0ad4322eb0",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-security-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.gates",
+      "path": "prompts/_shared/gates-security.md",
+      "hash": "dcc76f4b0bd3e36f",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-tests-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.gates",
+      "path": "prompts/_shared/gates-tests.md",
+      "hash": "5fab0b3b5ce98871",
+      "provider": "workflows"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-ux-operations-md",
+      "owner": "workflows",
+      "fact": "workflows.shared.gates",
+      "path": "prompts/_shared/gates-ux-operations.md",
+      "hash": "45911fed0af84ba5",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MAX_ROUNDS-MAX_ROUNDS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MAX_ROUNDS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_ROUNDS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MAX_GROUPS-MAX_GROUPS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MAX_GROUPS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_GROUPS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MAX_REVIEW_PASSES-MAX_REVIEW_PASSES",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MAX_REVIEW_PASSES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_REVIEW_PASSES",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MAX_SIGNATURE_ATTEMPTS-MAX_SIGNATURE_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MAX_SIGNATURE_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_SIGNATURE_ATTEMPTS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-REVIEW_CONCURRENCY-REVIEW_CONCURRENCY",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.REVIEW_CONCURRENCY",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_CONCURRENCY",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-REVIEW_PASS_RETRIES-REVIEW_PASS_RETRIES",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.REVIEW_PASS_RETRIES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_PASS_RETRIES",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-PLAN_ATTEMPTS-PLAN_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.PLAN_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "PLAN_ATTEMPTS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-UNIFY_ATTEMPTS-UNIFY_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.UNIFY_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "UNIFY_ATTEMPTS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MAX_SCOPE_ISSUES-MAX_SCOPE_ISSUES",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MAX_SCOPE_ISSUES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_SCOPE_ISSUES",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-AUDIT_STATUSES-AUDIT_STATUSES",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.AUDIT_STATUSES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "AUDIT_STATUSES",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-ESTIMATE_SLACK-ESTIMATE_SLACK",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.ESTIMATE_SLACK",
+      "path": "workflows/precommit-review.js",
+      "symbol": "ESTIMATE_SLACK",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MEASURE_MARK-MEASURE_MARK",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MEASURE_MARK",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MEASURE_MARK",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-SOURCE_SCHEMA-SOURCE_SCHEMA",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.SOURCE_SCHEMA",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SOURCE_SCHEMA",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-OUT_OF_SCOPE_SCHEMA-OUT_OF_SCOPE_SCHEMA",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.OUT_OF_SCOPE_SCHEMA",
+      "path": "workflows/precommit-review.js",
+      "symbol": "OUT_OF_SCOPE_SCHEMA",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-DELEGATION_SCHEMA-DELEGATION_SCHEMA",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.DELEGATION_SCHEMA",
+      "path": "workflows/precommit-review.js",
+      "symbol": "DELEGATION_SCHEMA",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-PLAN_INSTRUCTIONS-PLAN_INSTRUCTIONS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.PLAN_INSTRUCTIONS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "PLAN_INSTRUCTIONS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-REVIEW_DIFF_PREFIX-REVIEW_DIFF_PREFIX",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.REVIEW_DIFF_PREFIX",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_DIFF_PREFIX",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-LIST_CHECKLISTS-LIST_CHECKLISTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.LIST_CHECKLISTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "LIST_CHECKLISTS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-CLASSIFY_MODEL-CLASSIFY_MODEL",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.CLASSIFY_MODEL",
+      "path": "workflows/precommit-review.js",
+      "symbol": "CLASSIFY_MODEL",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-CLASSIFY_CONTEXT_WINDOW-CLASSIFY_CONTEXT_WINDOW",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.CLASSIFY_CONTEXT_WINDOW",
+      "path": "workflows/precommit-review.js",
+      "symbol": "CLASSIFY_CONTEXT_WINDOW",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-NEVER_SKIP_GATES-NEVER_SKIP_GATES",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.NEVER_SKIP_GATES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "NEVER_SKIP_GATES",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-SKIP_NEEDED_THRESHOLD-SKIP_NEEDED_THRESHOLD",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.SKIP_NEEDED_THRESHOLD",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SKIP_NEEDED_THRESHOLD",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-SKIP_CONFIDENCE_THRESHOLD-SKIP_CONFIDENCE_THRESHOLD",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.SKIP_CONFIDENCE_THRESHOLD",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SKIP_CONFIDENCE_THRESHOLD",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-SELECTOR_MAX_DIFF_CHARS-SELECTOR_MAX_DIFF_CHARS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.SELECTOR_MAX_DIFF_CHARS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SELECTOR_MAX_DIFF_CHARS",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-MAX_ISSUE_VALUE-MAX_ISSUE_VALUE",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.MAX_ISSUE_VALUE",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_ISSUE_VALUE",
+      "hash": "4b4f0d0fb72a7edc",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-MAX_REVIEW_PASSES-MAX_REVIEW_PASSES",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.MAX_REVIEW_PASSES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "MAX_REVIEW_PASSES",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-REVIEW_CONCURRENCY-REVIEW_CONCURRENCY",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.REVIEW_CONCURRENCY",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "REVIEW_CONCURRENCY",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-REVIEW_PASS_RETRIES-REVIEW_PASS_RETRIES",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.REVIEW_PASS_RETRIES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "REVIEW_PASS_RETRIES",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-UNIFY_ATTEMPTS-UNIFY_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.UNIFY_ATTEMPTS",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "UNIFY_ATTEMPTS",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-LIST_CHECKLISTS-LIST_CHECKLISTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.LIST_CHECKLISTS",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "LIST_CHECKLISTS",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-ARTIFACT_PREFIX-ARTIFACT_PREFIX",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.ARTIFACT_PREFIX",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "ARTIFACT_PREFIX",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-MAX_DIFF_LINES-MAX_DIFF_LINES",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.MAX_DIFF_LINES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "MAX_DIFF_LINES",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-HUMAN_PREFIX-HUMAN_PREFIX",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.HUMAN_PREFIX",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "HUMAN_PREFIX",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-MAX_ISSUE_VALUE-MAX_ISSUE_VALUE",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.MAX_ISSUE_VALUE",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "MAX_ISSUE_VALUE",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-CLASSIFY_MODEL-CLASSIFY_MODEL",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.CLASSIFY_MODEL",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "CLASSIFY_MODEL",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-CLASSIFY_CONTEXT_WINDOW-CLASSIFY_CONTEXT_WINDOW",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.CLASSIFY_CONTEXT_WINDOW",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "CLASSIFY_CONTEXT_WINDOW",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-NEVER_SKIP_GATES-NEVER_SKIP_GATES",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.NEVER_SKIP_GATES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "NEVER_SKIP_GATES",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-SKIP_NEEDED_THRESHOLD-SKIP_NEEDED_THRESHOLD",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.SKIP_NEEDED_THRESHOLD",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "SKIP_NEEDED_THRESHOLD",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-SKIP_CONFIDENCE_THRESHOLD-SKIP_CONFIDENCE_THRESHOLD",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.SKIP_CONFIDENCE_THRESHOLD",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "SKIP_CONFIDENCE_THRESHOLD",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-prReview-SELECTOR_MAX_DIFF_CHARS-SELECTOR_MAX_DIFF_CHARS",
+      "owner": "workflows",
+      "fact": "workflows.constants.prReview.SELECTOR_MAX_DIFF_CHARS",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "SELECTOR_MAX_DIFF_CHARS",
+      "hash": "a2af49eec033e8ab",
+      "provider": "workflows"
+    }
+  ],
+  "topicLinks": []
+}

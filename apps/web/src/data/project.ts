@@ -14,6 +14,10 @@ export const repo = {
 /* The team address is the site: the story and the ending both send the reader
    there, so one URL serves both. The stage is stated in the ending's own
    sentence, next to the invitation it qualifies. */
+/* External references a page may link. Addresses live here, like the repo's,
+   so a move lands once. */
+export const freeHandUrl = 'https://github.com/microsoft/FreeHand';
+
 export const project = {
   teamUrl: 'https://goatdb.dev',
 } as const;

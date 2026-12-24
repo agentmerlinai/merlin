@@ -1,0 +1,293 @@
+/* One owner for the shell's chrome: its geometry and the running-head recipe
+   that hangs below it. A page reads these values; it never derives one and
+   never styles the head. `--chrome-h` is the fixed row, `--chrome-edge` its
+   one hairline, `--zone-h` the running-head slice below it, and
+   `--chrome-clearance` the air the floating head keeps from the page.
+   The clearance is the sum of the two shadows that meet above the story:
+   `--elevation-2` (10px below the chip) and `--elevation-3` (12px above the
+   frame). A smaller gap lets the shadows touch and the head reads as part of
+   the card. The vanilla pager island emits the contract's class names; this
+   sheet is their only style owner. */
+html {
+  /* The scroll container reserves the fixed head before any focus or anchor
+     scroll. WCAG 2.4.11: a focused target never lands under the head. */
+  scroll-padding-top: calc(var(--chrome-h) + var(--space-2));
+  --nav-h: 72px;
+  --chrome-h: var(--nav-h);
+  --chrome-edge: 1px;
+
+  /* The head's line is the caption role. A pack that retunes the face moves
+     the chrome with it, and no page may add a second size. */
+  --head-line: calc(var(--font-size-caption) * var(--font-leading-caption));
+  /* The air above the head is the relation between the chrome edge and the
+     chip. The chip hangs from the line by its own overhang, so the inset must
+     carry that overhang plus this air; otherwise a thin fold eats the gap. */
+  --head-air: var(--space-1);
+
+  /* The chip's block pad is air, not growth: the hairline sits outside it, so
+     the ink keeps the pad the page's own chips keep. One height feeds the
+     radius, the inline pad, the slice, and the panel inset. */
+  --chip-air: var(--space-0_5);
+  --chip-h: calc(var(--head-line) + 2 * (var(--chip-air) + var(--border-width)));
+  /* A pill's radius is half its height, so the pad must clear that radius: a
+     cap that reaches past the pad eats the label's inline air. A squared pack
+     keeps the space step. */
+  --chip-radius: min(var(--radius-full), calc(var(--chip-h) / 2));
+  --chip-pad-inline: max(var(--space-2), calc(var(--chip-radius) - var(--border-width)));
+  /* The trigger hangs from the line, not the other way round: the chip's top
+     is the air and hairline above the line box. */
+  --chip-top: calc(-1 * (var(--chip-air) + var(--border-width)));
+  /* The strip's inset is the air plus the chip's own overhang, so the chip's
+     top lands exactly `--head-air` below the edge at every fold. */
+  --zone-inset: calc(var(--head-air) + var(--chip-air) + var(--border-width));
+
+  /* The head's target floor. It may grow down into the page's air, never back
+     up across the edge. */
+  --pager-target: 44px;
+
+  /* The gap the panel keeps below the head. It is the elevation pair above,
+     rounded to the nearest space rung: 10px + 12px -> --space-6. */
+  --chrome-clearance: var(--space-6);
+  /* The list's air is a relation, not a leftover: one proximity step above the
+     floor, on the popover and the phone sheet alike. */
+  --panel-air: var(--space-2);
+
+  /* The chip's bottom is the slice: inset + line + air + hairline, measured
+     from the edge the bar hangs below. The slice carries the same overhang as
+     the inset, so the chip owns its box on both sides. */
+  --zone-h: calc(var(--zone-inset) + var(--head-line) + var(--chip-air) + var(--border-width));
+  --panel-pad-top: calc(var(--chrome-h) + max(var(--panel-gap), calc(var(--chrome-edge) + var(--zone-h) + var(--chrome-clearance))));
+}
+
+@media (max-width: 720px) {
+  html { --nav-h: 64px; }
+}
+
+/* A short window cannot spare a full chrome row. The row stops at the touch
+   floor its controls need; the target drops to the 24px floor; the head air
+   keeps its step, because the chip may never touch the rail; the clearance
+   stays, because the shadows do not shrink. */
+@media (max-height: 700px) {
+  html {
+    --nav-h: 48px;
+    --pager-target: 24px;
+  }
+}
+
+/* ── Running head ──────────────────────────────────────────── */
+/* Position and navigation are separate questions. The spine answers the first
+   for the whole document: one equal step per panel, each separated by the same gap.
+   The running head answers the second: it names the panel the deck rests on and
+   opens the one contents list, which repeats the panels in reading order. Both
+   are filled from the panels themselves, so a panel names itself once. */
+.pager { display: flex; justify-content: center; }
+
+.pager-trigger {
+  position: relative;
+  /* The target is one box: the chip sits at its top and the floor grows down
+     into the page air. The chip owns the surface; the trigger owns the hit. */
+  display: flex; align-items: flex-start; justify-content: center;
+  pointer-events: auto;
+  min-height: var(--pager-target); margin-block-start: var(--chip-top);
+  padding: 0; border: 0; background: none; cursor: pointer;
+  /* One composite style: face, size/leading, and tracking travel together, so
+     a pack can retune the head without a second tier. */
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  text-transform: uppercase; white-space: nowrap;
+  /* One tone for the whole head: the zone and its separator used to dip to the
+     muted rung, which on a surface is 3.8:1 at the caption size. The name gains
+     primary on hover and when open. The numerals keep the muted rung, as in
+     the list. */
+  color: var(--text-secondary); transition: color 0.15s;
+}
+.pager-trigger:hover,
+.pager-trigger:active,
+.pager-trigger[aria-expanded="true"] { color: var(--text-primary); }
+/* The head wears the design system's own surface instead of filtering what is
+   behind it: two scrims were rejected first — a tinted band over the page field
+   reads as a lighter stripe and cuts the caption, and blur alone leaves the
+   label with no separation over a passing headline. So the label is the surface:
+   `--surface-2` (the same panel as the list it opens, `--pager-contents`), the
+   muted hairline that panel wears, and `--elevation-1`: the raised rung's 8px
+   blur is nearly half this chip, and it shows only under the bottom edge, where
+   it reads as a second border. The air is `--chip-air` on every side, and the
+   hairline sits outside it, so the box grows with the role and the pack without
+   eating the pad. The page's top inset clears the whole footprint plus one
+   proximity rung (`--panel-pad-top`), so the chip never sits on the panel edge.
+   The radius is half the box, and the inline pad clears it, so a cap cannot
+   reach into the label. One element paints and holds the content: no second
+   box for the surface. */
+.pager-chip {
+  anchor-name: --pager-chip;
+  display: inline-flex; align-items: center; gap: var(--space-1_5);
+  padding: var(--chip-air) var(--chip-pad-inline);
+  background: var(--surface-2);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--elevation-1);
+  /* The ink, the hairline, and the press answer on the same clock. */
+  transform: translateY(0);
+  transition: border-color 0.15s, transform 0.1s;
+}
+/* Three poses, three deltas. Hover darkens the neutral hairline; open borrows
+   the accent that marks the current row, so the head and the list agree on the
+   selected panel; press moves the box down one hairline and never changes the
+   fill, so the caption keeps its contrast. The shadow stays at its rung. */
+.pager-trigger:hover .pager-chip { border-color: var(--border-strong); }
+.pager-trigger[aria-expanded="true"] .pager-chip { border-color: var(--color-primary-fg); }
+.pager-trigger:active .pager-chip { transform: translateY(var(--border-width)); }
+/* The DS ring rides the shape it belongs to, not the 44px target box the page
+   cannot see. */
+.pager-trigger:focus-visible { outline: none; }
+.pager-trigger:focus-visible .pager-chip {
+  outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset);
+}
+/* The chevron is a flex child of the chip, so the chip's own centering places
+   it on the caption line: no second offset to drift with the leading. */
+.pager-trigger svg {
+  width: calc(var(--page-u) * 8); height: calc(var(--page-u) * 5); transition: transform 0.18s var(--ease-hand);
+}
+.pager-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* A popover, so light dismiss, Escape, and the top layer come from the
+   platform: no click-outside handler and no duplicated panel map. The strip is
+   a click-through layer (`pointer-events: none`), and `pointer-events` is
+   inherited. Top-layer promotion changes paint order, not inheritance, so the
+   list opts back in here; without this line every row is transparent to the
+   pointer and a click only light-dismisses the menu. */
+.pager-contents {
+  position: fixed; inset: auto; margin: 0;
+  pointer-events: auto;
+  /* The list opens under the head, never over it. The fallback reads the
+     slice; the anchored rule below reads the chip's own edge. */
+  top: calc(var(--chrome-h) + var(--chrome-edge) + var(--zone-h) + var(--panel-air));
+  left: 50%; transform: translateX(-50%);
+  width: calc(var(--page-u) * 300); max-height: min(70svh, calc(var(--page-u) * 560)); overflow: auto;
+  padding: calc(var(--page-u) * 8);
+  background: var(--surface-2); border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-3);
+}
+/* The relation, not a second sum of the chrome: the panel starts at the chip's
+   own bottom edge and keeps one air step. The fallback above states the same
+   gap for an engine without anchor positioning. */
+@supports (top: anchor(bottom)) {
+  .pager-contents {
+    position-anchor: --pager-chip;
+    top: anchor(bottom);
+    margin-block-start: var(--panel-air);
+  }
+}
+.pager-contents ul { margin: 0; padding: 0; list-style: none; }
+.pager-row {
+  position: relative;
+  display: flex; align-items: center; gap: calc(var(--page-u) * 10);
+  min-height: calc(var(--page-u) * 34); padding: 0 calc(var(--page-u) * 10);
+  border-radius: var(--radius-sm);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.pager-row:hover, .pager-row:focus-visible {
+  background: var(--surface-3); color: var(--text-primary);
+}
+.pager-row[aria-current="true"] { color: var(--text-primary); }
+/* A separate layer, not an inset shadow: a shadow follows the row's 4px
+   radius and renders the marker as a bracket. The bar keeps square ends. */
+.pager-row[aria-current="true"]::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--page-u) * 2);
+  background: var(--color-primary-fg);
+}
+/* One numeral treatment for the row and the running head. The list steps the
+   numeral down to the meta role; the head lets it ride the caption line so both
+   halves of the label keep one size and one baseline. */
+.pager-row-num, .pager-trigger-num {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-muted); font-variant-numeric: tabular-nums;
+}
+.pager-trigger-num { font: inherit; letter-spacing: inherit; }
+.pager-row-num { width: calc(var(--page-u) * 18); flex: none; }
+
+/* The bar hangs below the header's one edge, so it adds no height: the chrome
+   stays `--nav-h` tall on every route, and the brand holds one line from the
+   homepage to the docs. The head leaves the block because a caption line cannot
+   share the row's baseline: inside the block it read as a third tier between
+   the brand and the rule. No rule splits it from the page either; the chrome's
+   one edge is the nav's own border, and the spine's step rides that edge inside
+   the text column, like an active underline on a shared rule. The head's line
+   sits `--head-air` below that edge: the slice sizes a caption, never a
+   position. The strip itself paints nothing: the head carries its own surface,
+   so content scrolling underneath meets a chip and not a filtered band.
+   The head and the list it opens take input; the rest of the strip lets a
+   click through. */
+.story-bar {
+  position: absolute; inset: calc(100% + var(--chrome-edge)) 0 auto 0;
+  height: var(--zone-h);
+  pointer-events: none;
+  /* The strip owns one stacking context, so the head and the rail stay above
+     the page and below the chrome; it paints no band. */
+  isolation: isolate;
+}
+.story-bar-inner {
+  position: relative;
+  display: flex; align-items: flex-start; justify-content: center;
+  /* The slice owns the height; the column fills it, so the caption has a line. */
+  height: 100%;
+  /* One inset from the one visible edge replaces a centre nothing can see. */
+  padding-block-start: var(--zone-inset);
+}
+
+/* The rail is the chrome edge with one notch per panel: the track states the
+   total, the accent states the rest. A lone slice on a bare line read as a
+   stalled loading bar, so the track is what makes the mark a step. One gap
+   token feeds the flex gap and the fill's pitch, so a slot and the mark can
+   never drift apart. `--pager-segments` and `--pager-step` come from the
+   panels. */
+.pager-spine {
+  --pager-gap: clamp(var(--space-1), 0.45vw, var(--space-1_5));
+  /* The strip hangs from the edge, so the rail rides its top: 100% of the
+     caption's box is the chrome's one visible edge, not a line of its own. */
+  position: absolute; inset-inline: 0; bottom: 100%; overflow: hidden;
+  display: flex; gap: var(--pager-gap);
+  height: calc(var(--page-u) * 2); background: none; pointer-events: none;
+}
+.pager-spine:empty { display: none; }
+/* One notch above the chrome's own border in either theme: `--border-strong`
+   and `--border-muted` invert together, so the track never turns into a second
+   rule on one theme and vanishes on the other. The gaps leave the border
+   showing, so the edge stays one continuous line. 55% is the floor that still
+   reads as stronger than the edge in the light theme; lower inverts the pair. */
+.pager-spine-slot {
+  flex: 1;
+  background: color-mix(in srgb, var(--border-strong) 55%, transparent);
+}
+.pager-spine-fill {
+  position: absolute; inset-block: 0; left: 0;
+  width: calc((100% - var(--pager-gap) * (var(--pager-segments) - 1)) / var(--pager-segments));
+  background: var(--color-primary-fg);
+  /* One step is a slot plus one gap. The percentage measures the fill itself,
+     so the offset is its own width plus the gap, times the step. */
+  translate: calc(var(--pager-step, 0) * (100% + var(--pager-gap)));
+  transition: translate 0.24s var(--ease-hand);
+}
+
+@media (max-width: 720px) {
+  /* The same card, one column wide: the panel keeps the popover's language and
+     follows the page column instead of turning into a full-bleed sheet. A
+     floating panel keeps air on both inline sides and rounds every corner; a
+     square top edge belongs to a sheet attached to the chrome, and this panel
+     is attached to nothing but the chip above it. The inline inset is the
+     compact gutter's half, so the card edge lands on the text column's edge. */
+  .pager-contents {
+    inset-inline: calc(var(--layout-gutter-compact) / 2);
+    width: auto; transform: none;
+    border-radius: var(--radius-md);
+    max-height: 70svh;
+  }
+  .pager-row { min-height: calc(var(--page-u) * 44); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager-trigger svg, .pager-chip, .pager-spine-fill { transition: none; }
+}

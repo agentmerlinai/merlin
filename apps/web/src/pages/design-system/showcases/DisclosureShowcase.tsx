@@ -1,27 +1,26 @@
-import { Disclosure, Table, type TableColumn } from '@merlin/ui';
-import { Icon } from '../../../components/Icon';
+import { Disclosure, Icon, Prose, Table, type TableColumn } from '@merlin/ui';
 
 const COLUMNS: TableColumn[] = ['Alternative', 'Why it is rejected', { label: 'See', align: 'end' }];
 
 const ROWS = [
-  ['Put provider logic in the host', 'The host would own wire formats, auth, and retries.', '§5'],
-  ['One package per provider', 'Shared contracts drift and conformance tests diverge.', '§4.1'],
-  ['A native or WASM core', 'Adds a build and deployment surface for every runtime.', '§14'],
+  ['Raw CSS in a page', 'It forks the value and the guard.', 'Tokens'],
+  ['A freeform canvas', 'It cannot prove the page.', 'Catalog'],
+  ['A second component vocabulary', 'The catalog is the only vocabulary.', 'Kit'],
 ];
 
 const CONSTRAINTS: TableColumn[] = ['Constraint', 'What it forbids'];
 
 const CONSTRAINT_ROWS = [
-  ['One boundary', 'The host never owns a wire format.'],
-  ['One contract', 'A provider adapts to the published surface, never the reverse.'],
-  ['One test per invariant', 'An unclaimed rule is dead weight.'],
+  ['One vocabulary', 'A page cannot invent a component.'],
+  ['One owner per value', 'A page cannot re-hue the product.'],
+  ['One review unit', 'A human approves a rendered section.'],
 ];
 
 export const disclosureShowcase = {
   id: 'disclosure',
   title: 'Disclosure',
   description:
-    'A native details element. The root is the surface, so an open body shares one boundary with its summary. The body is edge-to-edge; the table passes surface="none" and brings the inset. The label is the title, the meta is one tier down. The mark is drawn in CSS, so the icon kit never changes it.',
+    'A native details element. The root is the surface, so an open body shares one boundary with its summary. Body content aligns on the summary inset axis; Table and CodeBlock stay flush and own their inset. The label is the title, the meta is one tier down. The mark is drawn in CSS, so the icon kit never changes it.',
   render: () => (
     <div className="ds-stack">
       <Disclosure
@@ -39,6 +38,23 @@ export const disclosureShowcase = {
           size="sm"
           columns={CONSTRAINTS}
           rows={CONSTRAINT_ROWS}
+        />
+      </Disclosure>
+      <Disclosure
+        icon={<Icon name="coins" />}
+        label="Modelled savings"
+        meta="1 paragraph"
+        defaultOpen
+      >
+        <Prose
+          blocks={[
+            {
+              kind: 'p',
+              runs: [
+                'The estimate subtracts cached input, batched output, and retry overhead from the list price, so the modelled saving stays conservative.',
+              ],
+            },
+          ]}
         />
       </Disclosure>
     </div>

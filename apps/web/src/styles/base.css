@@ -1,5 +1,11 @@
 @import '@merlin/ui/styles';
 @import '@merlin/theme/surfaces.css';
 @import '@merlin/theme/icon-kits.css';
+@import './chrome.css';
 @import './site.css';
+@import './shell.css';
 @import './docs.css';
+@import './search.css';
+/* Generated: the switch per drawing. Landscape paints the widest reading that
+   fits the drawing slot; portrait paints the narrowest reading. */
+@import '../diagrams/generated/diagrams.css';

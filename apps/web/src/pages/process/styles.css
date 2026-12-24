@@ -1,0 +1,683 @@
+/* The ChunkHound grounding section's partner lockup. The mark takes the
+   current ink and sits in the section header as a required infrastructure
+   signal, not a footnote. */
+.grounding-partner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-block-start: var(--space-5);
+}
+
+.chunkhound-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  font: var(--text-heading);
+  letter-spacing: var(--text-heading-tracking);
+}
+
+.chunkhound-mark-glyph {
+  display: block;
+  flex: none;
+  inline-size: auto;
+  block-size: var(--space-12);
+  aspect-ratio: 302 / 234;
+  background-color: currentColor;
+  mask-image: var(--chunkhound-mark);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.chunkhound-mark-name {
+  white-space: nowrap;
+}
+
+
+/* ── Grounding illustration ─────────────────────────────────────── */
+
+/* The figure owns its own scene bounds; container queries reflow the stations
+   inside the page column. Flex rows keep the page sheet from opening tracks. */
+.grounding-art {
+  container: grounding / inline-size;
+}
+
+.grounding-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-inline-size: 0;
+}
+
+.grounding-groups {
+  display: flex;
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.grounding-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.grounding-group[data-half="design"] {
+  flex: 2 1 0;
+}
+
+.grounding-group[data-half="execution"] {
+  flex: 3 1 0;
+}
+
+.grounding-band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-caption);
+  font-size: var(--font-size-meta);
+  line-height: var(--font-leading-meta);
+  letter-spacing: var(--font-tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.grounding-band::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border-width) solid var(--text-muted);
+}
+
+.grounding-stations {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grounding-station {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.grounding-station__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.grounding-station__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border: var(--border-width) solid var(--text-secondary);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+}
+
+.grounding-station__icon svg {
+  inline-size: var(--icon-size-4xl);
+  block-size: var(--icon-size-4xl);
+}
+
+.grounding-station__copy {
+  min-inline-size: 0;
+}
+
+.grounding-station__stage {
+  margin: 0;
+  font-family: var(--font-caption);
+  font-size: var(--font-size-label);
+  line-height: var(--font-leading-label);
+  letter-spacing: var(--font-tracking-label);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.grounding-station__tool {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--font-size-meta);
+  line-height: var(--font-leading-meta);
+  color: var(--text-secondary);
+}
+
+.grounding-station__value {
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* The tap stem shares the station column, so it lands on the shared rail
+   without a second layout model. */
+.grounding-station__tap {
+  position: relative;
+  display: block;
+  flex: none;
+  align-self: center;
+  inline-size: var(--border-width);
+  block-size: var(--space-6);
+  margin-block-start: auto;
+  background: var(--text-muted);
+}
+
+.grounding-station__tap::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: calc(50% - var(--graphics-marker-sm) / 2);
+  inline-size: var(--graphics-marker-sm);
+  block-size: var(--graphics-marker-sm);
+  border-radius: var(--radius-full);
+  background: var(--art-ink-accent);
+}
+
+/* Shared ink grammar for the grounding illustration's drawn marks. */
+.grounding-svg {
+  color: var(--text-secondary);
+}
+
+.grounding-art__draw {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 100%;
+}
+
+.grounding-svg path,
+.grounding-svg rect,
+.grounding-svg circle,
+.grounding-svg ellipse,
+.grounding-svg line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--graphics-stroke-hair);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.grounding-svg .grounding-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.grounding-svg .grounding-dash {
+  stroke-dasharray: var(--graphics-dash-short);
+}
+
+.grounding-svg .grounding-accent {
+  color: var(--art-ink-accent);
+}
+
+.grounding-svg .grounding-accent--strong {
+  stroke-width: var(--graphics-stroke-regular);
+}
+
+/* The index panel is the scene foundation. Its top edge is the shared query
+   rail that the station taps meet; Surface owns its perimeter and fill. */
+.grounding-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.grounding-index__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.grounding-index__mark {
+  flex: none;
+  inline-size: var(--space-6);
+  block-size: auto;
+}
+
+.grounding-index__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+}
+
+.grounding-index__label {
+  margin: 0;
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.grounding-index__grounds {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--art-ink-accent);
+}
+
+.grounding-svg.grounding-index__fresh {
+  flex: none;
+  inline-size: var(--space-4);
+  block-size: auto;
+  color: var(--art-ink-accent);
+}
+
+/* One base on the left, two contextual options stacked on the right. Scale,
+   surface role, and whitespace carry the hierarchy — no rules. */
+.grounding-placement {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+}
+
+.grounding-placement__node {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.grounding-placement__node--local {
+  flex: 2 1 0;
+  padding: var(--space-5);
+}
+
+.grounding-placement__options {
+  display: flex;
+  flex: 3 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.grounding-placement__icon {
+  flex: none;
+  inline-size: var(--space-12);
+  block-size: auto;
+}
+
+.grounding-placement__node--local .grounding-placement__icon {
+  inline-size: var(--space-16);
+}
+
+.grounding-placement__copy {
+  min-inline-size: 0;
+}
+
+.grounding-placement__tag {
+  margin: 0 0 var(--space-1);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.grounding-placement__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.grounding-placement__where {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.grounding-placement__node--local .grounding-placement__where {
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+  text-transform: uppercase;
+}
+
+.grounding-placement__what {
+  font: var(--text-code);
+  letter-spacing: var(--text-code-tracking);
+  color: var(--text-secondary);
+}
+
+.grounding-placement__detail {
+  margin: var(--space-1) 0 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+@container grounding (max-width: 760px) {
+  .grounding-scene {
+    gap: var(--space-6);
+  }
+
+  .grounding-groups {
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .grounding-group[data-half="design"],
+  .grounding-group[data-half="execution"] {
+    flex: none;
+  }
+
+  .grounding-station__tap {
+    display: none;
+  }
+
+  .grounding-placement {
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .grounding-placement__node--local,
+  .grounding-placement__options {
+    flex: none;
+  }
+
+  .grounding-placement__options {
+    gap: var(--space-5);
+  }
+}
+
+@container grounding (max-width: 600px) {
+  .grounding-stations {
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .grounding-station {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .grounding-station__head {
+    flex: 1 1 100%;
+  }
+
+  .grounding-station .grounding-art__draw {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .grounding-station__value {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+}
+
+
+/* ── Harness illustration ───────────────────────────────────────── */
+
+/* Two stances share one labelled flow: agent, loop or single sweep, outcome,
+   and the shared review contract anchored below both. One grid owns the shared
+   rows across both sides so copy wraps cannot drift them; container queries
+   stack the halves and the flow when the page column narrows. */
+.harness-art {
+  --harness-flow-link: calc(var(--space-24) + var(--space-12));
+  container: harness / inline-size;
+}
+
+.harness-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.harness-groups {
+  --group-rows: 4;
+  gap: var(--space-4) var(--space-6);
+}
+
+.harness-side {
+  min-inline-size: 0;
+  padding: var(--space-5);
+}
+
+.harness-side__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.harness-side__label {
+  margin: 0;
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.harness-side__stance {
+  padding-inline: var(--space-2);
+  padding-block: var(--space-0_5);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.harness-flow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.harness-node {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3);
+}
+
+.harness-node__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  color: var(--text-primary);
+}
+
+.harness-node__icon svg {
+  inline-size: var(--icon-size-2xl);
+  block-size: var(--icon-size-2xl);
+}
+
+.harness-node__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.harness-node__term {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.harness-node__value {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-primary);
+}
+
+.harness-flow__link {
+  display: flex;
+  flex: 0 0 var(--harness-flow-link);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.harness-flow__link-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  color: var(--art-ink-accent);
+}
+
+.harness-flow__link-icon svg {
+  inline-size: var(--icon-size-2xl);
+  block-size: var(--icon-size-2xl);
+}
+
+.harness-flow__link-label {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--art-ink-accent);
+}
+
+.harness-facts {
+  display: contents;
+}
+
+.harness-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.harness-fact__term {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.harness-fact__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  color: var(--text-primary);
+}
+
+.harness-fact__icon svg {
+  inline-size: var(--icon-size-2xl);
+  block-size: var(--icon-size-2xl);
+}
+
+.harness-fact__value {
+  margin: 0;
+}
+
+.harness-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1_5);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
+  color: var(--text-secondary);
+}
+
+.harness-list li::marker {
+  color: var(--art-ink-accent);
+}
+
+.harness-shared {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.harness-shared__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  color: var(--text-primary);
+}
+
+.harness-shared__icon svg {
+  inline-size: var(--icon-size-2xl);
+  block-size: var(--icon-size-2xl);
+}
+
+.harness-shared__label {
+  margin: 0;
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+@container harness (max-width: 760px) {
+  .harness-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .harness-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .harness-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+}
+
+@container harness (max-width: 480px) {
+  .harness-flow {
+    flex-direction: column;
+  }
+
+  .harness-flow__link {
+    flex: none;
+    flex-direction: row;
+    justify-content: center;
+  }
+}
