@@ -21,7 +21,8 @@
   padding: var(--table-pad-block) var(--table-pad-inline);
   text-align: left;
   vertical-align: top;
-  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
   overflow-wrap: anywhere;
 }
 /* The head row is field meta, not content: small, bold, and one tint below the
@@ -30,15 +31,15 @@
    the band centre, and no cell breaks the table's inner rhythm. */
 .root thead th {
   min-width: var(--table-col-min);
-  font: var(--weight-bold) var(--font-metrics-meta) var(--font-caption);
-  letter-spacing: 0.06em;
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase;
   color: var(--text-secondary);
   border-bottom: var(--border-width) solid var(--border-default);
 }
 /* A short first column is the row's identity; the browser would otherwise
    squeeze it to fit a long neighbouring cell. */
-.root tbody th { min-width: var(--table-col-lead); font-weight: var(--weight-bold); }
+.root tbody th { min-width: var(--table-col-lead); }
 .root tbody tr + tr th, .root tbody tr + tr td {
   border-top: var(--border-width) solid var(--border-muted);
 }
@@ -63,7 +64,8 @@
   border: 0;
   border-radius: 0;
   background: none;
-  font: var(--weight-semibold) var(--font-metrics-label) var(--font-body);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   color: var(--text-secondary);
   text-align: start;
   cursor: pointer;
@@ -116,8 +118,11 @@
 }
 /* The panel sits inside the clipped slot, so it owns the evidence's breathing
    room and the slot still reaches zero. Evidence clears the seam by the
-   proximity floor (2 x the 4 px inset). */
+   proximity floor (2 x the 4 px inset). Inline-size containment: the strip
+   spans every column, so its content must never size a column — opening a
+   row would otherwise resize the table around it. */
 .panel {
+  contain: inline-size;
   padding: var(--table-panel-pad-start) var(--table-pad-inline) var(--table-panel-pad-end);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -167,12 +172,12 @@
   .summary { min-block-size: var(--disclosure-min-block); padding: 0 var(--table-pad-inline-sm); }
   .panel { padding: var(--table-panel-pad-start) var(--table-pad-inline-sm); }
   .root th, .root td { min-width: 0; padding: var(--table-stack-cell-pad-block) 0; border: 0; }
-  .root tbody th { font: var(--weight-bold) var(--font-metrics-label) var(--font-heading); }
+  .root tbody th { font: var(--text-label); letter-spacing: var(--text-label-tracking); }
   .root td::before {
     content: attr(data-label);
     display: block;
-    font: var(--weight-regular) var(--font-metrics-meta) var(--font-caption);
-    letter-spacing: 0.06em;
+    font: var(--text-meta);
+    letter-spacing: var(--text-meta-tracking);
     text-transform: uppercase;
     color: var(--text-secondary);
   }

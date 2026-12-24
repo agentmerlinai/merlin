@@ -13,8 +13,21 @@
   "behavior": [
     "The native details and summary own the open state and the keyboard toggle.",
     "The label is the summary title; meta is a descriptor.",
-    "The plus and minus mark is decorative."
+    "The plus and minus mark is decorative.",
+    "Body content is inset on the summary axis; Table and CodeBlock stay flush and own their inset."
   ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "label",
+        "when": "The summary title."
+      },
+      "meta": {
+        "style": "label",
+        "when": "A descriptor after the title; only its ink sets it apart."
+      }
+    }
+  },
   "docs": {
     "tier": "structures",
     "when": "Put optional detail behind a native summary.",
@@ -24,5 +37,6 @@
       "table"
     ],
     "order": 5
-  }
+  },
+  "overlap": "flow"
 }

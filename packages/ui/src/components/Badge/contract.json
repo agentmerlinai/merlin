@@ -11,6 +11,14 @@
     "The optional dot is decorative.",
     "The badge is not a control."
   ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "caption",
+        "when": "The badge's own short status or count."
+      }
+    }
+  },
   "docs": {
     "tier": "blocks",
     "when": "Name a status, a count, or a live marker.",
@@ -20,5 +28,6 @@
       "agent-card"
     ],
     "order": 2
-  }
+  },
+  "overlap": "flow"
 }

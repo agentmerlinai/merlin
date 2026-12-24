@@ -1,0 +1,27 @@
+{
+  "a11y": {
+    "roles": [
+      "none"
+    ],
+    "keyboard": [],
+    "nameFrom": "none"
+  },
+  "behavior": [
+    "The shape paints closed geometry inside an SVG canvas.",
+    "The caller supplies geometry in user units; the shape never computes a layout.",
+    "A kind names a standard notation role: rect is a process box, stadium a terminal, ellipse a connector, diamond a decision, and hexagon a preparation. A circle is an ellipse in a square box, so the kit offers one closed kind, not two names for one meaning.",
+    "A tone names a visual family for the shape; diagram meaning lives on the Diagram role. The shape never owns a colour."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "when": "Draw a closed primitive inside a diagram or an SVG canvas.",
+    "instead": "Use Diagram for a graph. Use Connector for a line or an arrow.",
+    "a11y": "The shape is decorative. The diagram's text equivalent names the structure.",
+    "related": [
+      "connector",
+      "diagram"
+    ],
+    "order": 5
+  },
+  "overlap": "art"
+}

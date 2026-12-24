@@ -1,6 +1,7 @@
 {
   "name": "@merlin/ui",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "scripts": {
@@ -10,9 +11,14 @@
     ".": "./src/index.ts",
     "./styles": "./src/styles/global.css",
     "./kit-manifest": "./kit-manifest.json",
-    "./artifacts": "./artifacts.mjs",
-    "./contract": "./contract.mjs",
-    "./styles/components": "./src/styles/components.ts"
+    "./contract": "./contract.ts",
+    "./code-block": "./src/components/CodeBlock/types.ts",
+    "./styles/components": "./src/styles/components.ts",
+    "./layouts": "./layouts.ts",
+    "./diagram": "./diagram.ts",
+    "./diagram-contract": "./diagram-contract.ts",
+    "./illustration": "./illustration.ts",
+    "./illustration-contract": "./illustration-contract.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -20,16 +26,19 @@
   },
   "dependencies": {
     "@merlin/theme": "*",
+    "@radix-ui/react-slot": "^1.2.3",
     "class-variance-authority": "^0.7.1",
-    "@radix-ui/react-slot": "^1.2.3"
+    "elkjs": "0.12.2"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0"
   },
   "sideEffects": [
     "**/*.css",
     "./src/styles/components.ts"
-  ]
+  ],
+  "engines": {
+    "node": ">=22.12"
+  }
 }

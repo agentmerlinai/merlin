@@ -1,0 +1,47 @@
+/* A shape paints one geometry and one visual tone. The stroke stays a hairline
+   at every viewBox scale, so a drawing keeps the kit's line weight. */
+.shape {
+  stroke-width: var(--graphics-stroke-hair);
+  vector-effect: non-scaling-stroke;
+}
+
+.container {
+  fill: var(--surface-1);
+  stroke: var(--border-default);
+}
+
+/* The mark tone: no fill, so it reads the same on a band and on a frame, and
+   only the closed outline carries the role. A diagram node is not a mark —
+   Diagram paints it as a surface, because its contour carries the notation
+   role and its fill carries the role tone. */
+.outline {
+  fill: none;
+  stroke: var(--border-default);
+}
+
+.fill {
+  fill: var(--surface-2);
+  stroke: var(--border-muted);
+}
+
+.muted {
+  fill: var(--surface-1);
+  stroke: var(--border-muted);
+}
+
+/* A tone family paints the role's container surface, the same field a toned
+   card paints. The quiet and strong ranks live with the node sheet that
+   resolves them; diagram meaning lives on the Diagram role, not here. */
+.primary {
+  fill: var(--color-primary-container);
+  stroke: var(--color-primary-fg);
+}
+
+.accent {
+  fill: var(--color-accent-container);
+  stroke: var(--color-accent-fg);
+}
+
+.dashed {
+  stroke-dasharray: var(--graphics-dash-short);
+}

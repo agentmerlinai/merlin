@@ -1,0 +1,32 @@
+{
+  "name": "wavy-arrow",
+  "type": "registry:ui",
+  "title": "WavyArrow",
+  "description": "Draw a flexible transfer between a source and its outcomes, or paint a wavy diagram edge.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/WavyArrow/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/wavy-arrow/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/WavyArrow/WavyArrow.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/wavy-arrow/WavyArrow.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/WavyArrow/WavyArrow.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/wavy-arrow/WavyArrow.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "connector",
+    "shape",
+    "diagram"
+  ]
+}

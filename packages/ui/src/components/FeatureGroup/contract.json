@@ -1,0 +1,39 @@
+{
+  "a11y": {
+    "roles": [
+      "list"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "Every claim is one list item with one title and one body.",
+    "The icon leads the title on one line; it is decorative and never owns a line.",
+    "The group holds two to six parallel claims."
+  ],
+  "typography": {
+    "parts": {
+      "title": {
+        "style": "subhead",
+        "when": "One claim's title."
+      },
+      "body": {
+        "style": "body",
+        "when": "One claim's short explanation."
+      }
+    }
+  },
+  "docs": {
+    "tier": "page",
+    "when": "State two to six parallel claims under one subject.",
+    "instead": "Use a definition list for a long flat set of independent items; a card for one subject; a table to compare attributes.",
+    "a11y": "A named list. Icons are decorative. Titles are real headings.",
+    "related": [
+      "header",
+      "card"
+    ],
+    "order": 3
+  },
+  "overlap": "flow",
+  "relation": "parallel"
+}

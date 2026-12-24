@@ -1,0 +1,49 @@
+{
+  "a11y": {
+    "roles": [
+      "tablist",
+      "tab",
+      "tabpanel"
+    ],
+    "keyboard": [
+      "Enter",
+      "Space",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End"
+    ],
+    "nameFrom": "label"
+  },
+  "behavior": [
+    "The strip is one roving focus stop: the selected tab holds the tab order and the arrow keys walk the rest.",
+    "The arrow axis follows the declared side; Home and End jump to the ends. The wrong axis belongs to the page.",
+    "The panel is a slot: the caller owns its content and its semantics. Selecting a tab never rewrites the content.",
+    "A side is logical: `left` is the inline start, so an RTL document mirrors the strip and the horizontal arrows.",
+    "The strip paints one seam on its panel side and no perimeter of its own; the caller composes a surface.",
+    "A narrow container narrows a vertical rail; it never flips the axis, so paint and aria-orientation agree."
+  ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "label",
+        "when": "The tab's one label."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "order": 9,
+    "when": "Switch between sibling views of one container, with the strip on any side.",
+    "instead": "Use a Disclosure to fold detail in place. Use a link list to move to another page.",
+    "a11y": "tablist, tab, and tabpanel. Roving tabindex; arrows follow the strip's axis; Home and End jump. The panel is focusable so a keyboard reader can enter it.",
+    "related": [
+      "disclosure",
+      "table",
+      "surface"
+    ]
+  },
+  "overlap": "flow"
+}

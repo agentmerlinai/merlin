@@ -1,0 +1,32 @@
+{
+  "name": "pager",
+  "type": "registry:ui",
+  "title": "Pager",
+  "description": "Move to the previous or next document in one reading order.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Pager/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/pager/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Pager/Pager.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/pager/Pager.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Pager/Pager.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/pager/Pager.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "card",
+    "cta-group"
+  ]
+}

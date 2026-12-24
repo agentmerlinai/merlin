@@ -1,0 +1,145 @@
+/* The slider is a panel item. Flex sizing is the seam: the basis token owns
+   the intrinsic column width and the max token caps a stretched track, so a
+   wrap container (Cluster, a grid) decides the column count. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-sm);
+  flex: 1 1 var(--slider-basis);
+  max-inline-size: var(--slider-max);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-stack-sm);
+}
+
+.label {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-secondary);
+}
+
+.value {
+  margin-inline-start: auto;
+  font: var(--text-code);
+  letter-spacing: var(--text-code-tracking);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  /* Custom pseudo-element paint replaces the UA thumb/track; transparent bg
+     so no UA fill shows behind it. */
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  inline-size: 100%;
+  /* The UA gives a native range inline margins; zero them so the track sits
+     flush in the slot and cannot escape its panel. */
+  margin-inline: 0;
+  min-block-size: var(--touch-target-min);
+  cursor: pointer;
+}
+
+/* Fill paints to --slider-fill (set from the accepted value in TSX); the rest
+   is a token wash so the unfilled leg stays quiet but legible. */
+.range::-webkit-slider-runnable-track {
+  block-size: var(--slider-track);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to right,
+    var(--color-primary) var(--slider-fill, 0%),
+    color-mix(in oklch, var(--border-default) 55%, transparent) var(--slider-fill, 0%)
+  );
+}
+
+/* Surface fill + primary-ink border keeps the thumb legible on the filled
+   track; the fill token itself is never a border. Centred on the track by
+   the negative half-difference. */
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb);
+  block-size: var(--slider-thumb);
+  border-radius: var(--radius-full);
+  background: var(--surface-1);
+  border: var(--border-width) solid var(--color-primary-fg);
+  box-shadow: var(--elevation-1);
+  margin-block-start: calc((var(--slider-track) - var(--slider-thumb)) / 2);
+  cursor: grab;
+}
+
+.range::-moz-range-track {
+  block-size: var(--slider-track);
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--border-default) 55%, transparent);
+}
+
+.range::-moz-range-progress {
+  block-size: var(--slider-track);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.range::-moz-range-thumb {
+  inline-size: var(--slider-thumb);
+  block-size: var(--slider-thumb);
+  border-radius: var(--radius-full);
+  background: var(--surface-1);
+  border: var(--border-width) solid var(--color-primary-fg);
+  box-shadow: var(--elevation-1);
+  cursor: grab;
+}
+
+/* Hover/active/focus paint a ring on the thumb only (Input focus idiom):
+   no scaling and no colour change, so the thumb never jumps under the hand. */
+.range:hover::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb,
+.range:hover::-moz-range-thumb,
+.range:active::-moz-range-thumb {
+  box-shadow: var(--elevation-1), 0 0 0 var(--focus-ring-width) color-mix(in oklch, var(--focus-ring) 25%, transparent);
+}
+
+.range:active,
+.range:active::-webkit-slider-thumb,
+.range:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+
+.range:focus {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb,
+.range:focus-visible::-moz-range-thumb {
+  box-shadow: var(--elevation-1), 0 0 0 var(--focus-ring-width) var(--focus-ring);
+}
+
+.range:disabled {
+  opacity: var(--state-disabled);
+  cursor: not-allowed;
+}
+
+.range:disabled::-webkit-slider-thumb,
+.range:disabled::-moz-range-thumb {
+  cursor: not-allowed;
+}
+
+.swatch {
+  inline-size: var(--slider-swatch);
+  block-size: var(--slider-swatch);
+  flex: none;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border-default);
+}
+
+.swatch[data-variant='primary'] {
+  background: var(--color-primary-cta-light);
+}
+
+.swatch[data-variant='accent'] {
+  background: var(--color-accent-cta-light);
+}

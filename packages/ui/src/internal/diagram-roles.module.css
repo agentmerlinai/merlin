@@ -1,0 +1,45 @@
+/* One semantic role vocabulary for every diagram surface: a node tile, a key
+   chip, and an inspector panel resolve the same fill, edge, and paired ink.
+   The channel stays a separate class so a pack that collapses two hues to one
+   colour cannot erase the role. */
+.neutral {
+  --panel-fill: var(--surface-2);
+  --panel-border: var(--border-default);
+}
+
+.control {
+  --panel-fill: var(--surface-2);
+  --panel-border: var(--border-default);
+}
+
+.human {
+  --panel-fill: var(--color-primary-container);
+  --panel-border: var(--color-primary-fg);
+  --node-ink: var(--on-primary-container);
+  --quiet-fill: var(--color-primary-quiet);
+  --quiet-edge: var(--color-primary-fg);
+}
+
+.agent {
+  --panel-fill: var(--color-accent-container);
+  --panel-border: var(--color-accent-fg);
+  --node-ink: var(--on-accent-container);
+  --quiet-fill: var(--color-accent-quiet);
+  --quiet-edge: var(--color-accent-fg);
+}
+
+.product {
+  --panel-fill: var(--bg-deck);
+  --panel-border: var(--border-deck);
+  --node-ink: var(--text-deck);
+  --quiet-fill: var(--bg-deck);
+  --quiet-edge: var(--border-deck);
+}
+
+.classifier {
+  --panel-fill: var(--color-accent-container);
+  --panel-border: var(--color-accent-fg);
+  --node-ink: var(--on-accent-container);
+  --quiet-fill: var(--color-accent-quiet);
+  --quiet-edge: var(--color-accent-fg);
+}

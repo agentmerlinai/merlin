@@ -1,0 +1,29 @@
+{
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "Set a numeric value within a bounded range.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Slider/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/slider/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Slider/Slider.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/slider/Slider.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Slider/Slider.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/slider/Slider.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme"
+  ]
+}

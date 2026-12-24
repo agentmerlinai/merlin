@@ -1,0 +1,31 @@
+{
+  "name": "token-row",
+  "type": "registry:ui",
+  "title": "TokenRow",
+  "description": "Show a small set of theme tokens as a compact rail.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/TokenRow/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/token-row/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/TokenRow/TokenRow.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/token-row/TokenRow.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/TokenRow/TokenRow.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/token-row/TokenRow.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "badge",
+    "table"
+  ]
+}

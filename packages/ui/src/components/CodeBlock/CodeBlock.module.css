@@ -1,35 +1,135 @@
+/* The root is one quiet well: the header sits on the lifted surface-2 fill,
+   and the code paints the deeper surface-3 well that the syntax inks promise.
+   The block fills its slot; wide lines scroll inside .pre. */
 .root {
-  border-radius: var(--radius-md);
-  padding: var(--code-pad);
-  font-family: var(--font-code);
-  font-size: var(--font-size-control);
-  line-height: var(--code-leading);
-  font-feature-settings: 'calt' 1, 'liga' 1, 'ss01' 1, 'ss02' 1, 'ss03' 1, 'ss04' 1;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  background: var(--surface-3);
-  border: var(--border-width) solid var(--border-default);
+  --well-fill: var(--surface-2);
+  overflow: hidden;
   color: var(--text-primary);
 }
 
-.kw {
-  font-family: var(--font-code-keyword);
-  font-weight: var(--weight-semibold);
-  color: var(--code-keyword);
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--code-header-gap);
+  padding: var(--code-header-pad);
+  /* A seam joins the meta row to the code well without adding a second box. */
+  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border-muted);
 }
 
-.str {
-  font-family: var(--font-code-string);
-  color: var(--code-string);
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--code-heading-gap);
+  min-width: 0;
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-primary);
 }
 
-.fn {
-  font-family: var(--font-code-fn);
-  color: var(--code-fn);
+.title { min-width: 0; overflow-wrap: anywhere; }
+
+.language {
+  flex: none;
+  color: var(--text-primary);
 }
 
-.cm {
-  font-family: var(--font-code-comment);
-  color: var(--code-comment);
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--code-actions-gap);
 }
+
+.pre {
+  margin: 0;
+  padding: var(--code-pad);
+  background: var(--surface-3);
+  overflow-x: auto;
+  white-space: pre;
+  font: var(--text-code-block);
+  letter-spacing: var(--text-code-block-tracking);
+  color: var(--text-primary);
+}
+
+/* The root clips its corners, so the focus ring must sit inside the pre. */
+.pre:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }
+
+.code {
+  display: block;
+  min-width: max-content;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.line { display: block; }
+
+.text { min-width: 0; }
+
+.numbered .line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--code-gutter-gap);
+}
+
+.numbered .line::before {
+  content: attr(data-line);
+  text-align: end;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+[data-wrap="true"] .pre {
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-wrap="true"] .code { min-width: 0; }
+
+.keyword { color: var(--code-keyword); }
+
+.string { color: var(--code-string); }
+
+.fn { color: var(--code-fn); }
+
+.comment { color: var(--code-comment); }
+
+.type { color: var(--code-type); }
+
+.constant { color: var(--code-constant); }
+
+
+/* Abstract presentation paints the same tokenized lines as a monochrome
+   miniature: real glyphs in one ink, an editor-rule frame, and no chrome.
+   Zoom scales the layout box without touching the computed type scale, so
+   the type law stays intact. */
+.abstract {
+  --abstract-gutter-gap: calc(var(--code-gutter-gap) / 3);
+  --abstract-top-pad: calc(var(--code-gutter-gap) * 2 / 3);
+  overflow: visible;
+  border-block-start: var(--border-width-strong) solid var(--border-muted);
+  padding-block-start: var(--abstract-top-pad);
+  zoom: var(--code-abstract-scale);
+}
+
+.abstract .pre {
+  padding: 0;
+  background: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.abstract .code { min-width: 0; }
+
+.abstract .line { min-block-size: calc(1em * var(--font-leading-code-block)); }
+
+.abstract.numbered .line { column-gap: var(--abstract-gutter-gap); }
+
+.abstract.numbered .text {
+  border-inline-start: var(--border-width-strong) solid var(--border-muted);
+  padding-inline-start: var(--abstract-gutter-gap);
+}
+
+.abstract.numbered .line::before { color: var(--text-muted); }

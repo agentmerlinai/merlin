@@ -1,0 +1,35 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "A callout is persistent inline content, not an alert, toast, or live region.",
+    "The visible title defaults to the variant label, so tone never relies on color alone.",
+    "The surface role owns fill, border, radius, and depth; variants tint the well variables only.",
+    "The body reuses the Prose block grammar in the note voice and keeps primary ink on the tinted fill."
+  ],
+  "typography": {
+    "parts": {
+      "title": {
+        "style": "label",
+        "when": "The callout's short title or its visible variant label."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "when": "Add an inline aside, caveat, or extra explanation beside a block.",
+    "instead": "Use Prose for the main argument. Use an alert or toast for urgent, transient state.",
+    "a11y": "A generic container with a visible title; it is not a live region.",
+    "related": [
+      "prose",
+      "surface"
+    ],
+    "order": 14
+  },
+  "overlap": "flow"
+}

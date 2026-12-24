@@ -1,0 +1,5 @@
+/* The wavy channel carries meaning by shape, not colour: one stroke rank above
+   the hairline keeps the curve legible when the channel is the only carrier. */
+.wave.wave {
+  stroke-width: var(--graphics-stroke-regular);
+}

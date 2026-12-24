@@ -1,0 +1,27 @@
+{
+  "name": "art-scene",
+  "type": "registry:ui",
+  "title": "ArtScene",
+  "description": "Wrap one authored illustration whose parts must stay legible around a focal subject.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/ArtScene/ArtScene.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/art-scene/ArtScene.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/ArtScene/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/art-scene/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "diagram",
+    "illustration",
+    "surface"
+  ]
+}

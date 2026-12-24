@@ -1,0 +1,43 @@
+{
+  "a11y": {
+    "roles": [
+      "navigation",
+      "link"
+    ],
+    "keyboard": [
+      "Enter"
+    ],
+    "nameFrom": "label"
+  },
+  "behavior": [
+    "The pager renders only the neighbours that exist in reading order.",
+    "Each door is a link with rel prev or next; the arrow is decorative.",
+    "Surface owns the door perimeter and depth; the pager owns layout and state.",
+    "A narrow container stacks the two doors in one column."
+  ],
+  "typography": {
+    "parts": {
+      "direction": {
+        "style": "caption",
+        "when": "The quiet Previous or Next label above the destination."
+      },
+      "title": {
+        "style": "subhead",
+        "when": "The destination page name on the door."
+      }
+    }
+  },
+  "docs": {
+    "tier": "compositions",
+    "order": 2,
+    "when": "Move to the previous or next document in one reading order.",
+    "instead": "Use Button for one action; use CTAGroup for a page's primary door; use NestedList for a navigation index.",
+    "a11y": "A navigation landmark with a label. Links use rel prev or next; arrows are decorative.",
+    "related": [
+      "button",
+      "card",
+      "cta-group"
+    ]
+  },
+  "overlap": "flow"
+}

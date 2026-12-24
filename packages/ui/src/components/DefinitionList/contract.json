@@ -8,17 +8,42 @@
   },
   "behavior": [
     "Each item pairs one term with one detail.",
+    "A row may carry one decorative glyph as a prefix inside the term; it never owns a line.",
     "The list takes an optional accessible label.",
-    "Columns reflow by available width without a breakpoint."
+    "Columns reflow by available width without a breakpoint.",
+    "A field ledger keeps one named row per field at every width; it never becomes a stack of cards.",
+    "A field ledger fills its column; the layout owns its width.",
+    "Paired field ledgers are independent records; use a table when records share fields."
   ],
+  "typography": {
+    "parts": {
+      "term": {
+        "style": [
+          "meta",
+          "code",
+          "label"
+        ],
+        "when": "The field name; the term variant makes it a literal, the field variant makes each row a ledger line."
+      },
+      "detail": {
+        "style": [
+          "note",
+          "subhead"
+        ],
+        "when": "The value; the metric variant sets it as a numeral block."
+      }
+    }
+  },
   "docs": {
     "tier": "structures",
-    "when": "Name the values of one record.",
-    "instead": "Use a table to compare records.",
+    "when": "Name the values of one record, or independent named items a reader may take in any order.",
+    "instead": "Use a numbered list for rules read in one order; a rail for a dependency chain; a table to compare records with shared fields. Pair independent field ledgers as columns; never stretch one ledger across the section band.",
     "a11y": "dl, dt, and dd. The list has a label.",
     "related": [
       "table"
     ],
     "order": 3
-  }
+  },
+  "overlap": "flow",
+  "relation": "neutral"
 }

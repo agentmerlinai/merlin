@@ -1,0 +1,33 @@
+{
+  "name": "chart",
+  "type": "registry:ui",
+  "title": "Chart",
+  "description": "Present one quantitative comparison or trend with a named series key.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Chart/Chart.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/chart/Chart.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Chart/Chart.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/chart/Chart.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Chart/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/chart/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "diagram",
+    "shape",
+    "connector",
+    "art-scene"
+  ]
+}

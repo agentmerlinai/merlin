@@ -1,0 +1,41 @@
+/* Button owns the variant fill, radius, typography, and state wash. This sheet
+   owns only the search-specific parts inside the trigger. */
+.root {
+  min-block-size: var(--search-trigger-touch-min);
+  touch-action: manipulation;
+}
+
+.root:hover { color: var(--text-primary); }
+
+.lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap);
+  min-inline-size: 0;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.icon svg {
+  inline-size: var(--icon-size-4xl);
+  block-size: var(--icon-size-4xl);
+}
+
+/* Plain muted meta ink, not a bordered keycap: the keycap is the field
+   silhouette this trigger avoids. */
+.shortcut {
+  flex: none;
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-muted);
+}

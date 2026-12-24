@@ -1,0 +1,32 @@
+{
+  "name": "nested-list",
+  "type": "registry:ui",
+  "title": "NestedList",
+  "description": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/NestedList/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/nested-list/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/NestedList/NestedList.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/nested-list/NestedList.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/NestedList/NestedList.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/nested-list/NestedList.tsx"
+    }
+  ],
+  "dependencies": [
+    "@radix-ui/react-slot",
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "numbered-list",
+    "definition-list"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "a11y": {
+    "roles": [
+      "slider"
+    ],
+    "keyboard": [
+      "Tab",
+      "Arrow keys",
+      "Home",
+      "End",
+      "PageUp",
+      "PageDown"
+    ],
+    "nameFrom": "label"
+  },
+  "behavior": [
+    "The label binds to the range with htmlFor and id; the output mirrors both.",
+    "The native range keeps its keyboard, focus, and disabled behavior.",
+    "aria-valuetext carries the formatted value (ariaText, else display).",
+    "A refused value resyncs from props: the controlled input always paints the accepted value.",
+    "The thumb is surface-filled with a primary-ink border so it stays legible on the filled track; the fill token is never a border.",
+    "The filled portion paints from the accepted value; hover, active, and focus paint a ring on the thumb only."
+  ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "label",
+        "when": "The control's visible name."
+      },
+      "value": {
+        "style": "code",
+        "when": "The current value as the page formats it."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "when": "Set a numeric value within a bounded range.",
+    "a11y": "A labelled native range; the visible value is mirrored in aria-valuetext.",
+    "related": [],
+    "order": 15
+  },
+  "overlap": "flow"
+}

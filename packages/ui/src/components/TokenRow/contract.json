@@ -1,0 +1,38 @@
+{
+  "a11y": {
+    "roles": [
+      "group"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "The row names one group of theme tokens.",
+    "Each swatch reads the token name it carries; the row never holds a raw colour.",
+    "The token names are text, so the row does not depend on colour alone."
+  ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "caption",
+        "when": "The role name beside one swatch."
+      },
+      "token": {
+        "style": "meta",
+        "when": "The token name a reader can copy."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "when": "Show a small set of theme tokens as a compact rail.",
+    "instead": "Use a table when each token needs more than a name and a swatch.",
+    "a11y": "The group has a name. Swatches are decorative; the token names are text.",
+    "related": [
+      "badge",
+      "table"
+    ],
+    "order": 7
+  },
+  "overlap": "flow"
+}

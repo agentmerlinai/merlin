@@ -1,0 +1,46 @@
+{
+  "a11y": {
+    "roles": [
+      "combobox"
+    ],
+    "keyboard": [
+      "Tab",
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End",
+      "Enter",
+      "Space"
+    ],
+    "nameFrom": "label"
+  },
+  "behavior": [
+    "The native select keeps its keyboard, disabled, and focus behavior.",
+    "The chevron is a decorative kit glyph; the native select remains the control.",
+    "The optional label is bound to the select with htmlFor and id."
+  ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "label",
+        "when": "The field's visible label."
+      },
+      "field": {
+        "style": "field",
+        "when": "The chosen option's text."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "when": "Choose one option from a closed set.",
+    "instead": "Use Input for free-form text. Use Slider for a numeric value within a bounded range.",
+    "a11y": "The label is bound with htmlFor and id. The native select keeps its keyboard and focus behavior.",
+    "related": [
+      "input",
+      "slider"
+    ],
+    "order": 16
+  },
+  "overlap": "flow"
+}

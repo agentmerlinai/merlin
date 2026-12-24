@@ -6,20 +6,20 @@ export type InputProps = React.InputHTMLAttributes<HTMLInputElement> &
     label?: string;
   };
 
-export function Input({ label, id, ref, ...props }: InputProps) {
+export function Input({ label, id, ref, className, ...props }: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
 
   if (label) {
     return (
-      <div>
-        <label htmlFor={inputId} className={styles.label}>
+      <div data-component="Input">
+        <label htmlFor={inputId} className={styles['label']} data-type-part="label">
           {label}
         </label>
-        <input id={inputId} ref={ref} className={styles.input} {...props} />
+        <input id={inputId} ref={ref} className={[styles['input'], className].filter(Boolean).join(' ')} data-type-part="field" {...props} />
       </div>
     );
   }
 
-  return <input id={inputId} ref={ref} className={styles.input} {...props} />;
+  return <input id={inputId} ref={ref} className={[styles['input'], className].filter(Boolean).join(' ')} data-component="Input" data-type-part="field" {...props} />;
 }

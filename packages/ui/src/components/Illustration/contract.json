@@ -1,0 +1,49 @@
+{
+  "a11y": {
+    "roles": [
+      "img"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "The illustration is one non-interactive figure with one accessible name and one optional caption; it derives no key or diagram role.",
+    "Figures are illustration-only kinds (one hero, supporting cast, artifacts, accents) rendered from shared Shape, Connector, WavyArrow, Icon, typography, and ArtScene primitives; templates declare their kind, so a page specimen can be the focal hero.",
+    "Illustration paint uses art inks and washes; diagram roles, tiles, contours, and legends stay with Diagram.",
+    "Every figure references a named reusable template from the illustration figure registry, with content slots only. The page template renders a title, copy, one action, and a verified check list; the draft template renders sketch lines.",
+    "A figure or link may be next or retired: next paints a dashed contour, hollow marker, and explicit label; retired strikes the title and paints dashed and muted. State never encodes meaning by colour alone.",
+    "Links join adjacent figures in scene order and carry an optional label and detail. A bypass link may span forward over one or more retired figures only, painting a roof-lane switchback in one accessible accent ink with no casing.",
+    "A trailing artifact without an outgoing link anchors the scene as a base rail.",
+    "Every visible decorative detail declares one closed semantic role from the illustration detail registry: contour, wash, focus ring, badge, state dot, placeholder, proof, path, wave, bypass, milestone, threshold, horizon, epoch, rail, and future rail. Free-floating ornament is absent; a shape carries one meaning across every layout.",
+    "Timeline figures carry no action or check list and timeline layout takes no links; a timeline badge never repeats its milestone label or detail, and mark labels stay unique.",
+    "A bypass lane stays in its own roof row; stacked mode keeps the active bypass route inline, hides retired detour links, and sets bypassed retired figures below it as footnotes.",
+    "Timeline layout adds one axis, an epoch band, milestone nodes, a cutover threshold, and an open horizon after the last figure. Marks are composition annotations, not figures; they never replace content labels.",
+    "No interactive control lives inside the illustration; controls stay with the page beside or below it.",
+    "Figures, links, timeline marks, badges, washes, and copy share one composition grid: cells never overlap, bodies and link marks share one axis, badges reserve their top lane, timeline marks keep their lanes, and washes stay inside their figure cell.",
+    "Icons derive from the reading-scale graphics unit per figure kind and hold at least 2u medallion air; link marks keep one viewBox scale; content carries no layout transform.",
+    "Figure titles stay below the page section heading and keep hero, support, and artifact rank; link label and detail copy fit within two lines.",
+    "A marked figure stays inside the scene bounds under the art.scene law and every illustration holds the illustration.composition law."
+  ],
+  "typography": {
+    "parts": {
+      "caption": {
+        "style": "caption",
+        "when": "The figure caption under the canvas."
+      }
+    }
+  },
+  "docs": {
+    "tier": "compositions",
+    "when": "Explain one concept with one expressive scene built from a focal hero, supporting cast, layered washes, and gestural links.",
+    "instead": "Use Diagram for topology data the compiler lays out. Use ArtScene for a custom animated motif.",
+    "a11y": "The scene names the whole figure as one image. The caption carries the meaning in text.",
+    "related": [
+      "art-scene",
+      "diagram",
+      "shape",
+      "connector"
+    ],
+    "order": 9
+  },
+  "overlap": "art"
+}

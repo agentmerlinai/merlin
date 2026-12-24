@@ -1,0 +1,295 @@
+/* Shared scene primitives: one tile, one contour, one key. Diagram,
+   Illustration, and Motif read the same kit paints and metrics, so a figure
+   stays in family across every drawing and pack. */
+
+.link {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+/* Hover, press, and selection ride one wash over the role fill. Selection adds
+   a hairline keyline without replacing the role fill, edge channel, or weight. */
+@property --_state {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+.card {
+  block-size: 100%;
+  min-inline-size: 0;
+  justify-content: center;
+  --card-pad: var(--diagram-node-pad);
+  --card-gap: var(--diagram-node-gap);
+  background-image: linear-gradient(var(--_state, transparent), var(--_state, transparent));
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    --_state var(--motion-fast) var(--ease-standard);
+}
+
+[data-diagram-presentation='abstract'] .card {
+  --card-pad: 0;
+  background: var(--panel-fill, var(--surface-2));
+  border: var(--border-width) solid var(--panel-border, var(--border-muted));
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+
+.link:hover .card {
+  --_state: color-mix(in oklch, var(--node-ink, var(--text-primary)) calc(var(--state-hover) * 100%), transparent);
+}
+
+.link:active .card {
+  --_state: color-mix(in oklch, var(--node-ink, var(--text-primary)) calc(var(--state-pressed) * 100%), transparent);
+}
+
+.link[aria-current] .card {
+  --_state: color-mix(in oklch, var(--color-primary) calc(var(--state-selected) * 100%), transparent);
+  border-color: var(--node-ink, var(--text-primary));
+}
+
+/* The channel is the second carrier. A pack may resolve two roles to one
+   colour, so the dash or dot must read on its own. */
+.card.dashed {
+  border-style: dashed;
+}
+
+.card.dotted {
+  border-style: dotted;
+}
+
+.strong .title,
+.strong .icon { color: var(--node-ink, var(--text-primary)); }
+.strong .meta { color: var(--node-ink, var(--text-secondary)); }
+
+.quiet {
+  --panel-fill: var(--quiet-fill, var(--surface-2));
+  --panel-border: var(--border-muted);
+}
+.quiet .title,
+.quiet .icon,
+.quiet .meta { color: var(--node-ink, var(--text-primary)); }
+
+.card.quiet.dashed,
+.card.quiet.dotted { --panel-border: var(--quiet-edge); }
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--diagram-node-gap);
+  min-inline-size: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-primary);
+}
+
+.icon svg {
+  inline-size: var(--diagram-icon);
+  block-size: var(--diagram-icon);
+}
+
+.title {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.meta {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--diagram-node-gap);
+  margin-top: auto;
+}
+
+.item {
+  padding: var(--diagram-node-gap) var(--diagram-node-pad);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.tile {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.shapeNode {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.shapeCanvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.shapeSurface {
+  transition: fill var(--motion-fast) var(--ease-standard);
+}
+
+.shapeNode .shapeSurface {
+  fill: var(--panel-fill, var(--surface-2));
+  stroke: var(--panel-border, var(--border-muted));
+  filter: var(--elevation-3-cast, none);
+}
+
+[data-diagram-presentation='abstract'] .shapeNode .shapeSurface {
+  filter: none;
+}
+
+.link:hover .shapeSurface {
+  fill: color-mix(in oklch, var(--node-ink, var(--text-primary)) calc(var(--state-hover) * 100%), var(--panel-fill, var(--surface-2)));
+}
+
+.link:active .shapeSurface {
+  fill: color-mix(in oklch, var(--node-ink, var(--text-primary)) calc(var(--state-pressed) * 100%), var(--panel-fill, var(--surface-2)));
+}
+
+.link[aria-current] .shapeSurface {
+  fill: color-mix(in oklch, var(--color-primary-fg) calc(var(--state-selected) * 100%), var(--panel-fill, var(--surface-2)));
+  stroke: var(--node-ink, var(--text-primary));
+}
+
+.shapeNode .link {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+}
+
+.shapeNode .link:focus-visible {
+  outline: none;
+}
+
+/* Card tiles draw the ring inset so it paints over the tile surface, not over
+   the SVG art behind the figure. The art paints mid-tone fills that the ring
+   cannot hold 3:1 against; the tile surface can. */
+.tile:not(.shapeNode) .link:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.shapeNode .link:focus-visible .shapeSurface {
+  stroke: var(--focus-ring);
+  stroke-width: var(--focus-ring-width);
+}
+
+.shapeLabel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--diagram-node-gap);
+  inline-size: 100%;
+}
+
+.shapeLabel[data-has-icon] .shapeTitle {
+  padding-inline-start: 0;
+}
+
+.shapeIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--node-ink, var(--text-primary));
+}
+
+.shapeIcon svg {
+  inline-size: var(--diagram-shape-icon);
+  block-size: var(--diagram-shape-icon);
+}
+
+.shapeNode[data-diagram-shape='stadium'] .shapeIcon svg {
+  inline-size: var(--diagram-icon);
+  block-size: var(--diagram-icon);
+}
+
+.shapeTitle {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--node-ink, var(--text-primary));
+  padding: 0 var(--diagram-node-pad);
+  overflow-wrap: anywhere;
+}
+
+.shapeNode[data-diagram-shape='diamond'] .shapeTitle { inline-size: 62%; }
+.shapeNode[data-diagram-shape='ellipse'] .shapeTitle { inline-size: 66%; }
+.shapeNode[data-diagram-shape='hexagon'] .shapeTitle { inline-size: 52%; }
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--diagram-key-item-gap) var(--diagram-key-gap);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+
+.keyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--diagram-key-item-gap);
+}
+
+.keyChip {
+  flex: none;
+  display: block;
+  inline-size: var(--diagram-key-mark-width);
+  block-size: var(--diagram-key-mark-height);
+  border: var(--border-width) solid var(--panel-border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-fill);
+}
+
+.keyChip.dashed {
+  border-style: dashed;
+}
+
+.keyChip.dotted {
+  border-style: dotted;
+}
+
+.keyShape {
+  flex: none;
+  display: block;
+  inline-size: var(--diagram-key-mark-width);
+  block-size: var(--diagram-key-mark-height);
+}
+
+.keyBand {
+  flex: none;
+  display: block;
+  inline-size: var(--diagram-key-mark-width);
+  border-block-start: var(--border-width) dashed var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .shapeSurface { transition: none; }
+}

@@ -1,0 +1,26 @@
+{
+  "a11y": {
+    "roles": [
+      "none"
+    ],
+    "keyboard": [],
+    "nameFrom": "none"
+  },
+  "behavior": [
+    "The connector paints one open path inside an SVG canvas.",
+    "The caller supplies the route in user units; the kit owns the stroke and the arrow.",
+    "A tone names a semantic role; the connector never owns a colour."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "when": "Draw a line, an elbow, or an arrow inside a diagram or an SVG canvas.",
+    "instead": "Use Shape for a closed primitive. Use Diagram for a graph.",
+    "a11y": "The connector is decorative. The diagram's text equivalent names the relation.",
+    "related": [
+      "shape",
+      "diagram"
+    ],
+    "order": 6
+  },
+  "overlap": "art"
+}

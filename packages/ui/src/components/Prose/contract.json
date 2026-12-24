@@ -1,0 +1,48 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "spacing": "collapse",
+  "behavior": [
+    "Every block renders a semantic element: p, h3, ul, ol, or blockquote.",
+    "A run is text, an inline code literal, or a link with its own text.",
+    "The block grammar contains no HTML and no heading above h3.",
+    "Prose owns a block-flow rhythm: adjacent margins collapse and flow-root keeps the edge margins inside.",
+    "The note variant swaps the body voice to the note role; a heading keeps its subhead role."
+  ],
+  "typography": {
+    "parts": {
+      "body": {
+        "style": [
+          "prose",
+          "note"
+        ],
+        "when": "A paragraph or one list item. `prose` is the document voice; `note` is the dense reference voice for a narrow rail."
+      },
+      "heading": {
+        "style": "subhead",
+        "when": "The h3 that opens a subsection."
+      },
+      "code": {
+        "style": "code",
+        "when": "An inline literal."
+      }
+    }
+  },
+  "docs": {
+    "tier": "page",
+    "when": "Explain an argument, a rule, or a step in continuous prose.",
+    "instead": "Use a table to compare, a definition list for one record, a numbered list for ordered rules.",
+    "a11y": "Semantic blocks. Inline code is code. Links carry their text.",
+    "related": [
+      "header",
+      "numbered-list"
+    ],
+    "order": 2
+  },
+  "overlap": "flow"
+}

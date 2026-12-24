@@ -1,0 +1,102 @@
+/* A list of parallel claims. The column count is a prop, so the page can
+   align the group with its slot; the local narrow rule collapses it. */
+.root {
+  /* One gap pair drives both the track math and the painted gap, so a variant
+     cannot widen its columns past the count the grid still fits. */
+  --_gap-block: var(--feature-grid-gap);
+  --_gap-inline: var(--feature-grid-gap);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--feature-col-min),
+          calc((100% - (var(--feature-columns, 3) - 1) * var(--_gap-inline)) / var(--feature-columns, 3))
+        )
+      ),
+      1fr
+    )
+  );
+  gap: var(--_gap-block) var(--_gap-inline);
+  margin: 0;
+  padding: 0;
+}
+
+.feature-columns-2 { --feature-columns: 2; }
+.feature-columns-3 { --feature-columns: 3; }
+.feature-columns-4 { --feature-columns: 4; }
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--feature-item-gap);
+  padding: var(--feature-pad);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-accent-fg);
+}
+
+.icon svg {
+  inline-size: var(--icon-size-4xl);
+  block-size: var(--icon-size-4xl);
+}
+
+/* The ruled icon keeps the prefix position the list semantics require: a
+   plate beside the title, never a kicker line above it. */
+.plate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--feature-plate-size);
+  block-size: var(--feature-plate-size);
+  border-radius: var(--feature-plate-radius);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-fg);
+}
+
+.plate svg {
+  inline-size: var(--feature-plate-icon);
+  block-size: var(--feature-plate-icon);
+}
+
+/* The icon leads the title, so the title row owns the icon gap. The item gap
+   owns the title-to-body rhythm; no element owns two adjacencies. */
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--feature-icon-gap);
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+  color: var(--text-primary);
+}
+
+.body {
+  font: var(--text-body);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--text-secondary);
+}
+
+/* One hairline per cell replaces the box. Row and column gaps carry the
+   separation, so the source stays one flat list. */
+.ruled {
+  --_gap-block: var(--feature-ruled-gap-block);
+  --_gap-inline: var(--feature-ruled-gap-inline);
+}
+
+.ruled .item {
+  gap: var(--feature-ruled-item-gap);
+  padding: var(--feature-ruled-pad) 0 0;
+  border-top: var(--border-width) solid var(--border-muted);
+}
+
+.ruled .title {
+  gap: var(--feature-ruled-item-gap);
+}
+

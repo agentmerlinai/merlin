@@ -1,0 +1,41 @@
+/* The callout is a tinted well: the surface recipe owns fill, border, and
+   radius. Variants override only the well variables, the title ink, and the
+   inherited prose ink so body text keeps a promised contrast pair on the tint. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--callout-gap);
+  padding: var(--callout-pad);
+  --_prose-ink: var(--text-primary);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--_callout-ink);
+}
+
+.note {
+  --well-fill: var(--color-primary-subtle);
+  --well-border: var(--color-primary-fg);
+  --_callout-ink: var(--color-primary-fg);
+}
+
+.tip {
+  --well-fill: var(--color-success-subtle);
+  --well-border: var(--color-success-fg);
+  --_callout-ink: var(--color-success-fg);
+}
+
+.warning {
+  --well-fill: var(--color-warning-subtle);
+  --well-border: var(--color-warning-fg);
+  --_callout-ink: var(--color-warning-fg);
+}
+
+.danger {
+  --well-fill: var(--color-error-subtle);
+  --well-border: var(--color-error-fg);
+  --_callout-ink: var(--color-error-fg);
+}

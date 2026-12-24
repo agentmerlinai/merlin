@@ -1,0 +1,39 @@
+{
+  "a11y": {
+    "roles": [
+      "img"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "The scene renders one figure and one named canvas; the canvas box is the scene bounds the art.scene law reads.",
+    "Every content part carries `data-art-part`; every focal occluder carries `data-art-occluder`. Unmarked descendants are decoration.",
+    "A marked part stays inside the scene bounds and does not intersect a marked occluder at rest, under reduced motion, or through its motion.",
+    "A scene never holds an interactive control; controls stay with the page beside or below the figure.",
+    "Kit components inside the scene keep their own contracts; the scene owns only bounds, occlusion, and its caption.",
+    "Scene content comes from kit primitives or compiled illustration blocks; page-owned SVG and CSS art recipes are not allowed.",
+    "One scene carries one claim; its caption and derived key name it."
+  ],
+  "typography": {
+    "parts": {
+      "caption": {
+        "style": "caption",
+        "when": "The figure caption under the canvas."
+      }
+    }
+  },
+  "docs": {
+    "tier": "page",
+    "when": "Wrap one authored illustration whose parts must stay legible around a focal subject.",
+    "instead": "Use Diagram for topology data the compiler lays out. Use a kit component for ordinary UI content.",
+    "a11y": "The canvas names the whole scene as one image. A visible caption restates the point in text.",
+    "related": [
+      "diagram",
+      "illustration",
+      "surface"
+    ],
+    "order": 7
+  },
+  "overlap": "flow"
+}

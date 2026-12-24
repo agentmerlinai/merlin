@@ -12,6 +12,26 @@
     "Steps render as a native ordered list; each status dot is decorative.",
     "Status and step meta are text, so they do not depend on colour."
   ],
+  "typography": {
+    "parts": {
+      "title": {
+        "style": "label",
+        "when": "The agent's name in the header."
+      },
+      "note": {
+        "style": "caption",
+        "when": "A short agent remark or result line."
+      },
+      "step": {
+        "style": "label",
+        "when": "One step's short description."
+      },
+      "meta": {
+        "style": "meta",
+        "when": "A step's timestamp or short datum, set off at the row end."
+      }
+    }
+  },
   "docs": {
     "tier": "compositions",
     "when": "Show one agent run: role, steps, and result.",
@@ -23,5 +43,6 @@
       "numbered-list"
     ],
     "order": 1
-  }
+  },
+  "overlap": "flow"
 }

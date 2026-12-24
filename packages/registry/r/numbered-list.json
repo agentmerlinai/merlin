@@ -1,0 +1,31 @@
+{
+  "name": "numbered-list",
+  "type": "registry:ui",
+  "title": "NumberedList",
+  "description": "Order rules or steps the reader takes in one pass, where no row consumes the previous one.",
+  "relation": "order",
+  "files": [
+    {
+      "path": "packages/ui/src/components/NumberedList/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/numbered-list/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/NumberedList/NumberedList.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/numbered-list/NumberedList.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/NumberedList/NumberedList.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/numbered-list/NumberedList.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "rail"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "connector",
+  "type": "registry:ui",
+  "title": "Connector",
+  "description": "Draw a line, an elbow, or an arrow inside a diagram or an SVG canvas.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Connector/Connector.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/connector/Connector.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Connector/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/connector/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "shape",
+    "diagram"
+  ]
+}

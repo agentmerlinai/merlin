@@ -1,0 +1,32 @@
+{
+  "name": "agent-card",
+  "type": "registry:ui",
+  "title": "AgentCard",
+  "description": "Show one agent run: role, steps, and result.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/AgentCard/AgentCard.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/agent-card/AgentCard.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/AgentCard/AgentCard.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/agent-card/AgentCard.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/AgentCard/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/agent-card/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "card",
+    "badge",
+    "numbered-list"
+  ]
+}

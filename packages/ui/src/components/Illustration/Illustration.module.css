@@ -1,0 +1,1090 @@
+/* Illustration visual language. One focal hero, a supporting cast, figure-
+   anchored washes, and gestural links on one scene grid. Every paint reads
+   art or ink tokens; no diagram card, contour, role, or key lives here. */
+
+.scene {
+  container: illustration / inline-size;
+  --illustration-grid: calc(4 * var(--graphics-unit));
+  --illustration-link-lane: minmax(calc(72 * var(--graphics-unit)), 0.6fr);
+  --illustration-icon-hero: calc(22 * var(--graphics-unit));
+  --illustration-icon-support: calc(18 * var(--graphics-unit));
+  --illustration-icon-artifact: calc(16 * var(--graphics-unit));
+  --illustration-icon-accent: calc(16 * var(--graphics-unit));
+  --illustration-medallion-hero: calc(30 * var(--graphics-unit));
+  --illustration-medallion-support: calc(24 * var(--graphics-unit));
+  --illustration-column: auto;
+  --illustration-columns: none;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  padding: calc(16 * var(--graphics-unit)) calc(8 * var(--graphics-unit));
+  min-inline-size: 0;
+}
+
+.layout {
+  position: relative;
+  min-inline-size: 0;
+}
+
+/* One composition grid. Figure, link, and copy occupy named shared rows, so
+   every figure body and arrow mark shares one axis and no cell overlaps. */
+.track {
+  display: grid;
+  grid-template-columns: var(--illustration-columns);
+  grid-template-rows: auto auto minmax(calc(8 * var(--graphics-unit)), auto);
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* A bypass link owns a roof lane above every figure and adds one track row.
+   Figures and normal links shift down one row so the axes keep their lanes. */
+.track.hasBypass {
+  grid-template-rows: auto auto auto minmax(calc(8 * var(--graphics-unit)), auto);
+}
+
+.hasBypass .figure { grid-row: 2 / span 3; }
+.hasBypass .link:not(.bypass) { grid-row: 3 / span 2; }
+.hasBypass .rail { grid-row: 5; }
+
+.figure {
+  position: relative;
+  z-index: var(--layer-art);
+  grid-column: var(--illustration-column);
+  grid-row: 1 / span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: center;
+  justify-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-inline: calc(12 * var(--graphics-unit));
+}
+
+.paint {
+  position: relative;
+  grid-row: 2;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: auto;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.silhouette {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.figureWash {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-12 * var(--graphics-unit));
+  inline-size: calc(100% + 24 * var(--graphics-unit));
+  block-size: calc(100% + 8 * var(--graphics-unit));
+  pointer-events: none;
+}
+
+.washFill,
+.washRing {
+  position: absolute;
+  inset: 0;
+}
+
+.washFill {
+  border-radius: var(--radius-dot);
+  background: var(--illustration-wash);
+}
+
+.kind-hero .washFill {
+  border-radius: 58% 42% 54% 46% / 46% 52% 48% 54%;
+  background: var(--art-wash-primary-halo);
+}
+
+.kind-support .washFill {
+  border-radius: 44% 56% 48% 52% / 54% 46% 54% 46%;
+}
+
+/* Focus ring: only the hero owns a boundary; solid when active, dashed when
+   the focal figure is provisional. */
+[data-art] .washRing {
+  border: var(--graphics-stroke-regular) solid var(--color-primary-fg);
+  border-radius: var(--radius-dot);
+}
+
+.figure[data-art-state="next"] .washRing,
+.figure[data-art-state="retired"] .washRing {
+  border-style: dashed;
+}
+
+.tone-primary {
+  --illustration-wash: var(--art-wash-primary);
+  --illustration-line: var(--brand-outline);
+  --illustration-ink: var(--art-ink-contrast);
+}
+
+.tone-accent {
+  --illustration-wash: var(--art-wash-accent);
+  --illustration-line: var(--brand-outline);
+  --illustration-ink: var(--art-ink-contrast);
+}
+
+.tone-tertiary {
+  --illustration-wash: var(--art-wash-tertiary);
+  --illustration-line: var(--brand-shadow);
+  --illustration-ink: var(--art-ink-contrast);
+}
+
+.tone-contrast {
+  --illustration-wash: var(--art-surface);
+  --illustration-line: var(--brand-outline);
+  --illustration-ink: var(--art-ink-contrast);
+}
+
+/* Each kind owns its silhouette. The base body carries layout only; paint,
+   weight, and elevation belong to the kind below. */
+.body {
+  position: relative;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--graphics-unit));
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.kind-hero .body {
+  gap: calc(12 * var(--graphics-unit));
+  padding: calc(12 * var(--graphics-unit)) calc(16 * var(--graphics-unit));
+  border: var(--graphics-stroke-heavy) solid var(--illustration-line);
+  border-radius: calc(2 * var(--radius-xl)) var(--radius-lg) calc(2 * var(--radius-xl)) var(--radius-lg);
+  background: var(--illustration-wash);
+  box-shadow: var(--elevation-3);
+}
+
+.kind-support .body {
+  gap: calc(12 * var(--graphics-unit));
+  padding: calc(8 * var(--graphics-unit)) calc(16 * var(--graphics-unit));
+  border: var(--graphics-stroke-regular) solid var(--illustration-line);
+  border-radius: var(--radius-full) var(--radius-lg) var(--radius-lg) var(--radius-full);
+  background: var(--illustration-wash);
+  box-shadow: var(--elevation-1);
+}
+
+.kind-artifact .body {
+  padding: calc(4 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  border: var(--border-width) solid var(--illustration-line);
+  border-radius: var(--radius-full);
+  background: var(--illustration-wash);
+}
+
+.rail {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+  padding-block-start: calc(8 * var(--graphics-unit));
+}
+
+.rail .figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  grid-column: auto;
+  grid-row: auto;
+  inline-size: 100%;
+  padding-inline: 0;
+}
+
+.rail .paint,
+.rail .body {
+  inline-size: 100%;
+}
+
+.rail .body {
+  justify-content: center;
+  border-radius: var(--radius-full);
+}
+
+.kind-accent .tag {
+  position: relative;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--graphics-unit));
+  max-inline-size: 100%;
+  padding: calc(4 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  border: var(--border-width) solid var(--illustration-line);
+  border-radius: var(--radius-full);
+  background: var(--art-surface);
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--illustration-medallion-support);
+  block-size: var(--illustration-medallion-support);
+  border-radius: var(--radius-dot);
+  background: var(--illustration-line);
+  color: var(--brand-emboss);
+}
+
+.glyph svg {
+  display: block;
+  inline-size: var(--illustration-icon-support);
+  block-size: var(--illustration-icon-support);
+}
+
+.kind-hero .glyph {
+  inline-size: var(--illustration-medallion-hero);
+  block-size: var(--illustration-medallion-hero);
+}
+
+.kind-hero .glyph svg {
+  inline-size: var(--illustration-icon-hero);
+  block-size: var(--illustration-icon-hero);
+}
+
+.kind-artifact .glyph,
+.kind-accent .glyph {
+  inline-size: auto;
+  block-size: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--illustration-ink);
+}
+
+.kind-artifact .glyph svg {
+  inline-size: var(--illustration-icon-artifact);
+  block-size: var(--illustration-icon-artifact);
+}
+
+.kind-accent .glyph svg {
+  inline-size: var(--illustration-icon-accent);
+  block-size: var(--illustration-icon-accent);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--graphics-unit));
+  min-inline-size: 0;
+}
+
+.title {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--illustration-ink);
+  overflow-wrap: anywhere;
+}
+
+.kind-hero .title {
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+}
+
+.kind-support .title {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+}
+
+.kind-artifact .title,
+.kind-accent .tagTitle {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--illustration-ink);
+}
+
+.meta {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tone-accent .meta,
+.tone-tertiary .meta {
+  color: var(--text-primary);
+}
+
+.kind-hero .meta {
+  color: var(--text-primary);
+}
+
+.badgeDot {
+  display: inline-block;
+  flex: none;
+  inline-size: calc(4 * var(--graphics-unit));
+  block-size: calc(4 * var(--graphics-unit));
+  /* The dot sits on the badge's art surface. The figure line (brand outline)
+     is too close to that surface in dark mode; the primary ink holds 3:1 in
+     both themes and satisfies the ink law. */
+  border: var(--border-width) solid var(--color-primary-fg);
+  border-radius: var(--radius-full);
+  background: var(--art-ink-primary);
+}
+
+.figure[data-art-state="next"] .badgeDot,
+.figure[data-art-state="retired"] .badgeDot {
+  border-style: dashed;
+  background: var(--art-surface);
+}
+
+.badge {
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--graphics-unit));
+  max-inline-size: 100%;
+  margin-block-end: calc(4 * var(--graphics-unit));
+  padding: calc(4 * var(--graphics-unit)) calc(8 * var(--graphics-unit));
+  border: var(--border-width) solid var(--illustration-line);
+  border-radius: var(--radius-full);
+  background: var(--art-surface);
+  color: var(--text-primary);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  position: relative;
+  z-index: var(--layer-flow);
+  grid-column: var(--illustration-column);
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: center;
+  justify-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.linkMark {
+  display: block;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  overflow: visible;
+}
+
+.linkMark.horizontal {
+  inline-size: calc(48 * var(--graphics-unit));
+  block-size: calc(24 * var(--graphics-unit));
+}
+
+.linkMark.vertical {
+  display: none;
+  inline-size: calc(24 * var(--graphics-unit));
+  block-size: calc(48 * var(--graphics-unit));
+}
+
+.linkMark path {
+  stroke-width: var(--graphics-stroke-regular);
+}
+
+.linkCopy {
+  grid-row: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--graphics-unit));
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-block-start: calc(4 * var(--graphics-unit));
+}
+
+.linkLabel,
+.linkDetail {
+  max-inline-size: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.linkLabel {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-primary);
+}
+
+.linkDetail {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-secondary);
+}
+
+
+/* ── Page and draft templates ─────────────────────────────── */
+/* Templates own their silhouette and placement; content is slotted. Page is
+   the focal hero specimen; draft is a drawn sheet. Both keep the cell law. */
+.template-page .body {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(8 * var(--graphics-unit));
+  padding: calc(12 * var(--graphics-unit)) calc(16 * var(--graphics-unit));
+}
+
+.pageHead,
+.draftHead {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--graphics-unit));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.pageAction {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(4 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  border: var(--border-width) solid var(--illustration-line);
+  border-radius: var(--radius-full);
+  background: var(--illustration-line);
+  color: var(--brand-emboss);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+}
+
+.pageChecks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--graphics-unit));
+}
+
+.pageCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--graphics-unit));
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-primary);
+}
+
+.pageCheck svg {
+  flex: none;
+  inline-size: calc(12 * var(--graphics-unit));
+  block-size: calc(12 * var(--graphics-unit));
+}
+
+.template-draft .body {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4 * var(--graphics-unit));
+  padding: calc(8 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  border: var(--graphics-stroke-regular) solid var(--illustration-line);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.sketchLines {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--graphics-unit));
+  inline-size: 100%;
+}
+
+.sketchLines span {
+  display: block;
+  block-size: calc(2 * var(--graphics-unit));
+  border-radius: var(--radius-full);
+  background: var(--illustration-line);
+}
+
+.sketchLines span:nth-child(1) { inline-size: 92%; }
+.sketchLines span:nth-child(2) { inline-size: 78%; }
+.sketchLines span:nth-child(3) { inline-size: 84%; }
+
+/* Retired figures read as proposed, not built: dashed contour, quiet wash,
+   struck title. A retired link paints dashed and muted. */
+.figure[data-art-state="retired"] .body {
+  border-style: dashed;
+  background: var(--art-surface);
+  box-shadow: none;
+}
+
+.figure[data-art-state="retired"] .title {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.link.retired .linkLabel,
+.link.retired .linkDetail {
+  color: var(--text-secondary);
+}
+
+/* ── Bypass lane ──────────────────────────────────────────── */
+/* A bypass paints a switchback over retired figures in the roof lane. Its
+   drops sit on the source and target column centres, so the route leaves the
+   source figure and lands on the target figure. Marks read art inks; no
+   transform, no stretched SVG. */
+.bypass {
+  position: relative;
+  z-index: var(--layer-flow);
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: calc(12 * var(--graphics-unit)) auto;
+  align-items: center;
+  row-gap: calc(4 * var(--graphics-unit));
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-block: calc(4 * var(--graphics-unit)) 0;
+}
+
+[data-bypass-tone="ink"],
+[data-bypass-tone="primary"] { --bypass-paint: var(--art-ink-primary); }
+[data-bypass-tone="accent"] { --bypass-paint: var(--art-ink-accent); }
+
+.bypassBridge {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  inline-size: 100%;
+  pointer-events: none;
+}
+
+/* One single-ink route layer owns the bar, drops, and arrowhead. */
+.bypass-route {
+  --bypass-width: var(--graphics-stroke-heavy);
+  --bypass-radius: calc(8 * var(--graphics-unit));
+  --bypass-arrow-half: calc(6 * var(--graphics-unit));
+  --bypass-arrow-height: calc(10 * var(--graphics-unit));
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  inline-size: 100%;
+  pointer-events: none;
+}
+
+.bypass-bar {
+  grid-column: 2 / -2;
+  grid-row: 1;
+  align-self: start;
+  block-size: var(--bypass-width);
+  background: var(--bypass-paint);
+}
+
+.bypass .linkCopy {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* Border strokes paint inward from the box edge, so extend each half-column
+   by half the stroke width to put the vertical stroke on the column centre. */
+.bypass-drop-start,
+.bypass-drop-end {
+  grid-row: 1 / -1;
+  inline-size: calc(50% + var(--bypass-width) / 2);
+  border-block-start: var(--bypass-width) solid var(--bypass-paint);
+}
+
+.bypass-drop-start {
+  grid-column: 1;
+  justify-self: end;
+  border-inline-start: var(--bypass-width) solid var(--bypass-paint);
+  border-start-start-radius: var(--bypass-radius);
+}
+
+.bypass-drop-end {
+  position: relative;
+  grid-column: -2 / -1;
+  justify-self: start;
+  /* Shorten the drop by the head height: the head fills the gap and its tip
+     lands on the target body's outer border edge, which paints inward. */
+  margin-block-end: var(--bypass-arrow-height);
+  border-inline-end: var(--bypass-width) solid var(--bypass-paint);
+  border-start-end-radius: var(--bypass-radius);
+}
+
+/* A bypass source or target spans the figure row, keeping the silhouette
+   centred with two 1fr rows. The top 1fr row is the exact cell-top-to-silhouette
+   gap; its bridge layer meets the roof drop above the figure. */
+.hasBypass .figure[data-art-bypass-anchor] .paint {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+}
+
+.hasBypass .figure[data-art-bypass-anchor] > .badge,
+.hasBypass .figure[data-art-bypass-anchor] > .paint {
+  grid-column: 1;
+}
+
+.hasBypass .figure[data-art-bypass-anchor]::before,
+.hasBypass .figure[data-art-bypass-anchor] .paint::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: center;
+  pointer-events: none;
+  inline-size: var(--graphics-stroke-heavy);
+  background: var(--bypass-paint);
+}
+
+.hasBypass .figure[data-art-bypass-anchor] .silhouette {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.bypass-arrow {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--bypass-arrow-half) - var(--bypass-width) / 2);
+  inset-block-end: calc(-1 * var(--bypass-arrow-height));
+  inline-size: calc(2 * var(--bypass-arrow-half));
+  block-size: var(--bypass-arrow-height);
+  background: var(--bypass-paint);
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+@container illustration (max-width: 64rem) {
+  .stage {
+    padding: calc(12 * var(--graphics-unit)) calc(4 * var(--graphics-unit));
+  }
+
+  .track {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: 100%;
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    grid-column: auto;
+    grid-row: auto;
+    inline-size: 100%;
+    padding-inline: calc(12 * var(--graphics-unit));
+  }
+
+  .paint {
+    inline-size: 100%;
+  }
+
+  .figureWash {
+    inset-block: 0;
+    inset-inline-start: calc(-12 * var(--graphics-unit));
+    inline-size: calc(100% + 24 * var(--graphics-unit));
+    block-size: 100%;
+  }
+
+  .badge {
+    grid-row: auto;
+    margin-block-end: calc(4 * var(--graphics-unit));
+  }
+
+  .link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    grid-column: auto;
+    grid-row: auto;
+    inline-size: 100%;
+    padding-block: calc(4 * var(--graphics-unit));
+  }
+
+  .linkMark.horizontal {
+    display: none;
+  }
+
+  .linkMark.vertical {
+    display: block;
+  }
+
+  .linkCopy {
+    grid-row: auto;
+    inline-size: 100%;
+  }
+
+  .rail {
+    grid-column: auto;
+    grid-row: auto;
+    inline-size: 100%;
+  }
+
+  .rail .figure {
+    inline-size: 100%;
+  }
+
+  .bypass {
+    grid-column: auto;
+    grid-row: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(4 * var(--graphics-unit));
+    padding-block: calc(4 * var(--graphics-unit));
+    padding-inline: calc(12 * var(--graphics-unit));
+  }
+
+  .hasBypass .figure[data-art-bypass-anchor] .paint {
+    display: flex;
+    align-self: center;
+  }
+
+  .hasBypass .figure[data-art-bypass-anchor]::before,
+  .hasBypass .figure[data-art-bypass-anchor] .paint::before {
+    display: none;
+  }
+
+  .hasBypass .bypass { grid-row: auto; }
+  .hasBypass .figure { grid-row: auto; }
+  .hasBypass .link:not(.bypass) { grid-row: auto; }
+  .hasBypass .rail { grid-row: auto; }
+
+  /* Stacked bypass scenes keep the active route adjacent and set skipped
+     retired figures after it as footnotes. */
+  .hasBypass > .figure,
+  .hasBypass > .link,
+  .hasBypass > .bypass {
+    order: var(--stack-order, 0);
+  }
+
+  .hasBypass > .link.retired { display: none; }
+  .hasBypass > .figure[data-art-state="retired"] {
+    margin-block-start: calc(8 * var(--graphics-unit));
+  }
+
+  /* Stacked bypass paints a vertical drop between source and target. */
+  .bypassBridge {
+    display: block;
+    align-self: center;
+    inline-size: 0;
+    block-size: calc(12 * var(--graphics-unit));
+  }
+
+  .bypass-route {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: block;
+    inline-size: 0;
+    /* Stop the stroke at the head base; the arrow keeps the same tip position. */
+    block-size: calc(100% - var(--bypass-arrow-height) / 2);
+    border-inline-start: var(--bypass-width) solid var(--bypass-paint);
+  }
+
+  .bypass-bar,
+  .bypass-drop-start { display: none; }
+
+  .bypass-drop-end {
+    position: static;
+    display: block;
+    inline-size: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .bypass-arrow {
+    inset-block-end: calc(-1 * var(--bypass-arrow-height));
+    inset-inline-end: auto;
+    inset-inline-start: calc(-1 * var(--bypass-arrow-half) - var(--bypass-width) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linkMark { transition: none; }
+}
+
+/* ── State: next ──────────────────────────────────────────── */
+/* Next is planned, not built: dashed contour, hollow marker, and explicit
+   copy. The state never rides on colour alone. */
+.figure[data-art-state="next"] .body {
+  border-style: dashed;
+  background: var(--art-wash-next);
+  box-shadow: none;
+}
+
+.figure[data-art-state="next"] .meta {
+  color: var(--text-primary);
+}
+
+/* ── Timeline ─────────────────────────────────────────────── */
+/* One axis under the figures. Epochs own the top band, figures own the badge
+   and body rows, and milestones, thresholds, and the horizon own the axis row.
+   Rails stay decorative; marks carry the labelled time states. */
+.timelineTrack {
+  display: grid;
+  flex-direction: row;
+  grid-template-columns: var(--illustration-columns);
+  grid-template-rows: auto auto auto auto;
+  align-items: start;
+  gap: 0;
+  column-gap: calc(8 * var(--graphics-unit));
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.timelineTrack .figure {
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: center;
+  justify-items: center;
+  grid-column: var(--illustration-column);
+  grid-row: 2 / span 2;
+  inline-size: 100%;
+  padding-inline: calc(12 * var(--graphics-unit));
+}
+
+.timelineTrack .badge {
+  grid-row: 1;
+}
+
+.timelineTrack .figureWash {
+  inset-block: 0;
+  block-size: 100%;
+}
+
+.timelineTrack .mark {
+  position: relative;
+  z-index: var(--layer-art);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--graphics-unit));
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--illustration-ink);
+}
+
+.timelineTrack .mark-epoch {
+  grid-row: 1;
+  align-self: center;
+  justify-self: stretch;
+  flex-direction: column;
+  padding: calc(4 * var(--graphics-unit)) calc(8 * var(--graphics-unit));
+  border: var(--border-width) solid var(--illustration-line);
+  border-radius: var(--radius-full);
+  background: var(--illustration-wash);
+}
+
+.timelineTrack .mark-epoch .markCopy {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+}
+
+.timelineTrack .mark-milestone,
+.timelineTrack .mark-threshold,
+.timelineTrack .mark-horizon {
+  grid-row: 4;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: calc(16 * var(--graphics-unit));
+}
+
+[data-art] .timelineTrack .markNode {
+  flex: none;
+  inline-size: calc(16 * var(--graphics-unit));
+  block-size: calc(16 * var(--graphics-unit));
+  margin-block: calc(4 * var(--graphics-unit));
+  border: var(--graphics-stroke-regular) solid var(--color-primary-fg);
+  border-radius: var(--radius-full);
+  background: var(--art-ink-primary);
+}
+
+[data-art] .mark-state-next .markNode {
+  border-style: dashed;
+  border-color: var(--color-accent-fg);
+  background: var(--art-surface);
+}
+
+[data-art] .mark-state-retired .markNode {
+  border-style: dashed;
+  border-color: var(--color-primary-fg);
+  background: var(--art-surface);
+}
+
+.timelineTrack .markCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--graphics-unit));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-align: center;
+}
+
+.markLabel {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.markDetail {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+[data-art] .timelineTrack .thresholdGate {
+  display: block;
+  flex: none;
+  inline-size: var(--graphics-stroke-heavy);
+  block-size: calc(16 * var(--graphics-unit));
+  margin-block: calc(4 * var(--graphics-unit));
+  background: var(--art-ink-accent);
+}
+
+.timelineTrack .horizonMark {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.timelineTrack .horizonSvg {
+  display: block;
+  inline-size: calc(80 * var(--graphics-unit));
+  block-size: calc(24 * var(--graphics-unit));
+  max-inline-size: 100%;
+  overflow: visible;
+}
+
+.timelineTrack .horizonSvg path {
+  stroke-width: var(--graphics-stroke-regular);
+}
+
+.timelineTrack .horizonSvg polygon {
+  fill: var(--art-ink-accent);
+  stroke: none;
+}
+
+.timelineTrack .horizonVertical {
+  display: none;
+}
+
+[data-art] .timelineTrack .axisRail,
+[data-art] .timelineTrack .axisFuture {
+  display: block;
+  position: relative;
+  z-index: var(--layer-flow);
+  grid-row: 4;
+  align-self: start;
+  justify-self: stretch;
+  inline-size: 100%;
+  block-size: var(--graphics-stroke-regular);
+  margin-block-start: calc(28 * var(--graphics-unit));
+  pointer-events: none;
+}
+
+[data-art] .timelineTrack .axisRail {
+  background: var(--art-ink-primary);
+}
+
+[data-art] .timelineTrack .axisFuture {
+  block-size: 0;
+  border-block-start: var(--graphics-stroke-regular) dashed var(--color-accent-fg);
+}
+
+@container illustration (max-width: 44rem) {
+  [data-art] .timelineTrack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(8 * var(--graphics-unit));
+    padding-inline-start: calc(16 * var(--graphics-unit));
+    border-inline-start: var(--graphics-stroke-regular) solid var(--color-primary-fg);
+  }
+
+  .timelineTrack .figure,
+  .timelineTrack .mark {
+    order: var(--timeline-order, 0);
+  }
+
+  .timelineTrack .figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .timelineTrack .badge {
+    grid-row: auto;
+  }
+
+  .timelineTrack .mark {
+    justify-content: flex-start;
+    padding-inline: calc(12 * var(--graphics-unit));
+  }
+
+  .timelineTrack .mark-epoch {
+    align-self: stretch;
+    padding-inline: calc(8 * var(--graphics-unit));
+  }
+
+  .timelineTrack .mark-milestone,
+  .timelineTrack .mark-threshold,
+  .timelineTrack .mark-horizon {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-block-start: 0;
+  }
+
+  [data-art] .timelineTrack .markNode,
+  [data-art] .timelineTrack .thresholdGate {
+    margin-block: 0;
+  }
+
+  .timelineTrack .mark-milestone .markCopy,
+  .timelineTrack .mark-horizon .markCopy {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .timelineTrack .thresholdGate {
+    inline-size: calc(24 * var(--graphics-unit));
+    block-size: var(--graphics-stroke-heavy);
+  }
+
+  .timelineTrack .horizonMark {
+    inline-size: auto;
+  }
+
+  .timelineTrack .horizonHorizontal {
+    display: none;
+  }
+
+  .timelineTrack .horizonVertical {
+    display: block;
+    inline-size: calc(24 * var(--graphics-unit));
+    block-size: calc(48 * var(--graphics-unit));
+  }
+
+  [data-art] .timelineTrack .axisRail,
+  [data-art] .timelineTrack .axisFuture {
+    display: none;
+  }
+}

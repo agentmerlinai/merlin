@@ -1,0 +1,31 @@
+{
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Compare rows across named columns.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Table/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/table/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Table/Table.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/table/Table.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Table/Table.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/table/Table.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "definition-list",
+    "disclosure"
+  ]
+}

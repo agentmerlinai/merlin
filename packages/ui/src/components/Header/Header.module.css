@@ -1,0 +1,84 @@
+/* The header owns the space between its parts. The page shell owns the space
+   between sections, so a section heading and its follow-up share one gap. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--header-gap);
+}
+
+.eyebrow {
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--header-row-gap);
+}
+
+.title {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.withIcon {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--header-icon-gap);
+}
+
+/* The wrapper owns the first line's height, so a wrapped title keeps its
+   prefix on line one instead of centring the icon between lines. */
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: 1lh;
+  color: var(--color-accent-fg);
+}
+
+.icon > svg {
+  inline-size: var(--header-icon-size);
+  block-size: var(--header-icon-size);
+}
+
+.text {
+  display: block;
+  min-inline-size: 0;
+  text-wrap: balance;
+}
+
+.level1 {
+  font: var(--text-display);
+  letter-spacing: var(--text-display-tracking);
+}
+
+.level2 {
+  font: var(--text-heading);
+  letter-spacing: var(--text-heading-tracking);
+}
+
+.level3 {
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+}
+
+.lead {
+  margin: 0;
+  font: var(--text-lede);
+  letter-spacing: var(--text-lede-tracking);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cta-gap);
+}

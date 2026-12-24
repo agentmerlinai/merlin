@@ -1,0 +1,31 @@
+{
+  "name": "definition-list",
+  "type": "registry:ui",
+  "title": "DefinitionList",
+  "description": "Name the values of one record, or independent named items a reader may take in any order.",
+  "relation": "neutral",
+  "files": [
+    {
+      "path": "packages/ui/src/components/DefinitionList/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/definition-list/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/DefinitionList/DefinitionList.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/definition-list/DefinitionList.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/DefinitionList/DefinitionList.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/definition-list/DefinitionList.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "table"
+  ]
+}

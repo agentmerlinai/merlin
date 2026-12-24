@@ -1,0 +1,31 @@
+{
+  "name": "shape",
+  "type": "registry:ui",
+  "title": "Shape",
+  "description": "Draw a closed primitive inside a diagram or an SVG canvas.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Shape/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/shape/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Shape/Shape.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/shape/Shape.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Shape/Shape.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/shape/Shape.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "connector",
+    "diagram"
+  ]
+}

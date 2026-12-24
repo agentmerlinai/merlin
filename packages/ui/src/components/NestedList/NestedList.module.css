@@ -1,0 +1,29 @@
+/* One geometry for every nested list. The child group owns the depth step
+   and the row owns the inline inset, so no row recipe can add a second
+   indent. A guide aligns to the parent text edge and reimburses the margin
+   in its own padding, keeping the text column on the same step. */
+.root {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.item { min-inline-size: 0; }
+
+.row {
+  display: block;
+  padding: var(--nest-row-pad-block) var(--nest-row-pad-inline);
+  border-radius: var(--radius-sm);
+}
+
+.item > .root {
+  margin-block-start: var(--nest-group-gap);
+  padding-inline-start: var(--nest-indent);
+}
+
+.root[data-guide] {
+  margin-block-start: var(--nest-group-gap);
+  margin-inline-start: var(--nest-guide-inset);
+  border-inline-start: var(--nest-guide-width) solid var(--border-muted);
+  padding-inline-start: calc(var(--nest-indent) - var(--nest-guide-inset) - var(--nest-guide-width));
+}

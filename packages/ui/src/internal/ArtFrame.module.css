@@ -1,0 +1,100 @@
+/* The frame recipe moved here from Figure. Every paint and type value is a
+   role token; the only geometry is the scrollport's padding. */
+/* The frame's box is flex: the drawing sits on the inline start or centre and
+   the caption follows it. A caller that may hide the frame (the diagram
+   switch) withholds it through `--art-frame-display`, so no other sheet has to
+   restate this recipe to bring the frame back. */
+.root {
+  display: var(--art-frame-display, flex);
+  flex-direction: column;
+  gap: var(--figure-gap);
+  margin: 0;
+}
+
+/* The scrollport clips paint at its padding edge. A caller whose child casts
+   outside the drawing's own bounds reserves room here; the default is zero, so
+   the frame still hugs a drawing that paints inside them. The keyline is an
+   outline, never a border: a drawing exactly as wide as the slot must keep that
+   width, and a border would eat one pixel on each side and force a scroll. An
+   outline takes no layout and stays outside the elevation contract. */
+.canvas,
+.frame {
+  background: var(--surface-2);
+  outline: var(--border-width) solid var(--border-muted);
+  outline-offset: calc(-1 * var(--border-width));
+  border-radius: var(--radius-lg);
+}
+
+.canvas {
+  container-type: inline-size;
+  overflow-x: auto;
+  padding-block-end: var(--art-frame-pad-end, 0);
+}
+
+/* An embedded canvas keeps its scrollport inside a shared frame. The shared
+   frame owns the surface and perimeter; the canvas paints neither. */
+.embedded {
+  background: transparent;
+  outline: 0;
+  border-radius: 0;
+}
+
+.padded {
+  padding: var(--figure-pad);
+}
+
+/* A page-art scene paints its own surface or none, and must not clip motion
+   or glow at the canvas edge. Container queries stay so scene geometry can
+   size against the slot. */
+.bare {
+  background: transparent;
+  outline: 0;
+  overflow: visible;
+}
+
+/* A fixed-size drawing hugs its own frame; the scrollport still caps at the
+   slot, so a narrow page scrolls the drawing instead of the document. */
+.fit {
+  align-self: flex-start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  /* Inline-size containment would hide the drawing from the fit-content
+     measure. A hugging frame owns no container query of its own. */
+  container-type: normal;
+}
+
+/* Centre the drawing and the copy column as one unit. The caller that owns a
+   reading measure sets --art-frame-column and --art-frame-inset, so legend,
+   footer, and caption share one width. */
+.center {
+  align-items: center;
+}
+
+.center .fit {
+  align-self: center;
+}
+
+/* One owner for the copy measure and its internal rhythm. The canvas keeps the
+   figure gap; the notes under it stay one block. */
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--figure-caption-gap);
+  inline-size: var(--art-frame-column, auto);
+  max-inline-size: 100%;
+  padding-inline: var(--art-frame-inset, 0px);
+  margin-inline: auto;
+}
+
+/* A shared frame paints the perimeter; its copy keeps the frame pad clear of
+   the bottom edge so legend and caption ink never sit on the outline. */
+.frame .copy {
+  padding-block-end: var(--figure-pad);
+  padding-inline: max(var(--art-frame-inset, 0px), var(--figure-pad));
+}
+
+.caption {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}

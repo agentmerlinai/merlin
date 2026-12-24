@@ -1,0 +1,28 @@
+{
+  "a11y": {
+    "roles": [
+      "none"
+    ],
+    "keyboard": [],
+    "nameFrom": "none"
+  },
+  "behavior": [
+    "The wavy arrow paints one open path inside an SVG canvas.",
+    "The caller supplies the route in user units; the kit owns the wave, stroke, and arrowhead.",
+    "The wavy channel means flexible transfer: one source adapts into several outcomes along a non-prescribed path.",
+    "A tone names a semantic role; the wavy arrow never owns a colour."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "when": "Draw a flexible transfer between a source and its outcomes, or paint a wavy diagram edge.",
+    "instead": "Use Connector for a direct, deterministic route. Use Diagram for a graph.",
+    "a11y": "The wavy arrow is decorative. The diagram's text equivalent names the relation.",
+    "related": [
+      "connector",
+      "shape",
+      "diagram"
+    ],
+    "order": 13
+  },
+  "overlap": "art"
+}

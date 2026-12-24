@@ -10,13 +10,13 @@ export type RailProps = {
    text and no list semantics. The parent grid must define one row per marker;
    RailList supplies that grid. */
 export function Rail({ count, className }: RailProps) {
-  const rootClass = [styles.rail, className].filter(Boolean).join(' ');
+  const rootClass = [styles['rail'], className].filter(Boolean).join(' ');
 
   return (
     <div className={rootClass} aria-hidden="true">
-      <span className={styles.line} />
+      <span className={styles['line']} />
       {Array.from({ length: count }, (_, index) => (
-        <span className={styles.marker} key={index} />
+        <span className={styles['marker']} key={index} />
       ))}
     </div>
   );

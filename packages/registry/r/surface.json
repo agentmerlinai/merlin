@@ -1,0 +1,28 @@
+{
+  "name": "surface",
+  "type": "registry:ui",
+  "title": "Surface",
+  "description": "Put content on one named surface: panel, well, plate, or none.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Surface/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/surface/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Surface/Surface.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/surface/Surface.tsx"
+    }
+  ],
+  "dependencies": [
+    "@radix-ui/react-slot",
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "card",
+    "table",
+    "disclosure"
+  ]
+}

@@ -1,11 +1,14 @@
 .input {
-  font: var(--weight-regular) var(--font-metrics-control) var(--font-body);
+  font: var(--text-field);
+  letter-spacing: var(--text-field-tracking);
   padding: var(--input-pad);
   border-radius: var(--field-radius);
   border: var(--border-width) solid var(--border-default);
   background: var(--surface-2);
   color: var(--text-primary);
   width: 100%;
+  /* The layout may raise the touch floor on a dialog field. */
+  min-block-size: var(--field-min-block, 0);
 }
 
 .input:focus {
@@ -13,8 +16,16 @@
   box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in oklch, var(--focus-ring) 25%, transparent);
 }
 
+/* The native disabled state must paint, not just stop input. The system's
+   disabled rung is one opacity step; the cursor names the reason. */
+.input:disabled {
+  opacity: var(--state-disabled);
+  cursor: not-allowed;
+}
+
 .label {
-  font: var(--weight-medium) var(--font-metrics-caption) var(--font-caption);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   color: var(--text-secondary);
   margin-bottom: var(--input-label-gap);
   display: block;

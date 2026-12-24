@@ -1,0 +1,1052 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "merlin",
+  "homepage": "https://agentmerlin.com",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Merlin theme",
+      "description": "Semantic tokens, surfaces, layout, layers, fonts, and icon kits.",
+      "files": [
+        {
+          "path": "packages/theme/semantic.css",
+          "type": "registry:file",
+          "target": "styles/merlin/semantic.css"
+        },
+        {
+          "path": "packages/theme/properties.css",
+          "type": "registry:file",
+          "target": "styles/merlin/properties.css"
+        },
+        {
+          "path": "packages/theme/surfaces.css",
+          "type": "registry:file",
+          "target": "styles/merlin/surfaces.css"
+        },
+        {
+          "path": "packages/theme/layout.css",
+          "type": "registry:file",
+          "target": "styles/merlin/layout.css"
+        },
+        {
+          "path": "packages/theme/measure.css",
+          "type": "registry:file",
+          "target": "styles/merlin/measure.css"
+        },
+        {
+          "path": "packages/theme/layers.css",
+          "type": "registry:file",
+          "target": "styles/merlin/layers.css"
+        },
+        {
+          "path": "packages/theme/fonts.css",
+          "type": "registry:file",
+          "target": "styles/merlin/fonts.css"
+        },
+        {
+          "path": "packages/theme/icon-kits.css",
+          "type": "registry:file",
+          "target": "styles/merlin/icon-kits.css"
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": []
+    },
+    {
+      "name": "agent-card",
+      "type": "registry:ui",
+      "title": "AgentCard",
+      "description": "Show one agent run: role, steps, and result.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/AgentCard/AgentCard.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/agent-card/AgentCard.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/AgentCard/AgentCard.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/agent-card/AgentCard.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/AgentCard/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/agent-card/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "card",
+        "badge",
+        "numbered-list"
+      ]
+    },
+    {
+      "name": "art-scene",
+      "type": "registry:ui",
+      "title": "ArtScene",
+      "description": "Wrap one authored illustration whose parts must stay legible around a focal subject.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/ArtScene/ArtScene.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/art-scene/ArtScene.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/ArtScene/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/art-scene/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "diagram",
+        "illustration",
+        "surface"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Name a status, a count, or a live marker.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Badge/Badge.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/badge/Badge.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Badge/Badge.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/badge/Badge.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Badge/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/badge/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "agent-card"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Trigger one action.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Button/Button.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/button/Button.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Button/Button.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/button/Button.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Button/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/button/contract.json"
+        }
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "react"
+      ],
+      "registryDependencies": [
+        "theme"
+      ]
+    },
+    {
+      "name": "cta-group",
+      "type": "registry:ui",
+      "title": "CTAGroup",
+      "description": "State the surface's one primary door and an optional secondary.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/CTAGroup/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/cta-group/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/CTAGroup/CTAGroup.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/cta-group/CTAGroup.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/CTAGroup/CTAGroup.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/cta-group/CTAGroup.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "button",
+        "header"
+      ]
+    },
+    {
+      "name": "callout",
+      "type": "registry:ui",
+      "title": "Callout",
+      "description": "Add an inline aside, caveat, or extra explanation beside a block.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Callout/Callout.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/callout/Callout.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Callout/Callout.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/callout/Callout.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Callout/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/callout/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "prose",
+        "surface"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Group one subject on a surface.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Card/Card.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/card/Card.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Card/Card.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/card/Card.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Card/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/card/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "agent-card",
+        "table"
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Present one quantitative comparison or trend with a named series key.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Chart/Chart.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/chart/Chart.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Chart/Chart.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/chart/Chart.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Chart/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/chart/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "diagram",
+        "shape",
+        "connector",
+        "art-scene"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "Show code, configuration, or a literal block.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/CodeBlock/CodeBlock.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/code-block/CodeBlock.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/CodeBlock/CodeBlock.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/code-block/CodeBlock.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/CodeBlock/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/code-block/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/CodeBlock/types.ts",
+          "type": "registry:component",
+          "target": "components/merlin/code-block/types.ts"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme"
+      ]
+    },
+    {
+      "name": "connector",
+      "type": "registry:ui",
+      "title": "Connector",
+      "description": "Draw a line, an elbow, or an arrow inside a diagram or an SVG canvas.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Connector/Connector.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/connector/Connector.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Connector/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/connector/contract.json"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "shape",
+        "diagram"
+      ]
+    },
+    {
+      "name": "definition-list",
+      "type": "registry:ui",
+      "title": "DefinitionList",
+      "description": "Name the values of one record, or independent named items a reader may take in any order.",
+      "relation": "neutral",
+      "files": [
+        {
+          "path": "packages/ui/src/components/DefinitionList/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/definition-list/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/DefinitionList/DefinitionList.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/definition-list/DefinitionList.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/DefinitionList/DefinitionList.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/definition-list/DefinitionList.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "table"
+      ]
+    },
+    {
+      "name": "diagram",
+      "type": "registry:ui",
+      "title": "Diagram",
+      "description": "Show a flow, an architecture map, or a state graph whose topology is data.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Diagram/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/diagram/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Diagram/Diagram.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/diagram/Diagram.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Diagram/Diagram.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/diagram/Diagram.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "card",
+        "inspector",
+        "shape",
+        "connector"
+      ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure",
+      "description": "Put optional detail behind a native summary.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Disclosure/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/disclosure/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Disclosure/Disclosure.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/disclosure/Disclosure.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Disclosure/Disclosure.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/disclosure/Disclosure.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "table"
+      ]
+    },
+    {
+      "name": "feature-group",
+      "type": "registry:ui",
+      "title": "FeatureGroup",
+      "description": "State two to six parallel claims under one subject.",
+      "relation": "parallel",
+      "files": [
+        {
+          "path": "packages/ui/src/components/FeatureGroup/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/feature-group/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/FeatureGroup/FeatureGroup.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/feature-group/FeatureGroup.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/FeatureGroup/FeatureGroup.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/feature-group/FeatureGroup.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "header",
+        "card"
+      ]
+    },
+    {
+      "name": "header",
+      "type": "registry:ui",
+      "title": "Header",
+      "description": "Open a page or a section with a heading and its lead.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Header/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/header/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Header/Header.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/header/Header.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Header/Header.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/header/Header.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "prose",
+        "feature-group"
+      ]
+    },
+    {
+      "name": "illustration",
+      "type": "registry:ui",
+      "title": "Illustration",
+      "description": "Explain one concept with one expressive scene built from a focal hero, supporting cast, layered washes, and gestural links.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Illustration/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/illustration/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Illustration/Illustration.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/illustration/Illustration.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Illustration/Illustration.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/illustration/Illustration.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "art-scene",
+        "diagram",
+        "shape",
+        "connector"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Collect one line of text.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Input/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/input/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Input/Input.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/input/Input.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Input/Input.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/input/Input.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme"
+      ]
+    },
+    {
+      "name": "inspector",
+      "type": "registry:ui",
+      "title": "Inspector",
+      "description": "Explain a diagram node beside or under the drawing.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Inspector/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/inspector/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Inspector/Inspector.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/inspector/Inspector.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Inspector/Inspector.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/inspector/Inspector.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "diagram",
+        "card",
+        "prose"
+      ]
+    },
+    {
+      "name": "nested-list",
+      "type": "registry:ui",
+      "title": "NestedList",
+      "description": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/NestedList/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/nested-list/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/NestedList/NestedList.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/nested-list/NestedList.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/NestedList/NestedList.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/nested-list/NestedList.tsx"
+        }
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "numbered-list",
+        "definition-list"
+      ]
+    },
+    {
+      "name": "numbered-list",
+      "type": "registry:ui",
+      "title": "NumberedList",
+      "description": "Order rules or steps the reader takes in one pass, where no row consumes the previous one.",
+      "relation": "order",
+      "files": [
+        {
+          "path": "packages/ui/src/components/NumberedList/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/numbered-list/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/NumberedList/NumberedList.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/numbered-list/NumberedList.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/NumberedList/NumberedList.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/numbered-list/NumberedList.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "rail"
+      ]
+    },
+    {
+      "name": "pager",
+      "type": "registry:ui",
+      "title": "Pager",
+      "description": "Move to the previous or next document in one reading order.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Pager/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/pager/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Pager/Pager.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/pager/Pager.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Pager/Pager.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/pager/Pager.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "button",
+        "card",
+        "cta-group"
+      ]
+    },
+    {
+      "name": "prose",
+      "type": "registry:ui",
+      "title": "Prose",
+      "description": "Explain an argument, a rule, or a step in continuous prose.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Prose/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/prose/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Prose/Prose.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/prose/Prose.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Prose/Prose.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/prose/Prose.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "header",
+        "numbered-list"
+      ]
+    },
+    {
+      "name": "rail",
+      "type": "registry:ui",
+      "title": "Rail",
+      "description": "Each row consumes the row above; the reader must see the chain as one line.",
+      "relation": "chain",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Rail/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/rail/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Rail/Rail.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/rail/Rail.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Rail/Rail.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/rail/Rail.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Rail/RailList.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/rail/RailList.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "numbered-list"
+      ]
+    },
+    {
+      "name": "search-trigger",
+      "type": "registry:ui",
+      "title": "SearchTrigger",
+      "description": "Open a search surface from a header utility action.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/SearchTrigger/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/search-trigger/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/SearchTrigger/SearchTrigger.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/search-trigger/SearchTrigger.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/SearchTrigger/SearchTrigger.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/search-trigger/SearchTrigger.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "input",
+        "button"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Choose one option from a closed set.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Select/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/select/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Select/Select.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/select/Select.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Select/Select.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/select/Select.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "input",
+        "slider"
+      ]
+    },
+    {
+      "name": "shape",
+      "type": "registry:ui",
+      "title": "Shape",
+      "description": "Draw a closed primitive inside a diagram or an SVG canvas.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Shape/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/shape/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Shape/Shape.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/shape/Shape.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Shape/Shape.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/shape/Shape.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "connector",
+        "diagram"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Set a numeric value within a bounded range.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Slider/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/slider/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Slider/Slider.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/slider/Slider.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Slider/Slider.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/slider/Slider.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme"
+      ]
+    },
+    {
+      "name": "surface",
+      "type": "registry:ui",
+      "title": "Surface",
+      "description": "Put content on one named surface: panel, well, plate, or none.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Surface/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/surface/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Surface/Surface.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/surface/Surface.tsx"
+        }
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "card",
+        "table",
+        "disclosure"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Compare rows across named columns.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Table/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/table/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Table/Table.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/table/Table.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Table/Table.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/table/Table.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "definition-list",
+        "disclosure"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switch between sibling views of one container, with the strip on any side.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Tabs/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/tabs/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Tabs/Tabs.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/tabs/Tabs.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Tabs/Tabs.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/tabs/Tabs.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "disclosure",
+        "table",
+        "surface"
+      ]
+    },
+    {
+      "name": "token-row",
+      "type": "registry:ui",
+      "title": "TokenRow",
+      "description": "Show a small set of theme tokens as a compact rail.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/TokenRow/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/token-row/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/TokenRow/TokenRow.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/token-row/TokenRow.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/TokenRow/TokenRow.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/token-row/TokenRow.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "badge",
+        "table"
+      ]
+    },
+    {
+      "name": "wavy-arrow",
+      "type": "registry:ui",
+      "title": "WavyArrow",
+      "description": "Draw a flexible transfer between a source and its outcomes, or paint a wavy diagram edge.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/WavyArrow/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/wavy-arrow/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/WavyArrow/WavyArrow.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/wavy-arrow/WavyArrow.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/WavyArrow/WavyArrow.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/wavy-arrow/WavyArrow.tsx"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "connector",
+        "shape",
+        "diagram"
+      ]
+    }
+  ]
+}

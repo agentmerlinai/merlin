@@ -1,0 +1,32 @@
+{
+  "a11y": {
+    "roles": [
+      "group",
+      "link"
+    ],
+    "keyboard": [
+      "Enter",
+      "Space"
+    ],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "The group carries one primary action and one optional secondary link.",
+    "Both actions are links; Button asChild keeps the one button recipe.",
+    "Each action may carry one optional leading glyph; the button owns its size and ink.",
+    "The group may align to the inline start or end of its slot; end alignment puts the primary action on the inline end.",
+    "A surface never renders two primary actions."
+  ],
+  "docs": {
+    "tier": "page",
+    "when": "State the surface's one primary door and an optional secondary.",
+    "instead": "Use one button for a single action; use a link in prose for an inline destination; the shell pager owns reading order.",
+    "a11y": "The primary action is a link. Keyboard behavior is the native link.",
+    "related": [
+      "button",
+      "header"
+    ],
+    "order": 4
+  },
+  "overlap": "flow"
+}

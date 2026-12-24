@@ -1,7 +1,10 @@
 .root {
   list-style: none;
-  margin: var(--numbered-gap) 0 0;
   padding: 0;
+  /* The root owns the reading face so the role measure resolves in `ch` on
+     one axis; item parts keep their own note voice. */
+  font: var(--text-prose);
+  letter-spacing: var(--text-prose-tracking);
 }
 .item {
   display: grid;
@@ -12,10 +15,21 @@
 }
 .item:first-child { border-top: 0; }
 .index {
-  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
+  display: block;
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
   color: var(--color-accent-fg);
 }
+/* The mark sits on the step's first text line: its box is centred on the
+   note's line height, so the row keeps one baseline grid. */
+.mark {
+  display: block;
+  width: var(--icon-size-6xl);
+  height: var(--icon-size-6xl);
+  margin-block-start: calc((var(--font-size-prose) * var(--font-leading-prose) - var(--icon-size-6xl)) / 2);
+}
 .body {
-  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
   color: var(--text-secondary);
 }

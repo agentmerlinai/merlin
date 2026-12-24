@@ -1,0 +1,32 @@
+{
+ "a11y": {
+  "roles": [
+   "img",
+   "list"
+  ],
+  "keyboard": [],
+  "nameFrom": "prop"
+ },
+ "behavior": [
+  "The chart is one figure with one accessible name, one optional caption, one legend, and one footer.",
+  "Series order is closed and fixed by the chart registry; a caller never maps a series to a raw color.",
+  "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency.",
+  "The legend is real text, never an aria-hidden color key.",
+  "Plot geometry is SVG/DOM so marks stay stylable, focusable, and exposed to assistive technology.",
+  "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table."
+ ],
+ "docs": {
+  "tier": "blocks",
+  "order": 12,
+  "when": "Present one quantitative comparison or trend with a named series key.",
+  "instead": "Use Diagram for topology data the compiler lays out. Use Table for a pure matrix.",
+  "a11y": "The figure names the chart; the legend is text and every series has a non-color channel.",
+  "related": [
+   "diagram",
+   "shape",
+   "connector",
+   "art-scene"
+  ]
+ },
+ "overlap": "flow"
+}

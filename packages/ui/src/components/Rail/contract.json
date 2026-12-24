@@ -11,14 +11,28 @@
     "The list is a named ordered list; the marker and line are decorative.",
     "The rail owns no text."
   ],
+  "typography": {
+    "parts": {
+      "index": {
+        "style": "meta",
+        "when": "The row ordinal; decorative because the list carries order."
+      },
+      "body": {
+        "style": "note",
+        "when": "The row's own content."
+      }
+    }
+  },
   "docs": {
     "tier": "structures",
-    "when": "Guide the reader through a sequence with a visible spine.",
-    "instead": "Use a numbered list for rules without a spine.",
+    "when": "Each row consumes the row above; the reader must see the chain as one line.",
+    "instead": "Use a definition list for independent items; a numbered list for ordered rules that do not consume each other.",
     "a11y": "ol with role=list and a label. The marker is decorative.",
     "related": [
       "numbered-list"
     ],
     "order": 6
-  }
+  },
+  "overlap": "flow",
+  "relation": "chain"
 }

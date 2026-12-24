@@ -1,0 +1,44 @@
+{
+  "a11y": {
+    "roles": [
+      "button"
+    ],
+    "keyboard": [
+      "Enter",
+      "Space"
+    ],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "A visible quiet button opens a search surface; it is never the shortcut alone.",
+    "The optional shortcut hint is decorative and hidden from assistive technology.",
+    "The native button keeps its focus, disabled, and keyboard behavior."
+  ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": [
+          "label",
+          "control"
+        ],
+        "when": "The trigger's label; sm and md cover both Button roles."
+      },
+      "shortcut": {
+        "style": "meta",
+        "when": "The optional shortcut hint."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "order": 11,
+    "when": "Open a search surface from a header utility action.",
+    "instead": "Use Input when the reader types directly in the page.",
+    "a11y": "Native button. The shortcut hint is decorative. Focus uses the shared ring.",
+    "related": [
+      "input",
+      "button"
+    ]
+  },
+  "overlap": "flow"
+}

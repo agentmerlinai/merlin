@@ -1,0 +1,37 @@
+/* The row is a compact rail. Every length is a component token so a pack can
+   retune the rail without a page rule. */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--token-row-gap);
+  align-items: center;
+  min-width: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-row-item-gap);
+  min-width: 0;
+}
+
+.swatch {
+  inline-size: var(--token-row-swatch);
+  block-size: var(--token-row-swatch);
+  flex: none;
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-sm);
+}
+
+.label {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+
+.token {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}

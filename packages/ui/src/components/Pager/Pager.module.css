@@ -1,0 +1,90 @@
+/* The pager closes the reading order with one seam and two doors. Surface
+   owns each door's fill, border, corner, and elevation; this sheet owns the
+   band rhythm, the state wash, and the arrow's one travel. */
+
+@property --_state {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+.root {
+  container-type: inline-size;
+  border-block-start: var(--border-width) solid var(--border-muted);
+  padding-block-start: var(--pager-seam);
+}
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pager-gap);
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pager-label-gap);
+  min-inline-size: 0;
+  padding: var(--pager-pad-block) var(--pager-pad-inline);
+  color: var(--text-primary);
+  text-decoration: none;
+  background-image: linear-gradient(var(--_state, transparent), var(--_state, transparent));
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard),
+    --_state var(--motion-fast) var(--ease-standard);
+}
+.door[data-direction='prev'] { --_shift: calc(var(--pager-arrow-nudge) * -1); }
+.door[data-direction='next'] {
+  --_shift: var(--pager-arrow-nudge);
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.direction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pager-arrow-gap);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.arrow {
+  inline-size: var(--icon-size-7xl);
+  block-size: var(--icon-size-7xl);
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.door[data-direction='next'] .arrow { color: var(--color-primary-fg); }
+.title {
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+  color: inherit;
+}
+
+.door:hover,
+.door:focus-visible {
+  --_state: color-mix(in oklch, var(--color-primary-fg) calc(var(--state-hover) * 100%), transparent);
+  border-color: var(--border-strong);
+  color: var(--color-primary-fg);
+}
+.door:active {
+  --_state: color-mix(in oklch, var(--color-primary-fg) calc(var(--state-pressed) * 100%), transparent);
+  border-color: var(--border-strong);
+}
+.door:hover .arrow,
+.door:focus-visible .arrow { transform: translateX(var(--_shift)); }
+
+/* One column cannot hold two doors: each takes a row and reads from the
+   start edge, keeping the arrow on its own side of the words. */
+@container (max-width: 36em) {
+  .doors { grid-template-columns: minmax(0, 1fr); }
+  .door[data-direction='next'] { grid-column: auto; align-items: flex-start; text-align: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door, .arrow { transition: none; }
+}

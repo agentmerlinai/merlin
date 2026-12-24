@@ -24,8 +24,8 @@
   display: flex;
   align-items: center;
   gap: var(--card-eyebrow-gap);
-  font: var(--weight-regular) var(--font-metrics-meta) var(--font-caption);
-  letter-spacing: 0.08em;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -33,13 +33,12 @@
   display: flex;
   align-items: center;
   gap: var(--card-icon-gap);
-  letter-spacing: var(--font-tracking-heading);
 }
-/* A size names a role; the role carries its own leading. */
-.titleSm { font: var(--weight-regular) var(--font-metrics-label) var(--font-heading); }
-.titleMd { font: var(--weight-regular) var(--font-metrics-lede) var(--font-heading); }
-.titleLg { font: var(--weight-regular) var(--font-metrics-heading) var(--font-heading); }
-.titleXl { font: var(--weight-regular) var(--font-metrics-title) var(--font-heading); }
+/* A size names a role; the role carries its own leading and tracking. */
+.titleSm { font: var(--text-label); letter-spacing: var(--text-label-tracking); }
+.titleMd { font: var(--text-subhead); letter-spacing: var(--text-subhead-tracking); }
+.titleLg { font: var(--text-heading); letter-spacing: var(--text-heading-tracking); }
+.titleXl { font: var(--text-title); letter-spacing: var(--text-title-tracking); }
 
 .icon {
   display: inline-flex;
@@ -52,6 +51,7 @@
 }
 .actions { display: flex; flex-wrap: wrap; gap: var(--card-actions-gap); }
 .index {
-  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
   color: var(--color-accent-fg);
 }

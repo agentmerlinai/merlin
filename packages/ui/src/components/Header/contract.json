@@ -1,0 +1,47 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "The title is a real heading at the level the caller states.",
+    "A surface renders one level-1 header.",
+    "The lead is the one paragraph that explains the heading.",
+    "A decorative icon prefixes the first title line and scales with the title role."
+  ],
+  "typography": {
+    "parts": {
+      "eyebrow": {
+        "style": "caption",
+        "when": "One short line above the title; it names the section, not the page."
+      },
+      "title": {
+        "style": [
+          "display",
+          "heading",
+          "subhead"
+        ],
+        "when": "The heading. Level 1 is the page's one display; level 2 opens a section; level 3 names a group."
+      },
+      "lead": {
+        "style": "lede",
+        "when": "One sentence under the heading; the second paragraph is body copy."
+      }
+    }
+  },
+  "docs": {
+    "tier": "page",
+    "when": "Open a page or a section with a heading and its lead.",
+    "instead": "Use a card header to group one subject; use prose for body copy.",
+    "a11y": "A real heading. One h1 per surface; do not skip a level.",
+    "related": [
+      "prose",
+      "feature-group"
+    ],
+    "order": 1
+  },
+  "overlap": "flow"
+}

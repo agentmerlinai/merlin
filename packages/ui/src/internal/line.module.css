@@ -1,0 +1,50 @@
+/* One open path. The stroke is a hairline at every viewBox scale; the marker
+   keeps its size in user units. Tone names the line family; diagram meaning
+   lives on the node roles. */
+.line {
+  fill: none;
+  stroke-width: var(--graphics-stroke-hair);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.line.line {
+  stroke: var(--text-muted);
+}
+
+.muted.muted {
+  stroke: var(--border-strong);
+}
+
+.primary.primary {
+  stroke: var(--color-primary-fg);
+}
+
+.accent.accent {
+  stroke: var(--color-accent-fg);
+}
+
+.dashed {
+  stroke-dasharray: var(--graphics-dash-short);
+}
+
+.head {
+  stroke: none;
+}
+
+.head-line {
+  fill: var(--text-muted);
+}
+
+.head-muted {
+  fill: var(--border-strong);
+}
+
+.head-primary {
+  fill: var(--color-primary-fg);
+}
+
+.head-accent {
+  fill: var(--color-accent-fg);
+}

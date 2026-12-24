@@ -1,0 +1,31 @@
+{
+  "name": "header",
+  "type": "registry:ui",
+  "title": "Header",
+  "description": "Open a page or a section with a heading and its lead.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Header/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/header/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Header/Header.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/header/Header.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Header/Header.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/header/Header.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "prose",
+    "feature-group"
+  ]
+}

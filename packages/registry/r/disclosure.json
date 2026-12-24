@@ -1,0 +1,30 @@
+{
+  "name": "disclosure",
+  "type": "registry:ui",
+  "title": "Disclosure",
+  "description": "Put optional detail behind a native summary.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Disclosure/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/disclosure/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Disclosure/Disclosure.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/disclosure/Disclosure.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Disclosure/Disclosure.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/disclosure/Disclosure.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "table"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "none"
+  },
+  "behavior": [
+    "The surface owns fill, border, radius, and shadow; the caller owns layout and content.",
+    "One box paints one perimeter. A child that shares the surface edge declares `surface=\"none\"` and adds no stroke.",
+    "A seam between two regions belongs to the surface: an inset shadow or a one-side rule on the container, never a border on the child."
+  ],
+  "overlap": "flow",
+  "docs": {
+    "tier": "blocks",
+    "order": 8,
+    "when": "Put content on one named surface: panel, well, plate, or none.",
+    "instead": "Use Card when the content needs a header. Use Table when rows compare. Use Disclosure when the content folds.",
+    "a11y": "A generic container. The content keeps its own semantics and its own name.",
+    "related": [
+      "card",
+      "table",
+      "disclosure"
+    ]
+  }
+}

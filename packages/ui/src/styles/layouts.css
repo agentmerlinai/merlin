@@ -1,0 +1,314 @@
+@layer tokens.components {
+/* L2 composition. These classes own page geometry; content components own
+   their internal recipe and fill the slot. The generated `.grid` owns every
+   track; frames place slots with semantic role spans from the layout axis.
+   A reading measure is a layout role capped by `--layout-measure-max`. */
+
+.page-frame {
+  /* The seam owns the air above a band line; the band's leading inset owns the
+     air below it. Both read one step, so the line is centred. The generated
+     grid reads this local for its row gap. */
+  --grid-row-gap: var(--space-seam-lg);
+  container-type: inline-size;
+  container-name: page-frame;
+  padding-top: calc(var(--chrome-h) + var(--space-8));
+  padding-bottom: var(--space-24);
+}
+
+.page-header.page-header {
+  grid-column: 1 / -1;
+}
+
+.page-header {
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-gap);
+  align-items: start;
+}
+
+/* The frame owns the chrome clearance. A hero starts at its content and paints
+   no trailing edge: the following band owns the line and the seam.
+   `composition.seam`. */
+.page-header--hero {
+  padding: 0;
+}
+
+.page-header--close {
+  padding: var(--space-seam-lg) 0 0;
+  border-top: var(--border-width) solid var(--border-muted);
+}
+
+.page-header__content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+}
+
+/* The default span is a zero-specificity hint: the generated stack utility
+   must win without an important flag. */
+.page-header__content { grid-column: 1 / -1; }
+
+.page-header__support {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+}
+
+/* A landing hero: copy on the page measure, evidence on the smaller one. The
+   stack utility owns the narrow pose, so the spans stay a hint. */
+.page-hero.page-hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-gap);
+  align-items: start;
+  padding: 0;
+}
+
+.page-hero__copy,
+.page-hero__visual { min-width: 0; }
+
+:where(.page-hero__copy) { grid-column: span var(--layout-span-hero-copy); }
+:where(.page-hero__visual) { grid-column: span var(--layout-span-hero-visual); }
+
+/* A landing hero may make the evidence the larger region. The written order
+   stays the same, so the heading still opens the page for a screen reader. */
+.page-hero--visual :where(.page-hero__copy) { grid-column: span var(--layout-span-hero-visual); }
+.page-hero--visual :where(.page-hero__visual) { grid-column: span var(--layout-span-hero-copy); }
+
+.page-hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+}
+
+.page-section.page-section {
+  grid-column: 1 / -1;
+}
+
+/* One floating pose. The layer token owns paint order; the inset keeps the
+   box inside the viewport. A page supplies the control, never a position. */
+.page-floating {
+  --float-inset: var(--space-6);
+  position: fixed;
+  inset-block-end: var(--float-inset);
+  inset-inline-end: var(--float-inset);
+  z-index: var(--layer-floating);
+  display: grid;
+  gap: var(--grid-gap);
+}
+
+.page-section {
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: var(--grid-gap);
+  row-gap: var(--section-gap, var(--space-stack-lg));
+  align-items: start;
+  /* Leading air is the seam (the line sits on the band's edge); trailing air
+     is the next seam's gap. A band paints no air of its own behind it. */
+  padding: var(--space-seam-lg) 0 0;
+  border-top: var(--border-width) solid var(--border-muted);
+}
+
+/* The frame's first band opens the page; it has no leading boundary. */
+.page-section:first-child { border-top: 0; }
+
+/* The body is a subgrid slot: its children share the section's tracks, so a
+   measure lands on a page line and the body can own the stack rung without
+   dissolving its DOM box. */
+.page-section__body {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  column-gap: var(--grid-gap);
+  row-gap: var(--section-gap, var(--space-stack-lg));
+  align-items: start;
+  min-width: 0;
+}
+
+.page-section > *,
+.page-section__body > * { min-width: 0; margin-block: 0; }
+
+/* A section is one band. Body children fill the slot; text parts cap
+   themselves on the measure axis, so width follows the frame, not a static
+   column count. */
+:where(.page-section > *, .page-section__body > *) { grid-column: 1 / -1; }
+
+.page-section__header {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* A hero band pairs the header copy with the body as evidence. The header
+   takes the smaller hero span and the body fills the remaining page tracks, so
+   a nested document grid with fewer tracks still fits. The stack utility owns
+   the narrow pose. */
+.page-section--hero > .page-section__header {
+  grid-column: 1 / span var(--layout-span-hero-visual);
+}
+
+.page-section--hero > .page-section__body {
+  grid-column: calc(var(--layout-span-hero-visual) + 1) / -1;
+}
+
+.page-section > .section-wide,
+.page-section__body > .section-wide { grid-column: 1 / -1; }
+
+/* A tile group is a band object: it fills the section slot. */
+.page-section > .layout-grid,
+.page-section__body > .layout-grid { grid-column: 1 / -1; }
+
+
+.document-frame {
+  container-type: inline-size;
+  container-name: document-frame;
+  padding-top: calc(var(--chrome-h) + var(--space-6));
+  padding-bottom: var(--space-24);
+}
+
+.document-frame__aside {
+  top: calc(var(--chrome-h) + var(--space-6));
+  align-self: start;
+  min-width: 0;
+}
+
+/* The trail and the page have no band line between them, so their gap is a
+   stack step. Bands inside the flow share the seam. `composition.spacing-relationship`. */
+.document-frame__main {
+  display: grid;
+  grid-template-columns: subgrid;
+  --grid-row-gap: var(--space-trail-gap);
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-row-gap, var(--grid-gap));
+  align-items: start;
+  min-width: 0;
+}
+
+.document-frame__main > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.document-frame__flow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  --grid-row-gap: var(--space-seam-lg);
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-row-gap, var(--grid-gap));
+  align-items: start;
+  min-width: 0;
+}
+
+.document-frame__flow > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+
+/* The block-flow model. Adjacent child margins collapse; `flow-root` keeps the
+   first and last margins inside, so they never reach a parent gap. */
+.layout-stack {
+  display: flow-root;
+  min-width: 0;
+}
+.layout-stack > * { margin-block: var(--space-stack-lg); }
+.layout-stack > :first-child { margin-block-start: 0; }
+.layout-stack > :last-child { margin-block-end: 0; }
+
+/* The gap model owns inter-item space. A slot adds no block margin; a nested
+   collapse layout keeps its own margins inside its flow root. */
+[data-spacing="gap"] > * { margin-block: 0; }
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--group-columns, 2), minmax(0, 1fr));
+  gap: var(--grid-gap);
+  min-width: 0;
+}
+
+.layout-grid--2 { --group-columns: 2; }
+.layout-grid--3 { --group-columns: 3; }
+.layout-grid--4 { --group-columns: 4; }
+
+/* Paired slots that share their internal rows: each slot spans every row and
+   becomes a subgrid, so differing copy wrap cannot drift matching rows. */
+.layout-grid--shared-rows {
+  grid-template-rows: repeat(var(--group-rows, 2), auto);
+}
+
+.layout-grid--shared-rows > * {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+/* Equal-height auto-fit tiles: tracks wrap by intrinsic minimum and every row
+   shares the tallest tile, so state changes inside one tile cannot resize it. */
+.layout-grid--auto {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-24) * 2.8)), 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.layout-split > * { grid-column: span var(--layout-span-layout-half); }
+
+/* ── Bento ─────────────────────────────────────────────────── */
+/* The bento reads the page grid. A cell size is one column span; the local
+   rungs only decide when a span becomes a full row. */
+.layout-bento {
+  grid-auto-flow: dense;
+  align-items: stretch;
+}
+
+.bento-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bento-cell--full { grid-column: 1 / -1; }
+.bento-cell--tall { grid-row: span 2; }
+
+/* ── Story ─────────────────────────────────────────────────── */
+.layout-story__visual {
+  grid-column: span var(--layout-span-story-visual);
+  min-width: 0;
+  top: calc(var(--chrome-h) + var(--space-6));
+  align-self: start;
+}
+
+.layout-story__steps {
+  grid-column: span var(--layout-span-story-steps);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.layout-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.layout-cluster--tight { gap: var(--space-stack-sm); }
+.layout-cluster--normal { gap: var(--space-stack-md); }
+}

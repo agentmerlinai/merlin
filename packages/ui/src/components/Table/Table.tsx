@@ -1,4 +1,5 @@
 import { Fragment, type HTMLAttributes, type ReactNode } from 'react';
+import { Surface } from '../Surface/Surface';
 import styles from './Table.module.css';
 
 /* One table renderer for the whole site. The first column is the row's
@@ -42,16 +43,21 @@ export type TableRow =
   | ReactNode[]
   | { cells: ReactNode[]; props?: TableRowProps; expand?: TableExpand };
 
-const SIZES = { md: styles.md, sm: styles.sm };
-const SURFACES = { well: 'surface-well', none: styles.flush };
+const SIZES = { md: styles['md'], sm: styles['sm'] };
+
+/* `none` declares that the parent owns the perimeter, so the table paints no
+   surface of its own. Used inside a Disclosure. */
+export type TableSurface = 'well' | 'none';
 
 export type TableProps = {
   label: string;
   columns: TableColumn[];
   rows: TableRow[];
   size?: keyof typeof SIZES;
-  surface?: keyof typeof SURFACES;
+  surface?: TableSurface;
   className?: string;
+  /* Page-sheet anchor; painted as `data-surface-el` on the root. */
+  hook?: string;
 };
 
 const labelOf = (column: TableColumn) => (typeof column === 'string' ? column : column.label);
@@ -59,17 +65,19 @@ const alignOf = (column: TableColumn) => (typeof column === 'string' ? undefined
 const rowOf = (row: TableRow): { cells: ReactNode[]; props?: TableRowProps; expand?: TableExpand } =>
   Array.isArray(row) ? { cells: row } : row;
 
-export function Table({ label, columns, rows, size = 'md', surface = 'well', className }: TableProps) {
-  const rootClass = [SURFACES[surface], styles.root, SIZES[size], className].filter(Boolean).join(' ');
+export function Table({ label, columns, rows, size = 'md', surface = 'well', className, hook }: TableProps) {
+  const rootClass = [surface === 'none' ? styles['flush'] : undefined, styles['root'], SIZES[size], className]
+    .filter(Boolean)
+    .join(' ');
   const labels = columns.map(labelOf);
 
   return (
-    <div className={rootClass}>
+    <Surface surface={surface} className={rootClass} data-component="Table" data-surface-el={hook}>
       <table aria-label={label}>
         <thead>
           <tr>
             {columns.map((column, index) => (
-              <th scope="col" data-align={alignOf(column)} key={index}>
+              <th scope="col" data-align={alignOf(column)} data-type-part="head" key={index}>
                 {labels[index]}
               </th>
             ))}
@@ -88,13 +96,14 @@ export function Table({ label, columns, rows, size = 'md', surface = 'well', cla
                 <tr {...props}>
                   {cells.map((cell, cellIndex) =>
                     cellIndex === 0 ? (
-                      <th scope="row" data-label={labels[cellIndex]} key={cellIndex}>
+                      <th scope="row" data-label={labels[cellIndex]} data-type-part="rowhead" key={cellIndex}>
                         {cell}
                       </th>
                     ) : (
                       <td
                         data-label={labels[cellIndex]}
-                        data-align={alignOf(columns[cellIndex])}
+                        data-align={alignOf(columns[cellIndex] ?? '')}
+                        data-type-part="cell"
                         key={cellIndex}
                       >
                         {cell}
@@ -103,14 +112,14 @@ export function Table({ label, columns, rows, size = 'md', surface = 'well', cla
                   )}
                 </tr>
                 {expand ? (
-                  <tr className={styles.expand}>
+                  <tr className={styles['expand']}>
                     <td colSpan={columns.length}>
-                      <details className={styles.detail} open={expand.defaultOpen || undefined}>
-                        <summary className={styles.summary}>
-                          <span>{expand.label}</span>
-                          <span className={styles.mark} aria-hidden="true" />
+                      <details className={styles['detail']} open={expand.defaultOpen || undefined}>
+                        <summary className={styles['summary']}>
+                          <span data-type-part="summary">{expand.label}</span>
+                          <span className={styles['mark']} aria-hidden="true" />
                         </summary>
-                        <div className={styles.panel} id={expand.id}>{expand.content}</div>
+                        <div className={styles['panel']} id={expand.id}>{expand.content}</div>
                       </details>
                     </td>
                   </tr>
@@ -120,6 +129,6 @@ export function Table({ label, columns, rows, size = 'md', surface = 'well', cla
           })}
         </tbody>
       </table>
-    </div>
+    </Surface>
   );
 }

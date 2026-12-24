@@ -1,0 +1,113 @@
+/* One strip, one seam. The caller owns the surface and the perimeter; this sheet
+   paints the strip's hover and selected poses and one single-side rule between
+   the strip and the panel. A side is logical, so the same markup mirrors in RTL.
+   The axis is declared, never measured: a narrow container narrows the rail
+   instead of flipping the strip, so the paint and `aria-orientation` agree. */
+
+.root {
+  display: flex;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+.root[data-side='top'] { flex-direction: column; }
+.root[data-side='bottom'] { flex-direction: column-reverse; }
+.root[data-side='left'] { flex-direction: row; }
+.root[data-side='right'] { flex-direction: row-reverse; }
+
+.list {
+  display: flex;
+  flex: none;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  scrollbar-width: thin;
+}
+.root[data-side='top'] .list {
+  flex-direction: row;
+  overflow-x: auto;
+  border-block-end: var(--border-width) solid var(--border-muted);
+}
+.root[data-side='bottom'] .list {
+  flex-direction: row;
+  overflow-x: auto;
+  border-block-start: var(--border-width) solid var(--border-muted);
+}
+.root[data-side='left'] .list {
+  flex-direction: column;
+  inline-size: var(--tabs-rail);
+  overflow-y: auto;
+  border-inline-end: var(--border-width) solid var(--border-muted);
+}
+.root[data-side='right'] .list {
+  flex-direction: column;
+  inline-size: var(--tabs-rail);
+  overflow-y: auto;
+  border-inline-start: var(--border-width) solid var(--border-muted);
+}
+
+/* The marker is reserved on every tab, so selecting one repaints a colour and
+   never moves the label. The reserved edge is always the panel-facing edge. */
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tabs-icon-gap);
+  min-block-size: var(--tabs-min-block);
+  padding: var(--tabs-pad-block) var(--tabs-pad-inline);
+  border: 0;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+.root[data-side='top'] .tab {
+  flex: 1 1 0;
+  border-block-end-width: var(--tabs-marker);
+  border-block-end-style: solid;
+}
+.root[data-side='bottom'] .tab {
+  flex: 1 1 0;
+  border-block-start-width: var(--tabs-marker);
+  border-block-start-style: solid;
+}
+.root[data-side='left'] .tab {
+  flex-direction: column;
+  border-inline-end-width: var(--tabs-marker);
+  border-inline-end-style: solid;
+}
+.root[data-side='right'] .tab {
+  flex-direction: column;
+  border-inline-start-width: var(--tabs-marker);
+  border-inline-start-style: solid;
+}
+
+.tab:hover { background-color: var(--surface-2); color: var(--text-primary); }
+.tab[aria-selected='true'] { background-color: var(--surface-2); color: var(--text-primary); border-color: var(--color-primary-fg); }
+
+.icon { display: inline-flex; flex: none; }
+.icon svg { inline-size: var(--icon-size-4xl); block-size: var(--icon-size-4xl); }
+.label { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* The panel is the caller's content; it owns its own inset. */
+.panel { flex: 1 1 auto; min-inline-size: 0; }
+
+@container (max-width: 26rem) {
+  .root[data-side='left'] .list, .root[data-side='right'] .list { inline-size: var(--tabs-rail-narrow); }
+  .root[data-side='top'] .list, .root[data-side='bottom'] .list { scroll-snap-type: inline mandatory; }
+  .root[data-side='top'] .tab, .root[data-side='bottom'] .tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab { transition: none; }
+}

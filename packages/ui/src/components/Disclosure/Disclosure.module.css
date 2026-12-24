@@ -3,8 +3,7 @@
    `surface-well` supplies fill, border, and the preset radius. */
 
 /* The row is one optical axis: the seam is an inset shadow, not a border, so
-   nothing shifts the content off centre. */
-.root { margin-top: var(--disclosure-top-gap); }
+   nothing shifts the content off centre. The slot owns the outer space. */
 .summary {
   display: flex;
   align-items: center;
@@ -14,10 +13,8 @@
   padding: var(--disclosure-pad-block) var(--disclosure-pad-inline);
   cursor: pointer;
   list-style: none;
-  font-family: var(--font-caption);
-  font-size: var(--font-size-label);
-  line-height: var(--disclosure-leading);
-  letter-spacing: var(--font-tracking-label);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   text-transform: uppercase;
   color: var(--text-primary);
 }
@@ -31,7 +28,7 @@
 .icon svg { inline-size: var(--icon-size-4xl); block-size: var(--icon-size-4xl); }
 /* Title stops at the label; the descriptor is meta, one tier down. Weight and
    colour split them at the same size, so both keep AA contrast. */
-.label { min-width: 0; font-weight: var(--weight-semibold); }
+.label { min-width: 0; }
 .meta { min-width: 0; color: var(--text-secondary); }
 .meta::before {
   content: "·";
@@ -39,13 +36,20 @@
 }
 .mark {
   margin-left: auto;
-  font-family: var(--font-code);
-  font-size: var(--font-size-label);
-  line-height: var(--disclosure-leading);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   color: var(--color-accent-fg);
 }
 .mark::before { content: "+"; }
 .root[open] .mark::before { content: "−"; }
-/* Edge-to-edge: a child owns its inset. `Table` pads `--space-4`, which lines
-   the first column up with the summary icon. */
-.body { padding: 0; }
+/* Flow children share the summary inset axis. `Table` and `CodeBlock` own
+   their inset (cells and code pad themselves), so they stay flush. */
+.body > *:not([data-component="Table"]):not([data-component="CodeBlock"]) {
+  padding-inline: var(--disclosure-pad-inline);
+}
+.body > :first-child:not([data-component="Table"]):not([data-component="CodeBlock"]) {
+  padding-block-start: var(--disclosure-pad-block);
+}
+.body > :last-child:not([data-component="Table"]):not([data-component="CodeBlock"]) {
+  padding-block-end: var(--disclosure-pad-block);
+}

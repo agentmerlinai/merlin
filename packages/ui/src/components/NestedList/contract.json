@@ -1,0 +1,28 @@
+{
+  "a11y": {
+    "roles": [
+      "list"
+    ],
+    "keyboard": [],
+    "nameFrom": "prop"
+  },
+  "behavior": [
+    "Nesting derives from list structure; every child group advances by one indent step.",
+    "The row owns the inline inset; the nested group owns the depth step, so no row recipe adds a second indent.",
+    "A guide is an optional border on the child group. It aligns to the guide inset and never changes the row text column.",
+    "Indent, row padding, group gap, guide width, and guide inset are component tokens; packs and density move them together.",
+    "An optional label names the list; the list paints no color, type, or state of its own."
+  ],
+  "docs": {
+    "tier": "blocks",
+    "order": 10,
+    "when": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
+    "instead": "Use NumberedList for one ordered pass; Rail for a chain of dependent rows; DefinitionList for independent name/value pairs.",
+    "a11y": "Nested ul/li, or ol when ordered. Each list may take a label; native nesting carries depth. Interactive tree behavior is layered by the caller.",
+    "related": [
+      "numbered-list",
+      "definition-list"
+    ]
+  },
+  "overlap": "flow"
+}

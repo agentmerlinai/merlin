@@ -1,9 +1,13 @@
 .root {
   display: inline-flex;
   align-items: center;
-  font: var(--weight-semibold) var(--font-metrics-caption) var(--font-body);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
   padding: var(--badge-pad);
-  border-radius: var(--radius-full);
+  /* Half the line-plus-air, clamped to the pack's full rung; the pad clears it. */
+  border-radius: var(--badge-radius);
+  /* A variant that owns a hairline sets the ring; every other variant spends 0. */
+  border: var(--_ring, 0) solid var(--border-muted);
   gap: var(--badge-gap);
 }
 
@@ -31,6 +35,27 @@
 .success {
   background: var(--color-success-subtle);
   color: var(--color-success-fg);
+}
+
+/* An annotation on a surface: the page's chip role, composed instead of
+   re-derived. It is still a badge, not a control. */
+.plate {
+  --_ring: var(--border-width);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+/* The optional leading glyph. The slot owns the size and the ink, so a consumer
+   passes an icon and never a second recipe. The glyph follows the variant's
+   label ink, so a plate does not gain a louder mark than its text. */
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: currentColor;
+}
+.icon svg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 
 /* Dot indicator */

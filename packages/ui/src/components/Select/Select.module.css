@@ -1,0 +1,75 @@
+/* A typed wash lets the hover delta interpolate over the field fill. */
+@property --_state {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* Fill block and flex call sites without a page-owned native-select recipe. */
+.root {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.field {
+  position: relative;
+}
+
+.select {
+  --_state: transparent;
+  font: var(--text-field);
+  letter-spacing: var(--text-field-tracking);
+  padding: var(--input-pad);
+  padding-inline-end: var(--select-pad-end);
+  border-radius: var(--field-radius);
+  border: var(--border-width) solid var(--border-default);
+  background: var(--surface-2);
+  background-image: linear-gradient(var(--_state, transparent), var(--_state, transparent));
+  color: var(--text-primary);
+  width: 100%;
+  min-block-size: var(--field-min-block, 0);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard),
+    --_state var(--motion-fast) var(--ease-standard);
+}
+
+.select:hover {
+  --_state: color-mix(in oklch, var(--text-primary) calc(var(--state-hover) * 100%), transparent);
+}
+
+.select:focus {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in oklch, var(--focus-ring) 25%, transparent);
+}
+
+.select:disabled {
+  opacity: var(--state-disabled);
+  cursor: not-allowed;
+}
+
+.chevron {
+  position: absolute;
+  inset-inline-end: var(--space-inset-sm);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: var(--icon-size-4xl);
+  block-size: var(--icon-size-4xl);
+  color: var(--text-secondary);
+  pointer-events: none;
+  flex: none;
+}
+
+.label {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-secondary);
+  margin-bottom: var(--input-label-gap);
+  display: block;
+}

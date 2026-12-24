@@ -1,21 +1,44 @@
 {
   "a11y": {
     "roles": [
-      "generic"
+      "generic",
+      "img",
+      "button",
+      "status"
     ],
-    "keyboard": [],
+    "keyboard": [
+      "Tab",
+      "Enter",
+      "Space"
+    ],
     "nameFrom": "content"
   },
   "behavior": [
-    "The block renders preformatted text and scrolls horizontally when needed.",
-    "Token spans add syntax colour and no meaning."
+    "The standard block fills its slot on a quiet well; a line wider than the slot scrolls horizontally inside the labelled pre.",
+    "Wrap toggles soft wrapping; line numbers stay decorative and out of copied source.",
+    "Copy returns the original source, not rendered syntax or line numbers.",
+    "Token spans add syntax colour and no meaning.",
+    "Abstract presentation is a styling layer over the same tokenized lines. It scales the block uniformly by the theme presentation token, drops the header, actions, and status, renders every glyph in one neutral ink with no role colour, and paints an editor-rule frame: a top hairline plus a gutter rail on numbered lines, with no full box, surface, shadow, or chrome. It start-aligns the motif so the page layout owns its placement. The motif is one named image; its pre is aria-hidden. It is for decorative motifs and rejects wrap."
   ],
+  "typography": {
+    "parts": {
+      "code": {
+        "style": "code-block",
+        "when": "The literal block and its token spans."
+      },
+      "meta": {
+        "style": "meta",
+        "when": "The language or title above the code."
+      }
+    }
+  },
   "docs": {
     "tier": "blocks",
     "when": "Show code, configuration, or a literal block.",
     "instead": "Use prose and inline code for one short token.",
-    "a11y": "Rendered as pre. Token spans carry colour, not meaning.",
+    "a11y": "Rendered as a labelled pre with keyboard-scrollable overflow. Token spans carry colour, not meaning.",
     "related": [],
     "order": 4
-  }
+  },
+  "overlap": "flow"
 }

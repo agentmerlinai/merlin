@@ -1,0 +1,31 @@
+{
+  "name": "cta-group",
+  "type": "registry:ui",
+  "title": "CTAGroup",
+  "description": "State the surface's one primary door and an optional secondary.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/CTAGroup/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/cta-group/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/CTAGroup/CTAGroup.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/cta-group/CTAGroup.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/CTAGroup/CTAGroup.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/cta-group/CTAGroup.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "header"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "rail",
+  "type": "registry:ui",
+  "title": "Rail",
+  "description": "Each row consumes the row above; the reader must see the chain as one line.",
+  "relation": "chain",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Rail/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/rail/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Rail/Rail.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/rail/Rail.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Rail/Rail.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/rail/Rail.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Rail/RailList.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/rail/RailList.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "numbered-list"
+  ]
+}

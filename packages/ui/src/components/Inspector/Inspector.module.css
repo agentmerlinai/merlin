@@ -1,0 +1,160 @@
+/* Panel and note are annotation content inside the diagram rail, not cards:
+   the shared diagram frame paints the surface and perimeter, and the rail owns
+   the seam. Both variants share the inline inset so copy never touches the
+   seam or the frame edge; a note leaves block spacing to its band grid and
+   keeps the trailing perimeter inset. */
+.panel,
+.note {
+  min-inline-size: 0;
+  padding-inline: var(--inspector-pad);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--inspector-gap);
+  padding-block: var(--inspector-pad);
+}
+
+/* A note's rows align to the drawing bands; the last note still clears the
+   shared frame perimeter by one inspector pad. */
+.note {
+  padding-block-end: var(--inspector-pad);
+}
+
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--card-icon-gap);
+  min-inline-size: 0;
+}
+
+.heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--card-heading-gap);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-primary);
+}
+
+.meta {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+
+/* The identity chip repeats the node's role fill, edge, channel, and paired
+   ink at one compact size. Role variables inherit from the panel root, so the
+   marker and the selected cue share one role source. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--inspector-chip-pad);
+  border: var(--border-width) solid var(--panel-border, var(--border-muted));
+  border-radius: var(--radius-md);
+  background: var(--panel-fill, var(--surface-2));
+  color: var(--node-ink, var(--text-primary));
+}
+
+.chip svg {
+  inline-size: var(--icon-size-7xl);
+  block-size: var(--icon-size-7xl);
+}
+
+.chip.dashed {
+  border-style: dashed;
+}
+
+.chip.dotted {
+  border-style: dotted;
+}
+
+/* Selection mirrors the tile: the marker wash and keyline use the same state
+   multiplier, so the pair reads as one selected object. */
+[data-detail-panel][data-current] .chip {
+  background: color-mix(in oklch, var(--node-ink, var(--text-primary)) calc(var(--state-selected) * 100%), var(--panel-fill, var(--surface-2)));
+  border-color: var(--node-ink, var(--text-primary));
+}
+
+/* Diagram detail panels. The drawing is the index and each figure owns its
+   detail state, so several diagrams on one page stay independent. Every panel
+   is server-rendered, so the document is whole without script; the enhancer
+   sets the figure flag that keeps one open. */
+[data-detail-set] { display: flex; flex-direction: column; gap: var(--space-stack-md); }
+[data-diagram-figure][data-detail='ready'] [data-detail-set] { display: grid; }
+[data-diagram-figure][data-detail='ready'] [data-detail-panel] { grid-area: 1 / 1; }
+[data-diagram-figure][data-detail='ready'] [data-detail-panel][hidden] { display: none; }
+[data-detail-panel] { scroll-margin-top: calc(var(--chrome-h, var(--space-stack-xs)) + var(--space-stack-md)); }
+[data-diagram-figure][data-detail='ready'] [data-detail-panel] {
+  animation: detail-in var(--motion-base) var(--ease-entrance);
+}
+
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(var(--inspector-reveal-offset)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* The heading is a reading target, not a control: it takes focus so a screen
+   reader reads the change, and paints no ring. The tile keeps the ring. */
+[data-detail-panel] h3:focus { outline: none; }
+[data-detail-panel] h3:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); }
+[data-detail-panel] > header { position: relative; }
+
+/* The empty rail names the interaction instead of marking an arbitrary tile. */
+[data-detail-empty] {
+  display: none;
+  margin: 0;
+  padding: var(--inspector-pad);
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
+  color: var(--text-secondary);
+}
+[data-diagram-figure][data-detail='ready'] [data-detail-set][data-empty] [data-detail-empty] { display: block; }
+
+/* The sheet close control exists only while the sheet is open; the rail keeps
+   the plain annotation. It meets the shell's minimum target floor. */
+[data-detail-close] {
+  display: none;
+  align-items: center; justify-content: center;
+  min-inline-size: var(--pager-target, var(--touch-target-min)); min-block-size: var(--pager-target, var(--touch-target-min));
+  margin-inline-start: auto; padding: 0 var(--space-stack-sm);
+  border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
+  background: var(--surface-2); color: var(--text-primary);
+  font: var(--text-label); letter-spacing: var(--text-label-tracking);
+  cursor: pointer;
+}
+[data-detail-close]:hover, [data-detail-close]:focus-visible { border-color: var(--border-strong); }
+
+@container diagram (width < 64em) {
+  [data-diagram-figure][data-detail='ready'] [data-detail-set] {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--space-gap-md) + env(safe-area-inset-bottom, 0));
+    inline-size: min(calc(100% - 2 * var(--space-gap-md)), var(--layout-sheet-max));
+    margin-inline: auto;
+    z-index: var(--layer-transient);
+    max-block-size: 45svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--border-width) solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--elevation-3);
+  }
+  [data-diagram-figure][data-detail='ready'] [data-detail-set][data-open] { display: grid; }
+  [data-diagram-figure][data-detail='ready'] [data-detail-close] { display: inline-flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-diagram-figure][data-detail='ready'] [data-detail-panel] { animation: none; }
+}

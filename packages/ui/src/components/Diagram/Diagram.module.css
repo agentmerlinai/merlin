@@ -1,0 +1,126 @@
+/* The diagram is one drawing with compiled readings. Geometry comes from the
+   compiler in user units; every length below rescales with --graphics-unit, so a
+   reader type change grows the drawing without rebuilding the layout. A wider
+   slot paints another compiled reading; no rule magnifies the canvas. Shared
+   tiles, contours, roles, and keys live in internal/scene. */
+
+.canvas {
+  --diagram-w: 0;
+  --diagram-h: 0;
+  position: relative;
+  display: block;
+  inline-size: calc(var(--diagram-w) * var(--graphics-unit) * var(--diagram-render-scale));
+  block-size: calc(var(--diagram-h) * var(--graphics-unit) * var(--diagram-render-scale));
+}
+
+.stage {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--diagram-w) * var(--graphics-unit));
+  block-size: calc(var(--diagram-h) * var(--graphics-unit));
+  transform: scale(var(--diagram-render-scale));
+  transform-origin: top left;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--figure-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+  container-name: diagram-slot;
+  container-type: inline-size;
+}
+
+.figure {
+  --diagram-render-scale: 1;
+  --diagram-measure: calc(var(--diagram-w) * var(--graphics-unit));
+  --diagram-column: min(100%, var(--diagram-measure));
+  --diagram-copy-inset: var(--diagram-band-inset);
+  display: flex;
+  flex-direction: column;
+  gap: var(--figure-gap);
+  inline-size: 100%;
+  container-name: diagram;
+  container-type: inline-size;
+}
+
+[data-diagram-reading]:not([data-diagram-reading='0']) {
+  --art-frame-display: none;
+}
+
+.figure[data-diagram-presentation='abstract'] {
+  --diagram-render-scale: var(--diagram-abstract-scale);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--figure-gap);
+  min-inline-size: 0;
+}
+
+.rail,
+.inspector,
+.note {
+  min-inline-size: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.groupText {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--diagram-label-offset) var(--diagram-group-pad);
+  pointer-events: none;
+}
+
+.groupTitle {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-primary);
+}
+
+.groupMeta {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-primary);
+}
+
+.node {
+  position: absolute;
+}
+
+.stop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.edgeLabel {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}

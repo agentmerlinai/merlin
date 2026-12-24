@@ -1,0 +1,29 @@
+{
+  "name": "input",
+  "type": "registry:ui",
+  "title": "Input",
+  "description": "Collect one line of text.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Input/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/input/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Input/Input.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/input/Input.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Input/Input.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/input/Input.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme"
+  ]
+}

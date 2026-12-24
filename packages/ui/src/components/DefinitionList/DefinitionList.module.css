@@ -1,39 +1,86 @@
 /* Two type roles, one grid. `metric` makes the detail a value; `term` makes
-   it prose. Colour and face come from tokens, never from this sheet. */
+   it prose; `field` makes the pair a ledger row. Colour and face come from
+   tokens, never from this sheet. */
 .root {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--definition-min, 16ch), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--definition-min, 16ch), 100%), 1fr));
   gap: var(--definition-gap-block) var(--definition-gap-inline);
   margin: 0;
 }
 .item { display: flex; flex-direction: column; gap: var(--definition-item-gap); min-width: 0; }
 .term {
-  font: var(--weight-regular) var(--font-metrics-meta) var(--font-caption);
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--definition-item-gap);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase;
   color: var(--text-muted);
 }
+/* The glyph is a prefix inside the term, so it takes the row's gap and the
+   accent ink the kit uses for decorative icons. It never shrinks. */
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-accent-fg);
+}
+.icon svg {
+  inline-size: var(--icon-size-3xl);
+  block-size: var(--icon-size-3xl);
+}
 .detail {
   margin: 0;
-  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
   color: var(--text-secondary);
+  /* Token names, type signatures, and sheet paths have no spaces. They must
+     break rather than widen the page on a narrow screen. */
+  overflow-wrap: anywhere;
 }
 
 .metricVariant .detail {
-  /* A metric is one numeral block: the brand keeps it tighter than the lede
-     role allows, so the leading is its own token. */
-  font-family: var(--font-heading);
-  font-size: var(--font-size-lede);
-  line-height: var(--definition-metric-leading);
-  letter-spacing: var(--font-tracking-heading);
+  /* A metric is one numeral block: the display voice at the lede rung. */
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
   color: var(--text-primary);
 }
 .termVariant .term {
-  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
-  letter-spacing: 0;
+  font: var(--text-code);
+  letter-spacing: var(--text-code-tracking);
   text-transform: none;
   color: var(--color-accent-fg);
 }
+
+/* A ledger of fields: the term is the scan anchor, so it takes the label voice
+   and the primary ink. The detail keeps the note voice. The row is the unit;
+   a hairline separates rows, never a box around them. */
+.fieldVariant {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  container-type: inline-size;
+}
+.fieldVariant .item {
+  display: grid;
+  grid-template-columns: var(--definition-term-column) minmax(0, 1fr);
+  column-gap: var(--definition-gap-inline);
+  align-items: baseline;
+  padding-block: var(--definition-rule-pad);
+}
+.fieldVariant .term {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: none;
+  color: var(--text-primary);
+}
+.fieldVariant .item + .item { border-top: var(--border-width) solid var(--border-muted); }
+.fieldVariant .item:first-child { padding-block-start: 0; }
+.fieldVariant .item:last-child { padding-block-end: 0; }
+/* On a narrow slot the term and its detail stack, so the ledger never turns
+   into a per-row plate: it stays a list. */
+@container (max-width: 20rem) {
+  .fieldVariant .item { grid-template-columns: minmax(0, 1fr); }
+}
+
 
 .ruleTop {
   padding-top: var(--definition-rule-gap);

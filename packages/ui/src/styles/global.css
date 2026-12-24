@@ -3,6 +3,9 @@
 @import '@merlin/theme/semantic.css';
 @import '@merlin/theme/icon-kits.css';
 @import '@merlin/theme/layout.css';
+@import '@merlin/theme/measure.css';
+@import '@merlin/theme/layers.css';
+@import './layouts.css';
 
 /* One ring for every keyboard focus. A component may still enhance the
    focused face (a border, a shadow), but the ring itself is a token, so no

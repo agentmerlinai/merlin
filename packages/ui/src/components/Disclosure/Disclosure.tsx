@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Surface } from '../Surface/Surface';
 import styles from './Disclosure.module.css';
 
 /* A native disclosure. The root is the surface, so an open body shares one
@@ -18,17 +19,16 @@ export type DisclosureProps = {
 
 export function Disclosure({ label, meta, icon, defaultOpen, className, children }: DisclosureProps) {
   return (
-    <details
-      className={['surface-well', styles.root, className].filter(Boolean).join(' ')}
-      open={defaultOpen || undefined}
-    >
-      <summary className={styles.summary}>
-        {icon ? <span className={styles.icon}>{icon}</span> : null}
-        <span className={styles.label}>{label}</span>
-        {meta ? <span className={styles.meta}>{meta}</span> : null}
-        <span className={styles.mark} aria-hidden="true" />
-      </summary>
-      <div className={styles.body}>{children}</div>
-    </details>
+    <Surface asChild surface="well" data-component="Disclosure">
+      <details className={[styles['root'], className].filter(Boolean).join(' ')} open={defaultOpen || undefined}>
+        <summary className={styles['summary']}>
+          {icon ? <span className={styles['icon']}>{icon}</span> : null}
+          <span className={styles['label']} data-type-part="label">{label}</span>
+          {meta ? <span className={styles['meta']} data-type-part="meta">{meta}</span> : null}
+          <span className={styles['mark']} aria-hidden="true" />
+        </summary>
+        <div className={styles['body']}>{children}</div>
+      </details>
+    </Surface>
   );
 }

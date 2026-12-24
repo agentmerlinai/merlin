@@ -1,34 +1,33 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { Surface, type SurfaceRole } from '../Surface/Surface';
 import styles from './Card.module.css';
 
 /* A card names one surface role and owns only its layout. Fill, border,
    radius, and shadow stay in `surfaces.css`, so the corner preset and the
    theme paint every card. Spacing is a pair of variables a page can tune
    without forking the recipe. */
-const SURFACES = {
-  panel: 'surface-panel',
-  well: 'surface-well',
-  plate: 'surface-plate',
-} as const;
-
 export type CardProps = HTMLAttributes<HTMLDivElement> & {
-  surface?: keyof typeof SURFACES;
+  surface?: SurfaceRole;
 };
 
 function CardRoot({ surface = 'panel', className, children, ...props }: CardProps) {
-  const rootClass = [SURFACES[surface], styles.root, className].filter(Boolean).join(' ');
   return (
-    <div className={rootClass} {...props}>
+    <Surface
+      surface={surface}
+      className={[styles['root'], className].filter(Boolean).join(' ')}
+      data-component="Card"
+      {...props}
+    >
       {children}
-    </div>
+    </Surface>
   );
 }
 
 const TITLES = {
-  sm: styles.titleSm,
-  md: styles.titleMd,
-  lg: styles.titleLg,
-  xl: styles.titleXl,
+  sm: styles['titleSm'],
+  md: styles['titleMd'],
+  lg: styles['titleLg'],
+  xl: styles['titleXl'],
 };
 
 export type CardHeaderProps = {
@@ -52,23 +51,23 @@ function Header({
   titleSize = 'md',
   className,
 }: CardHeaderProps) {
-  const headerClass = [styles.header, className].filter(Boolean).join(' ');
+  const headerClass = [styles['header'], className].filter(Boolean).join(' ');
   return (
     <header className={headerClass}>
-      <div className={styles.heading}>
-        {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-        <Title className={[styles.title, TITLES[titleSize]].join(' ')}>
-          {icon ? <span className={styles.icon}>{icon}</span> : null}
+      <div className={styles['heading']}>
+        {eyebrow ? <p className={styles['eyebrow']} data-type-part="eyebrow">{eyebrow}</p> : null}
+        <Title className={[styles['title'], TITLES[titleSize]].join(' ')} data-type-part="title">
+          {icon ? <span className={styles['icon']}>{icon}</span> : null}
           {title}
         </Title>
       </div>
-      {actions ? <div className={styles.actions}>{actions}</div> : null}
+      {actions ? <div className={styles['actions']}>{actions}</div> : null}
     </header>
   );
 }
 
 function Index({ children }: { children: ReactNode }) {
-  return <span className={styles.index}>{children}</span>;
+  return <span className={styles['index']} data-type-part="index">{children}</span>;
 }
 
 export const Card = Object.assign(CardRoot, { Header, Index });

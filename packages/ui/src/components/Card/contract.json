@@ -11,6 +11,27 @@
     "The header renders one heading at the level titleAs selects.",
     "The card owns layout only; the surface owns fill, border, radius, and shadow."
   ],
+  "typography": {
+    "parts": {
+      "eyebrow": {
+        "style": "caption",
+        "when": "A state or group name above the title."
+      },
+      "title": {
+        "style": [
+          "label",
+          "subhead",
+          "heading",
+          "title"
+        ],
+        "when": "The card title; the size prop picks the rung from sm to xl."
+      },
+      "index": {
+        "style": "meta",
+        "when": "A small index or ordinal in the card corner."
+      }
+    }
+  },
   "docs": {
     "tier": "structures",
     "when": "Group one subject on a surface.",
@@ -21,5 +42,6 @@
       "table"
     ],
     "order": 1
-  }
+  },
+  "overlap": "flow"
 }

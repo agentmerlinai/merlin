@@ -1,0 +1,46 @@
+/* Chart frame and legend. Geometry and marks read the shared graphics and
+   chart tokens; a page never maps a series to a raw color. */
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphics-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--graphics-gap) var(--graphics-gap-wide);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--figure-caption-gap);
+  min-inline-size: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+
+.legendLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.legendValue { color: var(--text-primary); }
+
+.swatch {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: var(--icon-size-xl);
+  block-size: var(--icon-size-xl);
+  border-radius: var(--radius-sm);
+}
+

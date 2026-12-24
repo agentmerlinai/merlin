@@ -13,11 +13,24 @@
     "The native input keeps its keyboard, disabled, and focus behavior.",
     "The input is a native tab stop."
   ],
+  "typography": {
+    "parts": {
+      "label": {
+        "style": "label",
+        "when": "The field's visible label."
+      },
+      "field": {
+        "style": "field",
+        "when": "The text the reader types."
+      }
+    }
+  },
   "docs": {
     "tier": "blocks",
     "when": "Collect one line of text.",
     "a11y": "The label is bound with htmlFor and id. Focus uses the shared ring.",
     "related": [],
     "order": 3
-  }
+  },
+  "overlap": "flow"
 }

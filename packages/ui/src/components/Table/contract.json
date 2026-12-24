@@ -16,6 +16,29 @@
     "Every row must match the column count or the render throws.",
     "An expandable row's summary opens one content strip through the native disclosure; the strip starts closed unless `defaultOpen` states another pose."
   ],
+  "typography": {
+    "parts": {
+      "head": {
+        "style": "meta",
+        "when": "One column name in the head row."
+      },
+      "rowhead": {
+        "style": [
+          "note",
+          "label"
+        ],
+        "when": "The row's identity cell; stacked rows lift it to label."
+      },
+      "cell": {
+        "style": "note",
+        "when": "One value cell."
+      },
+      "summary": {
+        "style": "label",
+        "when": "The expandable strip's one control label."
+      }
+    }
+  },
   "docs": {
     "tier": "structures",
     "when": "Compare rows across named columns.",
@@ -26,5 +49,6 @@
       "disclosure"
     ],
     "order": 2
-  }
+  },
+  "overlap": "flow"
 }

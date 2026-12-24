@@ -1,0 +1,33 @@
+{
+  "name": "illustration",
+  "type": "registry:ui",
+  "title": "Illustration",
+  "description": "Explain one concept with one expressive scene built from a focal hero, supporting cast, layered washes, and gestural links.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Illustration/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/illustration/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Illustration/Illustration.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/illustration/Illustration.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Illustration/Illustration.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/illustration/Illustration.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "art-scene",
+    "diagram",
+    "shape",
+    "connector"
+  ]
+}

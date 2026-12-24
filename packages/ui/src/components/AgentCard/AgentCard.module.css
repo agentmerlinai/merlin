@@ -28,11 +28,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: var(--weight-bold) var(--font-metrics-control) var(--font-heading);
+  font: var(--text-control);
+  letter-spacing: var(--text-control-tracking);
 }
 
 .title {
-  font: var(--weight-semibold) var(--font-metrics-control) var(--font-body);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   color: var(--text-primary);
 }
 
@@ -45,7 +47,8 @@
 }
 
 .note {
-  font: var(--weight-regular) var(--font-metrics-caption) var(--font-agent);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
   color: var(--text-secondary);
   background: var(--surface-1);
   padding: var(--agent-tile-pad-block) var(--agent-tile-pad-inline);
@@ -56,7 +59,6 @@
 
 .note::before {
   content: 'agent ';
-  font-weight: var(--weight-semibold);
   color: var(--color-primary-fg);
 }
 
@@ -70,7 +72,8 @@
 }
 
 .steps li {
-  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   display: flex;
   align-items: center;
   gap: var(--agent-gap);
@@ -103,7 +106,8 @@
 
 .stepMeta {
   margin-left: auto;
-  font: var(--weight-regular) var(--font-metrics-caption) var(--font-body);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
   color: var(--text-muted);
 }
 

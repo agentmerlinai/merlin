@@ -1,0 +1,31 @@
+{
+  "name": "callout",
+  "type": "registry:ui",
+  "title": "Callout",
+  "description": "Add an inline aside, caveat, or extra explanation beside a block.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Callout/Callout.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/callout/Callout.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Callout/Callout.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/callout/Callout.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Callout/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/callout/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "prose",
+    "surface"
+  ]
+}

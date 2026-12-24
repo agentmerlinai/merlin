@@ -1,0 +1,50 @@
+{
+  "name": "theme",
+  "type": "registry:theme",
+  "title": "Merlin theme",
+  "description": "Semantic tokens, surfaces, layout, layers, fonts, and icon kits.",
+  "files": [
+    {
+      "path": "packages/theme/semantic.css",
+      "type": "registry:file",
+      "target": "styles/merlin/semantic.css"
+    },
+    {
+      "path": "packages/theme/properties.css",
+      "type": "registry:file",
+      "target": "styles/merlin/properties.css"
+    },
+    {
+      "path": "packages/theme/surfaces.css",
+      "type": "registry:file",
+      "target": "styles/merlin/surfaces.css"
+    },
+    {
+      "path": "packages/theme/layout.css",
+      "type": "registry:file",
+      "target": "styles/merlin/layout.css"
+    },
+    {
+      "path": "packages/theme/measure.css",
+      "type": "registry:file",
+      "target": "styles/merlin/measure.css"
+    },
+    {
+      "path": "packages/theme/layers.css",
+      "type": "registry:file",
+      "target": "styles/merlin/layers.css"
+    },
+    {
+      "path": "packages/theme/fonts.css",
+      "type": "registry:file",
+      "target": "styles/merlin/fonts.css"
+    },
+    {
+      "path": "packages/theme/icon-kits.css",
+      "type": "registry:file",
+      "target": "styles/merlin/icon-kits.css"
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": []
+}

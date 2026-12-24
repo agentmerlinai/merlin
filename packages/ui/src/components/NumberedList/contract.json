@@ -9,16 +9,31 @@
   "behavior": [
     "The native ordered list preserves source order.",
     "The visible index is decorative; assistive technology reads the list order.",
-    "The list takes an optional accessible label."
+    "The list takes an optional accessible label.",
+    "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art."
   ],
+  "typography": {
+    "parts": {
+      "index": {
+        "style": "meta",
+        "when": "The visible ordinal; decorative because the list carries order."
+      },
+      "body": {
+        "style": "note",
+        "when": "One rule or step's short statement."
+      }
+    }
+  },
   "docs": {
     "tier": "structures",
-    "when": "Order steps or rules.",
-    "instead": "Use a rail when the sequence needs a spine.",
+    "when": "Order rules or steps the reader takes in one pass, where no row consumes the previous one.",
+    "instead": "Use a rail when a row consumes the previous row; a definition list for independent items.",
     "a11y": "ol. The visible index is decorative because the list carries the order.",
     "related": [
       "rail"
     ],
     "order": 4
-  }
+  },
+  "overlap": "flow",
+  "relation": "order"
 }

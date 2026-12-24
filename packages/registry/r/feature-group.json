@@ -1,0 +1,32 @@
+{
+  "name": "feature-group",
+  "type": "registry:ui",
+  "title": "FeatureGroup",
+  "description": "State two to six parallel claims under one subject.",
+  "relation": "parallel",
+  "files": [
+    {
+      "path": "packages/ui/src/components/FeatureGroup/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/feature-group/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/FeatureGroup/FeatureGroup.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/feature-group/FeatureGroup.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/FeatureGroup/FeatureGroup.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/feature-group/FeatureGroup.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "header",
+    "card"
+  ]
+}

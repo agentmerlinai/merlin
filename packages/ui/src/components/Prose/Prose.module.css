@@ -1,0 +1,80 @@
+/* Prose is content flow, not a page frame. The caller owns where the block
+   sits and which width it gets; this sheet owns the rhythm inside it. A pack
+   may opt into a reading cap on the measure axis.
+   The model is block flow: the outer slot owns the gap, the blocks own their
+   margins, and adjacent margins collapse to the larger request. `flow-root`
+   keeps the first and last margins inside, so they never reach the slot. */
+.root {
+  display: flow-root;
+  /* The root owns the prose face so its role measure resolves in `ch` against
+     the face that paints the body text. */
+  font: var(--text-prose);
+  letter-spacing: var(--text-prose-tracking);
+}
+
+/* A narrow rail reads at the note rung. The heading keeps its subhead role;
+   only the body voice tightens. */
+.note {
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
+}
+
+/* One request per block. Margins read the stack roles, so every block margin
+   resolves to a registered step of the spacing model. The heading asks for
+   more space above; collapse takes the larger of a paragraph's bottom margin
+   and the heading's top. */
+.root > * { margin-block: var(--space-stack-md); }
+.root > :first-child { margin-block-start: 0; }
+.root > :last-child { margin-block-end: 0; }
+
+.p {
+  color: var(--_prose-ink, var(--text-secondary));
+  text-wrap: pretty;
+}
+
+.h3 {
+  margin-block-start: var(--space-stack-lg);
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--prose-list-gap);
+  padding-left: var(--prose-list-indent);
+}
+
+.li {
+  color: var(--_prose-ink, var(--text-secondary));
+}
+
+.code {
+  font: var(--text-code);
+  letter-spacing: var(--text-code-tracking);
+  color: var(--text-primary);
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  padding: var(--prose-code-pad);
+}
+
+.link {
+  color: var(--color-primary-fg);
+  text-underline-offset: var(--prose-link-offset);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--color-primary-fg);
+}
+
+.quote {
+  /* A UA blockquote margin would make a second left edge. Prose is content
+     flow, not a frame: the caller places the block, so the keyline stays on
+     the slot. */
+  margin-inline: 0;
+  padding-left: var(--prose-quote-indent);
+  border-left: var(--border-width-strong) solid var(--color-primary-fg);
+}

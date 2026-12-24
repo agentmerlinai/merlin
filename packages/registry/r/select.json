@@ -1,0 +1,31 @@
+{
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Select",
+  "description": "Choose one option from a closed set.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Select/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/select/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Select/Select.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/select/Select.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Select/Select.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/select/Select.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input",
+    "slider"
+  ]
+}

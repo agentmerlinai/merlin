@@ -1,0 +1,31 @@
+{
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Trigger one action.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Button/Button.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/button/Button.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Button/Button.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/button/Button.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Button/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/button/contract.json"
+    }
+  ],
+  "dependencies": [
+    "@radix-ui/react-slot",
+    "class-variance-authority",
+    "react"
+  ],
+  "registryDependencies": [
+    "theme"
+  ]
+}

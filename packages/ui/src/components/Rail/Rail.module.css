@@ -7,7 +7,8 @@
   grid-template-columns: var(--rail-marker) var(--rail-number-track) minmax(0, 1fr);
   /* One role for the row: the marker's `1lh` offset then centres on the same
      line the text paints. */
-  font: var(--weight-regular) var(--font-metrics-label) var(--font-body);
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
 }
 
 .sm { --rail-marker: var(--rail-marker-sm); }
@@ -50,7 +51,7 @@
   border-radius: var(--rail-dot-radius);
   background: var(--rail-marker-color, var(--color-accent));
   position: relative;
-  z-index: 1;
+  z-index: var(--layer-flow);
 }
 
 .items {
@@ -74,7 +75,8 @@
 .index {
   grid-column: 1;
   padding-inline-start: var(--rail-marker-gap);
-  font: var(--weight-regular) var(--font-metrics-meta) var(--font-code);
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
   color: var(--color-accent-fg);
   font-variant-numeric: tabular-nums;
 }

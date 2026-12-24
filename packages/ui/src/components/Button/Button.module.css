@@ -17,7 +17,8 @@
 
   /* Size and leading travel as one token, so the control's height cannot
      follow an ancestor's leading. A pack owns both numbers. */
-  font: var(--weight-semibold) var(--font-metrics-control) var(--font-body);
+  font: var(--text-control);
+  letter-spacing: var(--text-control-tracking);
   border-radius: var(--control-radius);
   border: var(--_ring) solid var(--_border);
   background: var(--_bg);
@@ -29,6 +30,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--control-gap);
+  white-space: nowrap;
   text-decoration: none;
   transition:
     background-color var(--motion-fast) var(--ease-standard),
@@ -58,7 +60,7 @@
 .root[aria-pressed="true"] {
   background-color: var(--color-primary-subtle);
   color: var(--color-primary-fg);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-fg);
 }
 
 /* Variants */
@@ -92,7 +94,8 @@
 /* A size swaps a pad; `sm` also swaps the type role. `lg` keeps the control
    role: the brand's CTA grows its box, not its prose. */
 .sm {
-  font: var(--weight-semibold) var(--font-metrics-label) var(--font-body);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
   padding: var(--control-pad-sm);
 }
 

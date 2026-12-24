@@ -1,0 +1,34 @@
+{
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "CodeBlock",
+  "description": "Show code, configuration, or a literal block.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/CodeBlock/CodeBlock.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/code-block/CodeBlock.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/CodeBlock/CodeBlock.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/code-block/CodeBlock.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/CodeBlock/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/code-block/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/CodeBlock/types.ts",
+      "type": "registry:component",
+      "target": "components/merlin/code-block/types.ts"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme"
+  ]
+}

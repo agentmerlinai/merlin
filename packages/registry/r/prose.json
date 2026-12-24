@@ -1,0 +1,31 @@
+{
+  "name": "prose",
+  "type": "registry:ui",
+  "title": "Prose",
+  "description": "Explain an argument, a rule, or a step in continuous prose.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Prose/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/prose/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Prose/Prose.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/prose/Prose.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Prose/Prose.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/prose/Prose.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "header",
+    "numbered-list"
+  ]
+}

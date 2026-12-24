@@ -1,0 +1,13 @@
+{
+  "name": "@merlin/registry",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "exports": {
+    "./registry.json": "./registry.json",
+    "./r/*": "./r/*"
+  },
+  "files": ["registry.json", "r"]
+}

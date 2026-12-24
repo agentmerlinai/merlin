@@ -1,0 +1,30 @@
+{
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Name a status, a count, or a live marker.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Badge/Badge.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/badge/Badge.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Badge/Badge.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/badge/Badge.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Badge/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/badge/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "agent-card"
+  ]
+}

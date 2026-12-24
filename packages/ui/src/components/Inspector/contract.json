@@ -1,0 +1,42 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "A panel pairs one node with its explanation; its identity row repeats the node title, meta, icon, role hue, and channel at the drawing's annotation scale.",
+    "The panel paints no independent surface. The shared diagram frame owns the surface and perimeter; the rail owns the seam.",
+    "The identity marker mirrors the selected tile wash and keyline through the shared state and role tokens.",
+    "A note band wraps compact inspector copy beside a stacked drawing.",
+    "Panel and note content keep the inspector pad inside the shared frame, clear of the seam and perimeter.",
+    "Body copy inside an inspector uses the note voice so it reads in the rail measure."
+  ],
+  "typography": {
+    "parts": {
+      "title": {
+        "style": "label",
+        "when": "The node title repeated for the explanation."
+      },
+      "meta": {
+        "style": "caption",
+        "when": "The node's second line under the explanation title."
+      }
+    }
+  },
+  "docs": {
+    "tier": "compositions",
+    "when": "Explain a diagram node beside or under the drawing.",
+    "instead": "Use Prose for document copy outside a diagram block.",
+    "a11y": "The panel heading names the node; the icon is decorative. Body copy keeps the note voice.",
+    "related": [
+      "diagram",
+      "card",
+      "prose"
+    ],
+    "order": 3
+  },
+  "overlap": "flow"
+}

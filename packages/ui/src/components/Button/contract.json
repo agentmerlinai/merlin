@@ -26,6 +26,15 @@
       "sm": "label",
       "md": "control",
       "lg": "control"
+    },
+    "parts": {
+      "label": {
+        "style": [
+          "label",
+          "control"
+        ],
+        "when": "The button's one label; sm is label, md and lg are control."
+      }
     }
   },
   "docs": {
@@ -35,5 +44,6 @@
     "a11y": "Native button. The focus ring is a token. Disabled is native.",
     "related": [],
     "order": 1
-  }
+  },
+  "overlap": "flow"
 }

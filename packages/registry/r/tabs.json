@@ -1,0 +1,32 @@
+{
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Switch between sibling views of one container, with the strip on any side.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Tabs/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/tabs/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Tabs/Tabs.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/tabs/Tabs.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Tabs/Tabs.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/tabs/Tabs.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "disclosure",
+    "table",
+    "surface"
+  ]
+}

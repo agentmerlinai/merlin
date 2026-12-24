@@ -1,0 +1,33 @@
+{
+  "name": "diagram",
+  "type": "registry:ui",
+  "title": "Diagram",
+  "description": "Show a flow, an architecture map, or a state graph whose topology is data.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Diagram/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/diagram/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Diagram/Diagram.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/diagram/Diagram.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Diagram/Diagram.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/diagram/Diagram.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "card",
+    "inspector",
+    "shape",
+    "connector"
+  ]
+}

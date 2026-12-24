@@ -1,0 +1,31 @@
+{
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "Group one subject on a surface.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Card/Card.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/card/Card.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Card/Card.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/card/Card.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Card/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/card/contract.json"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "agent-card",
+    "table"
+  ]
+}

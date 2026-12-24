@@ -1,0 +1,32 @@
+{
+  "name": "inspector",
+  "type": "registry:ui",
+  "title": "Inspector",
+  "description": "Explain a diagram node beside or under the drawing.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Inspector/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/inspector/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Inspector/Inspector.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/inspector/Inspector.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Inspector/Inspector.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/inspector/Inspector.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "diagram",
+    "card",
+    "prose"
+  ]
+}
