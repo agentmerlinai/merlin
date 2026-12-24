@@ -2,8 +2,13 @@ name: Deploy Site
 
 on:
   push:
+    branches: [main]
     tags:
       - 'web/v[0-9]+.[0-9]+.[0-9]+'
+  schedule:
+    # The live site must never fall behind main without a red run to show it.
+    - cron: '0 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,16 +37,8 @@ jobs:
 
       - run: npm run build
 
-      # The WebKit suite is the Safari engine contract: the artifact is built,
-      # so the runner only has to fetch that engine.
-      - run: npx playwright install --with-deps webkit
-
-      - run: npm run test:safari
-
-      # The deck's last rest is a layout contract, not a motion one: the
-      # ending must reach the scrollport top when the viewport outgrows the
-      # 100svh panels. WebKit is already installed above.
-      - run: npm run test:deck
+      # The page contracts drive Chromium over the built artifact.
+      - run: npx playwright install --with-deps chromium
 
       - run: npm run test:pages
 
@@ -53,15 +50,18 @@ jobs:
         env:
           CHROME_BIN: /usr/bin/google-chrome
 
-      - run: npm run test:hero
-        env:
-          CHROME_BIN: /usr/bin/google-chrome
-
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/client
+
+      # The stamp travels with the deploy job, so the live check knows which
+      # build it is looking for without rebuilding.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifact-stamp
+          path: dist/artifact.json
 
   deploy:
     needs: build
@@ -70,5 +70,30 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: artifact-stamp
+          path: dist
+
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # A deploy that reports success and serves an old or partial site is the
+      # failure this step exists to catch.
+      - name: Verify the live site serves this build
+        run: node --import tsx scripts/check-site.ts "${{ steps.deployment.outputs.page_url }}"
+
+  live:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The live build matches main
+        run: |
+          expected=$(node --import tsx scripts/artifact.ts build)
+          served=$(curl -fsSL https://agentmerlin.ai/ | grep -o 'name="merlin-build" content="[^"]*"' | cut -d'"' -f4)
+          echo "main $expected, live $served"
+          test "$expected" = "$served"

@@ -4,14 +4,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runProbe } from './probe.mjs';
+import { runProbe } from './probe.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const { report, pageErrors, violations } = await runProbe({ root: ROOT });
 if (!report?.components) throw new Error('observe: the probe returned no components');
 
 const staticHash = createHash('sha256')
-  .update(readFileSync(join(ROOT, 'packages/docs-model/model.json')))
+  .update(readFileSync(join(ROOT, 'packages/provider-merlin/model.json')))
   .digest('hex');
 
 const body = {
@@ -22,5 +22,5 @@ const body = {
   violations,
   components: report.components,
 };
-writeFileSync(join(ROOT, 'packages/docs-model/observed.json'), `${JSON.stringify(body, null, 2)}\n`);
+writeFileSync(join(ROOT, 'packages/provider-merlin/observed.json'), `${JSON.stringify(body, null, 2)}\n`);
 console.log(`observed ${Object.keys(report.components).length} components; ${pageErrors.length} page errors`);

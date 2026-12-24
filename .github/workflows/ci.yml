@@ -19,26 +19,39 @@ jobs:
 
       - run: npm ci
 
+      # Types are the first gate: a surface is typed source before it is data.
+      - run: npm run typecheck
+
       # Every generated artifact is committed, so CI checks the tree before
       # anything can repair it. `generate` first, then `generate:check`, is a
       # gate that can only ever pass.
       - run: npm run generate:check
 
-      # Lint is the first gate: it is fast, local, and names the line.
+      # Lint is fast, local, and names the line. The typed pass is second.
       - run: npm run lint
+      - run: npm run lint:types
+      - run: npm run check:guards
 
       # `build` already runs generate, prerender, typecheck, the unit suites,
       # and the render contract.
       - run: npm run build
 
-      # Chromium drives the document, hero, and runtime-observation contracts;
-      # WebKit drives the Safari motion and deck-end contracts. Without the
-      # browser a suite cannot launch, and a placeholder test reports the gap
-      # rather than failing, so both are installed to keep the gate real.
-      - run: npx playwright install --with-deps chromium webkit
+      # The stamp the build just minted must describe the tree that built it.
+      - run: npm run check:artifact
 
-      # The whole browser suite against the built artifact: pages, dev SSR,
-      # hero story, deck end, Safari motion, and the runtime observation.
+      # The tarballs are the adoption artifact. Build, pack, install clean, and
+      # prove every public entry through publint, attw, a consumer typecheck,
+      # and a Vite build.
+      - run: npm run pack:check
+
+      # Chromium drives the document, dev, and runtime-observation contracts.
+      # Without the browser a suite cannot launch, and a placeholder test reports
+      # the gap rather than failing, so it is installed to keep the gate real.
+      - run: npx playwright install --with-deps chromium
+
+      # The browser suite is ordered: the page law and document contracts run
+      # first. `test:e2e` names every file so a new suite cannot escape;
+      # `tests/unit/coverage.test.ts` proves it.
       - run: npm run test:e2e
 
       # The same page contracts against `npm run dev`, so the dev server cannot

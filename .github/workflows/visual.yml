@@ -2,22 +2,30 @@ name: Visual
 
 on:
   pull_request:
+    paths:
+      - 'packages/theme/**'
+      - 'packages/ui/**'
+      - 'packages/surface/**'
+      - 'apps/web/**'
+      - 'tests/visual/**'
+      - 'tests/support/visual-routes.ts'
+      - 'playwright.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
 
 permissions:
   contents: read
 
-# Screenshots are rasterised by the host: the committed baselines were made on
-# macOS 26 (arm64). GitHub's macos-14 image is an older macOS, so a pixel diff
-# here can be the runner's font stack rather than a regression. The job stays
-# advisory until the baselines and runners agree; it still reports the diff.
+# Screenshots are rasterised by the host. The committed baselines are macOS 26
+# (arm64); `macos-26` is the arm64 image at the same version, so a pixel diff
+# here is a rendering change, not a runner font-stack change.
 concurrency:
   group: visual-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   screenshots:
-    runs-on: macos-14
-    continue-on-error: true
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
@@ -28,8 +36,8 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build
-
+      # `test:visual` builds through the Playwright webServer: one build, and
+      # the server refuses an artifact older than the tree.
       - run: npx playwright install chromium
 
       - run: npm run test:visual

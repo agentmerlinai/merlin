@@ -13,8 +13,10 @@
       "monitor": "e268f29d5d23e55cf3631abdb91b363178c91bddc1a6ba73d65f0a4d9182979e",
       "cube": "3b37dc309f5e7dec02898c5b4ee065301555eee512757e536b68c80251ebf135",
       "file-text": "26b2c26f298745d0215b105d1599d3ff3e4f13e29a5f5bbcf48718ed4d45861b",
+      "notebook": "e9024fd796c7855ff94b41982d9e7f91bae0a74d4274c0e08a686e90ce07574a",
       "pencil-simple": "c1cb374ad0eacb479202429df9fecfdf0aabec3d254c8fb76305ff9637436272",
       "download-simple": "43cce5657df4a6534a522a4c9feb8b8374bc36ad741a6918b74d4925373031fb",
+      "arrow-left": "5cf41452e1e00b2a34b315dd0fc03aa80060e5dec693c461ec2446909f3bd4f4",
       "arrow-right": "57a68ccc6522123d3d9340919d4f1f2db724e874be8b8c57ff15def602308670",
       "arrow-u-up-left": "775ed33ece8c77902237c1dfaa157e0be74eb2519f41e4969b6d0fb6e1e2dd58",
       "arrow-u-up-right": "8afe478031733bf511abb3639600b36d3255062fe98aa8653ff3a0027779c67f",
@@ -52,7 +54,9 @@
       "users-three": "4465a8282a15897fcf70ee4ac7a752db10664051335d2c0967c9a7a903f13904",
       "folder-simple": "8ca9c1dbd10cb4a357ef039dca0aa65d63e7b008db8e4df3b753f76d179ac1a7",
       "git-branch": "9109e7222531e6f688d19d6bd2c017b2de8c387aec8bdaf3277a46951790aa64",
-      "git-fork": "f095a8910b5121d44cce9d74d369bb4ac2335272652e7b14d92af63853581905"
+      "git-fork": "f095a8910b5121d44cce9d74d369bb4ac2335272652e7b14d92af63853581905",
+      "house": "3cec776e001ec3b4f9358a9f3c14a2e7f3902ecf8cf24502d03cabb791a55a11",
+      "magnifying-glass": "aad1fb44a964c5841a107239b45bfbe6ab08ac62bf3a13377b5412002e8068db"
     }
   },
   "pixel": {
@@ -69,8 +73,10 @@
       "monitor": "ed46eb0e5496ca68fb1ca2aa73e48879feaa44cb2800730a1fe439f2080baff4",
       "cube": "bf7e43f06d3e4f38d7dabe8c45cde9fec23107781d5d98a2ea190f6dbcca561a",
       "file-text": "5e43d838eb7ca7ff0b8f3093893433054cea3add1282c5278c70438294347a10",
+      "notebook": "ff6cfedad9914c8127b8336ca8f9fd7764404cfc7e5cc774b8fee61d42139ab1",
       "pencil-simple": "de547af9cc67017b1c6228f65ab317f681558cdca67b0afeeb22709136de80a2",
       "download-simple": "2a419389fa31eb2f2bab03e2c94f5129e5d5734e1ab54fe630e41eb1e0139374",
+      "arrow-left": "e97c564d0b86da241d52b980c21f5ec568e28cc3f25a4dc101963064838c6aba",
       "arrow-right": "a9fd4628e683e2fe9f5cf1dd70e790ffc8050a4a77bd290c6fef7818798c9541",
       "arrow-u-up-left": "4cabb00bcd4e08af6b2e55289b5c339ff511e77e2ec38c52616261c9ca9de2a5",
       "arrow-u-up-right": "2bd6fb3c185c8ba085f9398e48afbe3162dce6afeff33fe8fc27266841479f3f",
@@ -108,7 +114,9 @@
       "users-three": "5c85db676b5c15490ec5eab912d5999c96e7574f847e7b15c4e124c141cada67",
       "folder-simple": "c35b6e0092c10a38c8f4b29d25a97d6e3615d71a2c7738663870ae9819e44aee",
       "git-branch": "8310e0fb90067a229ed919da7145c5aa7d827d6bad2d006a67daf70dcfd201ea",
-      "git-fork": "778f8044e01def7bc455f24c1d7d1ff6b885980ab162e743107a40ef19a7e198"
+      "git-fork": "778f8044e01def7bc455f24c1d7d1ff6b885980ab162e743107a40ef19a7e198",
+      "house": "da320202d53ae29fbdf803838b64e7980f946a1c3622c7b7b76c6a215a1ea7c3",
+      "magnifying-glass": "ed931ec3576a46cc2f10d53b4643a4f19f5e4cec8e7ae943c4f6db81d384b5e5"
     }
   },
   "material-symbols": {
@@ -125,8 +133,10 @@
       "monitor": "d7248715ea9b0affb58a312b28ea900df185735cbd6c4309321637a083fc2d51",
       "cube": "82d8fb95540c98f91d211ee931f8eaeaf388431f4983978ded2d3418f035ed5f",
       "file-text": "a9fce7306054cc04da5711e227bf25692d4867275a372567b3a13c40024006bf",
+      "notebook": "df756112272b4714757539ae8ec4160e32b71fafe771874bbc3713b14375ffe6",
       "pencil-simple": "b2611dd33ce0b5e24aa8182e26450db4b703019ef0f2957ac74648d66e90c8a0",
       "download-simple": "937939f5f3a6cadeabcd578dc1f362baa93ddd580ed42d2e5d7b719b15bc6534",
+      "arrow-left": "c07285cd3b5503635a80dc95f53d112759007a3e59d61d827c23a10889f844a9",
       "arrow-right": "6e75435f57db9f47e770eaa10d64ae49c11106d86e24893cfd9b0a41f783d114",
       "arrow-u-up-left": "2ca984f54cdfab8744ed174b856428ff02c445917689c181b0fdd2a0f2a5f11e",
       "arrow-u-up-right": "2e50b7de3e428c7d93b7a1e5b0b9bd00bf3708baada8eb794f3fa6bea6e3aa8c",
@@ -164,7 +174,9 @@
       "users-three": "bd7ab424c1fa4bf6c6a7ed28f1c5c7c63981d020ba44df307496bd4607ca71ea",
       "folder-simple": "9604f6f4d44003f3cb011fe25e5a319de3799cd7919a6d7868de513d0f448d15",
       "git-branch": "b83babd17bf0fbe2a0bd5e3330417fc0cc83ebaa632ada12f8dedb61802bdd5e",
-      "git-fork": "41f3bd2d999b2ec84ee0e2a8e9b747c1452ff43c00edd6d4ac77d95c7bbd3f5f"
+      "git-fork": "41f3bd2d999b2ec84ee0e2a8e9b747c1452ff43c00edd6d4ac77d95c7bbd3f5f",
+      "house": "9e358ddfc94899a2f6376882266772b21a64515d4c4e465e87f8c67c7845cdbb",
+      "magnifying-glass": "16f9192bb2593c0069b8e7df1d0e36be632035949a20fa4db5530de1d4f8fefb"
     }
   }
 }

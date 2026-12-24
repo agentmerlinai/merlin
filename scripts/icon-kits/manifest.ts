@@ -1,8 +1,11 @@
 /* One canonical glyph vocabulary for every kit. Upstream names are recorded so
-   `gen-icon-kits.mjs` can refetch a pinned release and a coverage test can prove
+   `gen-icon-kits.ts` can refetch a pinned release and a coverage test can prove
    every kit carries every name. Add a name to all four columns or the suite
    fails. Phosphor names match its existing registry ids without the prefix. */
-export const ICON_MAP = {
+export type KitName = 'phosphor' | 'lucide' | 'pixel' | 'material-symbols';
+export type IconRef = Record<KitName, string>;
+
+export const ICON_MAP: Record<string, IconRef> = {
   'chat-circle': {
     phosphor: 'chat-circle',
     lucide: 'message-circle',
@@ -29,6 +32,12 @@ export const ICON_MAP = {
     pixel: 'file-text',
     'material-symbols': 'description',
   },
+  notebook: {
+    phosphor: 'notebook',
+    lucide: 'notebook',
+    pixel: 'notebook',
+    'material-symbols': 'menu_book',
+  },
   'pencil-simple': {
     phosphor: 'pencil-simple',
     lucide: 'pencil',
@@ -40,6 +49,12 @@ export const ICON_MAP = {
     lucide: 'download',
     pixel: 'download',
     'material-symbols': 'download',
+  },
+  'arrow-left': {
+    phosphor: 'arrow-left',
+    lucide: 'arrow-left',
+    pixel: 'arrow-left',
+    'material-symbols': 'arrow_back',
   },
   'arrow-right': {
     phosphor: 'arrow-right',
@@ -214,6 +229,13 @@ export const ICON_MAP = {
     pixel: 'git-merge',
     'material-symbols': 'call_merge',
   },
+  house: { phosphor: 'house', lucide: 'house', pixel: 'home', 'material-symbols': 'home' },
+  'magnifying-glass': {
+    phosphor: 'magnifying-glass',
+    lucide: 'search',
+    pixel: 'search',
+    'material-symbols': 'search',
+  },
 };
 
-export const ICON_NAMES = Object.keys(ICON_MAP);
+export const ICON_NAMES: string[] = Object.keys(ICON_MAP);

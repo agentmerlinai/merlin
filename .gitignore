@@ -152,12 +152,19 @@ opencode.json
 # Pi.dev
 .pi/
 
-# Generated route HTML (scripts/route-entries.mjs)
+# Generated route HTML (scripts/route-entries.ts)
 apps/web/index.html
 apps/web/design-system/
 apps/web/architecture/
 apps/web/docs/
+apps/web/engine/
+apps/web/process/
+apps/web/surface/
+apps/web/diagrams/
 
 # Playwright run artifacts (baselines live in tests/visual/snapshots)
 test-results/
 playwright-report/
+
+# Packed publish artifacts
+.pack/
