@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createServer } from 'vite';
 import type { ViteDevServer } from 'vite';
-import { chromium } from 'playwright';
 import type { Browser, BrowserContext, Page } from 'playwright';
+import { launchChromium } from '../support/browser-launch.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 let vite: ViteDevServer | undefined;
@@ -31,7 +31,7 @@ before(async () => {
   const local = vite.resolvedUrls?.local?.[0];
   if (!local) throw new Error('vite: no local URL');
   base = local.replace(/\/$/, '');
-  browser = await chromium.launch();
+  browser = await launchChromium();
 });
 
 beforeEach(async () => {

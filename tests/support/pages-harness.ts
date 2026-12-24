@@ -7,8 +7,8 @@ import type { Server } from 'node:http';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import type { ViteDevServer } from 'vite';
-import { chromium } from 'playwright';
 import type { Browser, BrowserContext, CDPSession, Page } from 'playwright';
+import { launchChromium } from './browser-launch.ts';
 import { RADIUS_STYLES } from '../../packages/theme/kits.ts';
 import { writeBrand, toThemeConfig } from '../../packages/theme/brand.ts';
 import type { BrandState } from '../../packages/theme/brand.ts';
@@ -1380,7 +1380,7 @@ export function registerPagesHarness(): void {
       if (!address || typeof address === 'string') throw new Error('dev server: no port');
       baseUrl = `http://127.0.0.1:${address.port}`;
     }
-    browser = await chromium.launch();
+    browser = await launchChromium();
   });
   beforeEach(async () => {
     if (!browser) throw new Error('pages: browser missing');
