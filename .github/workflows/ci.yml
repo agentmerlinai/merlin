@@ -6,9 +6,16 @@ on:
 permissions:
   contents: read
 
+# A superseded push on the same PR should not burn minutes re-proving the
+# tree that was just replaced.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -19,30 +26,90 @@ jobs:
 
       - run: npm ci
 
-      # Types are the first gate: a surface is typed source before it is data.
-      - run: npm run typecheck
+      # Lint is fast, local, and names the line. The typed pass is second.
+      - run: npm run lint
+      - run: npm run lint:types
+      - run: npm run check:guards
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
 
       # Every generated artifact is committed, so CI checks the tree before
       # anything can repair it. `generate` first, then `generate:check`, is a
       # gate that can only ever pass.
       - run: npm run generate:check
 
-      # Lint is fast, local, and names the line. The typed pass is second.
-      - run: npm run lint
-      - run: npm run lint:types
-      - run: npm run check:guards
-
       # `build` already runs generate, prerender, typecheck, the unit suites,
-      # and the render contract.
+      # and the render contract. No standalone typecheck step: it would run
+      # the same fourteen `tsc` passes a second time.
       - run: npm run build
 
       # The stamp the build just minted must describe the tree that built it.
       - run: npm run check:artifact
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
       # The tarballs are the adoption artifact. Build, pack, install clean, and
       # prove every public entry through publint, attw, a consumer typecheck,
-      # and a Vite build.
+      # and a Vite build. Independent of the site build, so it runs beside it.
       - run: npm run pack:check
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The artifact the build job minted. The page suites serve `dist`
+      # directly, so no second prerender runs here.
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      # Browsers are tens of megabytes and identical until the Playwright
+      # version moves, so the cache key follows the lockfile. A hit still
+      # installs OS dependencies; only the download is skipped.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-playwright-
 
       # Chromium drives the document, dev, and runtime-observation contracts.
       # Without the browser a suite cannot launch, and a placeholder test reports
@@ -54,6 +121,28 @@ jobs:
       # `tests/unit/coverage.test.ts` proves it.
       - run: npm run test:e2e
 
+  pages-dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-playwright-
+
+      - run: npx playwright install --with-deps chromium
+
       # The same page contracts against `npm run dev`, so the dev server cannot
-      # drift from the artifact.
+      # drift from the artifact. It boots Vite from source, so it owes nothing
+      # to the build job and runs beside the artifact suite.
       - run: npm run test:pages:dev

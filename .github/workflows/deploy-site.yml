@@ -37,6 +37,14 @@ jobs:
 
       - run: npm run build
 
+      # Browsers are identical until the Playwright version moves, so the
+      # cache key follows the lockfile; a hit skips only the download.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-playwright-
+
       # The page contracts drive Chromium over the built artifact.
       - run: npx playwright install --with-deps chromium
 
