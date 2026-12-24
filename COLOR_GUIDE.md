@@ -42,9 +42,45 @@ is ever static.
 
 Six roles ship: primary, accent, tertiary, error, warning, success. Each emits a
 fill (`--color-<role>`), the ink that is legible on it (`--on-<role>`), a text
-ink for a page surface (`--color-<role>-fg`), a quiet fill
+ink for a page surface (`--color-<role>-fg`), the lightest fill
 (`--color-<role>-subtle`), a tinted container (`--color-<role>-container`), and
-the ink for that container (`--on-<role>-container`).
+the ink for that container (`--on-<role>-container`). Primary and accent also
+emit a quiet fill (`--color-<role>-quiet`): the container when the two role
+tones separate in that mode, else the subtle. Either base is then moved one
+lightness step when it would collapse onto the band (`--surface-1`) or the
+other role's container, so a quiet tile is always content, never a second
+band. The pair is declared in `SEPARATION_PAIRS` and swept per pack and mode.
+
+`--color-<role>` is a fill/field behind `--on-<role>`, not an ink. It keeps its
+light value in dark mode; using it as text, icon, SVG fill/stroke, border, or a
+standalone swatch fails contrast. Use `--color-<role>-fg` for theme-adaptive ink
+on a page surface, or `--brand-*` / `--art-*` for illustration marks. A local
+`--art-ink` alias resolves to an ink or illustration token, never a fill.
+
+### Diagram roles
+
+Diagram nodes never read a raw brand role. They name one semantic role from the
+registry in `packages/ui/diagram-contract.ts`: `neutral`, `control`, `human`, `agent`,
+`product`, or `classifier`. The registry maps each role to a theme family and
+owns its channel and weight; the compiler derives the key and text equivalent
+from that one record. `control` paints the plain panel for deterministic
+control-plane work. `classifier` shares the `accent` family with `agent` and
+differs by its dotted channel. Brand packs may re-hue the families, but they
+cannot rename the meaning.
+
+### Chart roles
+
+Charts never read a raw brand role directly. They use the ordered chart series
+family in `packages/ui/src/graphics/chart-series.ts`: `--chart-series-1`
+through `--chart-series-8` derive from the solved role inks and text inks, so a
+pack re-hue carries into charts without a second palette. Every series also owns
+a pattern, marker, and line channel; this is the redundant encoding that keeps
+meaning when two pack hues collapse or a reader cannot separate hues. Every
+series holds 3:1 against `--chart-surface`. Adjacent marks are cut with
+`--chart-separator` (the chart surface), never a text ink. Structure reads
+`--chart-grid` and `--chart-axis`; labels read `--chart-ink` and
+`--chart-muted`. The registry is closed: a chart never invents a ninth series
+or reorders the sequence.
 
 ### Action fill
 
@@ -58,9 +94,9 @@ siblings. The `action` axis picks the role they copy. Two lawful shapes:
   decoration: chips, marks, selection.
 
 A role with zero chroma has no hue to fill: the CTA solver returns a mid-grey,
-which reads as disabled. The pack must declare the action. `pack.js` rejects a
+which reads as disabled. The pack must declare the action. `pack.ts` rejects a
 zero-chroma action with no declared CTA at definition time, and
-`tests/unit/pack.test.mjs` sweeps every pack for the same rule.
+`tests/unit/pack.test.ts` sweeps every pack for the same rule.
 
 ### State layers
 
@@ -76,18 +112,22 @@ Depth is the elevation ladder (`--elevation-1` upward), and a level may name a
 surface (`--elevation-<n>-surface`) for tonal elevation. No component owns a
 shadow.
 
-### Contrast advisory stance
+### Contrast stance
 
-Contrast is advisory. `contrastReport` names a pair and its shortfall when an
-explicit override lands below AA; it never throws and never rejects the
-override. A reader may choose a low-contrast pair deliberately.
+`contrastReport` is advisory for explicit overrides: it names a pair and its
+shortfall when an override lands below AA, never throws, and never rejects the
+override. A reader may choose a low-contrast pair deliberately. The computed
+floor and every registered pack are gated at WCAG AA (4.5:1 ink text, 3:1 marks
+and lines), rendered pages are gated at the same floors, and the ink rule is
+enforced. A visible art mark holds a 3:1 non-text floor against its painted
+backdrop.
 
 ### Computed floor AA
 
-The computed floor is AA-tested: `tokens.test.js` checks the default theme's
-light and dark pairs against WCAG AA on every run. Overrides are reported, not
-re-checked. If you override a pair, verify the result yourself; the report
-lists what needs your eye.
+The computed floor and every pack are AA-tested: `tokens.test.ts` and
+`pack-contrast.test.ts` check light and dark pairs on every run. Overrides are
+reported, not re-checked. If you override a pair, verify the result yourself;
+the report lists what needs your eye.
 
 ---
 
@@ -455,7 +495,7 @@ The only human judgment calls. Everything downstream is computable math.
 | Warning | 55–88° (focal 72°) | 0.12 | Convention: amber window for caution |
 | Success | 135–175° (focal 155°) | 0.13 | Teal-green window — colorblind-safe vs error red |
 
-Error is red because users expect it. Success uses teal-green (not pure green) because teal remains distinguishable from error-red under protanopia and deuteranopia. These are **convention-bounded**, not brand-derived: the hue moves inside its window as the brand climate changes, but it never leaves the family. The resolver lives in `packages/theme/semantic-fields.js`; a preset that cannot keep the 30° separation is snapped away from the collision.
+Error is red because users expect it. Success uses teal-green (not pure green) because teal remains distinguishable from error-red under protanopia and deuteranopia. These are **convention-bounded**, not brand-derived: the hue moves inside its window as the brand climate changes, but it never leaves the family. The resolver lives in `packages/theme/semantic-fields.ts`; a preset that cannot keep the 30° separation is snapped away from the collision.
 
 ### Primary Hue Selection Constraints
 
@@ -613,7 +653,7 @@ Merlin's shipped names for both tiers are listed under "Merlin engine contract" 
 
 ### Paired Foreground Tokens
 
-Every semantic background needs a paired foreground with guaranteed contrast ≥ 4.5:1. Material Design 3 calls these `on-primary`, `on-error`. Without explicit pairs, agents pick arbitrary text colors and contrast breaks silently. Merlin pairs a fill three ways: `--on-<role>` sits on the fill itself, `--on-<role>-container` sits on the tinted container, and `--color-<role>-fg` is the ink that survives on the page surface.
+Every semantic background needs a paired foreground with guaranteed contrast ≥ 4.5:1. Material Design 3 calls these `on-primary`, `on-error`. Without explicit pairs, agents pick arbitrary text colors and contrast breaks silently. Merlin pairs a fill three ways: `--on-<role>` sits on the fill itself, `--on-<role>-container` sits on the tinted container, and `--color-<role>-fg` is the ink that survives on the page surface. The fill (`--color-<role>`) is never a mark: it sits behind its paired ink, keeps its light value in dark mode, and is never text, icon, SVG fill/stroke, border, or standalone swatch. Illustration marks use `--brand-*` / `--art-*`; a local `--art-ink` alias resolves to an ink or illustration token, never a fill.
 
 ## Color Harmony (Decorative Only)
 

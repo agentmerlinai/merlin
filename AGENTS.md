@@ -20,6 +20,10 @@ The project skill is `.agents/skills/merlin-design-system/SKILL.md`: the read
 order, where each edit belongs, and the verification ladder. Use it for any
 colour, grid, motion, or component work.
 
+When workflow sources or provider facts change, use
+`.agents/skills/merlin-docs/SKILL.md`: run `npm run docs:affected`, update the
+listed doctrine topics, then run `npm run docs:gate`.
+
 ## Doc map
 
 | Guide | Covers |
@@ -33,7 +37,7 @@ colour, grid, motion, or component work.
 
 | Layer | Owns | Never |
 |---|---|---|
-| `packages/theme/tokens.js` | every computed value | a second value anywhere |
+| `packages/theme/tokens.ts` | every computed value | a second value anywhere |
 | `packages/theme/surfaces.css` | the three surface roles | a component-owned shadow |
 | `packages/ui/src` | component markup, metrics, variants | a page-specific rule |
 | `apps/web/src/styles/site.css` | page composition | a component recipe |
@@ -41,7 +45,7 @@ colour, grid, motion, or component work.
 
 ## Before you edit
 
-- Change a value in `tokens.js`, then `npm run generate`. A diff in a generated
+- Change a value in `tokens.ts`, then `npm run generate`. A diff in a generated
   file means you edited the wrong place.
 - Read the role token. No raw hex, no raw spacing length, no invented shadow.
 - Compose `@merlin/ui`. `<Button asChild>` covers links; no page opens a second

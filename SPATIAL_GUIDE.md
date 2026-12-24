@@ -26,21 +26,30 @@ This guide teaches methodology. The shipped engine applies it as follows.
 `--layout-gutter-compact`, `--grid-columns`, `--grid-gap`, and the
 `--breakpoint-*` values.
 
+`measure` owns opt-in reading caps by role: `display`, `title`, `heading`,
+`subhead`, `lede`, `prose`, and `narrow`. Roles default to `none`, so text fills
+its available slot. A pack may set a role in `ch`, `em`, or `rem`; the generated
+`measure.css` utility then caps the text part, never a grid span.
+
 ### Generated grid
 
 `layoutCss` writes `packages/theme/layout.css` inside `@layer tokens.components`:
-`.wrap` (container), `.grid` (CSS grid), `.grid-span-<n>` (one class per
-column), and a collapse at `stackBelow` where every child spans the row.
+`.wrap` (container), `.grid` (CSS grid), semantic role spans
+(`--layout-span-*` + `[data-layout-span="<role>"]`), explicit `.grid-span-<n>`
+for specimens, and a collapse at `stackBelow` where every child spans the row.
 `stackBelow` is a breakpoint key, never a length, so the query reads the same
-table the page names.
+table the page names. A nested `document-main` container mirrors that rung
+when the slot, not the window, is narrow. Text fills the slot unless a pack
+opts into a `measure` cap that resolves in `ch` after the role font.
 
 ### Responsive ladder
 
 A rung is `{ columns?, gutter? }` under a breakpoint key:
 `layout.responsive = { md: { columns: 8 }, lg: { gutter: … } }`. Each rung is one
-media query that redefines `--grid-columns` or `--layout-gutter` from that
-breakpoint up, so one pack can step 4 → 8 → 12 columns without a second grid
-utility. The span classes are emitted up to the widest count any rung names.
+media query that redefines `--grid-columns`, `--layout-gutter`, and the
+semantic `--layout-span-*` values from that breakpoint up, so one pack can step
+4 → 8 → 12 columns without a second grid utility. Column counts must not
+decrease across ascending rungs.
 
 ### Surface ladder
 
@@ -55,7 +64,11 @@ overriding its fill variable, never by forking the recipe.
 shadowDark?, surface?, surfaceDark? }`. Levels `1` and `2` are required because
 components read them. A level that names a surface emits
 `--elevation-<n>-surface`, which is tonal elevation: depth expressed as a
-background step instead of, or beside, a shadow. Both themes come from the one
+background step instead of, or beside, a shadow. A level whose shadow paints an
+outer layer also emits `--elevation-<n>-cast`, the same rung as an SVG `filter`:
+the cast is derived from the shadow, so a page or a pack cannot state a second
+depth. A spread has no `drop-shadow` form and is dropped; a rung with no visible
+outer layer emits no cast. Both themes come from the one
 ladder, so a level cannot exist in light and be missing in dark.
 
 ### Page unit
@@ -63,6 +76,21 @@ ladder, so a level cannot exist in light and be missing in dark.
 `--page-u` is the art unit: a quarter of `--space-1`, so it is one pixel at the
 default density and scales with `--density`. Artwork geometry reads it; there
 is no second dimension system.
+
+### Diagram readings
+
+A diagram is one art unit. `DIAGRAM.unit` keeps one drawing unit on the body
+type scale; no rule magnifies the drawing. ELK compiles the authored orientation,
+its perpendicular candidates, and wrapped readings for an ungrouped flow — folded
+in both orientations at target aspect ratios — into distinct fit classes. A
+wrapped reading folds the chain into rows (or columns, when the flow runs down)
+without changing node boxes or the type scale. The compiler drops exact duplicates and
+geometries that share one CSS width threshold, then sorts the survivors
+narrowest first. The renderer paints the narrowest reading in portrait and the
+widest reading that fits the drawing slot in landscape; each threshold is that
+geometry's own measure in body em. The footer band follows the painted landscape
+reading's measure. A wider slot selects a compiled reading or stays composition
+beside copy or an inspector; it never stretches geometry.
 
 ### Line widths and screen-reader size
 
@@ -77,6 +105,15 @@ multiplies every type role size. Type sizes are declared per role in `scale`, so
 there is no base-and-ratio pair in `sizing`; a modular ratio is an authoring
 shortcut you may use to choose the role values, not a shipped axis. Both density
 multipliers live in the range listed under `density` in `design-system.json`.
+
+### Seam
+
+A page stacks bands. A band paints one line on its leading edge; the air either
+side of that line is the seam. The frame's row gap is the air above the line and
+the following band's leading inset is the air below it. Both read the same
+`--space-seam-*` step, so the line sits centred without a second rule. A band
+carries no trailing air: the next seam supplies it. `composition.seam` states
+the bound, and the page gates probe it on a page frame and on a document frame.
 
 ---
 
@@ -385,7 +422,7 @@ free multiplier. A control and a field then pick their own rung by name —
 `radius.control` and `radius.field` — so a brand can square its panels while it
 pills its buttons. The values, and the rule that `--radius-full` follows the
 style, live in the `radius` axis row of DESIGN_SYSTEM.md and
-`packages/theme/kits.js`, the single source. This guide owns the derivation, not
+`packages/theme/kits.ts`, the single source. This guide owns the derivation, not
 the shipped numbers.
 
 ## Line Weight System

@@ -10,19 +10,29 @@ emitted as generated CSS. No prose in this file restates a value: read
 An edit lands in a source module, then `npm run generate` rewrites every derived
 artifact. The writers are:
 
-- `packages/theme/tokens.js` — `computeTheme` resolves the axes into token maps;
+- `packages/theme/tokens.ts` — `computeTheme` resolves the axes into token maps;
   `generateCSS` emits the layers.
-- `packages/theme/axis-spec.js` — one spec per axis (name, default, path,
+- `packages/theme/axis-spec.ts` — one spec per axis (name, default, path,
   validator, doc, example). The schema, the generated contract, the reference
   page, and this doc all read it.
-- `packages/theme/{axes,sizing,layout,scale,elevation,states,fonts,kits}.js` —
+- `packages/theme/{axes,sizing,layout,measure,scale,elevation,states,fonts,kits}.ts` —
   owned value registries.
-- `packages/theme/pack.js` — named, validated packs; `merge.js` applies the
+- `packages/theme/pack.ts` — named, validated packs; `merge.ts` applies the
   fixed layer order.
-- `packages/theme/artifacts.js` — the CSS sheets and `schema.json`, as pure bytes.
-- `packages/ui/artifacts.mjs` — `packages/ui/kit-manifest.json` from the TS source.
-- `packages/docs-model/` — the pipeline: extract, model, emit, write. It owns
-  every generated path, the agent contract JSON, and `model.json`.
+- `packages/theme/artifacts.ts` — the CSS sheets and `schema.json`, as pure bytes.
+- `packages/provider-ts/` — the TypeScript provider: the kit manifest and the
+  claim index for symbols, commands, and tokens.
+- `packages/provider-merlin/` — the Merlin design-system provider and emitters:
+  design-system facts, the agent contract, and the reference model bundle.
+- `packages/engine/` — the provider-neutral engine: bundle validation, model
+  merge, claim checks, and artifact comparison.
+- `packages/contracts/` — the provider protocol schema, capability vocabulary,
+  and language matrix.
+- `packages/site/` — the reference React and Vite renderer adapter: routes,
+  prerender, and the artifact plan.
+
+Read `/engine/` for the docs engine contracts, provider boundary, and renderer
+law.
 
 Generated artifacts, never hand-edited:
 
@@ -31,10 +41,11 @@ Generated artifacts, never hand-edited:
 | `packages/theme/properties.css` | the primitives layer |
 | `packages/theme/semantic.css` | the semantic layer: light, dark, spacing, components, layout, motion |
 | `packages/theme/layout.css` | `.wrap`, `.grid`, `.grid-span-<n>`, the responsive rungs, the collapse rung |
+| `packages/theme/measure.css` | `[data-measure="<role>"]` opt-in reading-cap utility |
 | `packages/theme/icon-kits.css` | the sprite gates |
 | `packages/theme/schema.json` | the JSON schema for theme input: packs and reader overrides |
 | `packages/ui/kit-manifest.json` | per-component contracts: props, defaults, required, parts, seams |
-| `packages/docs-model/model.json` | the typed fact model every documentation page renders |
+| `packages/provider-merlin/model.json` | the namespaced fact model every documentation page renders |
 | `packages/theme/design-system.json` | axes, attributes, density, tokens, palettes, packs, grid, components |
 | `packages/theme/design-system/tokens.json` | resolved tokens by group (light, dark, spacing, components, layout, motion) |
 | `packages/theme/design-system/components.json` | the component contracts, one entry per component |
@@ -46,11 +57,11 @@ Generated artifacts, never hand-edited:
 The project skill is `.agents/skills/merlin-design-system/SKILL.md`. Its read
 order is `llms.txt` → `design-system.json` → this file.
 
-## The eighteen axes
+## The nineteen axes
 
 A pack and a reader address an axis by its key (the first column). Each axis has
 one validator, named below, that rejects invalid input at build time. The order
-is the order `axis-spec.js` lists them in.
+is the order `axis-spec.ts` lists them in.
 
 | Axis | What moves | Accepted values | Default | Validator | Example |
 |---|---|---|---|---|---|
@@ -60,18 +71,19 @@ is the order `axis-spec.js` lists them in.
 | `chroma` | Sets ramp saturation per role. Zero is an achromatic brand, not 66 hex overrides. | primary, accent, tertiary, neutral, error, warning, success; each 0–1 | the solved peak per role | `resolveChroma` | `{ "chroma": { "neutral": 0, "primary": 0 } }` |
 | `palette` | Replaces single ramp steps. Contrast is reported, never used to reject. | primary, accent, tertiary, error, warning, success, neutral; steps 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, cta, cta-light, cta-dark | {} | `assertPalette` | `{ "palette": { "primary": { "500": "…" } } }` |
 | `action` | Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action. | accent, primary | accent | `assertActionDeclaration` | `{ "action": "primary" }` |
-| `families` | Selects a preset, then optionally one family per role. A pack may register its own faces. | presets monaspace, geist, plex, source, hyperlegible, roboto; per-role families 18 bundled, or any face a pack registers | the monaspace preset | `resolveFonts / resolveCode` | `{ "families": { "preset": "plex" } }` |
+| `families` | Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`. A pack may register its own faces. | presets monaspace, geist, plex, source, hyperlegible, roboto; per-role families 18 bundled, or any face a pack registers | the source preset | `resolveFonts / resolveCode` | `{ "families": { "preset": "plex" } }` |
 | `weights` | Names the four weights components read, so no sheet hardcodes a number. | regular, medium, semibold, bold; each 100–900 | regular 400, medium 500, semibold 600, bold 700 | `resolveWeights` | `{ "weights": { "semibold": 650 } }` |
-| `scale` | The whole type scale. A role carries its own size, leading, tracking, and weight; extras are free. | roles: required display, title, heading, body, label, control, meta; each { size, leading, tracking?, weight?, fluid? } | the default ten roles | `resolveScale` | `{ "scale": { "roles": { "display": { "size": "4rem", "leading": "1", "fluid": ["2.5rem", "4.5rem"] } } } }` |
+| `scale` | The whole type scale. A fluid role interpolates between two endpoints across the viewport range with a rem term; extras are free. | roles: required display, title, heading, body, label, control, meta; each { size, leading, tracking?, weight?, fluid? }; range?: [min, max] | the default twelve roles | `resolveScale` | `{ "scale": { "roles": { "display": { "size": "4rem", "leading": "1", "fluid": ["2.5rem", "4.5rem"] } } } }` |
 | `iconKit` | Reveals one sprite per kit; markup names a registry id, never a kit. | phosphor, lucide, pixel, material-symbols | phosphor | `isIconKit` | `{ "iconKit": "lucide" }` |
 | `radius` | Chooses a corner preset or replaces individual radius steps. A control and a field each pick their own rung. | soft, sharp, round, or a scale object (none, sm, md, lg, xl, full + dot + control/field rungs) | soft | `radiusVars` | `{ "radius": { "control": "full" } }` |
 | `sizing` | Moves the space base, the step list, and both density multipliers. | base, steps, density, typeDensity | the default space scale | `resolveSizing` | `{ "sizing": { "base": 4.5, "density": 0.9 } }` |
-| `layout` | Owns the container, the gutters, the column count, the grid rungs, and the per-breakpoint ladder. | maxWidth, gutter, gutterCompact, columns, breakpoints, stackBelow, gridGap, responsive | the default layout | `resolveLayout` | `{ "layout": { "responsive": { "lg": { "columns": 8 } } } }` |
-| `elevation` | The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. | levels 1–9; required 1, 2; each { shadow, shadowDark?, surface?, surfaceDark? } | the default ladder | `resolveElevation` | `{ "elevation": { "levels": { "4": { "shadow": "…", "surface": "var(--surface-3)" } } } }` |
-| `states` | Interaction opacities. Components composite these over their own container with color-mix. | hover, focus, pressed, disabled; each 0–1 | the default four multipliers | `resolveStates` | `{ "states": { "hover": 0.12 } }` |
-| `semantic` | Replaces a light or dark role value: surfaces, inks, elevations, brand inks. | light and dark maps over 69 declared tokens | {} | `resolveSemanticOverrides` | `{ "semantic": { "dark": { "--surface-1": "…" } } }` |
-| `components` | Retunes one shared control metric for every component that reads it. | 84 declared component tokens | {} | `resolveComponentOverrides` | `{ "components": { "--control-pad-md": "…" } }` |
-| `motion` | Sets four durations and three curves; components read `--motion-*` / `--ease-*`. | durations instant, fast, base, slow; easing standard, entrance, exit | the default motion | `resolveMotion` | `{ "motion": { "durations": { "fast": "120ms" } } }` |
+| `layout` | Owns the container, the gutters, the column count, the grid rungs, and the per-breakpoint ladder. It owns placement, not text width. | maxWidth, gutter, gutterCompact, columns, breakpoints, stackBelow, gridGap, responsive | the default layout | `resolveLayout` | `{ "layout": { "columns": 4, "responsive": { "lg": { "columns": 8 } } } }` |
+| `measure` | Opts text roles into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills the available slot. | display, title, heading, subhead, lede, prose, narrow; each none or a positive ch, em, or rem length | all roles `none` | `resolveMeasure` | `{ "measure": { "prose": "62ch" } }` |
+| `elevation` | The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a pack cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung. | levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair | the default ladder | `resolveElevation` | `{ "elevation": { "levels": { "4": { "shadow": "…", "shadowDark": "…", "surface": "var(--surface-3)" } } } }` |
+| `states` | Interaction opacities. Components composite these over their own container with color-mix. | hover, focus, pressed, selected, disabled; each 0–1 | the default five multipliers | `resolveStates` | `{ "states": { "hover": 0.12 } }` |
+| `semantic` | Replaces a light or dark role value: surfaces, inks, elevations, brand inks. | light and dark maps over 110 declared tokens | {} | `resolveSemanticOverrides` | `{ "semantic": { "dark": { "--surface-1": "…" } } }` |
+| `components` | Retunes one shared control metric for every component that reads it. | 185 declared component tokens | {} | `resolveComponentOverrides` | `{ "components": { "--control-pad-md": "…" } }` |
+| `motion` | Sets the duration and curve scales; components read `--motion-*` / `--ease-*`. | durations instant, fast, base, slow, drift, orbit; easing standard, entrance, exit, float | the default motion | `resolveMotion` | `{ "motion": { "durations": { "fast": "120ms" } } }` |
 
 The `values` column is the axis spec's own field; the reference page prints it
 from the same registry, so the table and the page cannot disagree.
@@ -82,31 +94,34 @@ One scale for the whole product. A component asks for a role name, never a rung
 index or a control-specific size tier: a second tier is how a brand ends up half
 restyled.
 
-Ten roles ship: `display`, `title`, `heading`, `subhead`, `lede`, `body`,
-`control`, `label`, `caption`, and `meta`. Seven are required — `display`, `title`,
+Thirteen roles ship: `display`, `title`, `heading`, `subhead`, `lede`, `body`,
+`prose`, `code-block`, `control`, `field`, `label`, `caption`, and `meta`. Seven are required — `display`, `title`,
 `heading`, `body`, `label`, `control`, `meta` — because a component that reads an
 absent size paints at the browser default and nothing else notices. A pack may
 add roles; extras cost nothing and no component depends on them.
 
-A control reads a UI role: `control`, `label`, `caption`, or `meta`. A prose
+A control reads a UI role: `control`, `field`, `label`, `caption`, or `meta`. A prose
 role (`body`, `lede`, the display ladder) never sizes a control: its paragraph
-leading would decide the control's box. `UI_ROLES` in `packages/theme/scale.js`
-is the one list; the lint gate reads it. A component that exposes sizes also
-names the role each size paints in `contract.typography.sizes`, and the lint
-gate proves the sheet reads that role.
+leading would decide the control's box. `UI_ROLES` in `packages/theme/scale.ts`
+is the one list; the lint gate reads it. A component declares
+`contract.typography.parts`; each part names one style, and the lint gate proves
+the sheet paints it.
 
-A role is `{ size, leading, tracking?, weight?, fluid? }`. Each role emits five
-tokens: `--font-size-<role>`, `--font-leading-<role>`,
+A role is `{ size, leading, tracking?, weight?, fluid? }`. A `fluid` role
+carries `[min, max]` endpoints interpolated across the scale `range` with a
+rem term, so zoom still works. Each role emits five tokens: `--font-size-<role>`, `--font-leading-<role>`,
 `--font-tracking-<role>`, `--font-weight-<role>`, and
-`--font-metrics-<role>`, which is `size/leading` as one value. Components read
-the metrics pair inside the `font` shorthand:
-`font: var(--weight-semibold) var(--font-metrics-control) var(--font-body)`.
-Size and leading are one decision, so a component that paints text cannot keep a
-size and inherit a leading from an ancestor. Omitted tracking derives
-from the heading family's category, so a serif and a grotesque each get the
-optics they need without a pack author writing four values per preset. Sizes are
-in `rem`, so the reader's browser font size still wins, and every size multiplies
-`--type-density`.
+`--font-metrics-<role>`, which is `size/leading` as one value. A component does
+not read those five directly. It reads one composite style:
+`font: var(--text-<style>); letter-spacing: var(--text-<style>-tracking);`
+A style is one scale role plus one voice (`packages/theme/typography.ts`). The
+voice picks the face; the scale picks size, leading, weight, and tracking. The
+pairing cannot be written apart, so a prose size cannot meet a code face.
+Posture (`plain`, `editorial`, `technical`, `expressive`) declares which voices a
+preset may use, and `typeLaw` proves the preset holds it. Every voice and style
+carries `when`, `avoid`, and `instead`; the generator writes that guidance beside
+the part in `design-system/components.json`, so an agent reads the rule where it
+chooses. Sizes are in `rem`; every size multiplies `--type-density`.
 
 The four named weights are separate: `--weight-regular`, `--weight-medium`,
 `--weight-semibold`, `--weight-bold`. Components read the name, so a pack may set
@@ -121,20 +136,88 @@ tint.
 
 Depth is the elevation ladder: `--elevation-1` upward, generated from the
 `elevation` axis. A level may also name a surface, which emits
-`--elevation-<n>-surface` — tonal elevation. Components read a level, never a
-shadow; there is no name for a single shadow.
+`--elevation-<n>-surface` — tonal elevation. A level whose shadow paints an
+outer layer also emits `--elevation-<n>-cast`: the same rung as an SVG `filter`,
+for a contour that cannot wear a box-shadow. The cast is derived from the
+shadow, so it cannot drift; a spread has no `drop-shadow` form and is dropped,
+and a rung with no visible outer layer emits no cast. Components read a level,
+never a shadow; there is no name for a single shadow.
 
-Interaction is four unitless multipliers: `--state-hover`, `--state-focus`,
-`--state-pressed`, `--state-disabled`. A component composites the multiplier over
-its own fill with `color-mix`, so one value works on every surface and every hue.
-There is no per-role hover colour to keep in sync.
+Interaction is five unitless multipliers: `--state-hover`, `--state-focus`,
+`--state-pressed`, `--state-selected`, `--state-disabled`. A component composites
+the multiplier over its own fill with `color-mix`, so one value works on every
+surface and every hue. There is no per-role hover colour to keep in sync.
+
+## Interaction
+
+Two rules bound every control, in every sheet: `state.surface` and
+`interaction.reachable`. The statements, bounds, and runtime gates live in
+`packages/theme/rules.ts` and `tests/e2e/pages.test.ts`. Both read the rendered
+box, never the selector list.
+
+**Every exposed state paints a distinct surface.** A state the DOM exposes must
+change what the reader sees. The vocabulary is `aria-expanded`, `aria-pressed`,
+`aria-selected`, `aria-current`, `aria-disabled`, `[open]`, `:checked`,
+`:disabled`, and `[aria-invalid]`. A silent attribute is a defect, not a quiet detail. The gate
+compares the surface with the state and without it, at rest and under hover: a
+hover rule copied onto `[aria-expanded="true"]` fails, because the two poses are
+identical once the pointer is gone. A delta in an icon alone does not count.
+
+**Every control is reachable by a real pointer.** `pointer-events` inherits, and
+a top-layer popover keeps its DOM ancestors: a strip can paint a menu above the
+page while every row passes the click through. The gate asks the browser's hit
+test at the phone and desktop ends of the viewport ladder, in every state. The
+centre is the hit-test action point; a miss at an edge is coverage evidence, not
+a failure. A click-through layer opts in each interactive region it owns.
+
+**Mark the painted box.** The gate reads the control's own box by default. When
+the painted box is a descendant — a chip inside a trigger, a label inside a dense
+row — mark that descendant with `data-surface`. The gate then measures the
+element that paints, so the state comparison stays true to what the reader sees.
 
 ## Colour roles
 
 Six colour roles: primary, accent, tertiary, error, warning, success. Each emits
 `--color-<role>`, `--on-<role>`, `--color-<role>-fg` (text ink on a page
-surface), `--color-<role>-subtle` (a quiet fill), `--color-<role>-container` (a
-tinted container), and `--on-<role>-container` (ink that is legible on it).
+surface), `--color-<role>-subtle` (the lightest fill), `--color-<role>-container`
+(a tinted container), and `--on-<role>-container` (ink that is legible on it).
+Primary and accent also emit `--color-<role>-quiet`: the quiet fill, which is
+the container when the two role tones separate in that mode and the subtle
+otherwise. Either base is separated from the band and from the other role's
+container by a lightness step, so a quiet tile never repeats the surface it
+sits on. The composition pairs live in `SEPARATION_PAIRS`.
+
+Every foreground mark uses an ink role: text, icons, SVG fill/stroke, borders,
+and swatches resolve to `--text-*`, `--on-*` on its paired fill or container,
+`--color-<role>-fg`, or an illustration token (`--brand-*`, `--art-*`).
+`--color-<role>` is a fill, not an ink: it sits behind `--on-<role>`, keeps its
+light value in dark mode, and is never text, icon, SVG fill/stroke, border, or
+standalone swatch. Use `--color-<role>-fg` for theme-adaptive ink on a page
+surface, or `--brand-*` / `--art-*` for illustration marks. A local `--art-ink`
+alias resolves to an ink or illustration token, never a fill. Visible art marks
+hold a 3:1 non-text floor against their painted backdrop.
+
+The weight axis is a composition: every node is a raised panel and wears the
+same panel elevation; a strong node paints the role container with a role edge,
+a quiet node paints the quiet fill with a decorative edge. A notation shape is
+a panel too: its contour carries the notation role, while its fill, edge, ink,
+and cast come from the same role recipe a card reads. A band is a
+container, so it paints the neutral page step and the neutral outline, never a
+role tint. A node boundary needs one perceivable carrier: the fill step against
+the band, a 3:1 edge, or the panel cast. The rendered contract is the
+`pack-diagram` weight test.
+
+Diagram presentation is a rendering layer, not a layout rung. `presentation="abstract"` scales the compiled drawing uniformly by `--diagram-abstract-scale`, hides all drawing text and the derived key, paints cards as flat role chips with no cast, and paints the motif unframed and start-aligned so the page layout owns its placement. Geometry, readings, roles, channels, shapes, groups, routes, alt text, and the structure list stay unchanged. Abstract presentation is for decorative motifs; it rejects `nodeContent` and `inspector`.
+
+Diagram nodes use one closed semantic role registry in `packages/ui/diagram-contract.ts`:
+`neutral`, `control`, `human`, `agent`, `product`, and `classifier`. Each role
+owns its label, colour family, channel, and weight. `control` is deterministic
+control-plane work on the plain panel; `classifier` shares the `accent` family
+with `agent` and keeps a dotted channel. The compiler derives the visible key
+and the text equivalent from the roles, shapes, and dashed bands the drawing
+uses. A spec never names a tone, a channel, a weight, or a legend entry.
+
+Charts read one closed series registry in `packages/ui/src/graphics/chart-series.ts` and one graphics geometry source in `packages/theme/graphics.ts`. `--chart-series-1` through `--chart-series-8` are an ordered categorical palette derived from the solved pack roles; each series also carries a pattern, marker, and line channel, so meaning survives a pack that collapses hues, greyscale print, and color-vision deficiency. Every series holds 3:1 against `--chart-surface`. `--chart-separator` cuts adjacent marks with the chart surface, `--chart-grid` and `--chart-axis` carry structure, and `--chart-ink` / `--chart-muted` carry labels. The `Chart` component builds its legend from real text and uses the shared `ArtFrame` shell, so figures, diagrams, and charts share one caption, key, and reading column. Diagram, chart, and illustration geometry read `--graphics-unit`, `--graphics-stroke-*`, `--graphics-dash-*`, and `--graphics-gap`; `Shape` and `Connector` paint those same tokens. ELK remains the diagram topology layout engine; charts use SVG/DOM geometry and never import ELK. The `chart.marks` and `chart.encoding` rules bind the family.
 
 The action family is a copy of one role's family: `--color-action`, `--on-action`,
 and the four tint steps. The `action` axis names the source role — `accent`
@@ -160,32 +243,86 @@ rule wins over all layers.
 
 ## The grid
 
-`layout.js` owns the container and the grid. `layoutCss` emits into
-`packages/theme/layout.css` inside `@layer tokens.components`:
+`layout.ts` owns the container, the grid, and the semantic layout roles.
+`layoutCss` emits into `packages/theme/layout.css` inside
+`@layer tokens.components`:
 
 - `.wrap` — the page container: `--layout-max` width, centered, with
   `--layout-gutter` breathing room.
 - `.grid` — a CSS grid with `--grid-columns` columns and `--grid-gap` gutter.
-- `.grid-span-<n>` — one class per column count, generated from the widest
+- `[data-layout-span="<role>"]` — a semantic placement role
+  (`document-main`, `bento-half`, …) resolved to an integer span for the active
+  pack and rung from `LAYOUT_ROLES`; no frame or page writes a numeral.
+- `.grid-span-<n>` — explicit specimen/utility spans, generated from the widest
   column count the config names. Children default to spanning one column.
 - `stackBelow` — a breakpoint key, never a length. Below that rung every child
   spans the full row. The media query reads the same breakpoint table the page
   names, so the rung cannot drift from the value.
+- `measure` — opt-in reading caps. Emits `--measure-<role>` values (`none` by
+  default) and a generated `packages/theme/measure.css` utility. A text part
+  declares `data-measure="<role>"`; when a pack sets a role, the utility applies
+  `max-inline-size: min(100%, var(--measure-<role>))`. Text fills its slot by
+  default, and no span carries a text width.
 - `responsive` — `{ [breakpoint]: { columns?, gutter? } }`. Each rung is a media
   query that redefines `--grid-columns` or `--layout-gutter`, which is the only
   way to express a window-size ladder (4 → 8 → 12 columns) inside one grid
-  utility.
+  utility. The default floor ships a 4 → 8 → 12 ladder.
 
 `--grid-columns`, `--grid-gap`, and the `--breakpoint-*` values live in the
 semantic layer; the reference page prints the resolved grid.
 
+### Composition
+
+`packages/ui/src/layouts` is the L2 composition layer. A page composes a frame;
+it does not open a second grid.
+
+- `PageFrame` — one `.wrap` and one `.grid` for a standalone page.
+- `DocumentFrame` — aside and main on page spans; it stacks at `xxl`. Its main
+  slot is a subgrid that inherits the page tracks, so a span inside it lands on
+  a page line.
+- `Section` and `PageHeader` — a band that fills the page grid. The section
+  header, page header, and body all fill the band; reading caps are opt-in on
+  the measure axis. A text-bearing band group, such as paired field ledgers,
+  subdivides the band into measured columns; one record does not stretch across
+  the band.
+- `Wide`, `Stack`, `Grid`, and `Split` — slot-local composition. `Stack` is the
+  block-flow primitive; the others are gap layouts. A boxed tile group fills
+  the band; paired field ledgers sit in measured columns.
+
+Every archetype declares one spacing model. `composition.spacing-model` states
+the gap and collapse contracts and their seam; `composition.clearance` and
+`composition.boundary` state the frame clearance and the one-line boundary;
+`composition.seam` states the air around that line. A gap frame owns the space
+around a collapse child; the collapse child owns its interior. A band paints
+its line on the leading edge and reads `--space-seam-*` for the air below it;
+the frame's row gap reads the same step for the air above it, and the band adds
+no trailing air. A page sheet defines no `grid-template-columns`, no `.wrap`,
+no `.grid`, and no character measure. A component fills its slot. The frame owns
+the page edge. `design-system.json` → `composition` publishes the archetypes,
+their spans, and their spacing model.
+
+Three layers, one owner per layer: L1 atoms (`packages/theme`), L2 components
+and layouts (`packages/ui/src`), L3 one composed screen (`apps/web`).
+
+The composition law ids and their bounds live in `packages/theme/rules.ts`. The
+surface primitive is `Surface` (`packages/ui/src/components/Surface/`). An edge
+that is shared is declared with `surface="none"`: the parent paints the
+perimeter, the child paints nothing.
+
 ## Motion
 
 Motion is data, not hardcoded transitions. `motion` emits four durations —
-`--motion-instant`, `--motion-fast`, `--motion-base`, `--motion-slow` — and
-three curves — `--ease-standard`, `--ease-entrance`, `--ease-exit`. Components
+`--motion-instant`, `--motion-fast`, `--motion-base`, `--motion-slow` — plus
+`--motion-drift`, `--motion-orbit` for ambient loops, and four curves —
+`--ease-standard`, `--ease-entrance`, `--ease-exit`, `--ease-float`. Components
 read these names; a reader may slow every transition without touching a
 component sheet.
+
+A shared element keeps one of four fates: `land` (same paint, a layout move),
+`morph` (same content, a new box, geometry only), `dissolve` (a representation
+change; it holds its peak slot and fades while the atom appears), or `fall`.
+No fate scales text. A morph ends on the measured home box, so the settle hands
+over one picture. Text lands or crosses; it never morphs.
 
 ## Component seams
 
@@ -196,13 +333,40 @@ are not theme contract and no page should set them. The component test enforces
 that every public seam is declared by the theme, so a seam can never resolve to
 nothing.
 
+A decorative icon is a prefix, not a kicker: it sits on the title's line, inside
+the title's part, and reads that row's gap. An icon on its own line above a
+heading reads as a separate element; the page test rejects it.
+
+Icons share one optical canvas: `ICON_CANVAS` in `packages/theme/kits.ts`.
+`scripts/icon-metrics.ts` measures painted ink for every glyph (stroke included)
+and the sprite rescales each kit's keyline into that canvas, so viewBox padding
+never shifts apparent size between packs. Size a heading icon from the title's
+cap height through `--header-icon-size`, never from a pack's internal padding.
+Change vendored art, then run `npm run icons:metrics` before `npm run generate`;
+the unit guard rejects stale metrics.
+
+## Structure selection
+
+A structure's glyph is a claim about the relation between its rows, and the
+component contract names that relation: `chain` (each row consumes the row
+above), `order` (one reading order, no dependency), `parallel` (equal claims),
+`neutral` (no claim). `Rail` is `chain`, `NumberedList` is `order`,
+`FeatureGroup` is `parallel`, `DefinitionList` is `neutral`.
+
+Choose the structure from the content, then read the contract's `when` and
+`instead`. Never let the chosen glyph write the copy: a connector or an ordinal
+must not be added to make an independent set read as a process. The surface
+prompt carries the same rule, so the composing agent meets it at the point of
+choice.
+
 ## Contrast stance
 
-Contrast is advisory, never a gate. The **computed floor** is AA-tested: the
-default theme's light and dark pairs are checked against WCAG AA in
-`tokens.test.js`. An explicit override may land below AA — `contrastReport`
-names the pair and the shortfall, and nothing throws and nothing blocks it. A
-reader may choose a low-contrast pair deliberately.
+Contrast has two regimes. `contrastReport` is advisory for explicit overrides:
+it names the pair and the shortfall and never throws or rejects a reader's
+deliberate choice. The **computed floor** and every pack are gated at WCAG AA
+(4.5:1 ink text, 3:1 marks and lines), the rendered pages are gated at the same
+floors, and the ink rule is enforced. A visible art mark holds its 3:1 floor
+against its painted backdrop.
 
 ## What is deliberately not an axis
 
@@ -240,27 +404,35 @@ The full recipes live in `apps/web/public/llms.txt` and the skill's
 
 | You want to | Edit | Never |
 |---|---|---|
-| change a computed value | `packages/theme/tokens.js` | a generated CSS file |
-| change an axis default | its registry (`scale.js`, `elevation.js`, `states.js`, …) plus `axis-spec.js` | the schema |
-| move a whole climate | `packages/theme/packs/<id>.js` | a component sheet |
-| add an axis | `packages/theme/axis-spec.js`, then the owning resolver | only the schema |
+| change a computed value | `packages/theme/tokens.ts` | a generated CSS file |
+| change an axis default | its registry (`scale.ts`, `elevation.ts`, `states.ts`, …) plus `axis-spec.ts` | the schema |
+| move a whole climate | `packages/theme/packs/<id>.ts` | a component sheet |
+| add an axis | `packages/theme/axis-spec.ts`, then the owning resolver | only the schema |
 | change a component | `packages/ui/src/components/<Name>/` | a page sheet |
 | change a page | `apps/web/src/pages/<route>/` | a token value |
-| change the container or grid | `packages/theme/layout.js` | `.wrap` in a page sheet |
+| change the container or grid | `packages/theme/layout.ts` | `.wrap` in a page sheet |
+| change the composition | `packages/ui/src/layouts/` | a page `grid-template-columns` |
 
 Change the source, then run `npm run generate`. A diff in a generated file means
 you edited the wrong place. Read the role token: no raw hex, no raw spacing
-length, no invented shadow. Compose `@merlin/ui`; never open a second button,
+length, no invented shadow.
+
+`npm run test:pages` is the runtime law. It reads every route in
+`apps/web/routes.ts` and the six sizes in `tests/support/viewports.ts`: each
+route must read one type tuple, fit its fixed panels, keep the running head's
+air above the rail and below the chip, and stay inside the page width. A breakpoint that changes a size restates the whole
+tuple; size, leading, weight, and tracking never come from different roles. Compose `@merlin/ui`; never open a second button,
 table, card, or badge recipe.
 
 ## Verify commands
 
 ```sh
 npm run generate        # artifacts and registries agree
+npm run lint            # the stylesheet law: roles, tokens, page scope
 npm run build           # prerender, typecheck, unit + render tests
-npm run test:pages      # the built client's computed styles
+npm run test:pages      # runtime law: every route at six viewports
 npm run test:pages:dev  # the same contract against the dev server
-npm run test:all        # full gate: dev SSR, hero, Safari motion, deck
+npm run test:visual     # baselines derived from the route manifest
 npm run report:tokens -- --diff   # token paths a pack moves
-npm run preview          # then agent-browser for the visual diff
+npm run preview          # then agent-browser for a manual pass
 ```

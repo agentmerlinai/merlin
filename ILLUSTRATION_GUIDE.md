@@ -15,15 +15,71 @@ Four phases: **Illustration Strategy** (human-driven shape semantics and concept
 This guide teaches methodology. The shipped engine applies it as follows.
 
 - Brand inks are tokens: `--brand-outline`, `--brand-body`, `--brand-shadow`,
-  and `--brand-accent` are computed by the engine from the primary palette. Do
-  not add a second palette. The contour stays the darkest ink in both themes;
-  dark lifts only the body and shadow fills, never the outline.
+  `--brand-emboss`, and `--brand-accent` are computed by the engine from the
+  primary palette. Do not add a second palette. The contour stays the darkest
+  ink in both themes; dark lifts only the body, shadow and emboss fills, never
+  the outline. The emboss is two rungs above the body: the M must keep an edge
+  on the brim without a bevel or a second copy.
+- Art marks use illustration tokens (`--brand-*`, `--art-*`) or an ink token
+  (`--text-*`, `--on-*` on its pair, `--color-<role>-fg`). A role fill
+  (`--color-<role>`) is a field behind `--on-<role>`; it keeps its light value in
+  dark mode and is never art ink, SVG fill/stroke, border, or a standalone
+  swatch. A local `--art-ink` alias resolves to an ink or illustration token,
+  never a fill. Every visible art mark holds a 3:1 non-text floor against its
+  painted backdrop; `color.ink-roles` and `art.scene` state the ink and contrast
+  bounds.
+- Illustration links select a tone by meaning, never brightness. `accent`
+  carries the brand-hue relation through contrast-safe accent ink
+  (`--art-ink-accent`). Every bypass paints one accessible accent ink with no
+  casing or second paint layer; the ink holds the text contrast floor against
+  both page surfaces in every pack. Bright fills are not marks by themselves;
+  all links keep single-ink tones.
+- Illustration washes are engine tokens (`--art-wash-*`), blended in OKLab and
+  resolved after pack and reader overrides. Never mix brand ink into a surface
+  with `color-mix(in oklch, …)`: hue interpolation can flip through the
+  complementary side when ink and plate sit near 180° apart (the dark accent
+  wash bug).
 - Micro-radii and the marker shape read `--radius-dot`, the one micro-shape
   that follows the corner preset. `--radius-dot` carries the shape directly for
   every preset.
-- Art geometry reads `--page-u`, the art unit derived from `--space-1`.
-  Illustration scale follows the controls, so a density change rescales the
-  whole illustration with the page.
+- Art geometry reads the shared graphics tokens in `packages/theme/graphics.ts`: `--graphics-unit` (body size / 16), `--graphics-stroke-*`, `--graphics-dash-*`, `--graphics-gap`, and `--graphics-marker-*`. Illustrations, diagrams, figures, and charts share these geometry tokens. Art inks use the illustration family `--art-ink-*` and `--art-surface` in addition to `--brand-*`; the page never maps its own art classes to unrelated roles.
+- Diagrams are compiled, not drawn. An L3 spec names nodes, groups, and edges;
+  the build lays it out with ELK and writes geometry; `Diagram` paints nodes
+  with kit components and routes with `Shape` and `Connector`. No agent
+  coordinates, no runtime layout. Diagram notation owns its tiles, semantic
+  roles, contours, and derived key.
+- Illustrations are compiled, not drawn. An L3 spec names one focal hero,
+  supporting figures, artifacts, and accents; the compiler resolves art-only
+  tones and gestural links (`path` or `wave`) with an optional label and detail.
+  Figure titles read roles at or below `subhead` and stay below the page section
+  heading; link label and detail copy hold two lines.
+  `Illustration` paints expressive silhouettes, figure-anchored washes, and its
+  own typography over shared lower primitives (`Shape`, `Connector`,
+  `WavyArrow`, `Icon`, `ArtScene`). Figures sit on one scene track; a trailing
+  artifact with no outgoing link anchors the base rail. It never reuses diagram
+  tiles, roles, or a key: a diagram states topology, an illustration stages one
+  concept with focal scale, overlap, and a restrained palette.
+- Diagram geometry reads `--graphics-unit` (body size / 16), so a drawing
+  follows the reading scale. Density stays out: a diagram is a drawing, not a
+  control.
+- Abstract presentation is a style layer on the same compiled drawing. It
+  scales the rendered stage by one theme token, hides drawing text and the
+  derived key, paints cards as flat role chips without cast, and paints the
+  motif unframed and start-aligned so the page layout owns its placement. The
+  topology, readings, routes, groups, shapes, roles, channels, alt text, and
+  structure list remain. Use it for decorative motifs, not for diagrams that
+  must explain their node labels; it rejects `nodeContent` and `inspector`.
+- A group is its own layout run. An edge connects two siblings and never
+  crosses a group boundary.
+- A rung belongs to a layer. Nodes in one drawing or group share one width, so
+  the reader compares content, not boxes. Hierarchy comes from semantic role,
+  grouping, and the derived key; a single wider node is a broken row.
+- Node meaning uses the closed role registry in `packages/ui/diagram-contract.ts`:
+  `neutral`, `control`, `human`, `agent`, `product`, or `classifier`. The
+  registry implements the shared graphics role contract in
+  `packages/ui/src/graphics/roles.ts`. A spec never sets a hue, channel, weight,
+  or legend. The compiler derives the visible key and the text equivalent from
+  the marks the drawing uses.
 
 ---
 

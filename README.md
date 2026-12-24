@@ -5,17 +5,24 @@
   </picture>
 </p>
 
-![Status: Early research project](https://img.shields.io/badge/status-early%20research%20project-yellow)
-
 ## What is Merlin?
 
-Merlin is a base for on-prem and air-gapped collaborative agents. Loop, tools, state, auth, sync, and a React surface ship in one process. Clients compute and hold signed replicas, so one small VM serves hundreds of users. Every change is signed and audited. Humans and agents edit the same record live.
+Merlin is an agent-first page builder. Designers and front-end teams own the
+tokens, the component kit, and the layout. Agents write pages as typed intent.
+The compiler proves each page against the design system, then emits static HTML
+and a typed React surface from one tree.
 
-Domain work arrives as extensions: ordinary npm packages, swapped without forking the base.
+Merlin replaces a docs-site builder such as Docusaurus or Astro with one system
+that owns the page, the components, and the guards. Three layers stay separate:
 
-Merlin is a research project by the GoatDB team. It is early and under active development: interfaces, APIs, and behavior will change.
+- **Tokens** own values and roles.
+- **The kit** owns components and layouts.
+- **Surfaces** own the page tree and content.
 
-- [Product thesis](merlin-thesis.md)
+Agents edit inside the declared design space. The build enforces the seams:
+TypeScript, a Zod catalog, token and layout laws, contrast, and section review.
+A page cannot invent a component, a raw colour, or a new layout.
+
 - [Site](https://agentmerlin.ai)
 - [Design system](https://agentmerlin.ai/design-system/)
 
@@ -24,8 +31,10 @@ Merlin is a research project by the GoatDB team. It is early and under active de
 ```sh
 npm ci
 npm run dev          # http://localhost:5173
-npm run build        # prerender both routes into dist/client
+npm run build        # generate, prerender, typecheck, unit and render tests
 npm run preview      # serve the built site
 ```
 
-The deploy workflow uploads `dist/client` to GitHub Pages. The site is static at request time: React renders in CI, and only the theme and landing-story islands hydrate.
+`npm run build` writes the static site to `dist/client`. The deploy workflow
+uploads that directory to GitHub Pages. At request time the site is static:
+React renders in CI, and only the theme and search islands hydrate.

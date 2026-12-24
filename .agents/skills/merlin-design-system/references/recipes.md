@@ -68,12 +68,24 @@ Space steps recompute; `--density` scales controls and page art, and
 
 ```js
 config: { layout: { columns: 8, gridGap: 'var(--space-gap-lg)', stackBelow: 'lg' } }
-config: { layout: { responsive: { lg: { columns: 8 }, md: { gutter: '24px' } } } }
+config: { layout: { columns: 4, responsive: { lg: { columns: 8 }, md: { gutter: '24px' } } } }
 ```
 
 `layout.js` emits `.grid`, `.grid-span-<n>`, and the collapse rung from the same
 values the page reads. `responsive` redefines `--grid-columns` or
-`--layout-gutter` from a named breakpoint up.
+`--layout-gutter` from a named breakpoint up. Placement spans never carry text
+width.
+
+## Opt into a reading cap
+
+```js
+config: { measure: { prose: '62ch', lede: '46ch' } }
+```
+
+Roles default to `none`, so text fills its slot. A concrete role emits
+`--measure-<role>` in `ch`; `measure.css` applies the cap on the text part
+through `data-measure`. Tune a role when a pack face changes the character
+count, never with a grid span.
 
 ## Move one role or one metric
 
