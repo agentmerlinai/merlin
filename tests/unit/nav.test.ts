@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routes } from '../../apps/web/routes.ts';
-import { docsEntry, navChildren, navNodes, navTree, trail } from '../../apps/web/src/data/nav.ts';
+import { docsEntry, navNodes, navTree, trail } from '../../apps/web/src/data/nav.ts';
 import type { NavItem } from '../../apps/web/src/data/nav.ts';
 
 const noded = routes.filter((route) => route.nav);

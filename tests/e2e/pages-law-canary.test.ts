@@ -35,7 +35,17 @@ registerPagesHarness();
 test('law canary: the heading icon gate catches a small or block-centred icon', async () => {
   const browser = await sharedBrowser();
   const page = await browser.newPage();
-  const box = +((ICON_OPTICAL_KEYLINE / ICON_CANVAS.activeFraction) * 30 * 0.693).toFixed(2);
+  /* Size the clean icon from the cap this browser actually paints, measured
+     the same way the gate measures it. A hard-coded Georgia ratio oversizes
+     the icon wherever Georgia is absent and a fallback serif paints instead. */
+  const cap = await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) throw new Error('canary needs a 2d canvas context');
+    ctx.font = '600 30px Georgia,serif';
+    return ctx.measureText('H').actualBoundingBoxAscent;
+  });
+  assert.ok(cap > 0, 'canary needs a measurable cap height');
+  const box = +((ICON_OPTICAL_KEYLINE / ICON_CANVAS.activeFraction) * cap).toFixed(2);
   const sheet = 'html,body{margin:0}h2{font:600 30px/37.5px Georgia,serif;margin:0;display:flex;width:260px}'
     + '.text{display:block;min-inline-size:0}.bad{align-items:center}.bad svg{width:16px;height:16px}'
     + `.good{align-items:flex-start}.good .icon{display:inline-flex;align-items:center;block-size:37.5px}.good svg{width:${box}px;height:${box}px}`;
