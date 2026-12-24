@@ -152,7 +152,7 @@ surface and every hue. There is no per-role hover colour to keep in sync.
 
 Two rules bound every control, in every sheet: `state.surface` and
 `interaction.reachable`. The statements, bounds, and runtime gates live in
-`packages/theme/rules.ts` and `tests/e2e/pages.test.ts`. Both read the rendered
+`packages/theme/rules.ts` and `tests/e2e/pages-*.test.ts`. Both read the rendered
 box, never the selector list.
 
 **Every exposed state paints a distinct surface.** A state the DOM exposes must

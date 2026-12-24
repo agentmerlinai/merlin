@@ -38,7 +38,7 @@
 ### Rule index
 
 The statement and the bound stay in `packages/theme/rules.ts`. Every row runs
-in `tests/e2e/pages.test.ts`:
+in `tests/e2e/pages-*.test.ts`:
 
 | Rule id | Canary |
 |---|---|
@@ -70,7 +70,7 @@ An id not in this table is static (below) or `review`; read `gate` in
   raw lengths, the art unit outside `[data-art]`, and `merlin/perimeter` (a
   layout paints no perimeter; a single-side divider stays legal).
   Canaries: `tests/unit/lint.test.ts`.
-- `tests/e2e/pages.test.ts` — the runtime law: every route in
+- `tests/e2e/pages-*.test.ts` — the runtime law: every route in
   `apps/web/routes.ts` at the six `tests/support/viewports.ts` sizes. Each box
   reads one declared style tuple, family included; a component part must match a
   style its contract declares. Every fixed panel fits and keeps its content

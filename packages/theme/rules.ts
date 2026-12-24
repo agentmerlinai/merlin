@@ -17,7 +17,7 @@ export type DesignRule = {
   roles?: SpacingRole[];
   floor?: number;
   /* The live gate that fails when the rule breaks: a test name in
-     `tests/e2e/pages.test.ts` or a stylelint rule id in `.stylelintrc.mjs`.
+     `tests/e2e/pages-*.test.ts` or a stylelint rule id in `.stylelintrc.mjs`.
      `review` marks a rule no mechanical gate can decide. */
   gate: string | string[];
 };

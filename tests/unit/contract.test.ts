@@ -185,7 +185,14 @@ test('rules: the composition laws state a measurable bound', () => {
    place a rule's enforcement is declared, so a dead test name or a lint rule
    that no config loads fails here instead of in review. */
 test('rules: every gate resolves to a live test, a live lint rule, or review', () => {
-  const pages = read('tests/e2e/pages.test.ts');
+  /* The interactive/state laws register their tests from the shared support
+     registrar; a gate name there is as live as one in a page file. */
+  const pages = [
+    ...readdirSync(join(ROOT, 'tests/e2e'))
+      .filter((file) => /^pages-.*\.test\.ts$/.test(file))
+      .map((file) => read(`tests/e2e/${file}`)),
+    read('tests/support/interactive-law.ts'),
+  ].join('\n');
   const units = readdirSync(join(ROOT, 'tests/unit'))
     .filter((file) => file.endsWith('.test.ts'))
     .map((file) => read(`tests/unit/${file}`))
