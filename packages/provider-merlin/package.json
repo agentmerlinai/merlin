@@ -1,0 +1,30 @@
+{
+  "name": "@merlin/provider-merlin",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./bundle": "./bundle.ts",
+    "./model": "./model.ts",
+    "./emit": "./emit.ts",
+    "./validate": "./validate.ts",
+    "./system": "./system.ts",
+    "./model.json": "./model.json",
+    "./schema.json": "./schema.json"
+  },
+  "dependencies": {
+    "@merlin/contracts": "*",
+    "@merlin/engine": "*",
+    "@merlin/theme": "*",
+    "@merlin/ui": "*",
+    "ajv": "^8.20.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

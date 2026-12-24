@@ -1,0 +1,26 @@
+{
+  "name": "@merlin/docs",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./topic": "./topic.ts",
+    "./bind": "./bind.ts",
+    "./compose": "./compose.ts",
+    "./impact": "./impact.ts",
+    "./validate": "./validate.ts"
+  },
+  "dependencies": {
+    "@merlin/contracts": "*",
+    "@merlin/engine": "*",
+    "@merlin/surface": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

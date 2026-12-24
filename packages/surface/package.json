@@ -1,0 +1,29 @@
+{
+  "name": "@merlin/surface",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./catalog.ts",
+    "./compile": "./compile.ts",
+    "./source": "./source.ts",
+    "./sections": "./sections.ts",
+    "./components": "./components.tsx"
+  },
+  "dependencies": {
+    "@merlin/theme": "*",
+    "@merlin/ui": "*",
+    "zod": "^4.3.6"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

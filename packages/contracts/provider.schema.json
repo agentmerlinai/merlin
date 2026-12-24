@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://merlin.dev/contracts/provider.schema.json",
+  "title": "Merlin docs provider bundle",
+  "type": "object",
+  "required": ["protocol", "provider", "capabilities", "facts"],
+  "additionalProperties": false,
+  "properties": {
+    "protocol": { "const": 1 },
+    "provider": {
+      "type": "object",
+      "required": ["id", "language"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "pattern": "^[a-z][a-z0-9-]*$" },
+        "language": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["facts", "symbols", "commands", "tokens", "components", "surfaces", "pages"]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "symbols": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "commands": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "commandVerbs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "tokens": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "owner", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "fact": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "symbol": { "type": "string", "minLength": 1 },
+          "hash": { "type": "string", "minLength": 1 },
+          "contract": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "topicLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "topic"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "topic": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "fact": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "contract": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

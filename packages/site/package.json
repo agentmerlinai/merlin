@@ -1,0 +1,41 @@
+{
+  "name": "@merlin/site",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./routes": "./src/routes.ts",
+    "./pipeline": "./src/pipeline.ts",
+    "./code": "./src/code.ts",
+    "./docs-index.json": "./docs-index.json",
+    "./artifact": "./src/artifact.ts",
+    "./entries": "./src/entries.ts",
+    "./prerender": "./src/prerender.ts",
+    "./dev-ssr": "./src/dev-ssr.ts"
+  },
+  "dependencies": {
+    "@merlin/theme": "*",
+    "@merlin/ui": "*",
+    "shiki": "^4.6.1",
+    "@merlin/contracts": "*",
+    "@merlin/engine": "*",
+    "@merlin/provider-merlin": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vite": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

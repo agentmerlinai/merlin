@@ -1,0 +1,24 @@
+{
+  "name": "@merlin/provider-ts",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./manifest": "./manifest.ts",
+    "./claims": "./claims.ts"
+  },
+  "dependencies": {
+    "@merlin/contracts": "*",
+    "@merlin/engine": "*",
+    "@merlin/ui": "*",
+    "typescript": "^5.8.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

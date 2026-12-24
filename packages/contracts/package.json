@@ -1,0 +1,19 @@
+{
+  "name": "@merlin/contracts",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./provider": "./provider.ts",
+    "./provider.schema.json": "./provider.schema.json",
+    "./model.schema.json": "./model.schema.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

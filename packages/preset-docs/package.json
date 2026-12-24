@@ -1,0 +1,18 @@
+{
+  "name": "@merlin/preset-docs",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@merlin/site": "*",
+    "@merlin/ui": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

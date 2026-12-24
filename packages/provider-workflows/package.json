@@ -1,0 +1,23 @@
+{
+  "name": "@merlin/provider-workflows",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./extract": "./extract.ts",
+    "./views": "./views.ts",
+    "./workflows.bundle.json": "./workflows.bundle.json"
+  },
+  "dependencies": {
+    "@merlin/contracts": "*",
+    "typescript": "^5.8.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

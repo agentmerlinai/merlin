@@ -1,0 +1,26 @@
+{
+  "name": "@merlin/engine",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./bundle": "./bundle.ts",
+    "./model": "./model.ts",
+    "./validate": "./validate.ts",
+    "./claims": "./claims.ts",
+    "./artifacts": "./artifacts.ts",
+    "./providers": "./providers.ts"
+  },
+  "dependencies": {
+    "@merlin/contracts": "*",
+    "ajv": "^8.20.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

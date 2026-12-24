@@ -1,0 +1,2530 @@
+{
+  "protocol": 1,
+  "provider": {
+    "id": "workflows",
+    "language": "javascript",
+    "version": "0.1.0"
+  },
+  "capabilities": [
+    "facts"
+  ],
+  "sources": [
+    {
+      "path": "workflows/precommit-review.js",
+      "role": "workflow"
+    },
+    {
+      "path": "workflows/pr-review-ensemble.js",
+      "role": "workflow"
+    },
+    {
+      "path": "workflows/docs/precommit-review.json",
+      "role": "workflow"
+    },
+    {
+      "path": "workflows/docs/pr-review-ensemble.json",
+      "role": "workflow"
+    },
+    {
+      "path": "workflows/docs/review-gates.json",
+      "role": "workflow"
+    },
+    {
+      "path": "prompts/_shared/review-spec.json",
+      "role": "workflow"
+    },
+    {
+      "path": "prompts/_shared/review-core.md",
+      "role": "workflow"
+    },
+    {
+      "path": "prompts/_shared/review-scope.md",
+      "role": "workflow"
+    }
+  ],
+  "facts": {
+    "workflows": {
+      "precommit": {
+        "id": "precommit-review",
+        "source": "workflows/precommit-review.js",
+        "page": {
+          "id": "process-precommit-review",
+          "eyebrow": "Workflows · Precommit review",
+          "title": "Review the worktree before commit.",
+          "lead": "Precommit review checks the worktree against the intended change, fixes blocking findings, and removes work outside that scope. It repeats the review until the current sweep approves the work or a guardrail stops the run. This page explains the review loop, the ledger that tracks its work, model routing, and the limits that keep the run bounded.",
+          "close": {
+            "title": "Then the PR side.",
+            "lead": "Precommit review is the local worktree gate. The PR workflow uses the same review group and structured handoff on exact revisions; merging stays a human decision."
+          },
+          "map": {
+            "eyebrow": "00 · The map",
+            "title": "From baseline to decision.",
+            "lead": "Set up once, then review the changing worktree until a sweep approves it or the run stops."
+          },
+          "routing": {
+            "eyebrow": "02 · Model routing",
+            "title": "The right model for the job.",
+            "lead": "Fast and cheap for most turns. Strong where judgment decides quality. Code for everything deterministic.",
+            "figureLabel": "Model routing for one review round. A small decision classifier selects the gates. The review group runs the gate sweep: six models rotated across parallel readonly reviewers, one per gate and pass, at most four live. Reviewers return typed finding cards. A check gate validates schema and sources and drops false positives; only a compact validated record crosses to Mercury 3, which runs every other agent turn fast with parallel tokens. A code rail owns the ledger, claims, measurements, decisions, and tests with no model.",
+            "caption": "Strong models where judgment decides. Six rotated models at the gate. Fast defaults everywhere else. Code for what must not drift.",
+            "legend": [
+              {
+                "label": "Fast",
+                "detail": "Mercury 3 default"
+              },
+              {
+                "label": "Quality",
+                "detail": "review group at the gate"
+              },
+              {
+                "label": "Reliable",
+                "detail": "typed findings, code-owned state"
+              }
+            ],
+            "bands": {
+              "call": {
+                "tier": "Small call",
+                "model": "Decision classifier",
+                "icon": "shield-check",
+                "detail": "Gate select · uncertain → every gate"
+              },
+              "review": {
+                "tier": "Deep judgment",
+                "model": "Review group",
+                "icon": "users-three",
+                "detail": "gate sweep only",
+                "rotation": "6 models rotated across reviewers",
+                "scope": "readonly · one per gate × pass · ≤4 live",
+                "reviewer": "gate × pass",
+                "context": "Reviewer context stays behind"
+              },
+              "handoff": {
+                "source": "Typed finding cards",
+                "gate": "Schema · sources · false positives dropped",
+                "record": "Compact validated record",
+                "note": "Only typed results cross.",
+                "icon": "check-circle"
+              },
+              "default": {
+                "tier": "Fast execution",
+                "model": "Mercury 3 · default",
+                "icon": "robot",
+                "detail": "every other agent turn",
+                "stages": [
+                  {
+                    "label": "Unify",
+                    "icon": "users-three"
+                  },
+                  {
+                    "label": "Repair",
+                    "icon": "arrow-clockwise"
+                  },
+                  {
+                    "label": "Plan fixes",
+                    "icon": "list-numbers"
+                  },
+                  {
+                    "label": "Fix phases",
+                    "icon": "robot"
+                  },
+                  {
+                    "label": "Remove",
+                    "icon": "wrench"
+                  },
+                  {
+                    "label": "Detect tests",
+                    "icon": "list-numbers"
+                  }
+                ],
+                "note": "parallel tokens · low cost"
+              },
+              "code": {
+                "tier": "No model",
+                "model": "Control plane · code",
+                "icon": "notebook",
+                "detail": "ledger · claims · measurements · decisions · tests"
+              }
+            },
+            "narrative": [
+              {
+                "title": "Choose where judgment matters.",
+                "paragraphs": [
+                  "A classifier selects relevant gates to avoid unnecessary work. Security and correctness always run; uncertainty keeps the affected gate. A failed call or oversized payload runs every gate.",
+                  "Independent, readonly reviewers share a staged diff and rotate across six models to reduce single-model bias. At most four run at once."
+                ]
+              },
+              {
+                "title": "Check the evidence, not the claim.",
+                "paragraphs": [
+                  "Reviewers return structured findings with evidence. A fresh unifier checks them; code validates the result and drops false positives. A claimed fix is not proof: the next sweep checks the work again.",
+                  "The default model handles execution; code owns the ledger, measurements, decisions, and tests. Judgment stays separate from the control plane."
+                ]
+              },
+              {
+                "title": "Bound the run.",
+                "paragraphs": [
+                  "The run stops after six rounds or repeated blockers. Fix-size estimates guide rather than block. If the repository defines docs:gate, a failure stops review. Approval follows the current sweep; the operator decides what to commit and runs PR review."
+                ]
+              }
+            ],
+            "linkText": "review gates page"
+          },
+          "ledger": {
+            "eyebrow": "01 · Ledger schema",
+            "title": "Keep review on track.",
+            "lead": "Reviews can fight themselves: one pass pulls right, the next pulls left, and fixes undo each other. The run-scoped ledger records blocking findings and out-of-scope work by identity, with open state, attempts, and claims. It stores no disposition, history, or audit ids; non-blocking findings are excluded. Each round reviews against intent and audits open findings and claimed fixes. Progress limits stop repeated attempts, and the ledger ends with the run. Together these controls help the review converge, not oscillate. This interface describes JavaScript data, not a workflow declaration.",
+            "code": "// Run-scoped entries keyed by work identity so recurring work reuses one entry.\n// The key is kind|normalized title|evidence anchor|normalized area.\ntype Ledger = Map<string, LedgerEntry>;\n\ninterface LedgerEntry {\n  // Blocking review finding or out-of-scope removal item.\n  kind: 'finding' | 'oos';\n  // Whether the entry currently needs attention.\n  open: boolean;\n  // Number of blocking or out-of-scope appearances.\n  attempts: number;\n  // Evidence anchor: file:line, or normalized evidence text.\n  location: string;\n  // Normalized item title used in finding audits.\n  statement: string;\n  // Whether a fix or removal has been claimed.\n  actionClaimed: boolean;\n  // Reported fix target files; set only when a finding fix is claimed.\n  actionFiles: string[] | null;\n}",
+            "callout": {
+              "title": "Two kinds of ids.",
+              "text": "Entries carry two ids. The stable key (kind|normalized title|evidence anchor|normalized area) reuses one entry across sweeps, so attempts, open state, and claims stay on it and orchestration reconciles the ledger without round-local state. Audit ids (A1, A2, ...) tag open findings each sweep for reviewers to cite; a per-sweep map applies their verdicts, and the ids are rebuilt each sweep and never stored on entries."
+            },
+            "language": "typescript",
+            "icon": "notebook"
+          },
+          "guardrails": {
+            "eyebrow": "03 · Guardrails",
+            "title": "Know when to stop.",
+            "lead": "A review should make progress without breaking what already works. These guardrails limit the run and signal when a human needs to investigate.",
+            "label": "Guardrails that bound the precommit run",
+            "items": [
+              {
+                "id": "correctness",
+                "title": "Stop when tests fail.",
+                "icon": "check-circle",
+                "body": "The full test suite must pass before review begins and after the workflow changes the worktree. If it fails, the run stops: a human investigates whether the change broke the code or the test needs an update."
+              },
+              {
+                "id": "operator-limits",
+                "title": "Treat time and cost as signals.",
+                "icon": "clock-countdown",
+                "body": "The operator decides how much time and cost are reasonable. If review needs several attempts without converging, more retries may not help: stop and investigate the change, the findings, or the workflow before spending more."
+              },
+              {
+                "id": "iteration-ceiling",
+                "title": "Limit review rounds.",
+                "icon": "arrow-clockwise",
+                "body": "The workflow stops at its round limit if a sweep has not approved the worktree. Reaching that limit is a signal to investigate why the review is not converging, not a reason to keep rerunning it unchanged."
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "id": "step-detect",
+            "title": "Detect tests",
+            "meta": "Setup · once",
+            "body": [
+              "Projects and technology stacks run tests in different ways. First, the workflow starts an agent in a read-only turn to inspect the current repository and find the command for its full test suite. If the agent cannot find one, the run stops with ",
+              {
+                "code": "test-command-unknown"
+              },
+              " before review starts."
+            ]
+          },
+          {
+            "id": "step-prove",
+            "title": "Prove baseline",
+            "meta": "Setup · once",
+            "body": [
+              "Before review begins, the full suite runs on the worktree as it stands. The workflow will not modify code if the baseline tests fail. ",
+              "If tests fail, the workflow stops for human intervention. A human must inspect the failure, decide whether the implementation drifted or the test needs an update, and resolve it before running the workflow again."
+            ]
+          },
+          {
+            "id": "step-anchor",
+            "title": "Measure anchor",
+            "meta": "Setup · once",
+            "body": [
+              "The workflow measures the initial diff to give later fix planning a sense of the change’s size. Net growth is gross text additions minus gross text deletions, with added and deleted totals clamped apart. Equal line counts cancel even for unrelated edits; binary changes are not priced."
+            ]
+          },
+          {
+            "id": "step-select",
+            "title": "Select gates",
+            "meta": "Setup · once",
+            "body": [
+              "The growing set of gates covers many aspects of a change. Running every gate on every diff wastes time and cost, so a model classifier selects the relevant gates using the intent, up to 48,000 characters of tracked diff and new-file diffs for untracked files, the measured line count, and the discovered gate paths. It is a bounded classifier call, not an agent session. The safety floor matches gate file names, so the security and correctness gates always run. An uncertain answer keeps the affected gate; a failed classifier or an oversized payload keeps all of them. The selection stays fixed for the run."
+            ]
+          },
+          {
+            "id": "step-create-ledger",
+            "title": "Init ledger",
+            "meta": "Setup · once",
+            "body": [
+              "The run starts with an empty in-memory ledger. Its key combines the entry’s kind, normalized title, evidence anchor and normalized area to match recurring work. Only blocking findings enter the ledger. Claims belong to entries; audit ids are assigned to open findings before a sweep and are temporary, not stored on entries. ",
+              {
+                "link": {
+                  "href": "#ledger",
+                  "text": "See the ledger entry shape"
+                }
+              },
+              ". The ledger ends with the run."
+            ],
+            "io": [
+              "A new run.",
+              "An empty run ledger."
+            ]
+          },
+          {
+            "id": "step-prepare-audit",
+            "title": "Build audit",
+            "meta": "Review",
+            "body": [
+              "Before each sweep, the workflow selects open finding entries and assigns audit ids. Reviewers see each entry’s location, statement, and whether a fix was claimed, including its files. Severity and history are withheld so reviewers judge the current state. The first audit is empty; out-of-scope entries are excluded."
+            ],
+            "io": [
+              "Open ledger findings and fix claims.",
+              "An audit block for the sweep, if findings are open."
+            ]
+          },
+          {
+            "id": "step-stage",
+            "title": "Stage diff",
+            "meta": "Review",
+            "body": [
+              "Each round, the workflow saves the tracked changes and untracked file contents as a diff in the temporary directory before review starts. Review agents read the same staged diff rather than build their own, so differences in how they collect changes do not affect their findings. For changes of at least 10,000 lines and 40 measurable files, the workflow also stages slices; agents reviewing the same slice share the same file."
+            ],
+            "io": [
+              "Tracked and untracked changes.",
+              "A staged diff and, for large changes, shared slices."
+            ]
+          },
+          {
+            "id": "step-sweep",
+            "title": "Gate sweep",
+            "meta": "Review",
+            "body": [
+              "Each selected gate gets independent, readonly review agents with a focused checklist and the staged diff or slice. This separates disciplines and bounds the context each agent must review; agents can research the surrounding code with ChunkHound when needed. Each agent receives the intent and relevant ledger audit, then returns structured findings and out-of-scope changes. Findings include evidence, severity, and fix targets; out-of-scope entries identify evidence and removal files. The workflow uses these structured results in the next step. Passes run in parallel, with at most four agents at a time; a failed pass stops the batch."
+            ],
+            "io": [
+              "Intent, staged diff or slice, gate checklist, and ledger audit.",
+              "Structured findings and out-of-scope changes, or a failed round."
+            ]
+          },
+          {
+            "id": "step-unify",
+            "title": "Unify + verify",
+            "meta": "Review",
+            "body": [
+              "A fresh context receives every raw item, the intent, and the live diff. It groups the items so each raw id is named exactly once, with a verification verdict, disposition, severity, and corrected sources where it can. The unifier assesses the items independently; code drops false positives, sorts the rest, and renders the report. A rejected result gets one repair turn."
+            ],
+            "io": [
+              "Every raw item.",
+              "Groups that cover the set."
+            ]
+          },
+          {
+            "id": "step-audit",
+            "title": "Reconcile ledger",
+            "meta": "Decide",
+            "body": [
+              "After unify, the workflow matches current findings and out-of-scope work to ledger entries by work identity (the ledger key), then updates their open state and appearance counts. Only entries with a claimed action can be resolved. Finding audit verdicts can confirm a fix; without a verdict, a claimed fix can resolve only after an unsliced review. A claimed removal resolves when the item no longer appears in an unsliced review."
+            ],
+            "io": [
+              "Ledger entries, action claims, and review results.",
+              "Updated ledger entries and the current sweep’s blockers."
+            ]
+          },
+          {
+            "id": "step-gate",
+            "title": "Sweep clear?",
+            "meta": "Decide",
+            "body": [
+              "The decision reads only this sweep. It is clear when no blocking finding and no out-of-scope entry remain. A blocked sweep routes first to the out-of-scope check, which may skip removal, then to the blocking-findings check, which may skip fixing."
+            ]
+          },
+          {
+            "id": "step-approve",
+            "title": "Approved",
+            "meta": "Decide",
+            "body": [
+              "The exit reports counts, not the full ledger."
+            ]
+          },
+          {
+            "id": "step-out-of-scope",
+            "title": "Out-of-scope?",
+            "meta": "Decide",
+            "body": [
+              "This repair decision reads the current sweep’s revert list. When out-of-scope work is flagged, removal runs before any blocker fix so the next review sees a clean diff. When none is flagged, removal is skipped and the route goes directly to the blocking-findings check."
+            ]
+          },
+          {
+            "id": "step-remove",
+            "title": "Remove out-of-scope",
+            "meta": "Repair",
+            "body": [
+              "Out-of-scope entries group by area and run serially. Removal is never planned by a model: each group builds a deterministic blueprint with one delete phase per flagged entry, and the phases run serially in fresh sessions. The tree is measured before and after each phase and group. A claim is recorded for every entry in the group only after all phases in that group complete."
+            ]
+          },
+          {
+            "id": "step-claim-removal",
+            "title": "Record claim",
+            "meta": "Repair",
+            "body": [
+              "After all deletion phases in a removal group complete, the workflow records the action claim on each corresponding out-of-scope entry."
+            ],
+            "io": [
+              "Completed removal group.",
+              "Ledger entries with removal claims."
+            ]
+          },
+          {
+            "id": "step-blockers",
+            "title": "Blocking findings?",
+            "meta": "Decide",
+            "body": [
+              "The repair route checks the current sweep’s blocking findings. When any are flagged, the fix groups run. When none are flagged, fixing is skipped and the workflow goes directly to the full test suite."
+            ]
+          },
+          {
+            "id": "step-plan",
+            "title": "Plan fixes",
+            "meta": "Repair",
+            "body": [
+              "Blocking findings group by area and run serially. Each group is planned in a fresh readonly session and gets one repair turn on a rejected blueprint. The measured diff size informs each fix-size estimate. A validated plan carries the estimate, dependency order, and phase list; the tree is measured after planning to catch writes during the readonly turn."
+            ]
+          },
+          {
+            "id": "step-fix",
+            "title": "Execute phases",
+            "meta": "Repair",
+            "body": [
+              "Each fix group executes its blueprint in dependency order, one fresh session per phase. The tree is measured and checkpointed after every phase. Validated plan estimates raise the guidance target with 5% slack."
+            ]
+          },
+          {
+            "id": "step-claim-fix",
+            "title": "Record claim",
+            "meta": "Repair",
+            "body": [
+              "After a fix group completes, the workflow records the action claim and target files on each corresponding finding entry."
+            ],
+            "io": [
+              "Completed fix group.",
+              "Ledger entries with fix claims."
+            ]
+          },
+          {
+            "id": "step-tests",
+            "title": "Run tests",
+            "meta": "Proof",
+            "body": [
+              "After a round with removal or fix work, the full suite runs once to detect drift introduced during the workflow. The totals are checkpointed. ",
+              "If tests fail, the workflow stops for human intervention. A human must inspect the failure, decide whether the implementation drifted or the test needs an update, and resolve it before running the workflow again.",
+              " At every phase boundary the workflow prices the tree again; an increase after a checked readonly phase exits ",
+              {
+                "code": "phase-writes"
+              },
+              ". Balanced edits, deletions, and non-text writes can escape that check."
+            ]
+          }
+        ],
+        "diagram": {
+          "id": "precommit-round",
+          "kind": "flow",
+          "direction": "DOWN",
+          "size": "sm",
+          "alt": "Setup runs once: an agent turn detects the test command, the suite proves the baseline, code measures the net-line anchor, a model classifier selects the gates, and the workflow creates a run ledger. Each round prepares an audit of open findings and stages the diff, then a fork junction fans out a parallel gate sweep of one readonly child per gate and pass, at most four live. After the join, findings unify and verify, the workflow reconciles the ledger, and a decision runs. A clear sweep approves. A blocked sweep first checks for out-of-scope work. If it is flagged, removal runs one delete phase per entry inside each area group, then records claims once per area group; otherwise removal is skipped. A second decision checks for blocking findings. If any are flagged, fixes plan and execute in phases per area group, then record claims once per area group; otherwise fixes are skipped. Tests run once after any work, then the next round prepares the audit again. The loop repeats until a sweep approves the work or a guardrail stops the run: six rounds, repeated identical blockers, or a failing test suite.",
+          "groups": [
+            {
+              "id": "setup",
+              "title": "Baseline · once",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "initialize",
+              "title": "Initialize · once",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "prepare",
+              "title": "Prepare review",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "review",
+              "title": "Review · parallel sweep · ≤4 live",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "decide",
+              "title": "Decide",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "exit",
+              "title": "Exit",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "scope-check",
+              "title": "Scope check",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "removal",
+              "title": "Remove out-of-scope",
+              "meta": "sequential · per area group · ≤4",
+              "direction": "RIGHT",
+              "repeat": {
+                "mode": "sequential",
+                "of": "area group",
+                "limit": 4
+              }
+            },
+            {
+              "id": "blocker-check",
+              "title": "Blocker check",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "fix-group",
+              "title": "Fix blockers",
+              "meta": "sequential · per area group · ≤4",
+              "direction": "RIGHT",
+              "repeat": {
+                "mode": "sequential",
+                "of": "area group",
+                "limit": 4
+              }
+            },
+            {
+              "id": "proof",
+              "title": "Proof",
+              "direction": "RIGHT"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "detect",
+              "parent": "setup",
+              "title": "Detect tests",
+              "meta": "readonly turn",
+              "icon": "list-numbers",
+              "role": "agent",
+              "href": "#step-detect"
+            },
+            {
+              "id": "prove",
+              "parent": "setup",
+              "title": "Prove base",
+              "meta": "suite green",
+              "icon": "check-circle",
+              "role": "control",
+              "href": "#step-prove"
+            },
+            {
+              "id": "anchor",
+              "parent": "setup",
+              "title": "Set anchor",
+              "meta": "net lines",
+              "icon": "arrows-horizontal",
+              "role": "control",
+              "href": "#step-anchor"
+            },
+            {
+              "id": "select",
+              "parent": "initialize",
+              "title": "Select gates",
+              "meta": "classifier",
+              "icon": "shield-check",
+              "role": "classifier",
+              "href": "#step-select"
+            },
+            {
+              "id": "create-ledger",
+              "parent": "initialize",
+              "title": "Init ledger",
+              "meta": "run-scoped",
+              "icon": "notebook",
+              "role": "control",
+              "href": "#step-create-ledger"
+            },
+            {
+              "id": "prepare-audit",
+              "parent": "prepare",
+              "title": "Build audit",
+              "meta": "open findings",
+              "icon": "list-numbers",
+              "role": "control",
+              "href": "#step-prepare-audit"
+            },
+            {
+              "id": "stage",
+              "parent": "review",
+              "title": "Stage diff",
+              "meta": "tracked + new",
+              "icon": "git-branch",
+              "role": "control",
+              "href": "#step-stage"
+            },
+            {
+              "id": "fork",
+              "parent": "review",
+              "title": "Gate sweep",
+              "shape": "fork",
+              "repeat": {
+                "mode": "parallel",
+                "of": "gate × pass",
+                "limit": 4
+              }
+            },
+            {
+              "id": "sweep-a",
+              "parent": "review",
+              "title": "Gate sweep",
+              "meta": "gate × pass",
+              "icon": "shield-check",
+              "role": "agent",
+              "href": "#step-sweep"
+            },
+            {
+              "id": "sweep-b",
+              "parent": "review",
+              "title": "Gate sweep",
+              "meta": "gate × pass",
+              "icon": "shield-check",
+              "role": "agent",
+              "href": "#step-sweep"
+            },
+            {
+              "id": "join",
+              "parent": "review",
+              "title": "Join gate sweep",
+              "shape": "join"
+            },
+            {
+              "id": "unify",
+              "parent": "review",
+              "title": "Unify",
+              "meta": "merge · verify",
+              "icon": "users-three",
+              "role": "agent",
+              "href": "#step-unify"
+            },
+            {
+              "id": "audit",
+              "parent": "decide",
+              "title": "Reconcile",
+              "meta": "write ledger",
+              "icon": "notebook",
+              "role": "control",
+              "href": "#step-audit"
+            },
+            {
+              "id": "gate",
+              "parent": "decide",
+              "title": "Sweep clear?",
+              "shape": "diamond",
+              "icon": "scroll",
+              "role": "control",
+              "href": "#step-gate"
+            },
+            {
+              "id": "approve",
+              "parent": "exit",
+              "title": "Approved",
+              "shape": "stadium",
+              "icon": "signature",
+              "role": "control",
+              "href": "#step-approve"
+            },
+            {
+              "id": "oos-check",
+              "parent": "scope-check",
+              "title": "Out-of-scope?",
+              "shape": "diamond",
+              "icon": "scroll",
+              "role": "control",
+              "href": "#step-out-of-scope"
+            },
+            {
+              "id": "remove",
+              "parent": "removal",
+              "title": "Remove",
+              "meta": "delete per entry",
+              "icon": "wrench",
+              "role": "agent",
+              "href": "#step-remove"
+            },
+            {
+              "id": "claim-removal",
+              "parent": "removal",
+              "title": "Record claim",
+              "meta": "removal · ledger",
+              "icon": "notebook",
+              "role": "control",
+              "href": "#step-claim-removal"
+            },
+            {
+              "id": "blockers-check",
+              "parent": "blocker-check",
+              "title": "Blocking findings?",
+              "shape": "diamond",
+              "icon": "scroll",
+              "role": "control",
+              "href": "#step-blockers"
+            },
+            {
+              "id": "plan",
+              "parent": "fix-group",
+              "title": "Plan fixes",
+              "meta": "readonly · 1 fix",
+              "icon": "list-numbers",
+              "role": "agent",
+              "href": "#step-plan"
+            },
+            {
+              "id": "fix",
+              "parent": "fix-group",
+              "title": "Run phases",
+              "meta": "dependency order",
+              "icon": "robot",
+              "role": "agent",
+              "href": "#step-fix"
+            },
+            {
+              "id": "claim-fix",
+              "parent": "fix-group",
+              "title": "Record claim",
+              "meta": "fix · ledger",
+              "icon": "notebook",
+              "role": "control",
+              "href": "#step-claim-fix"
+            },
+            {
+              "id": "tests",
+              "parent": "proof",
+              "title": "Run tests",
+              "meta": "suite gate",
+              "icon": "check-circle",
+              "role": "control",
+              "href": "#step-tests"
+            }
+          ],
+          "edges": [
+            {
+              "from": "detect",
+              "to": "prove"
+            },
+            {
+              "from": "prove",
+              "to": "anchor"
+            },
+            {
+              "from": "anchor",
+              "to": "select"
+            },
+            {
+              "from": "select",
+              "to": "create-ledger"
+            },
+            {
+              "from": "create-ledger",
+              "to": "prepare-audit"
+            },
+            {
+              "from": "prepare-audit",
+              "to": "stage"
+            },
+            {
+              "from": "stage",
+              "to": "fork"
+            },
+            {
+              "from": "fork",
+              "to": "sweep-a"
+            },
+            {
+              "from": "fork",
+              "to": "sweep-b"
+            },
+            {
+              "from": "sweep-a",
+              "to": "join"
+            },
+            {
+              "from": "sweep-b",
+              "to": "join"
+            },
+            {
+              "from": "join",
+              "to": "unify"
+            },
+            {
+              "from": "unify",
+              "to": "audit"
+            },
+            {
+              "from": "audit",
+              "to": "gate"
+            },
+            {
+              "from": "gate",
+              "to": "approve",
+              "label": "clear"
+            },
+            {
+              "from": "gate",
+              "to": "oos-check",
+              "label": "blocked"
+            },
+            {
+              "from": "oos-check",
+              "to": "remove",
+              "label": "yes"
+            },
+            {
+              "from": "oos-check",
+              "to": "blockers-check",
+              "label": "no"
+            },
+            {
+              "from": "remove",
+              "to": "claim-removal"
+            },
+            {
+              "from": "claim-removal",
+              "to": "blockers-check"
+            },
+            {
+              "from": "blockers-check",
+              "to": "plan",
+              "label": "yes"
+            },
+            {
+              "from": "blockers-check",
+              "to": "tests",
+              "label": "no"
+            },
+            {
+              "from": "plan",
+              "to": "fix"
+            },
+            {
+              "from": "fix",
+              "to": "claim-fix"
+            },
+            {
+              "from": "claim-fix",
+              "to": "tests"
+            },
+            {
+              "id": "next-entry",
+              "from": "remove",
+              "to": "remove",
+              "loop": true,
+              "channel": "dashed",
+              "label": "next entry"
+            },
+            {
+              "id": "next-removal",
+              "from": "claim-removal",
+              "to": "remove",
+              "loop": true,
+              "channel": "dashed",
+              "label": "next area group"
+            },
+            {
+              "id": "next-area",
+              "from": "claim-fix",
+              "to": "plan",
+              "loop": true,
+              "channel": "dashed",
+              "label": "next area group"
+            },
+            {
+              "id": "next-round",
+              "from": "tests",
+              "to": "prepare-audit",
+              "loop": true,
+              "channel": "dashed",
+              "label": "Repeats until clear or stopped"
+            }
+          ]
+        }
+      },
+      "prReview": {
+        "id": "pr-review-ensemble",
+        "source": "workflows/pr-review-ensemble.js",
+        "page": {
+          "id": "process-pr-review",
+          "eyebrow": "Workflows · PR review",
+          "title": "Review the PR, never touch it.",
+          "lead": "Resolve the PR, fetch its exact revisions, stage one diff, sweep the gates in one concurrent batch, unify the findings, and write a deterministic report. The working tree never moves.",
+          "close": {
+            "title": "The decision stays human.",
+            "lead": "Workflow code turns model findings into one report. The operator reads that report, resolves blocking findings, and decides whether to merge.",
+            "narrative": [
+              {
+                "title": "Models judge. Code builds the report.",
+                "paragraphs": [
+                  "Reviewers and the unifier propose findings. They do not write the page the operator reads. Workflow code owns every step that turns those proposals into the artifact, so the report shape, verdicts, and order never depend on model output order.",
+                  "A repeated run can produce different findings because the judgments are independent. Code still guarantees the contract: checked references, computed verdicts, fixed ordering, and one published file per PR."
+                ]
+              }
+            ],
+            "stepsLabel": "How one report is produced",
+            "steps": [
+              {
+                "title": "Validate and compose",
+                "icon": "shield-check",
+                "body": "The unifier returns references, not report text. Code checks id coverage, causes, anchors, and verdicts against the staged diff. False positives drop; surviving entries use workflow-owned text."
+              },
+              {
+                "title": "Rate and order",
+                "icon": "list-numbers",
+                "body": "Code computes each discipline verdict from its verified findings. It filters requested changes to changed lines, then sorts by severity, primary category, and a stable key."
+              },
+              {
+                "title": "Render and record",
+                "icon": "file-text",
+                "body": "Code renders markdown from the reviewed head: the fixed note wrapper, summary, findings with snippets, advisory out-of-scope work, and runtime verification. Static-only and failed runs stay visible."
+              },
+              {
+                "title": "Publish one file",
+                "icon": "hard-drive",
+                "body": "The body writes in bounded chunks to a run-unique temp file, then atomically replaces PR_REVIEW-<number>.md. Cleanup removes only stale reports for that PR."
+              }
+            ],
+            "handoff": {
+              "title": "The report is where the operator takes over.",
+              "paragraphs": [
+                "The report records the reviewed head, one verdict per discipline, findings ordered by severity with snippets from that head, advisory out-of-scope work, and the runtime-verification result. A clean sweep ends at `approved` and writes no report.",
+                "The operator reads the report, resolves blocking findings, and reruns the review after any edit because the report applies to the exact revisions it judged. When the reviewed head is ready, the operator merges. The workflow never edits the tree, never runs a fix loop, and never merges."
+              ]
+            },
+            "boundaryLabel": "Where the workflow stops",
+            "boundary": [
+              {
+                "title": "Workflow code",
+                "icon": "cpu",
+                "body": "Validates the findings, computes the verdicts, writes one report, and stops."
+              },
+              {
+                "title": "Operator",
+                "icon": "user",
+                "body": "Reads the evidence, changes the code if needed, and decides whether to merge."
+              }
+            ]
+          },
+          "map": {
+            "eyebrow": "00 · The map",
+            "title": "From URL to report.",
+            "lead": "Preflight proves the checkout, staging freezes the bytes, one parallel sweep reads them, and code renders the only artifact.",
+            "footer": "The two terminal outcomes are approved before unify or a written report. Select a step to read what it does."
+          },
+          "harness": {
+            "eyebrow": "01 · The harness",
+            "title": "Same gates, two stances.",
+            "lead": "One review standard, two stances. Precommit works inside the change; PR review judges a fixed snapshot from outside.",
+            "figureLabel": "Two review stances over one shared standard. Precommit works inside the loop on the live worktree until the sweep is clear or a guardrail stops. PR review works outside the snapshot on one frozen diff, stays readonly, and writes one report.",
+            "caption": "One standard, two stances: precommit loops on a live tree; PR review judges fixed bytes once.",
+            "shared": "Shared review standard",
+            "sides": [
+              {
+                "id": "precommit",
+                "label": "Precommit review",
+                "stance": "Inside the loop",
+                "agent": "Reviewer, then fixer",
+                "agentIcon": "robot",
+                "roleIcon": "wrench",
+                "outcomeIcon": "check-circle",
+                "perspectiveLabel": "Perspective",
+                "perspective": [
+                  "Live worktree and staged diff",
+                  "Ledger audit: open findings and fix claims",
+                  "Gate checklist and intent"
+                ],
+                "roleLabel": "Role",
+                "role": [
+                  "Remove out-of-scope work, then fix blockers",
+                  "Fix blockers in fresh sessions",
+                  "Run tests, then review again"
+                ],
+                "outcomeLabel": "Ends at",
+                "outcome": "Converged worktree the operator commits",
+                "loopLabel": "Repeats until clear or stopped"
+              },
+              {
+                "id": "pr",
+                "label": "PR review",
+                "stance": "Outside the snapshot",
+                "agent": "Readonly judge",
+                "agentIcon": "robot",
+                "roleIcon": "shield-check",
+                "outcomeIcon": "file-text",
+                "perspectiveLabel": "Perspective",
+                "perspective": [
+                  "One merge-base..head diff or file slice",
+                  "Intent: commitments, claims, and linked issues",
+                  "Scope contract and changed files; no ledger or peers"
+                ],
+                "roleLabel": "Role",
+                "role": [
+                  "Read the frozen diff; return findings",
+                  "Unify and verify in a fresh readonly context",
+                  "Verify at the reviewed head; code writes the report"
+                ],
+                "outcomeLabel": "Ends at",
+                "outcome": "One deterministic report the operator merges from",
+                "loopLabel": "One sweep · the tree never moves"
+              }
+            ],
+            "narrative": [
+              {
+                "title": "Different perspectives, shared gates.",
+                "paragraphs": [
+                  "Precommit reviews and fixes the live tree with a ledger; PR review independently judges a frozen diff without edits. Both use the same gates, so fixing findings before commit reduces repeat findings and can speed up PR review."
+                ]
+              }
+            ],
+            "linkText": "review gates page"
+          },
+          "inputs": {
+            "eyebrow": "02 · Frozen inputs",
+            "title": "One snapshot, independent reviews.",
+            "lead": "Before review starts, the workflow prepares a stable PR snapshot and shared context. Reviewers can focus on the change instead of each reconstructing it.",
+            "narrative": [
+              {
+                "title": "Protect the operator.",
+                "paragraphs": [
+                  "The review cannot start over unfinished work or in the wrong repository. It leaves the current branch and working tree in place, and stops if the PR moved during preparation."
+                ]
+              },
+              {
+                "title": "Reduce repeated work.",
+                "paragraphs": [
+                  "Agents do not each have to reconstruct the change and its intent. Reusing prepared inputs reduces duplicated effort and review cost."
+                ]
+              },
+              {
+                "title": "Keep judgments independent.",
+                "paragraphs": [
+                  "A common foundation limits variation in grounding between agents and runs. Findings are easier to compare and verify, without forcing reviewers to reach the same conclusion."
+                ]
+              }
+            ],
+            "label": "Frozen inputs",
+            "steps": [
+              {
+                "title": "Check and fetch",
+                "icon": "git-branch",
+                "body": "Check for a clean worktree and a remote for the PR repository. Use GitHub to resolve the base branch and head SHA, then fetch both refs with Git without checkout. Verify the fetched head against GitHub."
+              },
+              {
+                "title": "Gather intent",
+                "icon": "file-text",
+                "body": "Parse commitments, claims, and issue references from the PR title and description. Fetch up to five referenced issues when available and add their contents to the scope frame."
+              },
+              {
+                "title": "Feed the reviews",
+                "icon": "users-three",
+                "body": "Stage the merge-base-to-head diff and list the changed files. Give each readonly review pass the scope frame, pinned range, changed files, and staged diff or an assigned slice."
+              }
+            ]
+          },
+          "exit": {
+            "eyebrow": "03 · Exit records",
+            "title": "Every ending names its cause.",
+            "lead": "A completed sweep returns one decision and one rating per discipline. A stop names its cause and the operator action.",
+            "label": "Stops before publication",
+            "narrative": [
+              {
+                "title": "The decision comes first.",
+                "paragraphs": [
+                  "A clean sweep stops at `approved` before unify runs. It writes no report and records the gate selection, so the operator can decide whether to merge.",
+                  "A flagged sweep always ends at `review-artifacts-written`. The report is published at the reviewed head, even when runtime verification fails. The operator opens the report and resolves blocking findings before merging."
+                ]
+              }
+            ],
+            "note": "The workflow emits structured exit reasons. These are common examples of stops before publication, not a complete list; fields differ by exit path.",
+            "columns": [
+              "Reason",
+              "Phase",
+              "What it means",
+              "What the operator does"
+            ],
+            "rows": [
+              [
+                "dirty-worktree",
+                "Preflight",
+                "The clean-tree gate found unfinished changes outside PR_REVIEW-* artifacts.",
+                "Commit, stash, or discard the work, then re-run."
+              ],
+              [
+                "pr-repo-mismatch",
+                "Preflight",
+                "No remote points at the PR’s repository.",
+                "Add the correct remote or run from the matching clone."
+              ],
+              [
+                "pr-resolve-failed / pr-fetch-failed / pr-base-fetch-failed / pr-fetch-mismatch",
+                "Preflight",
+                "GitHub metadata, PR head, or base fetch failed, or the fetched head SHA differs from the reported SHA.",
+                "Check access, the PR URL, network, and whether the branch moved."
+              ],
+              [
+                "pr-diff-empty / pr-diff-too-large / pr-numstat-failed / pr-slice-failed",
+                "Stage",
+                "The staged diff has no lines, exceeds 40,000 lines, or its size or slice measurement failed.",
+                "Split the PR or inspect the reported diff error."
+              ],
+              [
+                "no-review-disciplines",
+                "Stage",
+                "No gates-*.md checklists were found.",
+                "Restore the shared gate checklists and re-run."
+              ],
+              [
+                "review-failed",
+                "Review",
+                "A pass failed, timed out after one retry, returned a rejected payload, or pointed at a missing file.",
+                "Inspect the reported discipline, pass, file, and error."
+              ],
+              [
+                "review-unify-failed",
+                "Close",
+                "Unify failed or did not satisfy its output contract after one repair turn.",
+                "Inspect the reported violations or error; no report was published."
+              ],
+              [
+                "review-artifact-missing",
+                "Close",
+                "The report body could not be written or swapped into place.",
+                "Inspect temp-dir access and disk space, then re-run."
+              ]
+            ],
+            "verdictLabel": "How each discipline is rated",
+            "verdicts": [
+              {
+                "title": "Approve",
+                "icon": "check-circle",
+                "body": "The discipline filed no requested change and no out-of-scope work that survived verification."
+              },
+              {
+                "title": "ApproveWithChanges",
+                "icon": "pencil-simple",
+                "body": "The discipline has findings, but none at a blocking severity. The report lists them for follow-up or optional fixes."
+              },
+              {
+                "title": "RequireChanges",
+                "icon": "shield-check",
+                "body": "The discipline has at least one blocking finding or out-of-scope revert. The strictest verdict across its passes wins. Read those entries before merging."
+              },
+              {
+                "title": "Skipped",
+                "icon": "arrow-clockwise",
+                "body": "The selector skipped this discipline because the change could not plausibly touch it. Uncertainty runs the gate; security and correctness never skip."
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "id": "step-parse",
+            "title": "Parse URL",
+            "meta": "Resolve · once",
+            "body": [
+              "The PR URL is the only source of the target repository. The workflow parses the host, owner, repo, and PR number before any effect, then removes only this PR’s stale report and temp files so a rerun starts clean. A malformed URL stops with ",
+              {
+                "code": "invalid-pr-url"
+              },
+              "."
+            ],
+            "io": [
+              "One PR URL.",
+              "Repo id, PR number, cleared own artifact."
+            ]
+          },
+          {
+            "id": "step-clean",
+            "title": "Clean tree",
+            "meta": "Resolve · once",
+            "body": [
+              "The checkout must have no unfinished work. The clean-tree gate ignores this workflow’s own ",
+              {
+                "code": "PR_REVIEW-*"
+              },
+              " artifacts, so another run’s report cannot block this one. Only this PR’s stale report and temp files were removed before the gate; every other changed file still stops the run with ",
+              {
+                "code": "dirty-worktree"
+              },
+              "."
+            ]
+          },
+          {
+            "id": "step-remote",
+            "title": "Match remote",
+            "meta": "Resolve · once",
+            "body": [
+              "At least one remote must point at the PR’s host, owner, and repo. Remote URLs are normalized across HTTPS, SSH, and scp forms. ",
+              {
+                "code": "origin"
+              },
+              " wins when it matches; otherwise the first matching remote serves. A clone of another repo stops with ",
+              {
+                "code": "pr-repo-mismatch"
+              },
+              " before any fetch."
+            ],
+            "io": [
+              "PR repo id and local remotes.",
+              "One matching remote."
+            ]
+          },
+          {
+            "id": "step-meta",
+            "title": "PR metadata",
+            "meta": "Resolve · once",
+            "body": [
+              "The workflow asks GitHub for the PR number, head SHA, base branch, title, and body. This proves the URL is reachable and supplies the only statement of intent available. A failed or malformed answer stops with ",
+              {
+                "code": "pr-resolve-failed"
+              },
+              "."
+            ],
+            "io": [
+              "PR URL.",
+              "Title, body, base branch, head SHA."
+            ]
+          },
+          {
+            "id": "step-intent",
+            "title": "Frame intent",
+            "meta": "Fetch · no checkout",
+            "body": [
+              "The title and body become a scope frame for every pass and the unifier. The main vector is the title, or the body’s first sentence when the title is blank. Commitment-shaped bullets — checkboxes and modal verbs — bind scope; other bullets are descriptive claims that passes must verify against code. Up to five referenced issues are fetched as scope authority and clipped to 8,000 characters each."
+            ],
+            "io": [
+              "PR title, body, linked issue refs.",
+              "Intent frame: main vector, commitments, claims, issue excerpts."
+            ]
+          },
+          {
+            "id": "step-fetch",
+            "title": "Fetch refs",
+            "meta": "Fetch · no checkout",
+            "body": [
+              "The base branch and the PR head are fetched into local refs without checking them out. The head comes from the base repo’s ",
+              {
+                "code": "refs/pull/<n>/head"
+              },
+              " ref, so fork PRs work too. The working tree never moves while the review reads the object database."
+            ],
+            "io": [
+              "PR number, base branch, matching remote.",
+              "Local PR head and base refs."
+            ]
+          },
+          {
+            "id": "step-sha",
+            "title": "Confirm SHA",
+            "meta": "Fetch · no checkout",
+            "body": [
+              "The fetched PR head must equal the SHA that GitHub reported. A moving branch or stale remote stops with ",
+              {
+                "code": "pr-fetch-mismatch"
+              },
+              ". The merge base of the fetched base and head pins the exact range every pass reviews."
+            ],
+            "io": [
+              "Fetched refs and reported head SHA.",
+              "Verified range merge-base..head."
+            ]
+          },
+          {
+            "id": "step-diff",
+            "title": "One diff",
+            "meta": "Stage · once",
+            "body": [
+              "The workflow stages one diff for the range in the temp dir and parses its added lines. Every pass reads the same file; no pass calls ",
+              {
+                "code": "gh pr diff"
+              },
+              ", which answers HTTP 406 above 20,000 lines. A zero-line diff stops with ",
+              {
+                "code": "pr-diff-empty"
+              },
+              "; a diff above 40,000 lines stops with ",
+              {
+                "code": "pr-diff-too-large"
+              },
+              ". Every staged diff and slice is removed on every exit."
+            ],
+            "io": [
+              "Verified merge-base..head range.",
+              "One staged diff, added-line index, line count."
+            ]
+          },
+          {
+            "id": "step-depth",
+            "title": "Plan depth",
+            "meta": "Stage · once",
+            "body": [
+              "Net change magnitude — gross added minus gross deleted, with the two totals clamped apart — picks one, two, or three passes per discipline at 1,000 and 10,000 lines. When the plan is large and the change touches 40 or more files, each pass gets an equal file slice shared across disciplines. Diff-line count still bounds the classifier and the 40,000-line ceiling. The thresholds and 40-file floor are shared with precommit review; the metric is intentionally different: precommit measures gross added plus deleted."
+            ],
+            "io": [
+              "Staged diff and numstat.",
+              "Pass count and, when large, slices."
+            ]
+          },
+          {
+            "id": "step-select",
+            "title": "Select gates",
+            "meta": "Review · parallel sweep · ≤4 live",
+            "body": [
+              "A bounded classifier call answers one choice question per discovered ",
+              {
+                "code": "gates-*.md"
+              },
+              " discipline. It sees the intent, up to 48,000 characters of the staged diff, the line count, and the available gates. Security and correctness always run. Another discipline is skipped only when needed probability is below 0.4 and confidence is at least 0.5; an oversized payload, failed call, missing answer, or low confidence runs every gate. The selection stays fixed for the run and is recorded with its model, stop reason, selected list, and skipped list."
+            ],
+            "io": [
+              "Intent, diff excerpt, gates.",
+              "Selected and skipped disciplines."
+            ]
+          },
+          {
+            "id": "step-sweep",
+            "title": "Gate sweep",
+            "meta": "Review · parallel sweep · ≤4 live",
+            "body": [
+              "This is the only concurrent batch: selected disciplines times passes run in one parallel batch inside fork and join junctions, at most four children live. Each fresh readonly child gets one  Each child can query ChunkHound over the same reviewed range for code, conventions, and git history.",
+              {
+                "code": "/pr-review"
+              },
+              " discipline, the staged diff or its slice, the intent frame, the scope contract, and the changed-file list, and returns requested changes and out-of-scope items against a schema. Passes stay independent: no pass marker or peer context reaches a child. Each pass gets 30 minutes and one retry; the first failure stops the batch and cleans the temp diffs. Results keep task order, and a checkpoint records the pass count and out-of-scope total. Unify is not part of this batch; it runs serially after the join. The workflow enforces the unify output contract; the unify prompt asks the consolidator to spawn one independent verifier sub-agent."
+            ],
+            "io": [
+              "The diff or slices, the selected gates, the intent frame.",
+              "Raw items, or a failed run."
+            ]
+          },
+          {
+            "id": "step-filed",
+            "title": "Findings filed?",
+            "meta": "Decide",
+            "body": [
+              "After the sweep, code checks whether any discipline filed a requested change or out-of-scope item. A clear sweep exits ",
+              {
+                "code": "approved"
+              },
+              " before unify runs, carrying the selection record. Any filed work sends the flagged disciplines to unify. A missing report or failed pass stops with ",
+              {
+                "code": "review-failed"
+              },
+              "."
+            ],
+            "io": [
+              "Raw sweep reports.",
+              "Approved exit, or flagged reports for unify."
+            ]
+          },
+          {
+            "id": "step-unify",
+            "title": "Unify",
+            "meta": "Close",
+            "body": [
+              "Only flagged disciplines feed unify, which runs in a new readonly context with the intent frame, the staged diff, changed files, raw items, and a location-cluster hint for items that share a file and line. It returns reference groups: every raw id must appear exactly once, with an independent verified verdict and disposition, an adopted severity, a root cause for reverts, and a corrected source anchor where needed. Code validates id coverage, duplicate groups and causes, and anchors against added or modified lines; a rejected result gets one repair turn with the exact violations. False positives are dropped, remaining items are composed from workflow-owned raw text, and must-revert work stays separate. In PR review, out-of-scope work blocks only at Critical; precommit review always blocks it."
+            ],
+            "io": [
+              "Flagged raw items, intent, diff, clusters.",
+              "Canonical groups with two verdicts."
+            ]
+          },
+          {
+            "id": "step-verdicts",
+            "title": "Verdicts",
+            "meta": "Close",
+            "body": [
+              "After unification, requested changes are filtered to the staged diff’s changed files and added or modified lines, then ordered by severity, primary discipline category, and a deterministic key. Each discipline gets ",
+              {
+                "code": "RequireChanges"
+              },
+              " on any Critical in its findings or must-revert entries, ",
+              {
+                "code": "ApproveWithChanges"
+              },
+              " when lower-severity entries remain, ",
+              {
+                "code": "Approve"
+              },
+              " when clean, or ",
+              {
+                "code": "Skipped"
+              },
+              " when the selector skipped it."
+            ],
+            "io": [
+              "Unified groups and changed lines.",
+              "Per-discipline verdicts and ordered findings."
+            ]
+          },
+          {
+            "id": "step-runtime",
+            "title": "Runtime verify",
+            "meta": "Close",
+            "body": [
+              "The workflow materializes the reviewed head under the temp dir and runs the declared toolchain. A Go module runs ",
+              {
+                "code": "go build ./... && go vet ./... && go test ./..."
+              },
+              "; a Python project runs ",
+              {
+                "code": "uv run pytest tests/test_smoke.py -q"
+              },
+              ". A failed Go run marks runtime verification as failed; an empty Python smoke result reports no executed verification. Without a declared toolchain the report states that behavior claims are static-only."
+            ],
+            "io": [
+              "Reviewed head.",
+              "One runtime note for the report."
+            ]
+          },
+          {
+            "id": "step-approve",
+            "title": "Approved",
+            "meta": "Exit",
+            "body": [
+              "A sweep that filed no requested change and no out-of-scope work ends here. There is no ledger across runs and no repair round: the report is not written on this exit, and the selection record travels with the exit. A later run starts from resolve again."
+            ]
+          },
+          {
+            "id": "step-report",
+            "title": "Report written",
+            "meta": "Exit",
+            "body": [
+              "Code renders deterministic markdown: a summary line, findings grouped by primary discipline category and ordered by severity with five-line code snippets from the PR head, an advisory out-of-scope section, and the runtime note. The body is written in 64 KiB chunks to the report build temp file, checked, then swapped atomically into ",
+              {
+                "code": "PR_REVIEW-<number>.md"
+              },
+              ". A final shell step prepends the human-note wrapper through a run-unique temp name. Temp diffs and slices are removed, and the exit record names the report, wrapper status, revert count, and selection."
+            ]
+          }
+        ],
+        "diagram": {
+          "id": "review-pipeline",
+          "kind": "flow",
+          "direction": "DOWN",
+          "size": "sm",
+          "alt": "Resolve runs once: parse the PR URL, prove a clean tree, match the remote to the PR repo, and read the PR metadata. Fetch frames the intent from commitments, descriptive claims, and linked issues, fetches the base and PR head into local refs without checkout, and confirms the fetched head equals the reported SHA. Stage freezes one diff from merge base to head, plans adaptive depth and slices from net change size, and a model classifier selects the gates with a safety floor. Review reaches a fork junction that fans out a parallel gate sweep of one readonly child per gate and pass, at most four live, then a join junction; a decision asks whether any findings or out-of-scope work were filed. A clear sweep approves. A flagged sweep enters unify in a fresh readonly context, computes per-discipline verdicts, runs runtime verification when a toolchain is declared, and writes the deterministic report artifact.",
+          "caption": "Plain tiles and contours run deterministic control-plane work; agent tiles invoke agents; the dotted classifier tile selects gates. Fork and join junctions bracket the only concurrent batch, at most four live. Unify runs serially after the join. No loop: the working tree never moves.",
+          "groups": [
+            {
+              "id": "resolve",
+              "title": "Resolve · once",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "fetch",
+              "title": "Fetch · no checkout",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "stage",
+              "title": "Stage · once",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "review",
+              "title": "Review · parallel sweep · ≤4 live",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "decide",
+              "title": "Decide",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "close",
+              "title": "Close",
+              "direction": "RIGHT"
+            },
+            {
+              "id": "exit",
+              "title": "Exit",
+              "direction": "RIGHT"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "parse",
+              "parent": "resolve",
+              "title": "Parse URL",
+              "meta": "host · repo",
+              "icon": "list-numbers",
+              "role": "control",
+              "href": "#step-parse"
+            },
+            {
+              "id": "clean",
+              "parent": "resolve",
+              "title": "Clean tree",
+              "meta": "skip artifacts",
+              "icon": "check-circle",
+              "role": "control",
+              "href": "#step-clean"
+            },
+            {
+              "id": "remote",
+              "parent": "resolve",
+              "title": "Match remote",
+              "meta": "origin preferred",
+              "icon": "git-branch",
+              "role": "control",
+              "href": "#step-remote"
+            },
+            {
+              "id": "meta",
+              "parent": "resolve",
+              "title": "PR metadata",
+              "meta": "title · body",
+              "icon": "file-text",
+              "role": "control",
+              "href": "#step-meta"
+            },
+            {
+              "id": "intent",
+              "parent": "fetch",
+              "title": "Frame intent",
+              "meta": "scope frame",
+              "icon": "scroll",
+              "role": "control",
+              "href": "#step-intent"
+            },
+            {
+              "id": "fetchrefs",
+              "parent": "fetch",
+              "title": "Fetch refs",
+              "meta": "no checkout",
+              "icon": "git-branch",
+              "role": "control",
+              "href": "#step-fetch"
+            },
+            {
+              "id": "sha",
+              "parent": "fetch",
+              "title": "Confirm SHA",
+              "meta": "head equality",
+              "icon": "shield-check",
+              "role": "control",
+              "href": "#step-sha"
+            },
+            {
+              "id": "diff",
+              "parent": "stage",
+              "title": "One diff",
+              "meta": "merge-base..head",
+              "icon": "git-branch",
+              "role": "control",
+              "href": "#step-diff"
+            },
+            {
+              "id": "depth",
+              "parent": "stage",
+              "title": "Plan depth",
+              "meta": "net · 1–3",
+              "icon": "arrows-horizontal",
+              "role": "control",
+              "href": "#step-depth"
+            },
+            {
+              "id": "select",
+              "parent": "review",
+              "title": "Select gates",
+              "meta": "classifier",
+              "icon": "shield-check",
+              "role": "classifier",
+              "href": "#step-select"
+            },
+            {
+              "id": "fork",
+              "parent": "review",
+              "title": "Gate sweep",
+              "shape": "fork",
+              "repeat": {
+                "mode": "parallel",
+                "of": "gate × pass",
+                "limit": 4
+              }
+            },
+            {
+              "id": "sweep-a",
+              "parent": "review",
+              "title": "Gate sweep",
+              "meta": "gate × pass",
+              "icon": "shield-check",
+              "role": "agent",
+              "href": "#step-sweep"
+            },
+            {
+              "id": "sweep-b",
+              "parent": "review",
+              "title": "Gate sweep",
+              "meta": "gate × pass",
+              "icon": "shield-check",
+              "role": "agent",
+              "href": "#step-sweep"
+            },
+            {
+              "id": "sweep-c",
+              "parent": "review",
+              "title": "Gate sweep",
+              "meta": "gate × pass",
+              "icon": "shield-check",
+              "role": "agent",
+              "href": "#step-sweep"
+            },
+            {
+              "id": "join",
+              "parent": "review",
+              "title": "Join gate sweep",
+              "shape": "join"
+            },
+            {
+              "id": "filed",
+              "parent": "decide",
+              "title": "Findings filed?",
+              "shape": "diamond",
+              "icon": "scroll",
+              "role": "control",
+              "href": "#step-filed"
+            },
+            {
+              "id": "unify",
+              "parent": "close",
+              "title": "Unify",
+              "meta": "merge · verify",
+              "icon": "users-three",
+              "role": "agent",
+              "href": "#step-unify"
+            },
+            {
+              "id": "verdicts",
+              "parent": "close",
+              "title": "Verdicts",
+              "meta": "per discipline",
+              "icon": "check-circle",
+              "role": "control",
+              "href": "#step-verdicts"
+            },
+            {
+              "id": "runtime",
+              "parent": "close",
+              "title": "Verify HEAD",
+              "meta": "head suite",
+              "icon": "robot",
+              "role": "control",
+              "href": "#step-runtime"
+            },
+            {
+              "id": "approve",
+              "parent": "exit",
+              "title": "Approved",
+              "shape": "stadium",
+              "icon": "signature",
+              "role": "control",
+              "href": "#step-approve"
+            },
+            {
+              "id": "report",
+              "parent": "exit",
+              "title": "Report written",
+              "shape": "stadium",
+              "icon": "file-text",
+              "role": "control",
+              "href": "#step-report"
+            }
+          ],
+          "edges": [
+            {
+              "from": "parse",
+              "to": "clean"
+            },
+            {
+              "from": "clean",
+              "to": "remote"
+            },
+            {
+              "from": "remote",
+              "to": "meta"
+            },
+            {
+              "from": "meta",
+              "to": "intent"
+            },
+            {
+              "from": "intent",
+              "to": "fetchrefs"
+            },
+            {
+              "from": "fetchrefs",
+              "to": "sha"
+            },
+            {
+              "from": "sha",
+              "to": "diff"
+            },
+            {
+              "from": "diff",
+              "to": "depth"
+            },
+            {
+              "from": "depth",
+              "to": "select"
+            },
+            {
+              "from": "select",
+              "to": "fork"
+            },
+            {
+              "from": "fork",
+              "to": "sweep-a"
+            },
+            {
+              "from": "fork",
+              "to": "sweep-b"
+            },
+            {
+              "from": "fork",
+              "to": "sweep-c"
+            },
+            {
+              "from": "sweep-a",
+              "to": "join"
+            },
+            {
+              "from": "sweep-b",
+              "to": "join"
+            },
+            {
+              "from": "sweep-c",
+              "to": "join"
+            },
+            {
+              "from": "join",
+              "to": "filed"
+            },
+            {
+              "from": "filed",
+              "to": "approve",
+              "label": "clear"
+            },
+            {
+              "from": "filed",
+              "to": "unify",
+              "label": "flagged"
+            },
+            {
+              "from": "unify",
+              "to": "verdicts"
+            },
+            {
+              "from": "verdicts",
+              "to": "runtime"
+            },
+            {
+              "from": "runtime",
+              "to": "report"
+            }
+          ]
+        }
+      },
+      "reviewGates": {
+        "id": "review-gates",
+        "page": {
+          "eyebrow": "Workflows · Review gates",
+          "title": "Six angles, two shared gates.",
+          "lead": "Both review workflows take the same six angles on a change. Each angle asks its own question and demands its own evidence. A shared core and scope contract turn the answers into findings.",
+          "angles": {
+            "eyebrow": "01 · Six angles",
+            "title": "Six angles, one change.",
+            "lead": "The six angles are independent; run them in any order. Each decides what to inspect, and the evidence decides whether it passes. Security and correctness always run; the rest may be skipped only when the change cannot touch them.",
+            "label": "The six review angles"
+          },
+          "shared": {
+            "eyebrow": "02 · Shared contracts",
+            "title": "Two rules every review applies.",
+            "lead": "The review core is shared by all reviews: every review pass assesses findings by the same evidence and severity rules. Scope fit is the review that decides what belongs in the change; it applies to every diff, everywhere.",
+            "badge": "applies to all six angles",
+            "coreLabel": "Review core — every review pass",
+            "scopeLabel": "Scope fit review — applies everywhere",
+            "coreTitle": "Review core",
+            "scopeTitle": "Scope fit review"
+          }
+        },
+        "angles": [
+          {
+            "id": "architecture",
+            "file": "prompts/_shared/gates-architecture.md",
+            "title": "Architecture and reuse",
+            "icon": "cube",
+            "body": "Keep responsibilities clear and knowledge in one place. Check that the change respects module boundaries and contracts, reuses existing solutions, and leaves no unused code or unguarded copies that can drift."
+          },
+          {
+            "id": "code-quality",
+            "file": "prompts/_shared/gates-code-quality.md",
+            "title": "Code quality",
+            "icon": "pencil-simple",
+            "body": "Make the code easy to understand and its public contract reliable. Check that lint passes, comments explain what the code cannot, and documentation and release notes match verified behavior."
+          },
+          {
+            "id": "correctness",
+            "file": "prompts/_shared/gates-correctness.md",
+            "title": "Correctness and lifecycle",
+            "icon": "arrow-clockwise",
+            "body": "Keep operations correct when they stop, overlap, or fail. Check cancellation, late callbacks, resource cleanup, rollback, error reporting, and invalid configuration."
+          },
+          {
+            "id": "security",
+            "file": "prompts/_shared/gates-security.md",
+            "title": "Security and boundaries",
+            "icon": "shield-check",
+            "body": "Identify what each input can cross and which layer enforces the boundary. Assess threats in the context of the product, test read-only claims, and prevent user text from silently becoming a command."
+          },
+          {
+            "id": "tests",
+            "file": "prompts/_shared/gates-tests.md",
+            "title": "Tests",
+            "icon": "check-circle",
+            "body": "Test behavior users depend on, not implementation details. Cover the affected surfaces and failure cases through stable boundaries. For each new test, identify the regression it catches and verify it fails on the old behavior when feasible."
+          },
+          {
+            "id": "ux-operations",
+            "file": "prompts/_shared/gates-ux-operations.md",
+            "title": "UX and operations",
+            "icon": "cursor",
+            "body": "Make progress and outcomes clear to users and operators. Check status, cancellation, errors, and the final state across affected surfaces. Prevent broken or stale UI and keep logs useful for diagnosis."
+          }
+        ],
+        "core": [
+          {
+            "term": "Project context",
+            "detail": "Read the project profile first: supported surfaces, versions, targets, invariants, and test and lint commands. Treat an unstated project constraint as unverified; do not invent one."
+          },
+          {
+            "term": "Evidence",
+            "detail": "Label each claim as static or runtime. For runtime claims, state the command and observed result. An unexecuted behavioral claim is static-only, cannot exceed Medium, and remains a residual risk."
+          },
+          {
+            "term": "Severity",
+            "detail": "Rate stakeholder harm, not the type of bug. Critical findings block. Technical debt is High only when it names a future failure path; it is never Critical."
+          },
+          {
+            "term": "Finding",
+            "detail": "Include the tier, confidence, consequence, recovery, evidence, file:line, and suggested fix. Evidence must come from the reviewed revision."
+          }
+        ],
+        "scope": [
+          {
+            "term": "Baseline",
+            "detail": "Compare the change with the target branch, default branch, and last release. Flag unstated changes. A reversal needs explicit justification and a release note."
+          },
+          {
+            "term": "Two decisions",
+            "detail": "Decide separately whether the fact is real (verified) and whether the work needs a fix or must be reverted (disposition). A confirmed fact is not automatically in scope."
+          },
+          {
+            "term": "Scope",
+            "detail": "The stated intent is a claim, not proof; a linked issue is the authority for scope. Work the intent does not require is out of scope, even if it improves quality."
+          },
+          {
+            "term": "Fix or revert",
+            "detail": "File a concrete fix or a revert, not an observation. Mark bundled work that the intent does not require for revert. A useful note must become a Low finding with a concrete fix, or be omitted."
+          }
+        ]
+      },
+      "constants": {
+        "precommit": {
+          "MAX_ROUNDS": 6,
+          "MAX_GROUPS": 4,
+          "MAX_REVIEW_PASSES": 3,
+          "MAX_SIGNATURE_ATTEMPTS": 2,
+          "REVIEW_CONCURRENCY": 4,
+          "REVIEW_PASS_RETRIES": 1,
+          "PLAN_ATTEMPTS": 2,
+          "UNIFY_ATTEMPTS": 2,
+          "MAX_SCOPE_ISSUES": 5,
+          "AUDIT_STATUSES": [
+            "still-open",
+            "fixed",
+            "fix-incomplete",
+            "absent"
+          ],
+          "ESTIMATE_SLACK": 0.05,
+          "MEASURE_MARK": "@@MEASURE@@",
+          "SOURCE_SCHEMA": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "line"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "OUT_OF_SCOPE_SCHEMA": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "area",
+              "evidence",
+              "removalFiles"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "area": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string",
+                "nonBlank": true
+              },
+              "removalFiles": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "DELEGATION_SCHEMA": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "group",
+              "prompt",
+              "capabilities",
+              "reason"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "spawn"
+                ]
+              },
+              "group": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "image",
+                    "reasoning"
+                  ]
+                }
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "nonBlank": true
+              }
+            }
+          },
+          "PLAN_INSTRUCTIONS": "Output the orchestration and scope blueprint. Code sums the phase estimates.",
+          "REVIEW_DIFF_PREFIX": "precommit-review",
+          "LIST_CHECKLISTS": "ls $HOME/.pi/agent/prompts/_shared/gates-*.md 2>/dev/null | sort",
+          "CLASSIFY_MODEL": {
+            "provider": "vercel-ai-gateway",
+            "id": "openai/gpt-6-luna-decisions"
+          },
+          "CLASSIFY_CONTEXT_WINDOW": 1050000,
+          "NEVER_SKIP_GATES": [
+            "gates-security.md",
+            "gates-correctness.md"
+          ],
+          "SKIP_NEEDED_THRESHOLD": 0.4,
+          "SKIP_CONFIDENCE_THRESHOLD": 0.5,
+          "SELECTOR_MAX_DIFF_CHARS": 48000,
+          "MAX_ISSUE_VALUE": 80
+        },
+        "prReview": {
+          "MAX_REVIEW_PASSES": 3,
+          "REVIEW_CONCURRENCY": 4,
+          "REVIEW_PASS_RETRIES": 1,
+          "UNIFY_ATTEMPTS": 2,
+          "LIST_CHECKLISTS": "ls $HOME/.pi/agent/prompts/_shared/gates-*.md 2>/dev/null | sort",
+          "ARTIFACT_PREFIX": "PR_REVIEW-",
+          "MAX_DIFF_LINES": 40000,
+          "HUMAN_PREFIX": "**Note**: This review was generated by an AI agent. If you'd like to talk with other humans, drop by our Discord!\n\n---\n\n",
+          "MAX_ISSUE_VALUE": 80,
+          "CLASSIFY_MODEL": {
+            "provider": "vercel-ai-gateway",
+            "id": "openai/gpt-6-luna-decisions"
+          },
+          "CLASSIFY_CONTEXT_WINDOW": 1050000,
+          "NEVER_SKIP_GATES": [
+            "gates-security.md",
+            "gates-correctness.md"
+          ],
+          "SKIP_NEEDED_THRESHOLD": 0.4,
+          "SKIP_CONFIDENCE_THRESHOLD": 0.5,
+          "SELECTOR_MAX_DIFF_CHARS": 48000
+        }
+      },
+      "shared": {
+        "reviewSpec": {
+          "severityTiers": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "blockingTiers": [
+            "Critical"
+          ],
+          "workflowBlocking": {
+            "pr-review-ensemble": [
+              "Critical",
+              "High"
+            ],
+            "precommit-review": [
+              "Critical",
+              "High"
+            ]
+          },
+          "severityDefinitions": {
+            "Critical": "Incorrect behavior violating an external contract, invariant, or constraint; reachable, no recovery.",
+            "High": "Present wrong behavior (reachable, recoverable) or tech debt/structural hazard with a named path that will materially cut future velocity.",
+            "Medium": "Bounded defect or maintainability hazard with near-term cost; concrete improvement worth doing.",
+            "Low": "Local polish, naming, style, dead code, doc wording; skip if lint covers it."
+          },
+          "findingClasses": {
+            "defect": "Behavior contradicts the contract or invariant (Critical candidate).",
+            "debt": "Future-velocity hazard with named path (High candidate).",
+            "style": "Local polish, formatting, docs (Low candidate)."
+          },
+          "verifiedOutcomes": [
+            "confirmed",
+            "false-positive",
+            "environment-specific"
+          ],
+          "dispositions": [
+            "fix",
+            "must-revert"
+          ],
+          "oosKinds": [
+            "scope-creep",
+            "adjacent-cleanup",
+            "unrelated-style"
+          ],
+          "oosPolicy": {
+            "pr-review-ensemble": "same severity rubric; blocks only at Critical",
+            "precommit-review": "always blocking; must be reverted"
+          },
+          "gateThresholds": {
+            "smallLines": 1000,
+            "largeLines": 10000,
+            "sliceFiles": 40
+          }
+        },
+        "core": {
+          "path": "prompts/_shared/review-core.md",
+          "heading": "Review core"
+        },
+        "scope": {
+          "path": "prompts/_shared/review-scope.md",
+          "heading": "Review scope (shared contract)"
+        },
+        "gates": [
+          {
+            "id": "architecture",
+            "file": "prompts/_shared/gates-architecture.md",
+            "heading": "Architecture and reuse",
+            "title": "Architecture and reuse",
+            "body": "# Architecture and reuse gate\n\nRead `~/.pi/agent/prompts/_shared/review-core.md` first; apply this gate with its method:\n\n- Start by researching and learning the architecture using ChunkHound.\n- Check conformance to architecture, module boundaries, responsibilities, contracts, and invariants.\n- Search for existing patterns and prior art. Reuse before adding. Report any DRY violation.\n- Use ChunkHound to mine history for prior implementations, rejected approaches, and related changes before adding a pattern.\n- Flag duplication (DRY) and tech debt. Classify debt by its named future failure path (unsafe change, silent regression, drift).\n- Enforce minimal change and KISS: no unneeded code, no compatibility layers.\n- Backwards compatibility must be explicitly defined in scope, otherwise it must be excluded.\n- Give every fact, constant, contract, and persisted schema one owner. Guard drift or delete the copy.\n- Remove symbols, fields, and writers that lose their reader in this change.\n- Flag write-only state and contracts with multiple owners.\n- Verify module boundaries and encapsulation are preserved idiomatically according to the project's specific architecture.\n- For refactor work ensure refactoring is complete, coherent, consistent and conclusive.\n- Ensure no implicit state machines are created. State machines must always be defined and strictly enforced, preferably by the mechanisms of the language (enums, switch cases, etc).\n- Ensure the correct API boundary is used and no calles to private APIs accidentally cross module boundaries.\n"
+          },
+          {
+            "id": "code-quality",
+            "file": "prompts/_shared/gates-code-quality.md",
+            "heading": "Code quality",
+            "title": "Code quality",
+            "body": "# Code quality gate\n\nRead `~/.pi/agent/prompts/_shared/review-core.md` first; apply this gate with its method:\n\n- Start by using ChunkHound to map and learn the relevant coding style and conventions currently used in the project.\n- Code must be self-explanatory, readable, and match surrounding style.\n- Follow the project's formatter, linter, and style rules. Lint must pass green on every code touched.\n- Comments must be short, token-aware, and explain WHY and WHAT. The code itself is the HOW. This must rely on the input scope of this task, where applicable. What, why, and how must stay recoverable.\n- Keep each comment with its declaration. Remove stacked or orphaned comments.\n- Non-obvious patterns need comments. Public APIs need docs.\n- Documentation, examples, and release notes must match verified behavior.\n- Every user-visible or persisted change has a release-note entry at the correct baseline.\n- Comments must NEVER duplicate the knowledge that can be extracted from the code. For public interfaces comments must explain how to use the interface correctly, and for internal interfaces comments must explain the non-obvious reasoning and information that can't be understood from the code directly.\n- Formatting, docstring wording, and style are Low findings of this gate, never Security or Tests findings. If lint already covers them, omit them.\n- Ensure no implicit state machines are created. State machines must always be defined and strictly enforced, preferably by the mechanisms of the language (enums, switch cases, etc).\n"
+          },
+          {
+            "id": "correctness",
+            "file": "prompts/_shared/gates-correctness.md",
+            "heading": "Correctness, lifecycle, and limits",
+            "title": "Correctness and lifecycle",
+            "body": "# Correctness, lifecycle, and limits gate\n\nRead `~/.pi/agent/prompts/_shared/review-core.md` first; apply this gate with its method.\n\nScope: report a gap only when it changes documented behavior or blocks the stated outcome. Classify impact: external-contract breach → Critical; present defect or named-path debt → High; bounded improvement → Medium; style/docs → Low. Unreachable/latent caps at High; formatting/docstring nits are never Security or Tests findings.\n\n- Cancellation: every operation has a stop path on every supported surface. Reject configurations that cannot be stopped.\n- Concurrency: a late callback after release, dispose, or cancel must not write state, repaint an interface, or reinstall output.\n- Teardown and rollback: restore only live state. A failed transition must not restore an invalid context.\n- Ownership: no leaked resources, subscriptions, processes, handles, or temporary files.\n- Errors: no silent failure. Failures are explicit. Aggregates preserve every cause.\n- Configuration: impossible combinations fail at parse time. Do not document undefined behavior as a contract.\n- Numeric limits: check bounds, clamps, overflow, precision, and precedence of flag, dialog, and default. Reject unsafe values.\n- State contracts: every writer of a persisted record uses one shape. Every shared-union variant carries the fields its readers need.\n- Reproduce race and lifecycle findings, or mark them `static only`.\n"
+          },
+          {
+            "id": "security",
+            "file": "prompts/_shared/gates-security.md",
+            "heading": "Security and boundaries",
+            "title": "Security and boundaries",
+            "body": "# Security and boundaries gate\n\nRead `~/.pi/agent/prompts/_shared/review-core.md` first; apply this gate with its method.\n\nScope: report a gap only when it changes documented behavior or blocks the stated outcome. Classify impact: external-contract breach → Critical; present defect or named-path debt → High; bounded improvement → Medium; style/docs → Low. Unreachable/latent caps at High; formatting/docstring nits are never Security or Tests findings.\n\n- Name the trust boundary and threat model for each changed path **while considering the product's and architecture's risk factors**. For example, a local first architecture usually operates in a trusted environment while a server/service exposed to the internet assumes malicious traffic.\n- Check every enforcement layer: validation, authorization, sandboxing, routing, rendering, filesystem, and permissions.\n- Test alternate syntax, encodings, quoting, concatenation, and indirect execution for bypasses.\n- When an enforcement layer is unavailable, the remaining layers must still enforce the invariant.\n- Verify readonly and no-write claims by execution, not by name.\n- Reject ambiguous dispatch: user text must not silently become a command or tool call.\n- No hardcoded secrets or credentials.\n- Style, formatting, docstring wording, and naming are never Security findings. A Security finding must name a trust boundary and a reachable enforcement failure.\n"
+          },
+          {
+            "id": "tests",
+            "file": "prompts/_shared/gates-tests.md",
+            "heading": "Tests",
+            "title": "Tests",
+            "body": "# Tests gate\n\nRead `~/.pi/agent/prompts/_shared/review-core.md` first; apply this gate with its method.\n\n- Start by using ChunkHound to research and learn the current coverage and testing conventions.\n- **Tests must enforce external, user-facing, behaviors, invariants, and constraints and hook ONLY at stable boundaries**\n- Tests must be external, implementation-agnostic, refactor-proof, and reliable in the project's CI and on supported targets.\n- Tests must cover the full surface of changed behavior: success, failure, cancel, timeout, empty, boundary, and concurrency.\n- Tests must cover the surface matrix: surfaces, versions, targets, and layers.\n- For each new test, name the regression it catches. Prove it fails on the old behavior, or state why that is not feasible.\n- Use real parsers, runtimes, and process paths. Fakes must not remove the failure mode.\n- Bound timing windows. Send atomic inputs where the protocol needs one write.\n- The bar: a good test suite allows rewriting the entire project in a different language while keeping tests green and users unaware.\n- Unit tests are usually a big red flag as by definition they don't test at a stable boundary that can survive a rewrite to a new language.\n- Ensure tests don't duplicate coverage of other tests with clear scope of coverage per test.\n- Tests must NEVER rely on external services or network calls that could fail in the CI.\n\n\n\n## UI/Visuals Testing\n\n- Web page tests (HTML, CSS, React, etc) must ONLY cover externally visible, user-facing, behaviors and functional constraints and invariants. Generally UI code needs far less tests than logic code since it's being verified by humans with their eyes.\n\n- Tests for UI code must validate active behaviors NEVER static contents.\n"
+          },
+          {
+            "id": "ux-operations",
+            "file": "prompts/_shared/gates-ux-operations.md",
+            "heading": "UX and operations",
+            "title": "UX and operations",
+            "body": "# UX and operations gate\n\nRead `~/.pi/agent/prompts/_shared/review-core.md` first; apply this gate with its method.\n\nScope: report a gap only when it changes documented behavior or blocks the stated outcome. Classify impact: external-contract breach → Critical; present defect or named-path debt → High; bounded improvement → Medium; style/docs → Low. Unreachable/latent caps at High; formatting/docstring nits are never Security or Tests findings.\n\n- Flag changes that materially affect user experience, and gaps worth fixing.\n- Reproduce UI changes in the real interface, not only fakes or unit tests.\n- Every surface the change touches must expose equivalent status, cancellation, and error reporting where it exposes them. Document deliberate differences.\n- User text must not break layout. Sanitize whitespace before truncation.\n- No stale, frozen, or duplicated UI after a terminal state.\n- Verify logs add operational value. Reject noise.\n- Layout and presentation nits are Low; a UX finding must describe a materially degraded user-facing behavior to exceed Medium.\n"
+          }
+        ]
+      },
+      "sources": {
+        "root": "/Users/ofri/.pi/agent",
+        "files": {
+          "workflows/precommit-review.js": "4b4f0d0fb72a7edc",
+          "workflows/pr-review-ensemble.js": "a2af49eec033e8ab",
+          "workflows/docs/precommit-review.json": "c2ad9b19c21a0599",
+          "workflows/docs/pr-review-ensemble.json": "b8813805254343f7",
+          "workflows/docs/review-gates.json": "3879dece582056eb",
+          "prompts/_shared/review-spec.json": "5f9e47dbc02fbd11",
+          "prompts/_shared/review-core.md": "b5da97419b2f9893",
+          "prompts/_shared/review-scope.md": "e2a38c6be5e2e60d"
+        }
+      }
+    }
+  },
+  "sourceRefs": [
+    {
+      "id": "precommit-workflows-precommit-review-js",
+      "owner": "workflows",
+      "fact": "precommit",
+      "path": "workflows/precommit-review.js",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "prReview-workflows-pr-review-ensemble-js",
+      "owner": "workflows",
+      "fact": "prReview",
+      "path": "workflows/pr-review-ensemble.js",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "precommit-workflows-docs-precommit-review-json",
+      "owner": "workflows",
+      "fact": "precommit",
+      "path": "workflows/docs/precommit-review.json",
+      "hash": "c2ad9b19c21a0599"
+    },
+    {
+      "id": "prReview-workflows-docs-pr-review-ensemble-json",
+      "owner": "workflows",
+      "fact": "prReview",
+      "path": "workflows/docs/pr-review-ensemble.json",
+      "hash": "b8813805254343f7"
+    },
+    {
+      "id": "reviewGates-workflows-docs-review-gates-json",
+      "owner": "workflows",
+      "fact": "reviewGates",
+      "path": "workflows/docs/review-gates.json",
+      "hash": "3879dece582056eb"
+    },
+    {
+      "id": "shared-reviewSpec-prompts-shared-review-spec-json",
+      "owner": "workflows",
+      "fact": "shared.reviewSpec",
+      "path": "prompts/_shared/review-spec.json",
+      "hash": "5f9e47dbc02fbd11"
+    },
+    {
+      "id": "shared-core-prompts-shared-review-core-md",
+      "owner": "workflows",
+      "fact": "shared.core",
+      "path": "prompts/_shared/review-core.md",
+      "hash": "b5da97419b2f9893"
+    },
+    {
+      "id": "shared-scope-prompts-shared-review-scope-md",
+      "owner": "workflows",
+      "fact": "shared.scope",
+      "path": "prompts/_shared/review-scope.md",
+      "hash": "e2a38c6be5e2e60d"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-architecture-md",
+      "owner": "workflows",
+      "fact": "shared.gates",
+      "path": "prompts/_shared/gates-architecture.md",
+      "hash": "dd6a66fb6414e2b7"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-code-quality-md",
+      "owner": "workflows",
+      "fact": "shared.gates",
+      "path": "prompts/_shared/gates-code-quality.md",
+      "hash": "8be33e9543964247"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-correctness-md",
+      "owner": "workflows",
+      "fact": "shared.gates",
+      "path": "prompts/_shared/gates-correctness.md",
+      "hash": "8be66c0ad4322eb0"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-security-md",
+      "owner": "workflows",
+      "fact": "shared.gates",
+      "path": "prompts/_shared/gates-security.md",
+      "hash": "dcc76f4b0bd3e36f"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-tests-md",
+      "owner": "workflows",
+      "fact": "shared.gates",
+      "path": "prompts/_shared/gates-tests.md",
+      "hash": "5fab0b3b5ce98871"
+    },
+    {
+      "id": "shared-gates-prompts-shared-gates-ux-operations-md",
+      "owner": "workflows",
+      "fact": "shared.gates",
+      "path": "prompts/_shared/gates-ux-operations.md",
+      "hash": "45911fed0af84ba5"
+    },
+    {
+      "id": "constants-precommit-MAX_ROUNDS-MAX_ROUNDS",
+      "owner": "workflows",
+      "fact": "constants.precommit.MAX_ROUNDS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_ROUNDS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-MAX_GROUPS-MAX_GROUPS",
+      "owner": "workflows",
+      "fact": "constants.precommit.MAX_GROUPS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_GROUPS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-MAX_REVIEW_PASSES-MAX_REVIEW_PASSES",
+      "owner": "workflows",
+      "fact": "constants.precommit.MAX_REVIEW_PASSES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_REVIEW_PASSES",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-MAX_SIGNATURE_ATTEMPTS-MAX_SIGNATURE_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "constants.precommit.MAX_SIGNATURE_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_SIGNATURE_ATTEMPTS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-REVIEW_CONCURRENCY-REVIEW_CONCURRENCY",
+      "owner": "workflows",
+      "fact": "constants.precommit.REVIEW_CONCURRENCY",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_CONCURRENCY",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-REVIEW_PASS_RETRIES-REVIEW_PASS_RETRIES",
+      "owner": "workflows",
+      "fact": "constants.precommit.REVIEW_PASS_RETRIES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_PASS_RETRIES",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-PLAN_ATTEMPTS-PLAN_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "constants.precommit.PLAN_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "PLAN_ATTEMPTS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-UNIFY_ATTEMPTS-UNIFY_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "constants.precommit.UNIFY_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "UNIFY_ATTEMPTS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-MAX_SCOPE_ISSUES-MAX_SCOPE_ISSUES",
+      "owner": "workflows",
+      "fact": "constants.precommit.MAX_SCOPE_ISSUES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_SCOPE_ISSUES",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-AUDIT_STATUSES-AUDIT_STATUSES",
+      "owner": "workflows",
+      "fact": "constants.precommit.AUDIT_STATUSES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "AUDIT_STATUSES",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-ESTIMATE_SLACK-ESTIMATE_SLACK",
+      "owner": "workflows",
+      "fact": "constants.precommit.ESTIMATE_SLACK",
+      "path": "workflows/precommit-review.js",
+      "symbol": "ESTIMATE_SLACK",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-MEASURE_MARK-MEASURE_MARK",
+      "owner": "workflows",
+      "fact": "constants.precommit.MEASURE_MARK",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MEASURE_MARK",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-SOURCE_SCHEMA-SOURCE_SCHEMA",
+      "owner": "workflows",
+      "fact": "constants.precommit.SOURCE_SCHEMA",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SOURCE_SCHEMA",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-OUT_OF_SCOPE_SCHEMA-OUT_OF_SCOPE_SCHEMA",
+      "owner": "workflows",
+      "fact": "constants.precommit.OUT_OF_SCOPE_SCHEMA",
+      "path": "workflows/precommit-review.js",
+      "symbol": "OUT_OF_SCOPE_SCHEMA",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-DELEGATION_SCHEMA-DELEGATION_SCHEMA",
+      "owner": "workflows",
+      "fact": "constants.precommit.DELEGATION_SCHEMA",
+      "path": "workflows/precommit-review.js",
+      "symbol": "DELEGATION_SCHEMA",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-PLAN_INSTRUCTIONS-PLAN_INSTRUCTIONS",
+      "owner": "workflows",
+      "fact": "constants.precommit.PLAN_INSTRUCTIONS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "PLAN_INSTRUCTIONS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-REVIEW_DIFF_PREFIX-REVIEW_DIFF_PREFIX",
+      "owner": "workflows",
+      "fact": "constants.precommit.REVIEW_DIFF_PREFIX",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_DIFF_PREFIX",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-LIST_CHECKLISTS-LIST_CHECKLISTS",
+      "owner": "workflows",
+      "fact": "constants.precommit.LIST_CHECKLISTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "LIST_CHECKLISTS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-CLASSIFY_MODEL-CLASSIFY_MODEL",
+      "owner": "workflows",
+      "fact": "constants.precommit.CLASSIFY_MODEL",
+      "path": "workflows/precommit-review.js",
+      "symbol": "CLASSIFY_MODEL",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-CLASSIFY_CONTEXT_WINDOW-CLASSIFY_CONTEXT_WINDOW",
+      "owner": "workflows",
+      "fact": "constants.precommit.CLASSIFY_CONTEXT_WINDOW",
+      "path": "workflows/precommit-review.js",
+      "symbol": "CLASSIFY_CONTEXT_WINDOW",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-NEVER_SKIP_GATES-NEVER_SKIP_GATES",
+      "owner": "workflows",
+      "fact": "constants.precommit.NEVER_SKIP_GATES",
+      "path": "workflows/precommit-review.js",
+      "symbol": "NEVER_SKIP_GATES",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-SKIP_NEEDED_THRESHOLD-SKIP_NEEDED_THRESHOLD",
+      "owner": "workflows",
+      "fact": "constants.precommit.SKIP_NEEDED_THRESHOLD",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SKIP_NEEDED_THRESHOLD",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-SKIP_CONFIDENCE_THRESHOLD-SKIP_CONFIDENCE_THRESHOLD",
+      "owner": "workflows",
+      "fact": "constants.precommit.SKIP_CONFIDENCE_THRESHOLD",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SKIP_CONFIDENCE_THRESHOLD",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-SELECTOR_MAX_DIFF_CHARS-SELECTOR_MAX_DIFF_CHARS",
+      "owner": "workflows",
+      "fact": "constants.precommit.SELECTOR_MAX_DIFF_CHARS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "SELECTOR_MAX_DIFF_CHARS",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-precommit-MAX_ISSUE_VALUE-MAX_ISSUE_VALUE",
+      "owner": "workflows",
+      "fact": "constants.precommit.MAX_ISSUE_VALUE",
+      "path": "workflows/precommit-review.js",
+      "symbol": "MAX_ISSUE_VALUE",
+      "hash": "4b4f0d0fb72a7edc"
+    },
+    {
+      "id": "constants-prReview-MAX_REVIEW_PASSES-MAX_REVIEW_PASSES",
+      "owner": "workflows",
+      "fact": "constants.prReview.MAX_REVIEW_PASSES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "MAX_REVIEW_PASSES",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-REVIEW_CONCURRENCY-REVIEW_CONCURRENCY",
+      "owner": "workflows",
+      "fact": "constants.prReview.REVIEW_CONCURRENCY",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "REVIEW_CONCURRENCY",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-REVIEW_PASS_RETRIES-REVIEW_PASS_RETRIES",
+      "owner": "workflows",
+      "fact": "constants.prReview.REVIEW_PASS_RETRIES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "REVIEW_PASS_RETRIES",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-UNIFY_ATTEMPTS-UNIFY_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "constants.prReview.UNIFY_ATTEMPTS",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "UNIFY_ATTEMPTS",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-LIST_CHECKLISTS-LIST_CHECKLISTS",
+      "owner": "workflows",
+      "fact": "constants.prReview.LIST_CHECKLISTS",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "LIST_CHECKLISTS",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-ARTIFACT_PREFIX-ARTIFACT_PREFIX",
+      "owner": "workflows",
+      "fact": "constants.prReview.ARTIFACT_PREFIX",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "ARTIFACT_PREFIX",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-MAX_DIFF_LINES-MAX_DIFF_LINES",
+      "owner": "workflows",
+      "fact": "constants.prReview.MAX_DIFF_LINES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "MAX_DIFF_LINES",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-HUMAN_PREFIX-HUMAN_PREFIX",
+      "owner": "workflows",
+      "fact": "constants.prReview.HUMAN_PREFIX",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "HUMAN_PREFIX",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-MAX_ISSUE_VALUE-MAX_ISSUE_VALUE",
+      "owner": "workflows",
+      "fact": "constants.prReview.MAX_ISSUE_VALUE",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "MAX_ISSUE_VALUE",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-CLASSIFY_MODEL-CLASSIFY_MODEL",
+      "owner": "workflows",
+      "fact": "constants.prReview.CLASSIFY_MODEL",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "CLASSIFY_MODEL",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-CLASSIFY_CONTEXT_WINDOW-CLASSIFY_CONTEXT_WINDOW",
+      "owner": "workflows",
+      "fact": "constants.prReview.CLASSIFY_CONTEXT_WINDOW",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "CLASSIFY_CONTEXT_WINDOW",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-NEVER_SKIP_GATES-NEVER_SKIP_GATES",
+      "owner": "workflows",
+      "fact": "constants.prReview.NEVER_SKIP_GATES",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "NEVER_SKIP_GATES",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-SKIP_NEEDED_THRESHOLD-SKIP_NEEDED_THRESHOLD",
+      "owner": "workflows",
+      "fact": "constants.prReview.SKIP_NEEDED_THRESHOLD",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "SKIP_NEEDED_THRESHOLD",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-SKIP_CONFIDENCE_THRESHOLD-SKIP_CONFIDENCE_THRESHOLD",
+      "owner": "workflows",
+      "fact": "constants.prReview.SKIP_CONFIDENCE_THRESHOLD",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "SKIP_CONFIDENCE_THRESHOLD",
+      "hash": "a2af49eec033e8ab"
+    },
+    {
+      "id": "constants-prReview-SELECTOR_MAX_DIFF_CHARS-SELECTOR_MAX_DIFF_CHARS",
+      "owner": "workflows",
+      "fact": "constants.prReview.SELECTOR_MAX_DIFF_CHARS",
+      "path": "workflows/pr-review-ensemble.js",
+      "symbol": "SELECTOR_MAX_DIFF_CHARS",
+      "hash": "a2af49eec033e8ab"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "create-merlin",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "bin": { "create-merlin": "./src/cli.ts" },
+  "files": ["dist", "templates"],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

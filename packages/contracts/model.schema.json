@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://merlin.dev/contracts/model.schema.json",
+  "title": "Merlin documentation model",
+  "type": "object",
+  "required": ["schemaVersion", "protocol", "providers", "facts", "provenance", "refs", "topicLinks"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "schemaVersion": { "const": 4 },
+    "protocol": { "const": 1 },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "producer", "inputs"],
+        "properties": {
+          "path": { "type": "string" },
+          "producer": { "type": "string" },
+          "inputs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "language", "capabilities"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "language": { "type": "string" },
+          "version": { "type": "string" },
+          "capabilities": { "type": "array", "items": { "type": "string" } },
+          "owners": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "object" }
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provider", "owner", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "provider": { "type": "string" },
+          "owner": { "type": "string" },
+          "fact": { "type": "string" },
+          "path": { "type": "string" },
+          "symbol": { "type": "string" },
+          "hash": { "type": "string" },
+          "contract": { "type": "string" }
+        }
+      }
+    },
+    "topicLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provider", "topic"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "provider": { "type": "string" },
+          "topic": { "type": "string" },
+          "owner": { "type": "string" },
+          "fact": { "type": "string" },
+          "path": { "type": "string" },
+          "contract": { "type": "string" }
+        }
+      }
+    }
+  }
+}
