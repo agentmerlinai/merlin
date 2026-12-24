@@ -201,7 +201,8 @@ button { font: inherit; }
 }
 .batch-calc-group legend, .batch-calc-step {
   padding: 0 0 var(--space-1); margin-bottom: var(--space-1);
-  font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta); font-weight: var(--weight-bold);
+  /* One composite role, never size-plus-face: the type law reads the tuple. */
+  font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase; color: var(--text-secondary);
 }
 .batch-calc-fixed, .batch-calc-note {
@@ -217,7 +218,7 @@ button { font: inherit; }
 .batch-calc-stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); width: 100%; margin: 0; }
 .batch-calc-stat { flex: 1 1 40%; min-width: 0; }
 .batch-calc-stat dt {
-  font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta); font-weight: var(--weight-bold);
+  font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase; color: var(--text-secondary);
 }
 .batch-calc-stat dd {
@@ -227,12 +228,12 @@ button { font: inherit; }
 .batch-calc-status { margin: 0; font-size: var(--font-size-label); line-height: var(--font-leading-label); color: var(--text-primary); }
 .batch-calc-details { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
 .batch-calc-summary {
-  font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta); font-weight: var(--weight-bold);
+  font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase; color: var(--text-secondary); cursor: pointer; padding-block: var(--space-1_5);
 }
 .batch-calc-primary { display: flex; flex-direction: column; gap: var(--space-1); }
 .batch-calc-primary-label {
-  font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta); font-weight: var(--weight-bold);
+  font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase; color: var(--text-secondary);
 }
 .batch-calc-primary-value {
