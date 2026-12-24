@@ -160,7 +160,7 @@ const costGap = section('cost-gap', '01 · The wait', 'A thousand copies of the 
   ], 'warning'),
 ], 'A software factory runs one short workflow — a migration, test generation, a review sweep — on hundreds or thousands of separate units. Each unit can wait minutes or hours.');
 
-const routing = section('routing', '04 · The route', 'Trap it. Price it. Freeze only when waiting pays.', [
+const routing = section('routing', '05 · The route', 'Trap it. Price it. Freeze only when waiting pays.', [
   { id: 'routing-figure', type: 'Diagram', props: { id: 'batch-routing' }, children: [] },
   {
     id: 'routing-steps',
@@ -217,7 +217,7 @@ const architecture = section('architecture', '02 · Architecture', 'Your Docker 
       items: [
         { title: 'Security at scale.', icon: 'shield-check', body: `At most ${HARDWARE.activeSlots} agents run at once; hundreds more wait frozen on disk. Each runs in its own sandbox. If one goes wrong, its tools, files and mistakes stay sandboxed — they cannot reach the host or neighbouring sandboxes.` },
         { title: 'Freeze the whole setup.', icon: 'hard-drive', body: 'Not just the conversation: the VM captures the whole environment — guest memory, agent code, tools, configuration and work in progress — and freezes it to disk as one unit: a snapshot of memory and device state, sealed together with its cloned disk. Only blocks your tools actually wrote are private; the rest stays shared with the read-only base image. Waiting costs disk, not RAM. Resuming needs a free slot — then it restores that exact environment.' },
-        { title: 'Any Docker image, unchanged.', icon: 'puzzle-piece', body: ['Pull a standard OCI image from any registry — Docker Hub, GHCR, a private registry — and it runs as published: entrypoint and files untouched, environment names intact — host-configured secret overrides swap placeholders for real credentials on the wire. No new registry, no re-push; the orchestrator pins the digest it pulled, so every freeze and resume uses that exact image. The one bound: the image must be Linux for the host architecture — an arm64 image on Apple Silicon. Best fit: one highly optimal loop with no sub-agents — as in ', linkRun(freeHandUrl, 'FreeHand'), ' and ', linkRun('https://pi.dev/', 'Pi'), '.'] },
+        { title: 'Any Docker image, unchanged.', icon: 'puzzle-piece', body: ['Pull a standard OCI image from any registry — Docker Hub, GHCR, a private registry — and it runs as published: entrypoint and files untouched, environment names intact — host-configured secret overrides swap placeholders for real credentials on the wire. No new registry, no re-push; the orchestrator pins the digest it pulled, so every freeze and resume uses that exact image. The one bound: the image must be Linux for the host architecture — an arm64 image on Apple Silicon. Sub-agents run as separate VMs through the host broker (§03). Best fit: one highly optimal loop — as in ', linkRun(freeHandUrl, 'FreeHand'), ' and ', linkRun('https://pi.dev/', 'Pi'), '.'] },
       ],
     },
     children: [],
@@ -227,8 +227,9 @@ const architecture = section('architecture', '02 · Architecture', 'Your Docker 
     ['Guest', 'Linux, x86_64 or aarch64. Your OCI image runs as published, started by the in-guest OCI runtime.', 'Linux, arm64 to match the host. Image platform is picked at pull time.'],
     ['Freeze to disk', 'Snapshot of memory and device state, sealed with the cloned disk: sync, pause, snapshot, seal.', 'saveMachineStateTo (macOS 14+) after the disk syncs — then the same seal.'],
     ['Disk clone', 'Reflink of the read-only base disk on a Btrfs or XFS store: one syscall per VM, blocks diverge on write.', 'APFS clonefile of the read-only base disk: one syscall per VM, blocks diverge on write.'],
-    ['Guest-to-host channel', 'vsock.', 'Virtio socket.'],
+    ['Guest-to-host channel', 'vsock: one fixed port per service — model calls, credential substitution, control.', 'Virtio socket: same ports, same services.'],
     ['Credential attach', 'Host core: configured overrides — placeholders in guest, real credentials on the wire.', 'Host core: configured overrides — placeholders in guest, real credentials on the wire.'],
+    ['Agent spawn', 'Host broker over the control port of the same channel: spawn / wait / cancel. Each child runs in its own VM (§03).', 'Host broker over the control port of the same channel: spawn / wait / cancel. Each child runs in its own VM (§03).'],
     ['Status', 'Production. Host requirement: a Btrfs or XFS disk store — ext4 has no reflink.', 'Viable, spike-gated: restore rules, save size and time at target VM size.'],
   ]),
   callout('architecture-callout', 'One stable endpoint.', [
@@ -237,7 +238,37 @@ const architecture = section('architecture', '02 · Architecture', 'Your Docker 
   ]),
 ], 'Start on one machine, then spread out. A paused agent will later wake on any compatible host in the pool — same architecture, same backend version — so work grows across many machines, slot by slot, instead of stopping at one host\'s limit.');
 
-const queue = section('queue', '03 · The queue', `${HARDWARE.activeSlots} at a time. The rest wait on disk.`, [
+const agents = section('agents', '03 · Agents spawning agents', 'One VM per agent. Agents still spawn agents.', [
+  prose('agents-prose', [
+    { kind: 'h3', text: 'Built-in spawner off. Orchestrator tools on.' },
+    paragraph('A built-in sub-agent is a thread in the parent loop: one memory space, one freeze unit, no slot of its own. The image disables that spawner and registers the orchestrator\u2019s MCP tools instead, allowed by name. Same entrypoint. Only delegation leaves the process.'),
+  ]),
+  table('agents-harness-table', 'Harness compatibility: built-in spawner off, orchestrator tools in', ['Harness', 'Built-in spawner off', 'Orchestrator tools in'], [
+    ['Claude Code', 'A deny rule removes the Agent tool from the model\u2019s context in every permission mode; a depth setting stops nesting.', 'Image-side MCP registration, loaded exclusively in headless runs; orchestrator tools allowed by name.'],
+    ['Codex', 'agents.enabled off, both multi_agent features off, pinned where a repo config cannot re-enable them.', '[mcp_servers] entry in the image config, required \u2014 a missing broker fails startup closed.'],
+    ['Pi and shell harnesses', 'No core spawner to remove: ship no sub-agent package, exclude the tool if one was installed.', 'mcp.json registration \u2014 or the CLI twin over the same guest socket.'],
+  ]),
+  prose('agents-prose-2', [
+    paragraph('Fail-closed: if the orchestrator tools cannot load, the harness stops at startup \u2014 no fallback to built-in threads. The image build proves the tool list: no built-in spawner, orchestrator tools answer. Presentation is profile-chosen per image (server and tool names; spawn / wait or one sync delegate); broker verbs never change, and there is one spawn surface, never two.'),
+  ]),
+  { id: 'agents-spawn', type: 'Mount', props: { island: 'batch-spawn-illustration' }, children: [] },
+  {
+    id: 'agents-steps',
+    type: 'NumberedList',
+    props: {
+      label: 'What the figure does not show',
+      items: [
+        'One channel. The in-guest proxy forwards the call over the control port (vsock; virtio-socket on macOS, one fixed port per service). Freeze resets the transport: the daemon reconnects and replays unacked calls under the same idempotency key. The host authenticates by VM instance.',
+        'Budgets and deadlock. The broker caps depth, live nodes, parallel branches, and deadline; over budget, spawn rejects. A blocking wait freezes the parent and frees its slot (§04) \u2014 a parent holding the last slot while its child needs one would wait forever.',
+        'The child. A fresh boot from the sealed image by default, or a fork of the parent snapshot and disk under a new identity where the profile says so. Its own VM, kernel, disk clone, and slot.',
+        'Secrets and join. Secret names are inherited and narrow-only: a child may drop names, never widen them; the host still swaps on the wire. The broker stores the exit record before freeing the slot, then resumes the parent: status inline, large artifacts by reference.',
+      ],
+    },
+    children: [],
+  },
+], 'Built-in sub-agents cannot freeze, migrate, or bill separately. Turn them off; every spawn becomes a VM the host schedules.');
+
+const queue = section('queue', '04 · The queue', `${HARDWARE.activeSlots} at a time. The rest wait on disk.`, [
   prose('queue-prose', [
     paragraph('The queue holds frozen agents on disk. Work can be bigger than RAM: waiting agents cost a disk snapshot each and almost no RAM, however many there are. Only agents inside the slots hold real memory.'),
     paragraph('A reply does not wake its agent directly. The reply puts the agent back in the queue. It resumes when a slot frees — when a running agent finishes, or freezes again for its next batch step. Replies wait their turn.'),
@@ -257,11 +288,11 @@ const queue = section('queue', '03 · The queue', `${HARDWARE.activeSlots} at a 
     children: [],
   },
   callout('queue-callout', 'The queue never moves peak RAM.', [
-    paragraph(`At the modelled load of ${ESTIMATION_DEFAULTS.jobsPerHour.toLocaleString('en-US')} workflow runs an hour, about ${Math.round(frozenAvg)} agents sit frozen on average; sizing disk (mean + 3√mean) is ${snapshotGiB(ESTIMATE.sizingFrozenDiskGiB ?? 0)} while RAM stays at the ${gib(ESTIMATE.peakRamGiB)} cap. Sparse loads freeze less than this steady average suggests. Try other loads in §05.`),
+    paragraph(`At the modelled load of ${ESTIMATION_DEFAULTS.jobsPerHour.toLocaleString('en-US')} workflow runs an hour, about ${Math.round(frozenAvg)} agents sit frozen on average; sizing disk (mean + 3√mean) is ${snapshotGiB(ESTIMATE.sizingFrozenDiskGiB ?? 0)} while RAM stays at the ${gib(ESTIMATE.peakRamGiB)} cap. Sparse loads freeze less than this steady average suggests. Try other loads in §06.`),
   ]),
 ], 'Agents resume one slot at a time. Waiting is cheap, running is capped, and the queue absorbs the rest.');
 
-const costResults = section('cost-results', '05 · Your workload', 'What waiting saves on your workload.', [
+const costResults = section('cost-results', '06 · Your workload', 'What waiting saves on your workload.', [
   prose('calculator-prose', [
     paragraph('Pick a workload to estimate cost and host use per workflow run. The default mix and the table below use the same estimator. The estimates assume a steady arrival rate. They are not a quote or a completion guarantee.'),
   ]),
@@ -286,7 +317,7 @@ const costResults = section('cost-results', '05 · Your workload', 'What waiting
   },
 ]);
 
-const boundaries = section('boundaries', '06 · Boundaries', 'What you pay for the saving.', [
+const boundaries = section('boundaries', '07 · Boundaries', 'What you pay for the saving.', [
   prose('boundaries-prose', BOUNDS_PARA),
   table('boundaries-table', 'Gain, cost, and bound', BOUNDARY_COLUMNS, BOUNDARY_ROWS),
   callout('boundaries-callout', 'Measure cache hits before you scale.', [
@@ -338,6 +369,7 @@ export const batch = defineNestedSurface({
       },
       costGap,
       architecture,
+      agents,
       queue,
       routing,
       costResults,

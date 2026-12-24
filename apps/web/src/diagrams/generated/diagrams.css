@@ -7,24 +7,24 @@
 [data-diagram-figure="batch-architecture"] { --diagram-column: 100%; --diagram-copy-inset: 0px; }
 [data-diagram-figure="batch-architecture"] [data-component="Diagram"]:not([data-diagram-reading="0"]) { --art-frame-display: none; }
 
-@container diagram-slot (min-width: 69.958125em) {
+@container diagram-slot (min-width: 90.22125em) {
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="0"],
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="2"] { --art-frame-display: none; }
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --art-frame-display: initial; }
-  [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --diagram-column: min(100%, calc(1119.33 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
+  [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --diagram-column: min(100%, calc(1443.54 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
 }
 
-@container diagram-slot (min-width: 76.868125em) {
+@container diagram-slot (min-width: 106.283125em) {
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="0"],
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --art-frame-display: none; }
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="2"] { --art-frame-display: initial; }
-  [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="2"] { --diagram-column: min(100%, calc(1229.89 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
+  [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="2"] { --diagram-column: min(100%, calc(1700.53 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
 }
 
-@container diagram (min-width: 85.21em) {
+@container diagram (min-width: 105.47em) {
   [data-diagram-figure="batch-architecture"][data-has-inspector] [data-diagram-body] {
     display: grid;
-    grid-template-columns: minmax(0, min(calc(1229.89 * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
+    grid-template-columns: minmax(0, min(calc(1700.53 * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
     column-gap: 0;
     align-items: start;
   }

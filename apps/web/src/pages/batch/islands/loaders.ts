@@ -6,4 +6,5 @@ import type { BatchIsland } from './names';
    blank box can ship. */
 export const BATCH_LOADERS = {
   'batch-calculator': async () => ({ default: (await import('../calculator')).BatchCalculator }),
+  'batch-spawn-illustration': async () => ({ default: (await import('../SpawnIllustration')).SpawnIllustration }),
 } satisfies Record<BatchIsland, () => Promise<{ default: ComponentType }>>;
