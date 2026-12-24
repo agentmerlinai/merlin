@@ -1,0 +1,17 @@
+{
+  "protocol": 1,
+  "provider": { "id": "go", "language": "go", "version": "0.1.0" },
+  "capabilities": ["facts", "symbols", "commands"],
+  "sources": [{ "path": "cmd", "role": "source" }],
+  "facts": {
+    "go": {
+      "module": "example.test/docs",
+      "components": [{ "name": "Panel", "props": ["Title"] }]
+    }
+  },
+  "claims": {
+    "symbols": ["RenderPanel"],
+    "commands": ["go test ./..."],
+    "commandVerbs": ["go test", "go run"]
+  }
+}

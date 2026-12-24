@@ -1,0 +1,18 @@
+{
+  "protocol": 1,
+  "provider": { "id": "python", "language": "python", "version": "0.1.0" },
+  "capabilities": ["facts", "symbols", "commands", "tokens"],
+  "sources": [{ "path": "src", "role": "source" }],
+  "facts": {
+    "python": {
+      "package": "example",
+      "components": [{ "name": "Panel", "props": ["title"] }]
+    }
+  },
+  "claims": {
+    "symbols": ["render_panel"],
+    "commands": ["pytest", "python -m example"],
+    "commandVerbs": ["pytest", "python"],
+    "tokens": ["--example-gap"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "protocol": 1,
+  "provider": { "id": "java", "language": "java", "version": "0.1.0" },
+  "capabilities": ["facts", "symbols", "commands"],
+  "sources": [{ "path": "src/main/java", "role": "source" }],
+  "facts": {
+    "java": {
+      "artifact": "example-docs",
+      "components": [{ "name": "Panel", "props": ["title"] }]
+    }
+  },
+  "claims": {
+    "symbols": ["renderPanel"],
+    "commands": ["mvn test"],
+    "commandVerbs": ["mvn", "gradle"]
+  }
+}
