@@ -10,6 +10,7 @@
     "The wavy arrow paints one open path inside an SVG canvas.",
     "The caller supplies the route in user units; the kit owns the wave, stroke, and arrowhead.",
     "The wavy channel means flexible transfer: one source adapts into several outcomes along a non-prescribed path.",
+    "With smooth, the wave paints as a curly cubic curve instead of a sampled polyline.",
     "A tone names a semantic role; the wavy arrow never owns a colour."
   ],
   "docs": {

@@ -97,7 +97,7 @@ export const ILLUSTRATION_TONE_IDS = Object.keys(ILLUSTRATION_TONES) as Illustra
 export type IllustrationLayout = 'focus' | 'flow' | 'orbit' | 'layered' | 'story' | 'timeline';
 export const ILLUSTRATION_LAYOUTS: readonly IllustrationLayout[] = Object.freeze(['focus', 'flow', 'orbit', 'layered', 'story', 'timeline']);
 
-export const ILLUSTRATION_LINK_KINDS = Object.freeze(['path', 'wave', 'bypass'] as const);
+export const ILLUSTRATION_LINK_KINDS = Object.freeze(['path', 'wave', 'curly', 'bypass'] as const);
 export type IllustrationLinkKind = (typeof ILLUSTRATION_LINK_KINDS)[number];
 
 /* Link tones select a single system ink by meaning, never brightness. */
@@ -175,6 +175,11 @@ export const ILLUSTRATION_DETAILS = Object.freeze({
   wave: Object.freeze({
     label: 'Wave',
     summary: 'Generative or soft handoff with direction and optional payload.',
+    owner: 'link',
+  }),
+  curly: Object.freeze({
+    label: 'Curly',
+    summary: 'A smooth curly handoff that crosses a boundary on a rounded path.',
     owner: 'link',
   }),
   bypass: Object.freeze({

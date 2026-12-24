@@ -20,7 +20,7 @@ const spec: IllustrationSpec = {
   links: [
     { from: 'harness', to: 'native-blocked', label: 'tool removed at build', kind: 'path', tone: 'ink' },
     { from: 'native-blocked', to: 'proxy-tools', label: 'replaced by', kind: 'wave', tone: 'primary' },
-    { from: 'proxy-tools', to: 'broker', label: 'call crosses control channel', detail: 'in-guest proxy · fixed port', kind: 'path', tone: 'ink' },
+    { from: 'proxy-tools', to: 'broker', label: 'call crosses control channel', detail: 'in-guest proxy · fixed port', kind: 'curly', tone: 'ink' },
     { from: 'broker', to: 'child-vm', label: 'spins up', detail: 'fresh boot by default', kind: 'wave', tone: 'accent' },
   ],
 };

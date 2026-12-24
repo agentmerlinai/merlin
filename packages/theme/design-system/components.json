@@ -3202,7 +3202,7 @@
           "A figure or link may be next or retired: next paints a dashed contour, hollow marker, and explicit label; retired strikes the title and paints dashed and muted. State never encodes meaning by colour alone.",
           "Links join adjacent figures in scene order and carry an optional label and detail. A bypass link may span forward over one or more retired figures only, painting a roof-lane switchback in one accessible accent ink with no casing.",
           "A trailing artifact without an outgoing link anchors the scene as a base rail.",
-          "Every visible decorative detail declares one closed semantic role from the illustration detail registry: contour, wash, focus ring, badge, state dot, placeholder, proof, path, wave, bypass, milestone, threshold, horizon, epoch, rail, and future rail. Free-floating ornament is absent; a shape carries one meaning across every layout.",
+          "Every visible decorative detail declares one closed semantic role from the illustration detail registry: contour, wash, focus ring, badge, state dot, placeholder, proof, path, wave, curly, bypass, milestone, threshold, horizon, epoch, rail, and future rail. Free-floating ornament is absent; a shape carries one meaning across every layout.",
           "Timeline figures carry no action or check list and timeline layout takes no links; a timeline badge never repeats its milestone label or detail, and mark labels stay unique.",
           "A bypass lane stays in its own roof row; stacked mode keeps the active bypass route inline, hides retired detour links, and sets bypassed retired figures below it as footnotes.",
           "Timeline layout adds one axis, an epoch band, milestone nodes, a cutover threshold, and an open horizon after the last figure. Marks are composition annotations, not figures; they never replace content labels.",
@@ -5876,6 +5876,7 @@
           "The wavy arrow paints one open path inside an SVG canvas.",
           "The caller supplies the route in user units; the kit owns the wave, stroke, and arrowhead.",
           "The wavy channel means flexible transfer: one source adapts into several outcomes along a non-prescribed path.",
+          "With smooth, the wave paints as a curly cubic curve instead of a sampled polyline.",
           "A tone names a semantic role; the wavy arrow never owns a colour."
         ],
         "docs": {
@@ -5904,6 +5905,12 @@
           "type": "number[][]",
           "optional": false,
           "description": ""
+        },
+        {
+          "name": "smooth",
+          "type": "boolean",
+          "optional": true,
+          "description": "Paint cubic curves instead of the sampled polyline."
         },
         {
           "name": "arrow",
@@ -5938,6 +5945,7 @@
         ]
       },
       "defaults": {
+        "smooth": false,
         "arrow": "end",
         "tone": "line"
       },

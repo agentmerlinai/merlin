@@ -229,11 +229,12 @@ function LinkMark({ link, scope }: { link: IllustrationLink; scope?: string | un
   const dashed = link.state !== 'active';
   const mark = (orientation: 'horizontal' | 'vertical'): ReactNode => {
     const markerId = scope === undefined ? undefined : `${svgIdPart(scope)}-${svgIdPart(link.id)}-${orientation}`;
+    const curved = link.kind === 'wave' || link.kind === 'curly';
     const points = orientation === 'horizontal'
-      ? (link.kind === 'wave'
+      ? (curved
         ? [[4, 15], [44, 9]]
         : [[4, 18], [14, 6], [32, 16], [44, 8]])
-      : (link.kind === 'wave'
+      : (curved
         ? [[15, 4], [9, 44]]
         : [[18, 4], [6, 14], [16, 32], [8, 44]]);
     if (orientation === 'horizontal') {
@@ -244,10 +245,10 @@ function LinkMark({ link, scope }: { link: IllustrationLink; scope?: string | un
           aria-hidden="true"
           focusable="false"
           data-art-link-mark={orientation}
-          data-art-detail={link.kind === 'wave' ? 'wave' : 'path'}
+          data-art-detail={link.kind === 'curly' ? 'curly' : link.kind === 'wave' ? 'wave' : 'path'}
         >
-          {link.kind === 'wave' ? (
-            <WavyArrow id={markerId} points={points} arrow="end" tone={tone} />
+          {curved ? (
+            <WavyArrow id={markerId} points={points} smooth={link.kind === 'curly'} arrow="end" tone={tone} />
           ) : (
             <Connector id={markerId} points={points} arrow="end" tone={tone} dashed={dashed} />
           )}
@@ -261,10 +262,10 @@ function LinkMark({ link, scope }: { link: IllustrationLink; scope?: string | un
         aria-hidden="true"
         focusable="false"
         data-art-link-mark={orientation}
-        data-art-detail={link.kind === 'wave' ? 'wave' : 'path'}
+        data-art-detail={link.kind === 'curly' ? 'curly' : link.kind === 'wave' ? 'wave' : 'path'}
       >
-        {link.kind === 'wave' ? (
-          <WavyArrow id={markerId} points={points} arrow="end" tone={tone} />
+        {curved ? (
+          <WavyArrow id={markerId} points={points} smooth={link.kind === 'curly'} arrow="end" tone={tone} />
         ) : (
           <Connector id={markerId} points={points} arrow="end" tone={tone} />
         )}

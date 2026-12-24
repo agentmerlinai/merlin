@@ -50,7 +50,7 @@ This guide teaches methodology. The shipped engine applies it as follows.
   roles, contours, and derived key.
 - Illustrations are compiled, not drawn. An L3 spec names one focal hero,
   supporting figures, artifacts, and accents; the compiler resolves art-only
-  tones and gestural links (`path` or `wave`) with an optional label and detail.
+  tones and gestural links (`path`, `wave`, or `curly`) with an optional label and detail.
   Figure titles read roles at or below `subhead` and stay below the page section
   heading; link label and detail copy hold two lines.
   `Illustration` paints expressive silhouettes, figure-anchored washes, and its

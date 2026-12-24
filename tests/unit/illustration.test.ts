@@ -53,7 +53,7 @@ test('illustration: owns an expressive vocabulary separate from diagram roles', 
   assert.ok(ILLUSTRATION_LAYOUTS.includes('focus'));
   assert.ok(ILLUSTRATION_LAYOUTS.includes('story'));
   assert.ok(ILLUSTRATION_LAYOUTS.includes('timeline'));
-  assert.deepEqual([...ILLUSTRATION_LINK_KINDS], ['path', 'wave', 'bypass']);
+  assert.deepEqual([...ILLUSTRATION_LINK_KINDS], ['path', 'wave', 'curly', 'bypass']);
   assert.deepEqual([...ILLUSTRATION_LINK_TONES], ['ink', 'primary', 'accent']);
   assert.deepEqual([...ILLUSTRATION_TIMELINE_MARK_IDS], ['epoch', 'milestone', 'threshold', 'horizon']);
   const contract = read('packages/ui/illustration-contract.ts');
@@ -391,7 +391,7 @@ test('illustration: timeline marks stay inside the timeline grammar', () => {
 test('illustration: decorative details are a closed semantic vocabulary', () => {
   const roles = Object.keys(ILLUSTRATION_DETAILS).sort();
   assert.deepEqual(roles, [
-    'badge', 'bypass', 'contour', 'epoch', 'focus-ring', 'future-rail',
+    'badge', 'bypass', 'contour', 'curly', 'epoch', 'focus-ring', 'future-rail',
     'horizon', 'milestone', 'path', 'placeholder', 'proof', 'rail',
     'state-dot', 'threshold', 'wash', 'wave',
   ]);

@@ -69,6 +69,63 @@ function trimRoute(vertices: Point[], trim: WaveTrim): Point[] {
   return trimTail([...tail].reverse(), trim.start ?? 0).reverse();
 }
 
+/* A curly segment is a dense sine with a proportional smoothstep taper, so a
+   short run keeps its curls instead of compressing them into spikes between
+   flat tails. Two cycles at illustration scale read as a rounded crossing. */
+function curlySamples(a: Point, b: Point): Point[] {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const length = Math.hypot(dx, dy);
+  if (length < 0.01) return [b];
+  const cycles = Math.max(2, Math.round(length / 18));
+  const amplitude = Math.min(DIAGRAM.wave.amplitude, length * DIAGRAM.wave.amplitudeRatio);
+  const steps = cycles * 16;
+  const span = length * 0.25;
+  const nx = -dy / length;
+  const ny = dx / length;
+  const points: Point[] = [];
+  for (let step = 0; step <= steps; step += 1) {
+    const t = step / steps;
+    const edge = Math.min(t * length, length * (1 - t));
+    const ramp = Math.min(1, Math.max(0, edge / span));
+    const offset = amplitude * (ramp * ramp * (3 - 2 * ramp)) * Math.sin(2 * Math.PI * cycles * t);
+    points.push([round(a[0] + dx * t + nx * offset), round(a[1] + dy * t + ny * offset)]);
+  }
+  return points;
+}
+
+/* Catmull-Rom to cubic Bezier: dense samples become one rounded stroke, so
+   no facet survives at display scale. Endpoints duplicate to hold tangents. */
+function cubicThrough(samples: readonly Point[]): string {
+  const at = (index: number): Point => samples[Math.min(Math.max(index, 0), samples.length - 1)] as Point;
+  const parts: string[] = [`M ${at(0)[0]} ${at(0)[1]}`];
+  for (let index = 0; index < samples.length - 1; index += 1) {
+    const p0 = at(index - 1);
+    const p1 = at(index);
+    const p2 = at(index + 1);
+    const p3 = at(index + 2);
+    const c1: Point = [round(p1[0] + (p2[0] - p0[0]) / 6), round(p1[1] + (p2[1] - p0[1]) / 6)];
+    const c2: Point = [round(p2[0] - (p3[0] - p1[0]) / 6), round(p2[1] - (p3[1] - p1[1]) / 6)];
+    parts.push(`C ${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${p2[0]} ${p2[1]}`);
+  }
+  return parts.join(' ');
+}
+
+/* The curly path is the smooth sibling of the wavy path: same route and
+   trims, cubic curves instead of a sampled polyline. */
+export function curlyPath(points: readonly number[][], trim: WaveTrim = {}): string {
+  const route = points.map(([x, y]) => [x, y] as Point);
+  const vertices = trimRoute(route, trim);
+  if (vertices.length < 2) return '';
+  const samples: Point[] = [vertices[0] as Point];
+  for (let index = 1; index < vertices.length; index += 1) {
+    const previous = vertices[index - 1] as Point;
+    const current = vertices[index] as Point;
+    samples.push(...curlySamples(previous, current).slice(1));
+  }
+  return cubicThrough(samples);
+}
+
 /* The wavy path is a sampled M/L polyline so the painted-route probes read it
    like every other edge, and arrow markers keep the end direction. */
 export function wavePath(points: readonly number[][], trim: WaveTrim = {}): string {
