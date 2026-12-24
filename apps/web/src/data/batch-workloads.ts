@@ -61,6 +61,7 @@ export const SIMULATION = {
   suspendReferenceMiB: 128,
 } as const;
 
+/* Modelled Linux reference host. Each per-OS microVM backend (Linux/KVM, macOS Virtualization.framework) measures its own sizes; the calculator exposes them as inputs. */
 export const HARDWARE = {
   activeSlots: 50,
   activeVmMiB: 512,

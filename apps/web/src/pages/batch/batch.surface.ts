@@ -123,7 +123,7 @@ const BOUNDARY_COLUMNS: TableColumns = ['Gain', 'Cost', 'Bound'];
 
 const BOUNDARY_ROWS: TableRows = [
   ['Lower inference cost', 'Batch waits for its size or time limit', 'Cache loss can erase the saving'],
-  ['Less RAM over time', 'Snapshots use disk and I/O', `Single host first; resume capped at ${HARDWARE.activeSlots} slots; no persisted filesystem yet`],
+  ['Less RAM over time', 'Snapshots use disk and I/O', `Single host first; resume capped at ${HARDWARE.activeSlots} slots; snapshots resume only on compatible hosts (same architecture, same backend version); frozen VMs persist as one snapshot sealed with its cloned disk — only written blocks are private`],
   ['Sandboxed agents', 'Snapshot and restore add CPU and disk work; replies wait for slots when all are busy', 'CPU core count is unchanged'],
   ['Policy per VM', 'Auto needs measured cache hits', 'Multi-machine moves are a later phase'],
 ];
@@ -199,10 +199,12 @@ const routing = section('routing', '04 · The route', 'Trap it. Price it. Freeze
   },
 ], 'The agent sees one endpoint. Behind it, the core re-decides every call: auto prices each permitted road and takes the cheaper, unless the VM has declared its road.');
 
-const architecture = section('architecture', '02 · Architecture', 'A sealed room for every agent.', [
+const architecture = section('architecture', '02 · Architecture', 'Your Docker image, unchanged. A sealed room around it.', [
   prose('architecture-prose', [
-    paragraph('Each agent runs alone in a Firecracker microVM: a KVM guest with its own kernel and a minimal set of virtual devices. The boundary is the hypervisor, not a container namespace — the host kernel and neighbouring guests stay unreachable even if the agent or its tools are compromised. Tools and files live inside the guest; the host is reachable only through channels the core mediates.'),
-    paragraph('Inside the guest, a proxy bound to the loopback interface presents the standard OpenAI/Anthropic-compatible endpoint the agent is already configured for, so no harness changes. It forwards each call over vsock, the VM-to-host channel, to the Rust core. Provider credentials stay in the core, never in the guest. The core holds the provider connection itself, so it can answer at once, hold the call for batch while the guest is frozen, then restore the guest and replay the reply through the proxy as a stream indistinguishable from a live one.'),
+    { kind: 'h3', text: 'Unchanged image. Hard boundary.' },
+    paragraph('Our signed guest OS runs your OCI image exactly as published — entrypoint, files, environment names — pulled by digest from your registry onto a per-VM clone of a read-only base, started by the in-guest OCI runtime. Each agent gets its own microVM and kernel: Firecracker/KVM on Linux, Virtualization.framework on macOS. The hypervisor is the boundary — host and neighbouring guests stay unreachable even if agent and tools are compromised — and the guest reaches the host only through core-mediated channels (vsock, virtio-socket). The host speaks containerd, so your Docker/Kubernetes tooling drives it. No new API.'),
+    { kind: 'h3', text: 'Secrets by name. Credentials at the host.' },
+    paragraph('Configure the overrides on the host: name → credential, allowed hosts — OPENAI_API_KEY, GITHUB_TOKEN. Your image ships a placeholder under each name, and tools use the names as normal. On the wire, the proxy swaps the placeholder for the real credential on every request to a configured host — the LLM endpoint, or configured HTTPS egress. Refresh stays host-side too: when an OAuth access token expires, the host refreshes it, and the guest only ever sees the placeholder. The core can also hold a call for batch, replaying the reply as a live stream. Only the placeholder freezes and resumes. No header, no swap: SSH and raw databases use Git-over-HTTPS or a host protocol proxy. Overrides are host configuration, not inspection: a name with no override passes through as the builder left it. The orchestrator enables secret-free guests; it does not police them.'),
   ]),
   { id: 'architecture-figure', type: 'Diagram', props: { id: 'batch-architecture' }, children: [] },
   {
@@ -214,16 +216,26 @@ const architecture = section('architecture', '02 · Architecture', 'A sealed roo
       columns: 3,
       items: [
         { title: 'Security at scale.', icon: 'shield-check', body: `At most ${HARDWARE.activeSlots} agents run at once; hundreds more wait frozen on disk. Each runs in its own sandbox. If one goes wrong, its tools, files and mistakes stay sandboxed — they cannot reach the host or neighbouring sandboxes.` },
-        { title: 'Freeze the whole setup.', icon: 'hard-drive', body: 'Not just the conversation: the VM captures the whole environment — guest memory, agent code, tools, configuration and work in progress — and freezes it to disk as a single moment. Waiting costs disk, not RAM. Resuming needs a free slot — then it restores that exact environment.' },
-        { title: 'Any harness, unchanged.', icon: 'puzzle-piece', body: ['Existing harnesses run in the sandbox unchanged, and any future harness that fits a microVM will too. Best fit: one highly optimal loop with no sub-agents — as in ', linkRun(freeHandUrl, 'FreeHand'), ' and ', linkRun('https://pi.dev/', 'Pi'), '.'] },
+        { title: 'Freeze the whole setup.', icon: 'hard-drive', body: 'Not just the conversation: the VM captures the whole environment — guest memory, agent code, tools, configuration and work in progress — and freezes it to disk as one unit: a snapshot of memory and device state, sealed together with its cloned disk. Only blocks your tools actually wrote are private; the rest stays shared with the read-only base image. Waiting costs disk, not RAM. Resuming needs a free slot — then it restores that exact environment.' },
+        { title: 'Any Docker image, unchanged.', icon: 'puzzle-piece', body: ['Pull a standard OCI image from any registry — Docker Hub, GHCR, a private registry — and it runs as published: entrypoint and files untouched, environment names intact — host-configured secret overrides swap placeholders for real credentials on the wire. No new registry, no re-push; the orchestrator pins the digest it pulled, so every freeze and resume uses that exact image. The one bound: the image must be Linux for the host architecture — an arm64 image on Apple Silicon. Best fit: one highly optimal loop with no sub-agents — as in ', linkRun(freeHandUrl, 'FreeHand'), ' and ', linkRun('https://pi.dev/', 'Pi'), '.'] },
       ],
     },
     children: [],
   },
+  table('architecture-backends-table', 'One backend per host OS', ['Capability', 'Linux · KVM', 'macOS · Virtualization.framework'], [
+    ['Reference VMM', 'Firecracker — proven by AWS Lambda and Fargate. Cloud Hypervisor and QEMU are alternatives.', 'VZVirtualMachine through a native helper. libkrun-class VMMs sit below the same API.'],
+    ['Guest', 'Linux, x86_64 or aarch64. Your OCI image runs as published, started by the in-guest OCI runtime.', 'Linux, arm64 to match the host. Image platform is picked at pull time.'],
+    ['Freeze to disk', 'Snapshot of memory and device state, sealed with the cloned disk: sync, pause, snapshot, seal.', 'saveMachineStateTo (macOS 14+) after the disk syncs — then the same seal.'],
+    ['Disk clone', 'Reflink of the read-only base disk on a Btrfs or XFS store: one syscall per VM, blocks diverge on write.', 'APFS clonefile of the read-only base disk: one syscall per VM, blocks diverge on write.'],
+    ['Guest-to-host channel', 'vsock.', 'Virtio socket.'],
+    ['Credential attach', 'Host core: configured overrides — placeholders in guest, real credentials on the wire.', 'Host core: configured overrides — placeholders in guest, real credentials on the wire.'],
+    ['Status', 'Production. Host requirement: a Btrfs or XFS disk store — ext4 has no reflink.', 'Viable, spike-gated: restore rules, save size and time at target VM size.'],
+  ]),
   callout('architecture-callout', 'One stable endpoint.', [
+    paragraph('Unconfigured names pass through as built. Configured names carry placeholders in the guest, real credentials only on the wire.'),
     paragraph(`The proxy traps calls; the core speaks the provider protocol. Freeze and restore take little time next to inference and tool time, at a derived cost of $${ESTIMATE.snapshotCostPerAttemptUsd.toFixed(5)} per suspend/restore cycle at default host and disk rates (freeze/restore seconds at the slot rate, plus snapshot write and storage) — provided the host releases each suspended VM's memory. When holding the slot resident through a short wait is cheaper, Auto holds instead of freezing.`),
   ]),
-], 'Start on one machine, then spread out. A paused agent will later wake on any host in the pool, so work grows across many machines, slot by slot, instead of stopping at one host\'s limit.');
+], 'Start on one machine, then spread out. A paused agent will later wake on any compatible host in the pool — same architecture, same backend version — so work grows across many machines, slot by slot, instead of stopping at one host\'s limit.');
 
 const queue = section('queue', '03 · The queue', `${HARDWARE.activeSlots} at a time. The rest wait on disk.`, [
   prose('queue-prose', [
@@ -239,7 +251,7 @@ const queue = section('queue', '03 · The queue', `${HARDWARE.activeSlots} at a 
       items: [
         'Wait frozen. A paused agent sits on disk as one snapshot. The host keeps almost no RAM for it.',
         'A slot frees. A running agent finishes, or freezes again to wait for its next batch reply. Either way its slot opens.',
-        `Next in queue resumes. At most ${HARDWARE.activeSlots} run at once, so peak RAM is capped at ${HARDWARE.activeSlots} × ${HARDWARE.activeVmMiB} MiB = ${gib(HARDWARE.activeSlots * HARDWARE.activeVmMiB / 1024)} — however long the queue grows. Disk use grows instead: one ${HARDWARE.snapshotMiB} MiB snapshot per waiting agent.`,
+        `Next in queue resumes. At most ${HARDWARE.activeSlots} run at once, so peak RAM is capped at ${HARDWARE.activeSlots} × ${HARDWARE.activeVmMiB} MiB = ${gib(HARDWARE.activeSlots * HARDWARE.activeVmMiB / 1024)} — however long the queue grows. Disk use grows instead: one ${HARDWARE.snapshotMiB} MiB snapshot, plus only the disk blocks it actually wrote, per waiting agent. These are the modelled Linux reference-host sizes; each backend measures its own VM and snapshot sizes.`, 
       ],
     },
     children: [],
@@ -264,7 +276,7 @@ const costResults = section('cost-results', '05 · Your workload', 'What waiting
         paragraph(`For ${taskCount} runs of ${DEFAULT_PROFILE.model}, Auto costs ${formatUsd(COST_TOTALS.automatic)} versus ${formatUsd(COST_TOTALS.liveOnly)} for Live only (${formatPercent(COST_TOTALS.savingVsLive)} less). All three columns are expected costs including expiry/retry effects where they apply. Batch only is not screened for queue or deadline limits and may be infeasible.`),
         paragraph(`If both repair steps read only ${formatPercent(COLD_REPAIR_SHARE, 0)} of tokens from Live cache, those same routes save ${formatPercent(COLD_COMPARISON.savingVsLive)} versus the colder Live-only baseline. This comparison keeps the original routes rather than letting Auto adapt.`),
         { kind: 'p', runs: ['The workload steps are templates. Their tokens and tool time spread across model turns, but every frozen request incurs a full provider wait and snapshot cycle. The turn counts and new-token shares are planning assumptions informed by ', linkRun('https://arxiv.org/html/2606.30560v1', 'TraceLab'), '.'] },
-        paragraph(`RAM over time falls from ${formatNumber(ESTIMATE.liveRamHoursPer1000, 2)} to ${formatNumber(ESTIMATE.autoRamHoursPer1000, 2)} GiB·h per 1,000 runs. A typical Batch request waits ${formatNumber(PUBLISHED_BATCH.typicalWaitSeconds / 60, 0)} minutes in the model. Batch expiry is ${formatNumber((PUBLISHED_BATCH.expirySeconds ?? 0) / 3600, 0)} hours on this endpoint. VM sizing excludes the host OS, file cache and private file changes.`),
+        paragraph(`RAM over time falls from ${formatNumber(ESTIMATE.liveRamHoursPer1000, 2)} to ${formatNumber(ESTIMATE.autoRamHoursPer1000, 2)} GiB·h per 1,000 runs. A typical Batch request waits ${formatNumber(PUBLISHED_BATCH.typicalWaitSeconds / 60, 0)} minutes in the model. Batch expiry is ${formatNumber((PUBLISHED_BATCH.expirySeconds ?? 0) / 3600, 0)} hours on this endpoint. VM sizing excludes the host OS, file cache and private file changes. Frozen-disk sizing is modelled on snapshot size; private written blocks are measured per backend before they enter the numbers.`),
       ]),
       table('cost-rates-table', `Token rates (${DEFAULT_PROFILE.model})`, RATE_COLUMNS, RATE_ROWS),
       prose('provider-scope', [

@@ -7,56 +7,95 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
-      "width": 562,
-      "height": 777.66
+      "width": 834,
+      "height": 1244.49
     },
     "groups": [
       {
         "id": "vm",
-        "title": "Firecracker microVM",
+        "title": "microVM · per-OS driver",
         "meta": "one agent · isolated",
-        "direction": "RIGHT",
+        "direction": "DOWN",
         "depth": 0,
-        "x": 47,
+        "x": 135.06,
         "y": 16,
-        "width": 440,
+        "width": 277.89,
+        "height": 426.83
+      },
+      {
+        "id": "external",
+        "title": "External registry",
+        "meta": "cloud service · yours",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 482.95,
+        "y": 151.42,
+        "width": 216,
         "height": 156
       },
       {
         "id": "host",
         "title": "Executor host",
-        "meta": "Rust core",
-        "direction": "RIGHT",
+        "meta": "portable core · per-OS driver",
+        "direction": "DOWN",
         "depth": 0,
-        "x": 159,
-        "y": 266.83,
+        "x": 295,
+        "y": 547.66,
         "width": 216,
-        "height": 156
+        "height": 332
       },
       {
         "id": "provider",
         "title": "Inference APIs",
         "meta": "OpenAI / Anthropic compatible",
-        "direction": "RIGHT",
+        "direction": "DOWN",
         "depth": 0,
-        "x": 330,
-        "y": 517.66,
+        "x": 602,
+        "y": 984.49,
         "width": 216,
         "height": 244
+      },
+      {
+        "id": "services",
+        "title": "External services",
+        "meta": "hosts you configure",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 44,
+        "y": 1028.49,
+        "width": 216,
+        "height": 156
       },
       {
         "id": "storage",
         "title": "Host disk",
         "meta": "VM state",
-        "direction": "RIGHT",
+        "direction": "DOWN",
         "depth": 0,
-        "x": 44,
-        "y": 561.66,
+        "x": 316,
+        "y": 1028.49,
         "width": 216,
         "height": 156
       }
     ],
     "nodes": [
+      {
+        "id": "image",
+        "parent": "vm",
+        "title": "Your Docker image",
+        "meta": "OCI · runs unchanged",
+        "icon": "puzzle-piece",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 212.95,
+        "y": 44,
+        "width": 184,
+        "height": 68
+      },
       {
         "id": "agent",
         "parent": "vm",
@@ -69,8 +108,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 63,
-        "y": 44,
+        "x": 212.95,
+        "y": 152,
         "width": 184,
         "height": 68
       },
@@ -78,7 +117,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "proxy",
         "parent": "vm",
         "title": "Localhost proxy",
-        "meta": "stable endpoint",
+        "meta": "endpoint · egress",
         "icon": "plug",
         "size": "md",
         "shape": "card",
@@ -86,8 +125,42 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 287,
-        "y": 44,
+        "x": 212.95,
+        "y": 314.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "registry",
+        "parent": "external",
+        "title": "Your registry",
+        "meta": "any OCI registry",
+        "icon": "download-simple",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 498.95,
+        "y": 179.42,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cache",
+        "parent": "host",
+        "title": "Image cache",
+        "meta": "pinned by digest",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 311,
+        "y": 575.66,
         "width": 184,
         "height": 68
       },
@@ -103,8 +176,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 175,
-        "y": 294.83,
+        "x": 311,
+        "y": 663.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "credentials",
+        "parent": "host",
+        "title": "Credential proxy",
+        "meta": "host-only secrets",
+        "icon": "key",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 311,
+        "y": 751.66,
         "width": 184,
         "height": 68
       },
@@ -120,8 +210,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 346,
-        "y": 545.66,
+        "x": 618,
+        "y": 1012.49,
         "width": 184,
         "height": 68
       },
@@ -137,8 +227,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 346,
-        "y": 633.66,
+        "x": 618,
+        "y": 1100.49,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "extsvc",
+        "parent": "services",
+        "title": "External services",
+        "meta": "configured hosts",
+        "icon": "arrow-u-up-right",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 60,
+        "y": 1056.49,
         "width": 184,
         "height": 68
       },
@@ -146,7 +253,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "snapshot",
         "parent": "storage",
         "title": "Snapshot store",
-        "meta": "freeze · restore",
+        "meta": "snapshot + disk clone",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -154,8 +261,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 60,
-        "y": 589.66,
+        "x": 332,
+        "y": 1056.49,
         "width": 184,
         "height": 68
       }
@@ -163,6 +270,115 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
+        "from": "registry",
+        "to": "cache",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            682.95,
+            213.42
+          ],
+          [
+            726.95,
+            213.42
+          ],
+          [
+            726.95,
+            452.83
+          ],
+          [
+            590.82,
+            452.83
+          ],
+          [
+            590.82,
+            537.66
+          ],
+          [
+            267,
+            537.66
+          ],
+          [
+            267,
+            609.66
+          ],
+          [
+            311,
+            609.66
+          ]
+        ],
+        "label": "pull by digest",
+        "labelBox": {
+          "x": 491.98,
+          "y": 482.83,
+          "width": 96.84,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-1",
+        "from": "cache",
+        "to": "image",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            495,
+            609.66
+          ],
+          [
+            539,
+            609.66
+          ],
+          [
+            539,
+            507.66
+          ],
+          [
+            242.18,
+            507.66
+          ],
+          [
+            242.18,
+            452.83
+          ],
+          [
+            107.06,
+            452.83
+          ],
+          [
+            107.06,
+            78
+          ],
+          [
+            212.95,
+            78
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "image",
+        "to": "agent",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            304.95,
+            112
+          ],
+          [
+            304.95,
+            152
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
         "from": "agent",
         "to": "proxy",
         "arrow": "end",
@@ -170,17 +386,24 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            247,
-            78
+            304.95,
+            220
           ],
           [
-            287,
-            78
+            304.95,
+            314.83
           ]
-        ]
+        ],
+        "label": "placeholder credential",
+        "labelBox": {
+          "x": 151.06,
+          "y": 260,
+          "width": 151.89,
+          "height": 14.83
+        }
       },
       {
-        "id": "edge-1",
+        "id": "edge-4",
         "from": "proxy",
         "to": "router",
         "arrow": "end",
@@ -188,48 +411,146 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            471,
-            78
+            396.95,
+            348.83
           ],
           [
-            515,
-            78
+            454.95,
+            348.83
           ],
           [
-            515,
-            182
+            454.95,
+            452.83
           ],
           [
-            333.36,
-            182
+            476.98,
+            452.83
           ],
           [
-            333.36,
-            236.83
+            476.98,
+            527.66
           ],
           [
-            131,
-            236.83
+            253,
+            527.66
           ],
           [
-            131,
-            328.83
+            253,
+            697.66
           ],
           [
-            175,
-            328.83
+            311,
+            697.66
           ]
         ],
         "label": "compatible call",
         "labelBox": {
-          "x": 227.64,
-          "y": 212,
+          "x": 371.26,
+          "y": 482.83,
           "width": 103.72,
           "height": 14.83
         }
       },
       {
-        "id": "edge-2",
+        "id": "edge-5",
+        "from": "proxy",
+        "to": "credentials",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            396.95,
+            364.83
+          ],
+          [
+            440.95,
+            364.83
+          ],
+          [
+            440.95,
+            452.83
+          ],
+          [
+            356.26,
+            452.83
+          ],
+          [
+            356.26,
+            517.66
+          ],
+          [
+            239,
+            517.66
+          ],
+          [
+            239,
+            785.66
+          ],
+          [
+            311,
+            785.66
+          ]
+        ],
+        "label": "substitution",
+        "labelBox": {
+          "x": 271.18,
+          "y": 482.83,
+          "width": 83.08,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-6",
+        "from": "credentials",
+        "to": "extsvc",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            495,
+            785.66
+          ],
+          [
+            553,
+            785.66
+          ],
+          [
+            553,
+            889.66
+          ],
+          [
+            388.06,
+            889.66
+          ],
+          [
+            388.06,
+            954.49
+          ],
+          [
+            16,
+            954.49
+          ],
+          [
+            16,
+            1090.49
+          ],
+          [
+            60,
+            1090.49
+          ]
+        ],
+        "label": "real credential",
+        "labelBox": {
+          "x": 282.34,
+          "y": 929.66,
+          "width": 103.72,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-7",
         "from": "router",
         "to": "live",
         "arrow": "end",
@@ -237,48 +558,48 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            359,
-            326.83
+            495,
+            697.66
           ],
           [
-            431,
-            326.83
+            595,
+            697.66
           ],
           [
-            431,
-            452.83
+            595,
+            919.66
           ],
           [
-            324.27,
-            452.83
+            520.64,
+            919.66
           ],
           [
-            324.27,
-            497.66
+            520.64,
+            954.49
           ],
           [
-            302,
-            497.66
+            574,
+            954.49
           ],
           [
-            302,
-            579.66
+            574,
+            1046.49
           ],
           [
-            346,
-            579.66
+            618,
+            1046.49
           ]
         ],
         "label": "live",
         "labelBox": {
-          "x": 327.27,
-          "y": 462.83,
+          "x": 523.64,
+          "y": 929.66,
           "width": 28.03,
           "height": 14.83
         }
       },
       {
-        "id": "edge-3",
+        "id": "edge-8",
         "from": "router",
         "to": "batch",
         "arrow": "end",
@@ -286,48 +607,48 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            359,
-            342.83
+            495,
+            713.66
           ],
           [
-            417,
-            342.83
+            581,
+            713.66
           ],
           [
-            417,
-            442.83
+            581,
+            909.66
           ],
           [
-            309.27,
-            442.83
+            505.64,
+            909.66
           ],
           [
-            309.27,
-            487.66
+            505.64,
+            964.49
           ],
           [
-            288,
-            487.66
+            560,
+            964.49
           ],
           [
-            288,
-            667.66
+            560,
+            1134.49
           ],
           [
-            346,
-            667.66
+            618,
+            1134.49
           ]
         ],
         "label": "batch",
         "labelBox": {
-          "x": 272.37,
-          "y": 462.83,
+          "x": 468.73,
+          "y": 929.66,
           "width": 34.91,
           "height": 14.83
         }
       },
       {
-        "id": "edge-4",
+        "id": "edge-9",
         "from": "router",
         "to": "snapshot",
         "arrow": "end",
@@ -335,42 +656,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            359,
-            358.83
+            495,
+            729.66
           ],
           [
-            403,
-            358.83
+            567,
+            729.66
           ],
           [
-            403,
-            432.83
+            567,
+            899.66
           ],
           [
-            257.37,
-            432.83
+            453.73,
+            899.66
           ],
           [
-            257.37,
-            487.66
+            453.73,
+            964.49
           ],
           [
-            16,
-            487.66
+            288,
+            964.49
           ],
           [
-            16,
-            623.66
+            288,
+            1090.49
           ],
           [
-            60,
-            623.66
+            332,
+            1090.49
           ]
         ],
         "label": "suspend",
         "labelBox": {
-          "x": 206.7,
-          "y": 462.83,
+          "x": 403.06,
+          "y": 929.66,
           "width": 48.67,
           "height": 14.83
         }
@@ -378,8 +699,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "Firecracker microVM holds an agent loop and a localhost proxy. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store.",
-      "caption": "The agent speaks one stable local API. The host owns the price, the route, and the freeze.",
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image unchanged in its guest OS, beside an agent loop and a localhost proxy. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its cloned disk. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services.",
+      "caption": "Your image runs unchanged. The host owns the price, the route, and the freeze.",
       "legend": [
         {
           "mark": "role",
@@ -404,18 +725,30 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Firecracker microVM: one agent · isolated",
-        "Executor host: Rust core",
+        "microVM · per-OS driver: one agent · isolated",
+        "External registry: cloud service · yours",
+        "Executor host: portable core · per-OS driver",
         "Inference APIs: OpenAI / Anthropic compatible",
+        "External services: hosts you configure",
         "Host disk: VM state",
+        "Agent work — Your Docker image: OCI · runs unchanged",
         "Agent work — Agent loop: Pi · FreeHand · CLI",
-        "Deterministic control plane — Localhost proxy: stable endpoint",
+        "Deterministic control plane — Localhost proxy: endpoint · egress",
+        "Deterministic control plane — Your registry: any OCI registry",
+        "Deterministic control plane — Image cache: pinned by digest",
         "Deterministic control plane — Cost router: trap · price · choose",
+        "Deterministic control plane — Credential proxy: host-only secrets",
         "Product system — Live API: immediate",
         "Product system — Batch API: queued",
-        "Deterministic control plane — Snapshot store: freeze · restore",
-        "Agent loop → Localhost proxy",
+        "Product system — External services: configured hosts",
+        "Deterministic control plane — Snapshot store: snapshot + disk clone",
+        "Your registry → Image cache (pull by digest) — Provisional transfer",
+        "Image cache → Your Docker image",
+        "Your Docker image → Agent loop",
+        "Agent loop → Localhost proxy (placeholder credential)",
         "Localhost proxy → Cost router (compatible call)",
+        "Localhost proxy → Credential proxy (substitution)",
+        "Credential proxy → External services (real credential)",
         "Cost router → Live API (live)",
         "Cost router → Batch API (batch)",
         "Cost router → Snapshot store (suspend) — Provisional transfer"
@@ -427,31 +760,42 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "RIGHT",
     "bounds": {
-      "width": 992.39,
-      "height": 448
+      "width": 1119.33,
+      "height": 658.83
     },
     "groups": [
       {
         "id": "vm",
-        "title": "Firecracker microVM",
+        "title": "microVM · per-OS driver",
         "meta": "one agent · isolated",
         "direction": "DOWN",
         "depth": 0,
-        "x": 16,
-        "y": 92,
+        "x": 26,
+        "y": 216,
+        "width": 277.89,
+        "height": 426.83
+      },
+      {
+        "id": "external",
+        "title": "External registry",
+        "meta": "cloud service · yours",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 87.89,
+        "y": 44,
         "width": 216,
-        "height": 264
+        "height": 156
       },
       {
         "id": "host",
         "title": "Executor host",
-        "meta": "Rust core",
+        "meta": "portable core · per-OS driver",
         "direction": "DOWN",
         "depth": 0,
-        "x": 415.72,
-        "y": 146,
+        "x": 487.61,
+        "y": 177.41,
         "width": 216,
-        "height": 156
+        "height": 332
       },
       {
         "id": "provider",
@@ -459,10 +803,21 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "OpenAI / Anthropic compatible",
         "direction": "DOWN",
         "depth": 0,
-        "x": 760.39,
-        "y": 16,
+        "x": 887.33,
+        "y": 35.41,
         "width": 216,
         "height": 244
+      },
+      {
+        "id": "services",
+        "title": "External services",
+        "meta": "hosts you configure",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 887.33,
+        "y": 467.42,
+        "width": 216,
+        "height": 156
       },
       {
         "id": "storage",
@@ -470,13 +825,30 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "VM state",
         "direction": "DOWN",
         "depth": 0,
-        "x": 760.39,
-        "y": 276,
+        "x": 887.33,
+        "y": 295.41,
         "width": 216,
         "height": 156
       }
     ],
     "nodes": [
+      {
+        "id": "image",
+        "parent": "vm",
+        "title": "Your Docker image",
+        "meta": "OCI · runs unchanged",
+        "icon": "puzzle-piece",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 103.89,
+        "y": 244,
+        "width": 184,
+        "height": 68
+      },
       {
         "id": "agent",
         "parent": "vm",
@@ -489,8 +861,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 32,
-        "y": 120,
+        "x": 103.89,
+        "y": 352,
         "width": 184,
         "height": 68
       },
@@ -498,7 +870,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "proxy",
         "parent": "vm",
         "title": "Localhost proxy",
-        "meta": "stable endpoint",
+        "meta": "endpoint · egress",
         "icon": "plug",
         "size": "md",
         "shape": "card",
@@ -506,8 +878,42 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 32,
-        "y": 228,
+        "x": 103.89,
+        "y": 514.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "registry",
+        "parent": "external",
+        "title": "Your registry",
+        "meta": "any OCI registry",
+        "icon": "download-simple",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 103.89,
+        "y": 72,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cache",
+        "parent": "host",
+        "title": "Image cache",
+        "meta": "pinned by digest",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 503.61,
+        "y": 205.41,
         "width": 184,
         "height": 68
       },
@@ -523,8 +929,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 431.72,
-        "y": 174,
+        "x": 503.61,
+        "y": 293.41,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "credentials",
+        "parent": "host",
+        "title": "Credential proxy",
+        "meta": "host-only secrets",
+        "icon": "key",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 503.61,
+        "y": 381.41,
         "width": 184,
         "height": 68
       },
@@ -540,8 +963,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 776.39,
-        "y": 44,
+        "x": 903.33,
+        "y": 63.41,
         "width": 184,
         "height": 68
       },
@@ -557,8 +980,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 776.39,
-        "y": 132,
+        "x": 903.33,
+        "y": 151.41,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "extsvc",
+        "parent": "services",
+        "title": "External services",
+        "meta": "configured hosts",
+        "icon": "arrow-u-up-right",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 903.33,
+        "y": 495.42,
         "width": 184,
         "height": 68
       },
@@ -566,7 +1006,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "snapshot",
         "parent": "storage",
         "title": "Snapshot store",
-        "meta": "freeze · restore",
+        "meta": "snapshot + disk clone",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -574,8 +1014,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 776.39,
-        "y": 304,
+        "x": 903.33,
+        "y": 323.41,
         "width": 184,
         "height": 68
       }
@@ -583,6 +1023,115 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
+        "from": "registry",
+        "to": "cache",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            287.89,
+            106
+          ],
+          [
+            313.89,
+            106
+          ],
+          [
+            313.89,
+            301.67
+          ],
+          [
+            467.61,
+            301.67
+          ],
+          [
+            467.61,
+            239.41
+          ],
+          [
+            503.61,
+            239.41
+          ]
+        ],
+        "label": "pull by digest",
+        "labelBox": {
+          "x": 347.33,
+          "y": 304.67,
+          "width": 96.84,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-1",
+        "from": "cache",
+        "to": "image",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            687.61,
+            239.41
+          ],
+          [
+            713.61,
+            239.41
+          ],
+          [
+            713.61,
+            149.41
+          ],
+          [
+            457.61,
+            149.41
+          ],
+          [
+            457.61,
+            272.67
+          ],
+          [
+            323.89,
+            272.67
+          ],
+          [
+            323.89,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            278
+          ],
+          [
+            103.89,
+            278
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "image",
+        "to": "agent",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            195.89,
+            312
+          ],
+          [
+            195.89,
+            352
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
         "from": "agent",
         "to": "proxy",
         "arrow": "end",
@@ -590,17 +1139,24 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            124,
-            188
+            195.89,
+            420
           ],
           [
-            124,
-            228
+            195.89,
+            514.83
           ]
-        ]
+        ],
+        "label": "placeholder credential",
+        "labelBox": {
+          "x": 42,
+          "y": 460,
+          "width": 151.89,
+          "height": 14.83
+        }
       },
       {
-        "id": "edge-1",
+        "id": "edge-4",
         "from": "proxy",
         "to": "router",
         "arrow": "end",
@@ -608,40 +1164,138 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            216,
-            262
+            287.89,
+            548.83
           ],
           [
-            242,
-            262
+            313.89,
+            548.83
           ],
           [
-            242,
-            214.59
+            313.89,
+            352.33
           ],
           [
-            385.72,
-            214.59
+            457.61,
+            352.33
           ],
           [
-            385.72,
-            208
+            457.61,
+            327.41
           ],
           [
-            431.72,
-            208
+            503.61,
+            327.41
           ]
         ],
         "label": "compatible call",
         "labelBox": {
-          "x": 272,
-          "y": 217.59,
+          "x": 343.89,
+          "y": 334.5,
           "width": 103.72,
           "height": 14.83
         }
       },
       {
-        "id": "edge-2",
+        "id": "edge-5",
+        "from": "proxy",
+        "to": "credentials",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            287.89,
+            564.83
+          ],
+          [
+            323.89,
+            564.83
+          ],
+          [
+            323.89,
+            367.33
+          ],
+          [
+            457.61,
+            367.33
+          ],
+          [
+            457.61,
+            415.42
+          ],
+          [
+            487.61,
+            415.42
+          ],
+          [
+            487.61,
+            415.41
+          ],
+          [
+            503.61,
+            415.41
+          ]
+        ],
+        "label": "substitution",
+        "labelBox": {
+          "x": 354.21,
+          "y": 370.33,
+          "width": 83.08,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-6",
+        "from": "credentials",
+        "to": "extsvc",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            687.61,
+            415.41
+          ],
+          [
+            703.61,
+            415.41
+          ],
+          [
+            703.61,
+            415.42
+          ],
+          [
+            713.61,
+            415.42
+          ],
+          [
+            713.61,
+            369.24
+          ],
+          [
+            857.33,
+            369.24
+          ],
+          [
+            857.33,
+            529.42
+          ],
+          [
+            903.33,
+            529.42
+          ]
+        ],
+        "label": "real credential",
+        "labelBox": {
+          "x": 743.61,
+          "y": 372.24,
+          "width": 103.72,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-7",
         "from": "router",
         "to": "live",
         "arrow": "end",
@@ -649,40 +1303,40 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            615.72,
-            206
+            687.61,
+            327.41
           ],
           [
-            641.72,
-            206
+            713.61,
+            327.41
           ],
           [
-            641.72,
-            199.58
+            713.61,
+            288.58
           ],
           [
-            730.39,
-            199.58
+            857.33,
+            288.58
           ],
           [
-            730.39,
-            78
+            857.33,
+            97.41
           ],
           [
-            776.39,
-            78
+            903.33,
+            97.41
           ]
         ],
         "label": "live",
         "labelBox": {
-          "x": 682.04,
-          "y": 181.76,
+          "x": 781.46,
+          "y": 270.76,
           "width": 28.03,
           "height": 14.83
         }
       },
       {
-        "id": "edge-3",
+        "id": "edge-8",
         "from": "router",
         "to": "batch",
         "arrow": "end",
@@ -690,40 +1344,48 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            615.72,
-            222
+            687.61,
+            343.41
           ],
           [
-            641.72,
-            222
+            703.61,
+            343.41
           ],
           [
-            641.72,
-            214.58
+            703.61,
+            343.42
           ],
           [
-            740.39,
-            214.58
+            723.61,
+            343.42
           ],
           [
-            740.39,
-            166
+            723.61,
+            303.58
           ],
           [
-            776.39,
-            166
+            867.33,
+            303.58
+          ],
+          [
+            867.33,
+            185.41
+          ],
+          [
+            903.33,
+            185.41
           ]
         ],
         "label": "batch",
         "labelBox": {
-          "x": 678.6,
-          "y": 217.58,
+          "x": 778.02,
+          "y": 306.58,
           "width": 34.91,
           "height": 14.83
         }
       },
       {
-        "id": "edge-4",
+        "id": "edge-9",
         "from": "router",
         "to": "snapshot",
         "arrow": "end",
@@ -731,34 +1393,50 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            615.72,
-            238
+            687.61,
+            359.41
           ],
           [
-            641.72,
-            238
+            703.61,
+            359.41
           ],
           [
-            641.72,
-            247.41
+            703.61,
+            359.42
           ],
           [
-            730.39,
-            247.41
+            733.61,
+            359.42
           ],
           [
-            730.39,
-            338
+            733.61,
+            336.42
           ],
           [
-            776.39,
-            338
+            857.33,
+            336.42
+          ],
+          [
+            857.33,
+            357.42
+          ],
+          [
+            887.33,
+            357.42
+          ],
+          [
+            887.33,
+            357.41
+          ],
+          [
+            903.33,
+            357.41
           ]
         ],
         "label": "suspend",
         "labelBox": {
-          "x": 671.72,
-          "y": 250.41,
+          "x": 771.14,
+          "y": 339.42,
           "width": 48.67,
           "height": 14.83
         }
@@ -766,8 +1444,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "Firecracker microVM holds an agent loop and a localhost proxy. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store.",
-      "caption": "The agent speaks one stable local API. The host owns the price, the route, and the freeze.",
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image unchanged in its guest OS, beside an agent loop and a localhost proxy. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its cloned disk. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services.",
+      "caption": "Your image runs unchanged. The host owns the price, the route, and the freeze.",
       "legend": [
         {
           "mark": "role",
@@ -792,18 +1470,783 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Firecracker microVM: one agent · isolated",
-        "Executor host: Rust core",
+        "microVM · per-OS driver: one agent · isolated",
+        "External registry: cloud service · yours",
+        "Executor host: portable core · per-OS driver",
         "Inference APIs: OpenAI / Anthropic compatible",
+        "External services: hosts you configure",
         "Host disk: VM state",
+        "Agent work — Your Docker image: OCI · runs unchanged",
         "Agent work — Agent loop: Pi · FreeHand · CLI",
-        "Deterministic control plane — Localhost proxy: stable endpoint",
+        "Deterministic control plane — Localhost proxy: endpoint · egress",
+        "Deterministic control plane — Your registry: any OCI registry",
+        "Deterministic control plane — Image cache: pinned by digest",
         "Deterministic control plane — Cost router: trap · price · choose",
+        "Deterministic control plane — Credential proxy: host-only secrets",
         "Product system — Live API: immediate",
         "Product system — Batch API: queued",
-        "Deterministic control plane — Snapshot store: freeze · restore",
-        "Agent loop → Localhost proxy",
+        "Product system — External services: configured hosts",
+        "Deterministic control plane — Snapshot store: snapshot + disk clone",
+        "Your registry → Image cache (pull by digest) — Provisional transfer",
+        "Image cache → Your Docker image",
+        "Your Docker image → Agent loop",
+        "Agent loop → Localhost proxy (placeholder credential)",
         "Localhost proxy → Cost router (compatible call)",
+        "Localhost proxy → Credential proxy (substitution)",
+        "Credential proxy → External services (real credential)",
+        "Cost router → Live API (live)",
+        "Cost router → Batch API (batch)",
+        "Cost router → Snapshot store (suspend) — Provisional transfer"
+      ]
+    }
+  },
+  {
+    "id": "batch-architecture",
+    "kind": "architecture",
+    "direction": "DOWN",
+    "bounds": {
+      "width": 1229.89,
+      "height": 973.66
+    },
+    "groups": [
+      {
+        "id": "vm",
+        "title": "microVM · per-OS driver",
+        "meta": "one agent · isolated",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 44,
+        "y": 16,
+        "width": 855.89,
+        "height": 156
+      },
+      {
+        "id": "external",
+        "title": "External registry",
+        "meta": "cloud service · yours",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 969.89,
+        "y": 16,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "host",
+        "title": "Executor host",
+        "meta": "portable core · per-OS driver",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 492.94,
+        "y": 276.83,
+        "width": 216,
+        "height": 332
+      },
+      {
+        "id": "provider",
+        "title": "Inference APIs",
+        "meta": "OpenAI / Anthropic compatible",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 799.95,
+        "y": 713.66,
+        "width": 216,
+        "height": 244
+      },
+      {
+        "id": "services",
+        "title": "External services",
+        "meta": "hosts you configure",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 241.94,
+        "y": 757.66,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "storage",
+        "title": "Host disk",
+        "meta": "VM state",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 513.94,
+        "y": 757.66,
+        "width": 216,
+        "height": 156
+      }
+    ],
+    "nodes": [
+      {
+        "id": "image",
+        "parent": "vm",
+        "title": "Your Docker image",
+        "meta": "OCI · runs unchanged",
+        "icon": "puzzle-piece",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 60,
+        "y": 44,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "agent",
+        "parent": "vm",
+        "title": "Agent loop",
+        "meta": "Pi · FreeHand · CLI",
+        "icon": "robot",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 284,
+        "y": 44,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "proxy",
+        "parent": "vm",
+        "title": "Localhost proxy",
+        "meta": "endpoint · egress",
+        "icon": "plug",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 699.89,
+        "y": 44,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "registry",
+        "parent": "external",
+        "title": "Your registry",
+        "meta": "any OCI registry",
+        "icon": "download-simple",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 985.89,
+        "y": 44,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cache",
+        "parent": "host",
+        "title": "Image cache",
+        "meta": "pinned by digest",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 508.94,
+        "y": 304.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "router",
+        "parent": "host",
+        "title": "Cost router",
+        "meta": "trap · price · choose",
+        "icon": "arrows-horizontal",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 508.94,
+        "y": 392.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "credentials",
+        "parent": "host",
+        "title": "Credential proxy",
+        "meta": "host-only secrets",
+        "icon": "key",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 508.94,
+        "y": 480.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "live",
+        "parent": "provider",
+        "title": "Live API",
+        "meta": "immediate",
+        "icon": "lightning",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 815.95,
+        "y": 741.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "batch",
+        "parent": "provider",
+        "title": "Batch API",
+        "meta": "queued",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 815.95,
+        "y": 829.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "extsvc",
+        "parent": "services",
+        "title": "External services",
+        "meta": "configured hosts",
+        "icon": "arrow-u-up-right",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 257.94,
+        "y": 785.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "snapshot",
+        "parent": "storage",
+        "title": "Snapshot store",
+        "meta": "snapshot + disk clone",
+        "icon": "hard-drive",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 529.94,
+        "y": 785.66,
+        "width": 184,
+        "height": 68
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "registry",
+        "to": "cache",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            1169.89,
+            78
+          ],
+          [
+            1213.89,
+            78
+          ],
+          [
+            1213.89,
+            202
+          ],
+          [
+            788.77,
+            202
+          ],
+          [
+            788.77,
+            266.83
+          ],
+          [
+            464.94,
+            266.83
+          ],
+          [
+            464.94,
+            338.83
+          ],
+          [
+            508.94,
+            338.83
+          ]
+        ],
+        "label": "pull by digest",
+        "labelBox": {
+          "x": 689.93,
+          "y": 212,
+          "width": 96.84,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-1",
+        "from": "cache",
+        "to": "image",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            692.94,
+            338.83
+          ],
+          [
+            736.95,
+            338.83
+          ],
+          [
+            736.95,
+            236.83
+          ],
+          [
+            440.12,
+            236.83
+          ],
+          [
+            440.12,
+            182
+          ],
+          [
+            16,
+            182
+          ],
+          [
+            16,
+            78
+          ],
+          [
+            60,
+            78
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "image",
+        "to": "agent",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            244,
+            78
+          ],
+          [
+            284,
+            78
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "agent",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            468,
+            78
+          ],
+          [
+            699.89,
+            78
+          ]
+        ],
+        "label": "placeholder credential",
+        "labelBox": {
+          "x": 508,
+          "y": 81,
+          "width": 151.89,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-4",
+        "from": "proxy",
+        "to": "router",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            883.89,
+            78
+          ],
+          [
+            941.89,
+            78
+          ],
+          [
+            941.89,
+            192
+          ],
+          [
+            674.93,
+            192
+          ],
+          [
+            674.93,
+            256.83
+          ],
+          [
+            450.94,
+            256.83
+          ],
+          [
+            450.94,
+            426.83
+          ],
+          [
+            508.94,
+            426.83
+          ]
+        ],
+        "label": "compatible call",
+        "labelBox": {
+          "x": 569.2,
+          "y": 212,
+          "width": 103.72,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-5",
+        "from": "proxy",
+        "to": "credentials",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            883.89,
+            94
+          ],
+          [
+            927.89,
+            94
+          ],
+          [
+            927.89,
+            182
+          ],
+          [
+            554.2,
+            182
+          ],
+          [
+            554.2,
+            246.83
+          ],
+          [
+            436.94,
+            246.83
+          ],
+          [
+            436.94,
+            514.83
+          ],
+          [
+            508.94,
+            514.83
+          ]
+        ],
+        "label": "substitution",
+        "labelBox": {
+          "x": 469.12,
+          "y": 212,
+          "width": 83.08,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-6",
+        "from": "credentials",
+        "to": "extsvc",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            692.94,
+            514.83
+          ],
+          [
+            750.95,
+            514.83
+          ],
+          [
+            750.95,
+            618.83
+          ],
+          [
+            586,
+            618.83
+          ],
+          [
+            586,
+            683.66
+          ],
+          [
+            213.94,
+            683.66
+          ],
+          [
+            213.94,
+            819.66
+          ],
+          [
+            257.94,
+            819.66
+          ]
+        ],
+        "label": "real credential",
+        "labelBox": {
+          "x": 480.28,
+          "y": 658.83,
+          "width": 103.72,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-7",
+        "from": "router",
+        "to": "live",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            692.94,
+            426.83
+          ],
+          [
+            792.95,
+            426.83
+          ],
+          [
+            792.95,
+            648.83
+          ],
+          [
+            718.58,
+            648.83
+          ],
+          [
+            718.58,
+            683.66
+          ],
+          [
+            771.95,
+            683.66
+          ],
+          [
+            771.95,
+            775.66
+          ],
+          [
+            815.95,
+            775.66
+          ]
+        ],
+        "label": "live",
+        "labelBox": {
+          "x": 721.58,
+          "y": 658.83,
+          "width": 28.03,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-8",
+        "from": "router",
+        "to": "batch",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            692.94,
+            442.83
+          ],
+          [
+            778.95,
+            442.83
+          ],
+          [
+            778.95,
+            638.83
+          ],
+          [
+            703.58,
+            638.83
+          ],
+          [
+            703.58,
+            693.66
+          ],
+          [
+            757.95,
+            693.66
+          ],
+          [
+            757.95,
+            863.66
+          ],
+          [
+            815.95,
+            863.66
+          ]
+        ],
+        "label": "batch",
+        "labelBox": {
+          "x": 666.67,
+          "y": 658.83,
+          "width": 34.91,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-9",
+        "from": "router",
+        "to": "snapshot",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            692.94,
+            458.83
+          ],
+          [
+            764.95,
+            458.83
+          ],
+          [
+            764.95,
+            628.83
+          ],
+          [
+            651.67,
+            628.83
+          ],
+          [
+            651.67,
+            693.66
+          ],
+          [
+            485.94,
+            693.66
+          ],
+          [
+            485.94,
+            819.66
+          ],
+          [
+            529.94,
+            819.66
+          ]
+        ],
+        "label": "suspend",
+        "labelBox": {
+          "x": 601,
+          "y": 658.83,
+          "width": 48.67,
+          "height": 14.83
+        }
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image unchanged in its guest OS, beside an agent loop and a localhost proxy. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its cloned disk. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services.",
+      "caption": "Your image runs unchanged. The host owns the price, the route, and the freeze.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "agent",
+          "channel": "dashed",
+          "emphasis": "strong",
+          "label": "Agent work"
+        },
+        {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
+          "mark": "role",
+          "role": "product",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Product system"
+        }
+      ],
+      "structure": [
+        "microVM · per-OS driver: one agent · isolated",
+        "External registry: cloud service · yours",
+        "Executor host: portable core · per-OS driver",
+        "Inference APIs: OpenAI / Anthropic compatible",
+        "External services: hosts you configure",
+        "Host disk: VM state",
+        "Agent work — Your Docker image: OCI · runs unchanged",
+        "Agent work — Agent loop: Pi · FreeHand · CLI",
+        "Deterministic control plane — Localhost proxy: endpoint · egress",
+        "Deterministic control plane — Your registry: any OCI registry",
+        "Deterministic control plane — Image cache: pinned by digest",
+        "Deterministic control plane — Cost router: trap · price · choose",
+        "Deterministic control plane — Credential proxy: host-only secrets",
+        "Product system — Live API: immediate",
+        "Product system — Batch API: queued",
+        "Product system — External services: configured hosts",
+        "Deterministic control plane — Snapshot store: snapshot + disk clone",
+        "Your registry → Image cache (pull by digest) — Provisional transfer",
+        "Image cache → Your Docker image",
+        "Your Docker image → Agent loop",
+        "Agent loop → Localhost proxy (placeholder credential)",
+        "Localhost proxy → Cost router (compatible call)",
+        "Localhost proxy → Credential proxy (substitution)",
+        "Credential proxy → External services (real credential)",
         "Cost router → Live API (live)",
         "Cost router → Batch API (batch)",
         "Cost router → Snapshot store (suspend) — Provisional transfer"
