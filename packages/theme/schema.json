@@ -633,7 +633,8 @@
                   "null"
                 ],
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^\\d*\\.?\\d+(?:px|rem)$"
                 },
                 "minItems": 2,
                 "maxItems": 2
@@ -645,6 +646,18 @@
             ],
             "additionalProperties": false
           }
+        },
+        "range": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^\\d*\\.?\\d+(?:px|rem)$"
+          },
+          "minItems": 2,
+          "maxItems": 2
         }
       }
     },
@@ -847,6 +860,57 @@
         }
       }
     },
+    "measure": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "display": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "heading": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subhead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lede": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "narrow": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
     "elevation": {
       "type": [
         "object",
@@ -926,6 +990,14 @@
           "minimum": 0,
           "maximum": 1
         },
+        "selected": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
         "disabled": {
           "type": [
             "number",
@@ -966,6 +1038,8 @@
               "--code-string",
               "--code-fn",
               "--code-comment",
+              "--code-type",
+              "--code-constant",
               "--color-primary",
               "--on-primary",
               "--color-primary-fg",
@@ -1006,19 +1080,58 @@
               "--border-muted",
               "--border-strong",
               "--focus-ring",
+              "--art-glow",
+              "--art-glow-accent",
+              "--art-grid-line",
+              "--art-grid-major",
+              "--art-veil",
               "--elevation-1",
               "--elevation-2",
               "--elevation-3",
               "--brand-outline",
               "--brand-body",
               "--brand-shadow",
+              "--brand-emboss",
               "--brand-accent",
               "--color-action",
               "--on-action",
               "--color-action-fg",
               "--color-action-subtle",
               "--color-action-container",
-              "--on-action-container"
+              "--on-action-container",
+              "--art-ink-primary",
+              "--art-ink-accent",
+              "--art-ink-tertiary",
+              "--art-ink-contrast",
+              "--art-surface",
+              "--art-wash-primary",
+              "--art-wash-primary-halo",
+              "--art-wash-accent",
+              "--art-wash-tertiary",
+              "--art-wash-next",
+              "--chart-series-1",
+              "--chart-series-2",
+              "--chart-series-3",
+              "--chart-series-4",
+              "--chart-series-5",
+              "--chart-series-6",
+              "--chart-series-7",
+              "--chart-series-8",
+              "--chart-surface",
+              "--chart-separator",
+              "--chart-grid",
+              "--chart-axis",
+              "--chart-ink",
+              "--chart-muted",
+              "--chart-focus",
+              "--color-primary-quiet",
+              "--color-accent-quiet",
+              "--bg-deck",
+              "--text-deck",
+              "--border-deck",
+              "--elevation-1-cast",
+              "--elevation-2-cast",
+              "--elevation-3-cast"
             ]
           },
           "additionalProperties": {
@@ -1051,6 +1164,8 @@
               "--code-string",
               "--code-fn",
               "--code-comment",
+              "--code-type",
+              "--code-constant",
               "--color-primary",
               "--on-primary",
               "--color-primary-fg",
@@ -1091,19 +1206,58 @@
               "--border-muted",
               "--border-strong",
               "--focus-ring",
+              "--art-glow",
+              "--art-glow-accent",
+              "--art-grid-line",
+              "--art-grid-major",
+              "--art-veil",
               "--elevation-1",
               "--elevation-2",
               "--elevation-3",
               "--brand-outline",
               "--brand-body",
               "--brand-shadow",
+              "--brand-emboss",
               "--brand-accent",
               "--color-action",
               "--on-action",
               "--color-action-fg",
               "--color-action-subtle",
               "--color-action-container",
-              "--on-action-container"
+              "--on-action-container",
+              "--art-ink-primary",
+              "--art-ink-accent",
+              "--art-ink-tertiary",
+              "--art-ink-contrast",
+              "--art-surface",
+              "--art-wash-primary",
+              "--art-wash-primary-halo",
+              "--art-wash-accent",
+              "--art-wash-tertiary",
+              "--art-wash-next",
+              "--chart-series-1",
+              "--chart-series-2",
+              "--chart-series-3",
+              "--chart-series-4",
+              "--chart-series-5",
+              "--chart-series-6",
+              "--chart-series-7",
+              "--chart-series-8",
+              "--chart-surface",
+              "--chart-separator",
+              "--chart-grid",
+              "--chart-axis",
+              "--chart-ink",
+              "--chart-muted",
+              "--chart-focus",
+              "--color-primary-quiet",
+              "--color-accent-quiet",
+              "--bg-deck",
+              "--text-deck",
+              "--border-deck",
+              "--elevation-1-cast",
+              "--elevation-2-cast",
+              "--elevation-3-cast"
             ]
           },
           "additionalProperties": {
@@ -1131,19 +1285,37 @@
           "--field-radius",
           "--focus-ring-width",
           "--focus-ring-offset",
+          "--badge-air",
+          "--badge-radius",
+          "--badge-pad-inline",
           "--badge-pad",
           "--badge-gap",
           "--badge-dot",
           "--input-pad",
           "--input-label-gap",
+          "--select-pad-end",
+          "--slider-basis",
+          "--slider-max",
+          "--slider-swatch",
+          "--slider-track",
+          "--slider-thumb",
+          "--field-touch-min",
+          "--search-trigger-touch-min",
+          "--touch-target-min",
+          "--code-inset-block",
+          "--code-inset-inline",
           "--code-pad",
-          "--code-leading",
-          "--definition-metric-leading",
-          "--disclosure-leading",
+          "--code-header-gap",
+          "--code-header-pad",
+          "--code-heading-gap",
+          "--code-actions-gap",
+          "--code-gutter-gap",
           "--agent-icon",
           "--agent-dot",
           "--agent-pulse",
           "--disclosure-min-block",
+          "--callout-pad",
+          "--callout-gap",
           "--card-pad",
           "--card-gap",
           "--card-header-gap",
@@ -1151,11 +1323,88 @@
           "--card-eyebrow-gap",
           "--card-icon-gap",
           "--card-actions-gap",
-          "--disclosure-top-gap",
+          "--inspector-pad",
+          "--inspector-gap",
+          "--inspector-chip-pad",
+          "--inspector-reveal-offset",
+          "--header-gap",
+          "--header-row-gap",
+          "--header-lead-gap",
+          "--header-icon-size",
+          "--header-icon-gap",
+          "--prose-gap",
+          "--prose-heading-gap",
+          "--prose-list-gap",
+          "--prose-list-indent",
+          "--prose-code-pad",
+          "--prose-quote-indent",
+          "--prose-link-offset",
+          "--feature-grid-gap",
+          "--feature-item-gap",
+          "--feature-icon-gap",
+          "--feature-pad",
+          "--feature-col-min",
+          "--feature-ruled-gap-block",
+          "--feature-ruled-gap-inline",
+          "--feature-ruled-item-gap",
+          "--feature-ruled-pad",
+          "--feature-plate-size",
+          "--feature-plate-icon",
+          "--feature-plate-radius",
+          "--cta-gap",
+          "--pager-gap",
+          "--pager-seam",
+          "--pager-pad-block",
+          "--pager-pad-inline",
+          "--pager-label-gap",
+          "--pager-arrow-gap",
+          "--pager-arrow-nudge",
+          "--figure-gap",
+          "--figure-caption-gap",
+          "--figure-pad",
+          "--token-row-gap",
+          "--token-row-item-gap",
+          "--token-row-swatch",
+          "--graphics-unit",
+          "--graphics-stroke-hair",
+          "--graphics-stroke-regular",
+          "--graphics-stroke-heavy",
+          "--graphics-stroke-separator",
+          "--graphics-dash-short",
+          "--graphics-dash-long",
+          "--graphics-dash-dotted",
+          "--graphics-gap-tight",
+          "--graphics-gap",
+          "--graphics-gap-wide",
+          "--graphics-marker-sm",
+          "--graphics-marker",
+          "--graphics-marker-lg",
+          "--graphics-shadow-gutter",
+          "--diagram-icon",
+          "--diagram-shape-icon",
+          "--diagram-band-inset",
+          "--diagram-node-pad",
+          "--diagram-node-gap",
+          "--diagram-group-pad",
+          "--diagram-label-offset",
+          "--diagram-shadow-gutter",
+          "--diagram-key-gap",
+          "--diagram-key-item-gap",
+          "--diagram-key-mark-width",
+          "--diagram-key-mark-height",
+          "--diagram-abstract-scale",
+          "--code-abstract-scale",
           "--disclosure-gap",
           "--disclosure-pad-block",
           "--disclosure-pad-inline",
           "--disclosure-mark-gap",
+          "--tabs-pad-block",
+          "--tabs-pad-inline",
+          "--tabs-icon-gap",
+          "--tabs-min-block",
+          "--tabs-marker",
+          "--tabs-rail",
+          "--tabs-rail-narrow",
           "--agent-pad-block",
           "--agent-pad-inline",
           "--agent-gap",
@@ -1170,13 +1419,19 @@
           "--rail-marker-sm",
           "--rail-marker-md",
           "--rail-marker-lg",
-          "--numbered-gap",
           "--numbered-index",
           "--numbered-item-gap",
           "--numbered-item-pad",
+          "--nest-indent",
+          "--nest-row-pad-block",
+          "--nest-row-pad-inline",
+          "--nest-group-gap",
+          "--nest-guide-width",
+          "--nest-guide-inset",
           "--definition-gap-block",
           "--definition-gap-inline",
           "--definition-item-gap",
+          "--definition-term-column",
           "--definition-rule-gap",
           "--definition-rule-pad",
           "--table-pad-block",
@@ -1249,6 +1504,18 @@
                 "string",
                 "null"
               ]
+            },
+            "drift": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "orbit": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         },
@@ -1269,6 +1536,12 @@
               ]
             },
             "exit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "float": {
               "type": [
                 "string",
                 "null"

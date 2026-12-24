@@ -1,53 +1,77 @@
 # Merlin design system
 
-> A design system for agents to edit: every value has one owner, the build
-> parses the source, and this file, the JSON contract, and the pages are
-> generated from it. Read `design-system.json` first. Read the pages for the
-> reasoning.
+> A design system for agents to edit: every value has one owner; the JSON
+> contract and the pages are generated. Read `design-system.json`.
 
-Base URL: https://agentmerlin.ai/
+Base: https://agentmerlin.ai/
 
 ## Contract
 
-- [design-system.json](/design-system.json): axes, rules, packs, grid, counts, file paths.
+- [design-system.json](/design-system.json): axes, rules, packs, layers, grid, counts, file paths, token contracts.
+- Layers: `design-system.json` → `layers`. A box names a role; it never names a z-index.
 - [tokens.json](/design-system/tokens.json): resolved values by group.
 - [components.json](/design-system/components.json): props, defaults, parts, seams.
-- [model.json](/design-system/model.json): page facts.
+- [model.json](/design-system/model.json): page facts; component selection guidance (`when`, `instead`, `relation`).
+- [doc-impact.json](/design-system/doc-impact.json): source refs and facts mapped to doctrine topics.
+- [surfaces.json](/design-system/surfaces.json): the L3 composition catalog and schema.
+- [surfaces.md](/design-system/surfaces.md): the generated agent prompt for composing surfaces.
 - [dtcg.json](/design-system/dtcg.json): DTCG 2025.10 light tokens.
 - [dtcg.dark.json](/design-system/dtcg.dark.json): DTCG 2025.10 dark tokens.
+- [engine](/engine/): docs engine protocol, providers, and renderers.
 
 ## Axes
 
-`primaryHue`, `accentHue`, `roleHues`, `chroma`, `palette`, `action`, `families`, `weights`, `scale`, `iconKit`, `radius`, `sizing`, `layout`, `elevation`, `states`, `semantic`, `components`, `motion`
+`primaryHue`, `accentHue`, `roleHues`, `chroma`, `palette`, `action`, `families`, `weights`, `scale`, `iconKit`, `radius`, `sizing`, `layout`, `measure`, `elevation`, `states`, `semantic`, `components`, `motion`
 
 ## Commands
 
-- `npm run generate` — rewrite every generated artifact.
+- `npm run generate` — rewrite every artifact.
 - `npm run dev` — the site at :5173.
 - `npm run build` — generate, prerender, typecheck, unit tests, render tests.
-- `npm run test:pages` — serves the built client and asserts computed styles.
+- `npm run test:pages` — the runtime law: every route, six viewports.
+- `npm run test:overlap` — the painted overlap law alone.
+- `npm run test:all` — every gate: unit, render, dev, pages, hero, Safari motion, and deck.
+- `npm run preview` — serve the built site for a visual check with agent-browser.
+- `npm run docs:affected` — list changed facts and the doctrine topics that need review.
+- `npm run docs:gate` — fail when an affected doctrine topic did not change.
+- `npm run docs:verify` — validate doctrine topics and their bindings against the model.
 
 ## Hard constraints
 
-1. Change a token in its owning registry (`tokens.js`, `sizing.js`, `layout.js`,
-   `scale.js`, `elevation.js`, `states.js`, `fonts.js`, `kits.js`), then run
-   `npm run generate`. The CSS, `schema.json`, `kit-manifest.json` and this file are generated.
-2. Never write a raw hex colour, a raw spacing length, or a component-specific shadow.
-   Read the role token.
-3. A surface is a role: `.surface-panel`, `.surface-well`, `.surface-plate`
-   (`packages/theme/surfaces.css`). Tint it by overriding `--panel-fill` /
-   `--panel-border`; never fork the recipe.
-4. Compose `@merlin/ui`, never re-implement it. `<Button asChild>` covers links.
-   No page opens a second table, card, badge, or button recipe.
-5. Tokens over literals in `packages/`; a page sheet owns layout only. A component
-   that paints text reads one type role and nothing else:
-   `font: var(--weight-<name>) var(--font-metrics-<role>) var(--font-<family>)`.
-   Size and leading travel together, so an ancestor cannot decide a box.
-6. Text ink uses `--text-*` or `--color-<role>-fg`; a fill token as text fails AA.
+1. Change a token in its owning registry (`tokens.ts`, `sizing.ts`, `layout.ts`, `measure.ts`, `scale.ts`, `elevation.ts`, `states.ts`, `fonts.ts`, `kits.ts`), then run `npm run generate`. The CSS and manifests are generated.
+2. Never write a raw hex colour, a raw spacing length, or a component-specific shadow. Read the role token.
+3. A surface is a role: `.surface-panel`, `.surface-well`, `.surface-plate` (`packages/theme/surfaces.css`). Tint it by overriding `--panel-fill` / `--panel-border`; never fork the recipe. A surface owns its perimeter; a child that shares the edge paints no second one; depth is elevation. A contour that cannot wear a box-shadow reads `--elevation-<n>-cast`, the derived `drop-shadow` form of the same rung.
+4. Compose `@merlin/ui`, never re-implement it. `<Button asChild>` covers links. No page opens a second table, card, badge, or button recipe.
+5. Tokens over literals in `packages/`; a page sheet owns layout only. Type is a composite: a box reads one style and nothing else: `font: var(--text-<style>); letter-spacing: var(--text-<style>-tracking)`. Never name a font, size, weight, or leading.
+6. Every foreground mark uses an ink token: text, icons, SVG fill/stroke, borders, and swatches use `--text-*`, `--on-*` on its paired fill or container, `--color-<role>-fg`, or illustration tokens (`--brand-*`, `--art-*`). Fill tokens (`--color-<role>`) only fill fields behind `--on-<role>` and are never marks: they keep their light value in dark mode. A local --art-ink alias resolves to an ink or illustration token, never a fill.
 7. `!important` is reserved for stopping motion and pinning a measured pose.
 8. One owner per selector. A page may not add to `--chrome-h` / `--nav-h`.
-9. Icons are registry ids (`icon-chat-circle`); markup never names a kit.
+9. Icons are canonical names (`chat-circle`); markup never names a kit.
 10. Add a contract and a showcase; `npm run generate` adds the page, count, and index.
+
+## Type
+
+Posture: `editorial`. A style is one composite token. A
+component part binds a style; read `design-system/components.json` for the
+part-level table. For free text, pick an intent.
+
+| style | scale | voice | when | never |
+|---|---|---|---|---|
+| `display` | `display` | display | The surface's one largest statement. One per page. | Section headings → `heading` |
+| `title` | `title` | display | The page or section title directly under a display, or a page-level h2. | A card title → `subhead` |
+| `heading` | `heading` | display | Introduces a major section or a group of blocks. | The page title → `display` |
+| `subhead` | `subhead` | display | Names a card, a panel, or a small group. | A page or section heading → `heading` |
+| `lede` | `lede` | text | One sentence that explains the heading, directly below it. | A second paragraph → `body` |
+| `body` | `body` | text | Continuous prose a reader reads in sentences. | A control label → `label` |
+| `prose` | `body` | prose | Long-form article prose: the document's main reading voice. | UI copy inside a control → `body` |
+| `note` | `prose` | text | Dense reference: a table note, a footnote, a secondary line. | An argument → `body` |
+| `control` | `control` | text | The label inside a button, an input, or another control. | Body copy → `body` |
+| `field` | `field` | text | The value or placeholder a reader types into a form field. | A button label → `control` |
+| `label` | `label` | text | A short UI label: a field label, a tag, a navigation item. | A sentence → `body` |
+| `caption` | `caption` | text | A figure caption, an eyebrow, or a status line. | Body copy → `body` |
+| `meta` | `meta` | text | A machine-ish datum: a table header, an index, a timestamp. | A caption that reads as a sentence → `caption` |
+| `code` | `control` | code | A literal the reader could copy: an identifier, a command, a path. | Prose that mentions code → `body` |
+| `code-block` | `code-block` | code | A multi-line code block read in lines. | An inline literal → `code` |
 
 ## Recipes
 
@@ -58,6 +82,7 @@ Base URL: https://agentmerlin.ai/
 - Corners: `radius: "sharp"`, or `radius.control` / `radius.field` rungs.
 - Respace the page: `sizing.base`, `sizing.density`, `sizing.typeDensity`.
 - Rebuild the grid: `layout.columns`, `layout.gridGap`, `layout.stackBelow`, `layout.responsive`.
+- Opt into a reading cap: `measure.prose`, `measure.lede`, `measure.heading` (role values are `none` or a positive ch, em, or rem length).
 - Move one role: `semantic.light` / `semantic.dark`; one metric: `components`.
 - Match a brand's control: `scale.roles.control`; focus ring and outline
   border component tokens. Verify with `npm run test:pages`.
@@ -69,7 +94,7 @@ Base URL: https://agentmerlin.ai/
 - Component contracts and seams: `design-system/components.json`.
 - DTCG 2025.10: `design-system/dtcg.json` and `design-system/dtcg.dark.json`.
 - Axes, precedence, guards: `/design-system/reference/rules/`.
-- Design rules: `design-system.json` → `rules` (`spacing.roles`, `spacing.proximity`, `disclosure.anchor`, `motion.reveal`, `motion.delta`, `color.ink-roles`, `spacing.collapse`). Read it there.
-- Prose contracts: `DESIGN_SYSTEM.md`.
+- Design rules: `design-system.json` → `rules` (spacing.roles, spacing.proximity, disclosure.anchor, composition.frame, layout.fluid, composition.stack, composition.spacing-model, composition.clearance, composition.spacing-relationship, overlap.role, layout.containment, layout.reading-measure, chrome.focus, floating.inset, composition.surface, composition.inset, composition.boundary, composition.seam, motion.reveal, motion.delta, motion.morph, color.ink-roles, weight.emphasis, edge.roles, spacing.collapse, shape.surface, shape.chip, heading.prefix, state.surface, diagram.text-fits, diagram.grid, chart.marks, chart.encoding, art.scene, illustration.composition, interaction.reachable).
+- Prose: `DESIGN_SYSTEM.md`.
 - Agent skill: `.agents/skills/merlin-design-system/SKILL.md`.
 - Build and verification: `/design-system/reference/operating/#workflow`.

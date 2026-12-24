@@ -6,12 +6,17 @@
 
    Depth is a fill step plus one shadow token. Never invent a per-component
    shadow, gradient, or hex fill: that breaks the stack and the theme swap.
+   Nesting is bounded by `composition.surface` in `rules.ts`: at most two
+   painted surfaces per unit, and a panel only lifts off the page.
 
    Tint a layer by overriding its fill and border variables, never by forking
    the recipe. A primary-subtle panel stacks exactly like a neutral one.
 
    This file is the single source of truth for the recipe. Components name the
-   role in markup and own only layout. */
+   role in markup through `Surface` and own only layout. The box that wears the
+   role owns its perimeter; a child that shares the edge declares
+   `surface="none"` and paints no second stroke (`composition.boundary` in
+   `rules.ts`). A seam between two regions belongs to the container. */
 
 .surface-panel {
   background: var(--panel-fill, var(--surface-2));

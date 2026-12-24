@@ -1891,6 +1891,24 @@
           "cssVar": "--color-action-container"
         }
       }
+    },
+    "primary-quiet": {
+      "$type": "color",
+      "$value": "{color.primary-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-primary-quiet"
+        }
+      }
+    },
+    "accent-quiet": {
+      "$type": "color",
+      "$value": "{color.accent-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--color-accent-quiet"
+        }
+      }
     }
   },
   "space": {
@@ -2138,43 +2156,41 @@
     "body": {
       "$type": "fontFamily",
       "$value": [
-        "MNeon",
-        "ui-monospace",
-        "SFMono-Regular",
-        "Menlo",
-        "Consolas",
-        "Liberation Mono",
-        "monospace"
+        "Source Sans 3",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "Helvetica Neue",
+        "Arial",
+        "sans-serif"
       ],
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-body",
-          "cssValue": "'MNeon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
         }
       }
     },
     "heading": {
       "$type": "fontFamily",
       "$value": [
-        "MXenon",
-        "ui-monospace",
-        "SFMono-Regular",
-        "Menlo",
-        "Consolas",
-        "Liberation Mono",
-        "monospace"
+        "Source Serif 4",
+        "Georgia",
+        "Times New Roman",
+        "serif"
       ],
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-heading",
-          "cssValue": "'MXenon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Serif 4', Georgia, 'Times New Roman', serif"
         }
       }
     },
     "caption": {
       "$type": "fontFamily",
       "$value": [
-        "MArgon",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2185,14 +2201,14 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-caption",
-          "cssValue": "'MArgon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "code": {
       "$type": "fontFamily",
       "$value": [
-        "MNeon",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2203,14 +2219,14 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-code",
-          "cssValue": "'MNeon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "agent": {
       "$type": "fontFamily",
       "$value": [
-        "MKrypton",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2221,32 +2237,29 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-agent",
-          "cssValue": "'MKrypton', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "prose": {
       "$type": "fontFamily",
       "$value": [
-        "MRadon",
-        "ui-monospace",
-        "SFMono-Regular",
-        "Menlo",
-        "Consolas",
-        "Liberation Mono",
-        "monospace"
+        "Source Serif 4",
+        "Georgia",
+        "Times New Roman",
+        "serif"
       ],
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-prose",
-          "cssValue": "'MRadon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Serif 4', Georgia, 'Times New Roman', serif"
         }
       }
     },
     "code-keyword": {
       "$type": "fontFamily",
       "$value": [
-        "MKrypton",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2257,14 +2270,14 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-code-keyword",
-          "cssValue": "'MKrypton', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "code-string": {
       "$type": "fontFamily",
       "$value": [
-        "MArgon",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2275,14 +2288,14 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-code-string",
-          "cssValue": "'MArgon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "code-fn": {
       "$type": "fontFamily",
       "$value": [
-        "MXenon",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2293,14 +2306,14 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-code-fn",
-          "cssValue": "'MXenon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "code-comment": {
       "$type": "fontFamily",
       "$value": [
-        "MRadon",
+        "Source Code Pro",
         "ui-monospace",
         "SFMono-Regular",
         "Menlo",
@@ -2311,17 +2324,53 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-code-comment",
-          "cssValue": "'MRadon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code-type": {
+      "$type": "fontFamily",
+      "$value": [
+        "Source Code Pro",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code-type",
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
+    "code-constant": {
+      "$type": "fontFamily",
+      "$value": [
+        "Source Code Pro",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-code-constant",
+          "cssValue": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
         }
       }
     },
     "size-display": {
       "$type": "string",
-      "$value": "calc(2.4375rem * var(--type-density, 1))",
+      "$value": "calc(clamp(1.875rem, calc(1.5536rem + 1.6071vw), 3rem) * var(--type-density, 1))",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-size-display",
-          "cssValue": "calc(2.4375rem * var(--type-density, 1))"
+          "cssValue": "calc(clamp(1.875rem, calc(1.5536rem + 1.6071vw), 3rem) * var(--type-density, 1))"
         }
       }
     },
@@ -2337,21 +2386,21 @@
     },
     "metrics-display": {
       "$type": "string",
-      "$value": "calc(2.4375rem * var(--type-density, 1))/1.05",
+      "$value": "calc(clamp(1.875rem, calc(1.5536rem + 1.6071vw), 3rem) * var(--type-density, 1))/1.05",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-metrics-display",
-          "cssValue": "calc(2.4375rem * var(--type-density, 1))/1.05"
+          "cssValue": "calc(clamp(1.875rem, calc(1.5536rem + 1.6071vw), 3rem) * var(--type-density, 1))/1.05"
         }
       }
     },
     "tracking-display": {
       "$type": "string",
-      "$value": "-0.03em",
+      "$value": "-0.012em",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-tracking-display",
-          "cssValue": "-0.03em"
+          "cssValue": "-0.012em"
         }
       }
     },
@@ -2367,11 +2416,11 @@
     },
     "size-title": {
       "$type": "string",
-      "$value": "calc(1.9375rem * var(--type-density, 1))",
+      "$value": "calc(clamp(1.5rem, calc(1.2857rem + 1.0714vw), 2.25rem) * var(--type-density, 1))",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-size-title",
-          "cssValue": "calc(1.9375rem * var(--type-density, 1))"
+          "cssValue": "calc(clamp(1.5rem, calc(1.2857rem + 1.0714vw), 2.25rem) * var(--type-density, 1))"
         }
       }
     },
@@ -2387,21 +2436,21 @@
     },
     "metrics-title": {
       "$type": "string",
-      "$value": "calc(1.9375rem * var(--type-density, 1))/1.15",
+      "$value": "calc(clamp(1.5rem, calc(1.2857rem + 1.0714vw), 2.25rem) * var(--type-density, 1))/1.15",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-metrics-title",
-          "cssValue": "calc(1.9375rem * var(--type-density, 1))/1.15"
+          "cssValue": "calc(clamp(1.5rem, calc(1.2857rem + 1.0714vw), 2.25rem) * var(--type-density, 1))/1.15"
         }
       }
     },
     "tracking-title": {
       "$type": "string",
-      "$value": "-0.03em",
+      "$value": "-0.012em",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-tracking-title",
-          "cssValue": "-0.03em"
+          "cssValue": "-0.012em"
         }
       }
     },
@@ -2417,11 +2466,11 @@
     },
     "size-heading": {
       "$type": "string",
-      "$value": "calc(1.5625rem * var(--type-density, 1))",
+      "$value": "calc(clamp(1.375rem, calc(1.2321rem + 0.7143vw), 1.875rem) * var(--type-density, 1))",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-size-heading",
-          "cssValue": "calc(1.5625rem * var(--type-density, 1))"
+          "cssValue": "calc(clamp(1.375rem, calc(1.2321rem + 0.7143vw), 1.875rem) * var(--type-density, 1))"
         }
       }
     },
@@ -2437,21 +2486,21 @@
     },
     "metrics-heading": {
       "$type": "string",
-      "$value": "calc(1.5625rem * var(--type-density, 1))/1.25",
+      "$value": "calc(clamp(1.375rem, calc(1.2321rem + 0.7143vw), 1.875rem) * var(--type-density, 1))/1.25",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-metrics-heading",
-          "cssValue": "calc(1.5625rem * var(--type-density, 1))/1.25"
+          "cssValue": "calc(clamp(1.375rem, calc(1.2321rem + 0.7143vw), 1.875rem) * var(--type-density, 1))/1.25"
         }
       }
     },
     "tracking-heading": {
       "$type": "string",
-      "$value": "-0.03em",
+      "$value": "-0.012em",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-tracking-heading",
-          "cssValue": "-0.03em"
+          "cssValue": "-0.012em"
         }
       }
     },
@@ -2507,21 +2556,21 @@
     },
     "weight-subhead": {
       "$type": "number",
-      "$value": 500,
+      "$value": 600,
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-weight-subhead",
-          "cssValue": "500"
+          "cssValue": "600"
         }
       }
     },
     "size-lede": {
       "$type": "string",
-      "$value": "calc(1.25rem * var(--type-density, 1))",
+      "$value": "calc(clamp(1.125rem, calc(1.0536rem + 0.3571vw), 1.375rem) * var(--type-density, 1))",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-size-lede",
-          "cssValue": "calc(1.25rem * var(--type-density, 1))"
+          "cssValue": "calc(clamp(1.125rem, calc(1.0536rem + 0.3571vw), 1.375rem) * var(--type-density, 1))"
         }
       }
     },
@@ -2537,11 +2586,11 @@
     },
     "metrics-lede": {
       "$type": "string",
-      "$value": "calc(1.25rem * var(--type-density, 1))/1.55",
+      "$value": "calc(clamp(1.125rem, calc(1.0536rem + 0.3571vw), 1.375rem) * var(--type-density, 1))/1.55",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-metrics-lede",
-          "cssValue": "calc(1.25rem * var(--type-density, 1))/1.55"
+          "cssValue": "calc(clamp(1.125rem, calc(1.0536rem + 0.3571vw), 1.375rem) * var(--type-density, 1))/1.55"
         }
       }
     },
@@ -2567,11 +2616,11 @@
     },
     "size-body": {
       "$type": "string",
-      "$value": "calc(1rem * var(--type-density, 1))",
+      "$value": "calc(clamp(0.9375rem, calc(0.9018rem + 0.1786vw), 1.0625rem) * var(--type-density, 1))",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-size-body",
-          "cssValue": "calc(1rem * var(--type-density, 1))"
+          "cssValue": "calc(clamp(0.9375rem, calc(0.9018rem + 0.1786vw), 1.0625rem) * var(--type-density, 1))"
         }
       }
     },
@@ -2587,11 +2636,11 @@
     },
     "metrics-body": {
       "$type": "string",
-      "$value": "calc(1rem * var(--type-density, 1))/1.6",
+      "$value": "calc(clamp(0.9375rem, calc(0.9018rem + 0.1786vw), 1.0625rem) * var(--type-density, 1))/1.6",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-metrics-body",
-          "cssValue": "calc(1rem * var(--type-density, 1))/1.6"
+          "cssValue": "calc(clamp(0.9375rem, calc(0.9018rem + 0.1786vw), 1.0625rem) * var(--type-density, 1))/1.6"
         }
       }
     },
@@ -2611,6 +2660,106 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-weight-body",
+          "cssValue": "400"
+        }
+      }
+    },
+    "size-prose": {
+      "$type": "string",
+      "$value": "calc(0.875rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-prose",
+          "cssValue": "calc(0.875rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-prose": {
+      "$type": "number",
+      "$value": 1.6,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-prose",
+          "cssValue": "1.6"
+        }
+      }
+    },
+    "metrics-prose": {
+      "$type": "string",
+      "$value": "calc(0.875rem * var(--type-density, 1))/1.6",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-prose",
+          "cssValue": "calc(0.875rem * var(--type-density, 1))/1.6"
+        }
+      }
+    },
+    "tracking-prose": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-prose",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-prose": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-prose",
+          "cssValue": "400"
+        }
+      }
+    },
+    "size-code-block": {
+      "$type": "string",
+      "$value": "calc(0.8125rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-code-block",
+          "cssValue": "calc(0.8125rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-code-block": {
+      "$type": "number",
+      "$value": 1.8,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-code-block",
+          "cssValue": "1.8"
+        }
+      }
+    },
+    "metrics-code-block": {
+      "$type": "string",
+      "$value": "calc(0.8125rem * var(--type-density, 1))/1.8",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-code-block",
+          "cssValue": "calc(0.8125rem * var(--type-density, 1))/1.8"
+        }
+      }
+    },
+    "tracking-code-block": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-code-block",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-code-block": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-code-block",
           "cssValue": "400"
         }
       }
@@ -2657,11 +2806,61 @@
     },
     "weight-control": {
       "$type": "number",
-      "$value": 500,
+      "$value": 600,
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-weight-control",
-          "cssValue": "500"
+          "cssValue": "600"
+        }
+      }
+    },
+    "size-field": {
+      "$type": "string",
+      "$value": "calc(0.8125rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-field",
+          "cssValue": "calc(0.8125rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-field": {
+      "$type": "number",
+      "$value": 1.4,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-field",
+          "cssValue": "1.4"
+        }
+      }
+    },
+    "metrics-field": {
+      "$type": "string",
+      "$value": "calc(0.8125rem * var(--type-density, 1))/1.4",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-field",
+          "cssValue": "calc(0.8125rem * var(--type-density, 1))/1.4"
+        }
+      }
+    },
+    "tracking-field": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-field",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-field": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-field",
+          "cssValue": "400"
         }
       }
     },
@@ -2707,11 +2906,11 @@
     },
     "weight-label": {
       "$type": "number",
-      "$value": 500,
+      "$value": 600,
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-weight-label",
-          "cssValue": "500"
+          "cssValue": "600"
         }
       }
     },
@@ -2746,12 +2945,12 @@
       }
     },
     "tracking-caption": {
-      "$type": "number",
-      "$value": 0,
+      "$type": "string",
+      "$value": "0.04em",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-tracking-caption",
-          "cssValue": "0"
+          "cssValue": "0.04em"
         }
       }
     },
@@ -2796,12 +2995,12 @@
       }
     },
     "tracking-meta": {
-      "$type": "number",
-      "$value": 0,
+      "$type": "string",
+      "$value": "0.04em",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--font-tracking-meta",
-          "cssValue": "0"
+          "cssValue": "0.04em"
         }
       }
     },
@@ -2812,6 +3011,362 @@
         "dev.merlin": {
           "cssVar": "--font-weight-meta",
           "cssValue": "500"
+        }
+      }
+    }
+  },
+  "text": {
+    "display": {
+      "$type": "string",
+      "$value": "var(--font-weight-display) var(--font-metrics-display) var(--font-heading)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-display",
+          "cssValue": "var(--font-weight-display) var(--font-metrics-display) var(--font-heading)"
+        }
+      }
+    },
+    "display-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-display)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-display-tracking",
+          "cssValue": "var(--font-tracking-display)"
+        }
+      }
+    },
+    "title": {
+      "$type": "string",
+      "$value": "var(--font-weight-title) var(--font-metrics-title) var(--font-heading)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-title",
+          "cssValue": "var(--font-weight-title) var(--font-metrics-title) var(--font-heading)"
+        }
+      }
+    },
+    "title-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-title)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-title-tracking",
+          "cssValue": "var(--font-tracking-title)"
+        }
+      }
+    },
+    "heading": {
+      "$type": "string",
+      "$value": "var(--font-weight-heading) var(--font-metrics-heading) var(--font-heading)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-heading",
+          "cssValue": "var(--font-weight-heading) var(--font-metrics-heading) var(--font-heading)"
+        }
+      }
+    },
+    "heading-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-heading)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-heading-tracking",
+          "cssValue": "var(--font-tracking-heading)"
+        }
+      }
+    },
+    "subhead": {
+      "$type": "string",
+      "$value": "var(--font-weight-subhead) var(--font-metrics-subhead) var(--font-heading)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-subhead",
+          "cssValue": "var(--font-weight-subhead) var(--font-metrics-subhead) var(--font-heading)"
+        }
+      }
+    },
+    "subhead-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-subhead)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-subhead-tracking",
+          "cssValue": "var(--font-tracking-subhead)"
+        }
+      }
+    },
+    "lede": {
+      "$type": "string",
+      "$value": "var(--font-weight-lede) var(--font-metrics-lede) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-lede",
+          "cssValue": "var(--font-weight-lede) var(--font-metrics-lede) var(--font-body)"
+        }
+      }
+    },
+    "lede-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-lede)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-lede-tracking",
+          "cssValue": "var(--font-tracking-lede)"
+        }
+      }
+    },
+    "body": {
+      "$type": "string",
+      "$value": "var(--font-weight-body) var(--font-metrics-body) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-body",
+          "cssValue": "var(--font-weight-body) var(--font-metrics-body) var(--font-body)"
+        }
+      }
+    },
+    "body-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-body-tracking",
+          "cssValue": "var(--font-tracking-body)"
+        }
+      }
+    },
+    "prose": {
+      "$type": "string",
+      "$value": "var(--font-weight-body) var(--font-metrics-body) var(--font-prose)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-prose",
+          "cssValue": "var(--font-weight-body) var(--font-metrics-body) var(--font-prose)"
+        }
+      }
+    },
+    "prose-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-prose-tracking",
+          "cssValue": "var(--font-tracking-body)"
+        }
+      }
+    },
+    "note": {
+      "$type": "string",
+      "$value": "var(--font-weight-prose) var(--font-metrics-prose) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-note",
+          "cssValue": "var(--font-weight-prose) var(--font-metrics-prose) var(--font-body)"
+        }
+      }
+    },
+    "note-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-prose)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-note-tracking",
+          "cssValue": "var(--font-tracking-prose)"
+        }
+      }
+    },
+    "control": {
+      "$type": "string",
+      "$value": "var(--font-weight-control) var(--font-metrics-control) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-control",
+          "cssValue": "var(--font-weight-control) var(--font-metrics-control) var(--font-body)"
+        }
+      }
+    },
+    "control-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-control)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-control-tracking",
+          "cssValue": "var(--font-tracking-control)"
+        }
+      }
+    },
+    "field": {
+      "$type": "string",
+      "$value": "var(--font-weight-field) var(--font-metrics-field) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-field",
+          "cssValue": "var(--font-weight-field) var(--font-metrics-field) var(--font-body)"
+        }
+      }
+    },
+    "field-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-field)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-field-tracking",
+          "cssValue": "var(--font-tracking-field)"
+        }
+      }
+    },
+    "label": {
+      "$type": "string",
+      "$value": "var(--font-weight-label) var(--font-metrics-label) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-label",
+          "cssValue": "var(--font-weight-label) var(--font-metrics-label) var(--font-body)"
+        }
+      }
+    },
+    "label-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-label)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-label-tracking",
+          "cssValue": "var(--font-tracking-label)"
+        }
+      }
+    },
+    "caption": {
+      "$type": "string",
+      "$value": "var(--font-weight-caption) var(--font-metrics-caption) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-caption",
+          "cssValue": "var(--font-weight-caption) var(--font-metrics-caption) var(--font-body)"
+        }
+      }
+    },
+    "caption-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-caption)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-caption-tracking",
+          "cssValue": "var(--font-tracking-caption)"
+        }
+      }
+    },
+    "meta": {
+      "$type": "string",
+      "$value": "var(--font-weight-meta) var(--font-metrics-meta) var(--font-body)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-meta",
+          "cssValue": "var(--font-weight-meta) var(--font-metrics-meta) var(--font-body)"
+        }
+      }
+    },
+    "meta-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-meta)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-meta-tracking",
+          "cssValue": "var(--font-tracking-meta)"
+        }
+      }
+    },
+    "code": {
+      "$type": "string",
+      "$value": "var(--font-weight-control) var(--font-metrics-control) var(--font-code)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-code",
+          "cssValue": "var(--font-weight-control) var(--font-metrics-control) var(--font-code)"
+        }
+      }
+    },
+    "code-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-control)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-code-tracking",
+          "cssValue": "var(--font-tracking-control)"
+        }
+      }
+    },
+    "code-block": {
+      "$type": "string",
+      "$value": "var(--font-weight-code-block) var(--font-metrics-code-block) var(--font-code)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-code-block",
+          "cssValue": "var(--font-weight-code-block) var(--font-metrics-code-block) var(--font-code)"
+        }
+      }
+    },
+    "code-block-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-code-block)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-code-block-tracking",
+          "cssValue": "var(--font-tracking-code-block)"
+        }
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{color.neutral-50}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-primary"
+        }
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{color.neutral-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-secondary"
+        }
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6471,
+          0.6588,
+          0.7216
+        ],
+        "hex": "#a5a8b8"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-muted",
+          "cssValue": "#a5a8b8"
+        }
+      }
+    },
+    "inverse": {
+      "$type": "color",
+      "$value": "{color.neutral-900}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-inverse"
+        }
+      }
+    },
+    "deck": {
+      "$type": "color",
+      "$value": "{color.accent-100}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-deck"
         }
       }
     }
@@ -2879,6 +3434,15 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--border-strong"
+        }
+      }
+    },
+    "deck": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--border-deck"
         }
       }
     }
@@ -2971,6 +3535,16 @@
         }
       }
     },
+    "selected": {
+      "$type": "number",
+      "$value": 0.12,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--state-selected",
+          "cssValue": "0.12"
+        }
+      }
+    },
     "disabled": {
       "$type": "number",
       "$value": 0.4,
@@ -3034,6 +3608,32 @@
           "cssValue": "400ms"
         }
       }
+    },
+    "drift": {
+      "$type": "duration",
+      "$value": {
+        "value": 20,
+        "unit": "s"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--motion-drift",
+          "cssValue": "20s"
+        }
+      }
+    },
+    "orbit": {
+      "$type": "duration",
+      "$value": {
+        "value": 36,
+        "unit": "s"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--motion-orbit",
+          "cssValue": "36s"
+        }
+      }
     }
   },
   "ease": {
@@ -3064,6 +3664,16 @@
         "dev.merlin": {
           "cssVar": "--ease-exit",
           "cssValue": "cubic-bezier(0.3, 0, 0.8, 0.15)"
+        }
+      }
+    },
+    "float": {
+      "$type": "string",
+      "$value": "cubic-bezier(0.37, 0, 0.63, 1)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--ease-float",
+          "cssValue": "cubic-bezier(0.37, 0, 0.63, 1)"
         }
       }
     }
@@ -3133,6 +3743,15 @@
           "cssVar": "--bg-inverse"
         }
       }
+    },
+    "deck": {
+      "$type": "color",
+      "$value": "{color.accent-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--bg-deck"
+        }
+      }
     }
   },
   "scrim": {
@@ -3154,57 +3773,10 @@
       }
     }
   },
-  "text": {
-    "primary": {
-      "$type": "color",
-      "$value": "{color.neutral-50}",
-      "$extensions": {
-        "dev.merlin": {
-          "cssVar": "--text-primary"
-        }
-      }
-    },
-    "secondary": {
-      "$type": "color",
-      "$value": "{color.neutral-300}",
-      "$extensions": {
-        "dev.merlin": {
-          "cssVar": "--text-secondary"
-        }
-      }
-    },
-    "muted": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.6471,
-          0.6588,
-          0.7216
-        ],
-        "hex": "#a5a8b8"
-      },
-      "$extensions": {
-        "dev.merlin": {
-          "cssVar": "--text-muted",
-          "cssValue": "#a5a8b8"
-        }
-      }
-    },
-    "inverse": {
-      "$type": "color",
-      "$value": "{color.neutral-900}",
-      "$extensions": {
-        "dev.merlin": {
-          "cssVar": "--text-inverse"
-        }
-      }
-    }
-  },
   "code": {
     "keyword": {
       "$type": "color",
-      "$value": "{color.primary-200}",
+      "$value": "{color.tertiary-200}",
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--code-keyword"
@@ -3235,6 +3807,24 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--code-comment"
+        }
+      }
+    },
+    "type": {
+      "$type": "color",
+      "$value": "{color.primary-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--code-type"
+        }
+      }
+    },
+    "constant": {
+      "$type": "color",
+      "$value": "{color.warning-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--code-constant"
         }
       }
     }
@@ -3441,6 +4031,193 @@
       }
     }
   },
+  "art": {
+    "glow": {
+      "$type": "string",
+      "$value": "var(--color-primary-400)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-glow",
+          "cssValue": "var(--color-primary-400)"
+        }
+      }
+    },
+    "glow-accent": {
+      "$type": "string",
+      "$value": "var(--color-accent-400)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-glow-accent",
+          "cssValue": "var(--color-accent-400)"
+        }
+      }
+    },
+    "grid-line": {
+      "$type": "string",
+      "$value": "var(--text-primary)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-grid-line",
+          "cssValue": "var(--text-primary)"
+        }
+      }
+    },
+    "grid-major": {
+      "$type": "string",
+      "$value": "var(--text-primary)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-grid-major",
+          "cssValue": "var(--text-primary)"
+        }
+      }
+    },
+    "veil": {
+      "$type": "string",
+      "$value": "var(--surface-1)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-veil",
+          "cssValue": "var(--surface-1)"
+        }
+      }
+    },
+    "ink-primary": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-ink-primary"
+        }
+      }
+    },
+    "ink-accent": {
+      "$type": "color",
+      "$value": "{color.accent-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-ink-accent"
+        }
+      }
+    },
+    "ink-tertiary": {
+      "$type": "color",
+      "$value": "{color.tertiary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-ink-tertiary"
+        }
+      }
+    },
+    "ink-contrast": {
+      "$type": "color",
+      "$value": "{color.neutral-50}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-ink-contrast"
+        }
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{color.neutral-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-surface"
+        }
+      }
+    },
+    "wash-primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2941,
+          0.3098,
+          0.4431
+        ],
+        "hex": "#4b4f71"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-wash-primary",
+          "cssValue": "#4b4f71"
+        }
+      }
+    },
+    "wash-primary-halo": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2863,
+          0.298,
+          0.4157
+        ],
+        "hex": "#494c6a"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-wash-primary-halo",
+          "cssValue": "#494c6a"
+        }
+      }
+    },
+    "wash-accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3373,
+          0.3216,
+          0.302
+        ],
+        "hex": "#56524d"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-wash-accent",
+          "cssValue": "#56524d"
+        }
+      }
+    },
+    "wash-tertiary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3294,
+          0.3412,
+          0.4157
+        ],
+        "hex": "#54576a"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-wash-tertiary",
+          "cssValue": "#54576a"
+        }
+      }
+    },
+    "wash-next": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3098,
+          0.298,
+          0.298
+        ],
+        "hex": "#4f4c4c"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--art-wash-next",
+          "cssValue": "#4f4c4c"
+        }
+      }
+    }
+  },
   "elevation": {
     "1": {
       "$type": "string",
@@ -3469,6 +4246,36 @@
         "dev.merlin": {
           "cssVar": "--elevation-3",
           "cssValue": "0 4px 16px oklch(0 0 0 / .40), 0 2px 4px oklch(0 0 0 / .20)"
+        }
+      }
+    },
+    "1-cast": {
+      "$type": "string",
+      "$value": "drop-shadow(0 1px 2px oklch(0 0 0 / .20))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--elevation-1-cast",
+          "cssValue": "drop-shadow(0 1px 2px oklch(0 0 0 / .20))"
+        }
+      }
+    },
+    "2-cast": {
+      "$type": "string",
+      "$value": "drop-shadow(0 2px 8px oklch(0 0 0 / .30)) drop-shadow(0 1px 2px oklch(0 0 0 / .15))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--elevation-2-cast",
+          "cssValue": "drop-shadow(0 2px 8px oklch(0 0 0 / .30)) drop-shadow(0 1px 2px oklch(0 0 0 / .15))"
+        }
+      }
+    },
+    "3-cast": {
+      "$type": "string",
+      "$value": "drop-shadow(0 4px 16px oklch(0 0 0 / .40)) drop-shadow(0 2px 4px oklch(0 0 0 / .20))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--elevation-3-cast",
+          "cssValue": "drop-shadow(0 4px 16px oklch(0 0 0 / .40)) drop-shadow(0 2px 4px oklch(0 0 0 / .20))"
         }
       }
     }
@@ -3501,12 +4308,158 @@
         }
       }
     },
+    "emboss": {
+      "$type": "color",
+      "$value": "{color.primary-200}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--brand-emboss"
+        }
+      }
+    },
     "accent": {
+      "$type": "color",
+      "$value": "{color.accent-cta-dark}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--brand-accent"
+        }
+      }
+    }
+  },
+  "chart": {
+    "series-1": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-1"
+        }
+      }
+    },
+    "series-2": {
       "$type": "color",
       "$value": "{color.accent-300}",
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--brand-accent"
+          "cssVar": "--chart-series-2"
+        }
+      }
+    },
+    "series-3": {
+      "$type": "color",
+      "$value": "{color.tertiary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-3"
+        }
+      }
+    },
+    "series-4": {
+      "$type": "color",
+      "$value": "{color.error-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-4"
+        }
+      }
+    },
+    "series-5": {
+      "$type": "color",
+      "$value": "{color.warning-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-5"
+        }
+      }
+    },
+    "series-6": {
+      "$type": "color",
+      "$value": "{color.success-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-6"
+        }
+      }
+    },
+    "series-7": {
+      "$type": "color",
+      "$value": "{color.neutral-50}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-7"
+        }
+      }
+    },
+    "series-8": {
+      "$type": "color",
+      "$value": "{color.neutral-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-series-8"
+        }
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{color.neutral-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-surface"
+        }
+      }
+    },
+    "separator": {
+      "$type": "color",
+      "$value": "{color.neutral-800}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-separator"
+        }
+      }
+    },
+    "grid": {
+      "$type": "color",
+      "$value": "{color.neutral-600}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-grid"
+        }
+      }
+    },
+    "axis": {
+      "$type": "color",
+      "$value": "{color.neutral-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-axis"
+        }
+      }
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "{color.neutral-50}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-ink"
+        }
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.neutral-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-muted"
+        }
+      }
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "{color.primary-300}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-focus"
         }
       }
     }
