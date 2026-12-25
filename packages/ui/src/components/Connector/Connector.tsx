@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import {
   ArrowMarker,
+  hitLineClassName,
   lineClassName,
   type DiagramLineArrow,
   type DiagramLineTone,
@@ -20,6 +21,9 @@ export type ConnectorProps = {
   arrow?: ConnectorArrow;
   tone?: ConnectorTone;
   dashed?: boolean;
+  /** Paint an invisible wide duplicate of the route for pointer travel. The
+      visible stroke never changes; the duplicate only receives the pointer. */
+  hit?: boolean;
   className?: string;
 };
 
@@ -32,6 +36,7 @@ export function Connector({
   arrow = 'end',
   tone = 'line',
   dashed = false,
+  hit = false,
   className,
 }: ConnectorProps) {
   const generated = useId();
@@ -40,6 +45,7 @@ export function Connector({
   return (
     <g className={className} data-component="Connector" aria-hidden="true">
       {arrow === 'none' ? null : <ArrowMarker id={marker} tone={tone} />}
+      {hit ? <path className={hitLineClassName} d={route(points)} /> : null}
       <path
         className={lineClassName(tone, dashed)}
         d={route(points)}

@@ -3554,6 +3554,16 @@
           "cssValue": "0.4"
         }
       }
+    },
+    "dim": {
+      "$type": "number",
+      "$value": 0.35,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--state-dim",
+          "cssValue": "0.35"
+        }
+      }
     }
   },
   "motion": {

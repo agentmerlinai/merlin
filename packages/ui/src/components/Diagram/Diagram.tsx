@@ -41,6 +41,10 @@ export type DiagramProps = {
   /** Contextual content owned by the diagram block: beside the drawing when the
    * block is wide enough, after it in flow otherwise. */
   inspector?: ReactNode;
+  /** Mount point for the diagram-focus enhancer island. The drawing itself
+      stays server-rendered; the enhancer wires pointer/focus dimming from
+      the painted markup, so a page that mounts no enhancer ships no script. */
+  focusEnhancer?: ReactNode;
   /** How inspector children pair with the drawing's group bands. `bands` pairs
    * direct children with the top-level groups in order and starts each note at
    * its band's top edge while the painted reading stacks bands vertically;
@@ -91,7 +95,7 @@ const GROUP_TONE = 'container' as const;
 
 function GroupLabel({ group }: { group: DiagramGroup }) {
   return (
-    <div className={styles['groupText']} style={rectStyle(group)}>
+    <div className={styles['groupText']} style={rectStyle(group)} data-diagram-group={group.id} data-diagram-group-parent={group.parent}>
       {group.title ? <span className={styles['groupTitle']}>{group.title}</span> : null}
       {group.meta ? <span className={styles['groupMeta']}>{group.meta}</span> : null}
     </div>
@@ -155,7 +159,7 @@ function Frame({ geometry, reading, scope, caption, footer, nodeContent, classNa
           focusable="false"
         >
           {!abstract ? groups.map((group) => (
-            <g key={group.id} data-diagram-group={group.id}>
+            <g key={group.id} data-diagram-group={group.id} data-diagram-group-parent={group.parent}>
               <Shape
                 kind="rect"
                 x={group.x}
@@ -176,9 +180,9 @@ function Frame({ geometry, reading, scope, caption, footer, nodeContent, classNa
             )
           ))}
           {edges.map((edge) => (
-            <g key={edge.id} data-diagram-edge={edge.id}>
+            <g key={edge.id} data-diagram-edge={edge.id} data-diagram-edge-from={edge.from} data-diagram-edge-to={edge.to}>
               {edge.channel === 'wavy' ? (
-                <WavyArrow id={`${base}-edge-${svgIdPart(edge.id)}`} points={edge.points} arrow={edge.arrow} tone={connectorTone(edge.tone)} />
+                <WavyArrow id={`${base}-edge-${svgIdPart(edge.id)}`} points={edge.points} arrow={edge.arrow} tone={connectorTone(edge.tone)} hit={!abstract} />
               ) : (
                 <Connector
                   id={`${base}-edge-${svgIdPart(edge.id)}`}
@@ -186,12 +190,15 @@ function Frame({ geometry, reading, scope, caption, footer, nodeContent, classNa
                   arrow={edge.arrow}
                   dashed={edge.channel === 'dashed'}
                   tone={connectorTone(edge.tone)}
+                  hit={!abstract}
                 />
               )}
             </g>
           ))}
           {!abstract ? stops.map((stop) => (
-            <Connector key={stop.id} id={`${base}-stop-${svgIdPart(stop.id)}`} points={stop.points} arrow="end" tone="line" />
+            <g key={stop.id} data-diagram-stop={stop.of}>
+              <Connector id={`${base}-stop-${svgIdPart(stop.id)}`} points={stop.points} arrow="end" tone="line" />
+            </g>
           )) : null}
         </svg>
         {!abstract ? groups.map((group) => <GroupLabel key={group.id} group={group} />) : null}
@@ -236,7 +243,7 @@ function Frame({ geometry, reading, scope, caption, footer, nodeContent, classNa
   );
 }
 
-export function Diagram({ diagram, id: instanceId, presentation = 'standard', caption, nodeContent, footer, inspector, inspectorAlign = 'flow', className }: DiagramProps) {
+export function Diagram({ diagram, id: instanceId, presentation = 'standard', caption, nodeContent, footer, inspector, inspectorAlign = 'flow', focusEnhancer, className }: DiagramProps) {
   const abstract = presentation === 'abstract';
   if (abstract && nodeContent !== undefined) throw new Error('diagram: abstract presentation cannot render node content');
   if (abstract && inspector !== undefined) throw new Error('diagram: abstract presentation cannot render an inspector');
@@ -312,6 +319,7 @@ export function Diagram({ diagram, id: instanceId, presentation = 'standard', ca
           </div>
         )}
       </div>
+      {focusEnhancer}
     </div>
   );
 }

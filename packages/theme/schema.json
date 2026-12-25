@@ -1005,6 +1005,14 @@
           ],
           "minimum": 0,
           "maximum": 1
+        },
+        "dim": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
         }
       }
     },
@@ -1370,6 +1378,7 @@
           "--graphics-stroke-regular",
           "--graphics-stroke-heavy",
           "--graphics-stroke-separator",
+          "--graphics-stroke-hit",
           "--graphics-dash-short",
           "--graphics-dash-long",
           "--graphics-dash-dotted",

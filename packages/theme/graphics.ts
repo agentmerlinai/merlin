@@ -12,6 +12,9 @@ export const GRAPHICS = Object.freeze({
     regular: 'calc(var(--border-width) * 2)',
     heavy: 'calc(var(--border-width) * 3)',
     separator: 'calc(var(--border-width) * 2)',
+    /* Invisible hover width for a route. Paint stays hairline; the pointer
+       target is wide enough to acquire without swallowing a parallel route. */
+    hit: 'calc(8 * var(--graphics-unit))',
   }),
   dash: Object.freeze({
     short: 'calc(4 * var(--graphics-unit)) calc(4 * var(--graphics-unit))',
@@ -35,7 +38,7 @@ export const GRAPHICS = Object.freeze({
   shadow: Object.freeze({ gutter: 20 }),
 } satisfies {
   unit: string;
-  stroke: Record<'hair' | 'regular' | 'heavy' | 'separator', string>;
+  stroke: Record<'hair' | 'regular' | 'heavy' | 'separator' | 'hit', string>;
   dash: Record<'short' | 'long' | 'dotted', string>;
   pattern: { tile: number; stroke: number };
   gap: Record<'tight' | 'base' | 'wide', number>;
@@ -52,6 +55,7 @@ export function graphicsVars(): Record<string, string> {
     '--graphics-stroke-regular': GRAPHICS.stroke.regular,
     '--graphics-stroke-heavy': GRAPHICS.stroke.heavy,
     '--graphics-stroke-separator': GRAPHICS.stroke.separator,
+    '--graphics-stroke-hit': GRAPHICS.stroke.hit,
     '--graphics-dash-short': GRAPHICS.dash.short,
     '--graphics-dash-long': GRAPHICS.dash.long,
     '--graphics-dash-dotted': GRAPHICS.dash.dotted,

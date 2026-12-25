@@ -347,6 +347,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
           {...optional('inspectorAlign', props.inspectorAlign)}
           footer={slots?.['footer']}
           inspector={inspector}
+          focusEnhancer={props.presentation === 'abstract' ? undefined : mount('diagram-focus')}
         />
       );
     },

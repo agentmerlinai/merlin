@@ -9,7 +9,8 @@
   "behavior": [
     "The connector paints one open path inside an SVG canvas.",
     "The caller supplies the route in user units; the kit owns the stroke and the arrow.",
-    "A tone names a semantic role; the connector never owns a colour."
+    "A tone names a semantic role; the connector never owns a colour.",
+    "With hit, an invisible wide duplicate of the route receives the pointer; the visible stroke never changes."
   ],
   "docs": {
     "tier": "blocks",

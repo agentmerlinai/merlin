@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { DIAGRAM } from '@merlin/theme/diagram';
 import {
   ArrowMarker,
+  hitLineClassName,
   lineClassName,
   type DiagramLineArrow,
   type DiagramLineTone,
@@ -22,10 +23,13 @@ export type WavyArrowProps = {
   smooth?: boolean;
   arrow?: DiagramLineArrow;
   tone?: DiagramLineTone;
+  /** Paint an invisible wide duplicate of the route for pointer travel. The
+      visible stroke never changes; the duplicate only receives the pointer. */
+  hit?: boolean;
   className?: string;
 };
 
-export function WavyArrow({ id, points, smooth = false, arrow = 'end', tone = 'line', className }: WavyArrowProps) {
+export function WavyArrow({ id, points, smooth = false, arrow = 'end', tone = 'line', hit = false, className }: WavyArrowProps) {
   const generated = useId();
   if (points.length < 2) return null;
   const marker = id ?? `wavy-${generated.replaceAll(':', '')}`;
@@ -39,6 +43,7 @@ export function WavyArrow({ id, points, smooth = false, arrow = 'end', tone = 'l
   return (
     <g className={className} data-component="WavyArrow" aria-hidden="true">
       {arrow === 'none' ? null : <ArrowMarker id={marker} tone={tone} anchor="base" />}
+      {hit ? <path className={hitLineClassName} d={path} /> : null}
       <path
         className={[lineClassName(tone), styles['wave']].join(' ')}
         d={path}

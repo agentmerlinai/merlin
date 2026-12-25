@@ -19,7 +19,7 @@
   },
   "counts": {
     "axes": 19,
-    "primitives": 245,
+    "primitives": 246,
     "semantic": {
       "light": 110,
       "dark": 110
@@ -378,9 +378,10 @@
         "focus": 0.12,
         "pressed": 0.12,
         "selected": 0.12,
-        "disabled": 0.4
+        "disabled": 0.4,
+        "dim": 0.35
       },
-      "values": "hover, focus, pressed, selected, disabled; each 0–1",
+      "values": "hover, focus, pressed, selected, disabled, dim; each 0–1",
       "validator": "resolveStates",
       "doc": "Interaction opacities. Components composite these over their own container with color-mix.",
       "example": "{ \"states\": { \"hover\": 0.12 } }"
@@ -402,7 +403,7 @@
       "group": "Tokens",
       "path": "components",
       "default": {},
-      "values": "185 declared component tokens",
+      "values": "186 declared component tokens",
       "validator": "resolveComponentOverrides",
       "doc": "Retunes one shared control metric for every component that reads it.",
       "example": "{ \"components\": { \"--control-pad-md\": \"…\" } }"

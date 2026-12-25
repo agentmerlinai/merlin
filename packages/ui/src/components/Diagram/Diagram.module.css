@@ -83,6 +83,7 @@
   align-items: flex-start;
   padding: var(--diagram-label-offset) var(--diagram-group-pad);
   pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-standard);
 }
 
 .groupTitle {
@@ -99,6 +100,7 @@
 
 .node {
   position: absolute;
+  transition: opacity var(--motion-fast) var(--ease-standard);
 }
 
 .stop {
@@ -111,6 +113,7 @@
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-standard);
 }
 
 .edgeLabel {
@@ -122,5 +125,36 @@
   letter-spacing: var(--text-meta-tracking);
   color: var(--text-secondary);
   white-space: nowrap;
-  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+/* A label is a pointer target for its own route: the text sits on the route,
+   so hovering the words lights the relation like hovering the line does. */
+
+/* Outside the active relation every stage element dims to the context value.
+   Opacity only: paint, stroke, and layout never move, so the reader keeps
+   orientation while one route stands lit. Caption, legend, and inspector
+   live outside the stage and never dim. */
+.stage [data-dimmed] {
+  opacity: var(--state-dim);
+}
+
+.layer [data-diagram-edge],
+.layer [data-diagram-group],
+.layer [data-diagram-junction],
+.layer [data-diagram-stop] {
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .groupText,
+  .stop,
+  .edgeLabel,
+  .layer [data-diagram-edge],
+  .layer [data-diagram-group],
+  .layer [data-diagram-junction],
+  .layer [data-diagram-stop] {
+    transition: none;
+  }
 }

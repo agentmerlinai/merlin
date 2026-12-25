@@ -50,6 +50,97 @@ test('diagrams: doc-roles paints the wrapped landscape reading in the docs colum
 
 
 
+/* Hovering a route lights that relation and dims the rest of the stage, so a
+   dense architecture drawing reads one route at a time. The route centre, a
+   point offset inside the invisible hit duplicate, and the route label all
+   count as the route; leaving the stage restores the resting drawing. */
+test('diagrams: hovering a route dims unrelated nodes and routes', async () => {
+  await setViewport(1440, 900);
+  await navigate('/batch/');
+  const painted = (figureId: string) => `(() => {
+    const figure = document.querySelector('[data-diagram-figure="${figureId}"]');
+    return [...figure.querySelectorAll('[data-component="Diagram"]')].find((f) => f.getClientRects().length > 0);
+  })()`;
+  const read = () => evaluate<{
+    nodes: string[]; edges: string[]; groups: string[]; labels: string[];
+    cacheOpacity: number; nodeTransition: string;
+  }>(`(() => {
+    const frame = ${painted('batch-architecture')};
+    const dimmed = (sel, attr) => [...frame.querySelectorAll(sel)].filter((el) => el.hasAttribute('data-dimmed')).map((el) => el.getAttribute(attr));
+    const cache = frame.querySelector('[data-diagram-node="cache"]');
+    return {
+      nodes: dimmed('[data-diagram-node]', 'data-diagram-node'),
+      edges: dimmed('[data-diagram-edge]', 'data-diagram-edge'),
+      groups: dimmed('[data-diagram-group]', 'data-diagram-group'),
+      labels: dimmed('[data-diagram-edge-label]', 'data-diagram-edge-label'),
+      cacheOpacity: parseFloat(getComputedStyle(cache).opacity),
+      nodeTransition: getComputedStyle(cache).transitionDuration,
+    };
+  })()`);
+  const edgePoints = () => evaluate<{ x: number; y: number; ox: number; oy: number; lx: number; ly: number }>(`(() => {
+    const frame = ${painted('batch-architecture')};
+    const label = [...frame.querySelectorAll('[data-diagram-edge-label]')].find((el) => el.textContent.trim() === 'compatible call');
+    const g = frame.querySelector('[data-diagram-edge="' + label.getAttribute('data-diagram-edge-label') + '"]');
+    const connector = g.querySelector('[data-component="Connector"]');
+    const path = [...connector.children].filter((el) => el.tagName === 'path').at(-1);
+    const svg = frame.querySelector('svg');
+    const ctm = svg.getScreenCTM();
+    const toClient = (pt) => new DOMPoint(pt.x, pt.y).matrixTransform(ctm);
+    const len = path.getTotalLength();
+    const mid = path.getPointAtLength(len / 2);
+    const near = path.getPointAtLength(len / 2 + 2);
+    const dx = near.x - mid.x; const dy = near.y - mid.y;
+    const norm = Math.hypot(dx, dy) || 1;
+    const scale = Math.hypot(ctm.a, ctm.b) || 1;
+    const centre = toClient(mid);
+    const offset = toClient({ x: mid.x + (-dy / norm) * 4 / scale, y: mid.y + (dx / norm) * 4 / scale });
+    const box = label.getBoundingClientRect();
+    return { x: centre.x, y: centre.y, ox: offset.x, oy: offset.y, lx: box.left + box.width / 2, ly: box.top + box.height / 2 };
+  })()`);
+  await evaluate(`(() => { const f = ${painted('batch-architecture')}; f.scrollIntoView({ block: 'center' }); })()`);
+  await delay(400);
+  const rest = await read();
+  assert.deepEqual(rest.nodes, [], 'no node dims at rest');
+  assert.deepEqual(rest.edges, [], 'no route dims at rest');
+  const point = await edgePoints();
+  await waitFor(() => evaluate<boolean>(`document.querySelector('[data-diagram-figure="batch-architecture"]').dataset.diagramFocus === 'ready'`), 10000, 'diagram focus enhancer');
+  const page = activePage();
+  await page.mouse.move(point.x, point.y);
+  await waitFor(() => evaluate<boolean>(`(() => { const f = ${painted('batch-architecture')}; return f.querySelector('[data-diagram-node="cache"]').hasAttribute('data-dimmed'); })()`), 5000, 'route hover dims the cache tile');
+  const lit = await read();
+  assert.ok(lit.nodes.includes('cache') && lit.nodes.includes('credentials'), 'unrelated tiles dim');
+  assert.ok(!lit.nodes.includes('proxy') && !lit.nodes.includes('router'), 'route end tiles stay lit');
+  assert.ok(!lit.edges.includes('edge-8') && lit.edges.includes('edge-9'), 'the hovered route stays lit and its sibling dims');
+  assert.ok(!lit.labels.includes('edge-8'), 'the route label stays lit');
+  assert.ok(!lit.groups.includes('vm') && !lit.groups.includes('host') && lit.groups.includes('external'), 'end bands stay lit and unrelated bands dim');
+  await page.mouse.move(point.ox, point.oy);
+  await delay(300);
+  const offset = await read();
+  assert.ok(!offset.edges.includes('edge-8'), 'a point inside the hit duplicate still counts as the route');
+  await page.mouse.move(point.lx, point.ly);
+  await delay(300);
+  const labelled = await read();
+  assert.ok(!labelled.edges.includes('edge-8'), 'hovering the route label counts as the route');
+  await page.mouse.move(8, 8);
+  await waitFor(() => evaluate<boolean>(`(() => { const f = ${painted('batch-architecture')}; return f.querySelectorAll('[data-dimmed]').length === 0; })()`), 5000, 'leaving the stage restores every element');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(point.x, point.y);
+  await waitFor(() => evaluate<boolean>(`(() => { const f = ${painted('batch-architecture')}; return parseFloat(getComputedStyle(f.querySelector('[data-diagram-node="cache"]')).opacity) < 0.5; })()`), 5000, 'reduced motion lands the dim at once');
+  const still = await read();
+  assert.ok(parseFloat(still.nodeTransition) < 0.001, 'reduced motion removes the transition but keeps the end state');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await navigate('/diagrams/');
+  await waitFor(() => evaluate<boolean>(`document.querySelector('[data-diagram-figure="doc-roles"]').dataset.diagramFocus === 'ready'`), 10000, 'diagram focus enhancer');
+  await evaluate(`(() => { const f = ${painted('doc-roles')}; f.querySelector('[data-diagram-node="classifier"] a').focus(); })()`);
+  await delay(400);
+  const focused = await evaluate<{ dimmed: string[] }>(`(() => {
+    const f = ${painted('doc-roles')};
+    return { dimmed: [...f.querySelectorAll('[data-diagram-node]')].filter((el) => el.hasAttribute('data-dimmed')).map((el) => el.getAttribute('data-diagram-node')) };
+  })()`);
+  assert.ok(focused.dimmed.length > 0, 'keyboard focus dims unrelated tiles');
+  assert.ok(!focused.dimmed.includes('classifier'), 'the focused tile stays lit');
+});
+
 /* Each diagram owns its detail state. The role, shape, repeat, and truth
    figures live on one page and must select, mark, and link independently. */
 test('diagrams: tiles open scoped detail panels independently', async () => {

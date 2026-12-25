@@ -17,6 +17,7 @@
     "./layouts": "./layouts.ts",
     "./diagram": "./diagram.ts",
     "./diagram-contract": "./diagram-contract.ts",
+    "./internal/diagram-focus": "./src/internal/diagram-focus.ts",
     "./illustration": "./illustration.ts",
     "./illustration-contract": "./illustration-contract.ts"
   },

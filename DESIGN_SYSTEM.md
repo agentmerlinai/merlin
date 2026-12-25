@@ -80,9 +80,9 @@ is the order `axis-spec.ts` lists them in.
 | `layout` | Owns the container, the gutters, the column count, the grid rungs, and the per-breakpoint ladder. It owns placement, not text width. | maxWidth, gutter, gutterCompact, columns, breakpoints, stackBelow, gridGap, responsive | the default layout | `resolveLayout` | `{ "layout": { "columns": 4, "responsive": { "lg": { "columns": 8 } } } }` |
 | `measure` | Opts text roles into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills the available slot. | display, title, heading, subhead, lede, prose, narrow; each none or a positive ch, em, or rem length | all roles `none` | `resolveMeasure` | `{ "measure": { "prose": "62ch" } }` |
 | `elevation` | The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a pack cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung. | levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair | the default ladder | `resolveElevation` | `{ "elevation": { "levels": { "4": { "shadow": "…", "shadowDark": "…", "surface": "var(--surface-3)" } } } }` |
-| `states` | Interaction opacities. Components composite these over their own container with color-mix. | hover, focus, pressed, selected, disabled; each 0–1 | the default five multipliers | `resolveStates` | `{ "states": { "hover": 0.12 } }` |
+| `states` | Interaction opacities. Components composite these over their own container with color-mix. | hover, focus, pressed, selected, disabled, dim; each 0–1 | the default six multipliers | `resolveStates` | `{ "states": { "hover": 0.12 } }` |
 | `semantic` | Replaces a light or dark role value: surfaces, inks, elevations, brand inks. | light and dark maps over 110 declared tokens | {} | `resolveSemanticOverrides` | `{ "semantic": { "dark": { "--surface-1": "…" } } }` |
-| `components` | Retunes one shared control metric for every component that reads it. | 185 declared component tokens | {} | `resolveComponentOverrides` | `{ "components": { "--control-pad-md": "…" } }` |
+| `components` | Retunes one shared control metric for every component that reads it. | 186 declared component tokens | {} | `resolveComponentOverrides` | `{ "components": { "--control-pad-md": "…" } }` |
 | `motion` | Sets the duration and curve scales; components read `--motion-*` / `--ease-*`. | durations instant, fast, base, slow, drift, orbit; easing standard, entrance, exit, float | the default motion | `resolveMotion` | `{ "motion": { "durations": { "fast": "120ms" } } }` |
 
 The `values` column is the axis spec's own field; the reference page prints it
@@ -208,6 +208,8 @@ the band, a 3:1 edge, or the panel cast. The rendered contract is the
 `pack-diagram` weight test.
 
 Diagram presentation is a rendering layer, not a layout rung. `presentation="abstract"` scales the compiled drawing uniformly by `--diagram-abstract-scale`, hides all drawing text and the derived key, paints cards as flat role chips with no cast, and paints the motif unframed and start-aligned so the page layout owns its placement. Geometry, readings, roles, channels, shapes, groups, routes, alt text, and the structure list stay unchanged. Abstract presentation is for decorative motifs; it rejects `nodeContent` and `inspector`.
+
+Hovering or focusing one diagram relation dims the rest of the stage to `--state-dim` while the relation and its group context stay lit, so a complex drawing reads one route at a time without losing orientation. Routes carry an invisible wide hit duplicate (`--graphics-stroke-hit`); the visible hairline never widens. The dim is transient, lands at once under reduced motion, and never applies to abstract presentation.
 
 Diagram nodes use one closed semantic role registry in `packages/ui/diagram-contract.ts`:
 `neutral`, `control`, `human`, `agent`, `product`, and `classifier`. Each role

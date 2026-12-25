@@ -69,6 +69,15 @@ export async function hydrateIslands(): Promise<void> {
       mount(root, createElement(TabsDemo));
       continue;
     }
+    /* Diagram focus renders nothing: the drawing is server copy, and this
+       chunk only wires hover/focus dimming. Pages without a diagram never
+       fetch it. */
+    if (name === 'diagram-focus') {
+      const { initDiagramFocus } = await import('./diagram-focus/controller');
+      initDiagramFocus(root);
+      ready();
+      continue;
+    }
     /* A detail set renders nothing: the panels are server copy, and this chunk
        only wires the switch. Pages without one never fetch it. */
     if (name === 'detail-set') {

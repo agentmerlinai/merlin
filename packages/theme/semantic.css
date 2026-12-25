@@ -239,6 +239,7 @@
   --state-pressed: 0.12;
   --state-selected: 0.12;
   --state-disabled: 0.4;
+  --state-dim: 0.35;
   --motion-instant: 80ms;
   --motion-fast: 150ms;
   --motion-base: 240ms;
@@ -510,6 +511,7 @@
   --graphics-stroke-regular: calc(var(--border-width) * 2);
   --graphics-stroke-heavy: calc(var(--border-width) * 3);
   --graphics-stroke-separator: calc(var(--border-width) * 2);
+  --graphics-stroke-hit: calc(8 * var(--graphics-unit));
   --graphics-dash-short: calc(4 * var(--graphics-unit)) calc(4 * var(--graphics-unit));
   --graphics-dash-long: calc(8 * var(--graphics-unit)) calc(6 * var(--graphics-unit));
   --graphics-dash-dotted: calc(1 * var(--graphics-unit)) calc(4 * var(--graphics-unit));

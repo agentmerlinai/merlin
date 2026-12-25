@@ -9,8 +9,9 @@ export const diagramShowcase = {
     'A graph the compiler laid out. The spec names topology and labels; ELK owns the coordinates; the kit paints every node and route with its own components. A node icon is a canonical glyph and stays decorative; the title carries the meaning. A node role comes from one semantic registry; a non-default shape names a notation role. The compiler derives the key and the text equivalent from the same marks, so meaning does not change per page. A drawing carries one or more compiled readings: the authored flow, distinct perpendicular geometries, and a wrapped reading for an ungrouped linear flow. The slot paints the narrowest in portrait and the widest it can hold in landscape. The slot decides, never the page.',
   render: () => (
     <div className="ds-stack">
-      <Diagram diagram={showcaseFlow} />
+      <Diagram diagram={showcaseFlow} focusEnhancer={<div data-island="diagram-focus" />} />
       <Diagram
+        focusEnhancer={<div data-island="diagram-focus" />}
         diagram={showcaseShapes}
         caption="Every notation role in one flow. A decision forks with labelled exits; the contour carries the role."
       />

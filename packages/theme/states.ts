@@ -7,7 +7,7 @@
 
 import { assertBlock, assertResetKeys, splitResets, type Resets } from './merge.ts';
 
-export type StateName = 'hover' | 'focus' | 'pressed' | 'selected' | 'disabled';
+export type StateName = 'hover' | 'focus' | 'pressed' | 'selected' | 'disabled' | 'dim';
 export type States = Record<StateName, number>;
 
 export const DEFAULT_STATES: Readonly<States> = Object.freeze({
@@ -16,6 +16,9 @@ export const DEFAULT_STATES: Readonly<States> = Object.freeze({
   pressed: 0.12,
   selected: 0.12,
   disabled: 0.4,
+  /* Opacity of diagram context outside the hovered/focused relation. It is a
+     context dim, not a disabled control, so it keeps its own value. */
+  dim: 0.35,
 });
 
 export const STATE_KEYS: StateName[] = Object.keys(DEFAULT_STATES) as StateName[];

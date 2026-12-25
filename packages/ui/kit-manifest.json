@@ -1317,7 +1317,8 @@
         "behavior": [
           "The connector paints one open path inside an SVG canvas.",
           "The caller supplies the route in user units; the kit owns the stroke and the arrow.",
-          "A tone names a semantic role; the connector never owns a colour."
+          "A tone names a semantic role; the connector never owns a colour.",
+          "With hit, an invisible wide duplicate of the route receives the pointer; the visible stroke never changes."
         ],
         "docs": {
           "tier": "blocks",
@@ -1364,6 +1365,12 @@
           "description": ""
         },
         {
+          "name": "hit",
+          "type": "boolean",
+          "optional": true,
+          "description": "Paint an invisible wide duplicate of the route for pointer travel. The visible stroke never changes; the duplicate only receives the pointer."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
@@ -1386,7 +1393,8 @@
       "defaults": {
         "arrow": "end",
         "tone": "line",
-        "dashed": false
+        "dashed": false,
+        "hit": false
       },
       "required": [
         "points"
@@ -1567,6 +1575,7 @@
           "Tile states are distinct. Hover and press composite the state layers over the role fill; selection adds a selected wash and a hairline paired-ink keyline; keyboard focus keeps the page focus ring. State changes ride the motion axis and stop under reduced motion.",
           "A node icon names a canonical registry glyph; the kit resolves it. The icon is decorative; the node title carries the meaning.",
           "The SVG layer is decorative; the generated structure list is the text equivalent.",
+          "When the focus enhancer is mounted, hovering a tile, a route, or a route label dims every unrelated element in the stage to the dim state while the relation and its group context stay lit; keyboard focus on a tile link does the same for its incident routes. The dim is transient and lands at once under reduced motion; abstract presentation never dims.",
           "An edge connects two nodes or two groups that share a parent. A handoff may cross one boundary between sibling groups; the compiler routes it in empty space outside both band frames — the drawing's outer margin when the bands stack, the gutter between them when they sit side by side — because a separated boundary is left unrouted by the layout engine.",
           "The compiler lays out a finite set of structural readings: the authored orientation, its perpendicular candidates, and a wrapped reading for an ungrouped linear flow. The wrapped reading folds the chain into rows without changing node boxes or the type scale. The compiler drops exact duplicates and candidates that share one CSS width threshold, keeping the shorter geometry on a height tie and the authored geometry on an equal footprint. The renderer paints the narrowest reading in portrait and otherwise the widest reading whose measure fits the drawing slot, centred in the slot. Exactly one frame is painted; the others are display:none. Geometry is never magnified: node text stays on its token scale, and a wider slot chooses a different compiled reading or stays composition.",
           "A top-level node may declare a stop; the compiler draws the marker and caption under the node. A caption an edge would cross is not painted; the text equivalent still names the stop.",
@@ -1676,6 +1685,12 @@
           "description": "Contextual content owned by the diagram block: beside the drawing when the block is wide enough, after it in flow otherwise."
         },
         {
+          "name": "focusEnhancer",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "Mount point for the diagram-focus enhancer island. The drawing itself stays server-rendered; the enhancer wires pointer/focus dimming from the painted markup, so a page that mounts no enhancer ships no script."
+        },
+        {
           "name": "inspectorAlign",
           "type": "'flow' | 'bands'",
           "optional": true,
@@ -1717,8 +1732,11 @@
           "--diagram-measure",
           "--diagram-render-scale",
           "--diagram-w",
+          "--ease-standard",
           "--figure-gap",
           "--graphics-unit",
+          "--motion-fast",
+          "--state-dim",
           "--text-caption",
           "--text-caption-tracking",
           "--text-meta",
@@ -4206,7 +4224,8 @@
           "The caller supplies the route in user units; the kit owns the wave, stroke, and arrowhead.",
           "The wavy channel means flexible transfer: one source adapts into several outcomes along a non-prescribed path.",
           "With smooth, the wave paints as a curly cubic curve instead of a sampled polyline.",
-          "A tone names a semantic role; the wavy arrow never owns a colour."
+          "A tone names a semantic role; the wavy arrow never owns a colour.",
+          "With hit, an invisible wide duplicate of the route receives the pointer; the visible stroke never changes."
         ],
         "docs": {
           "tier": "blocks",
@@ -4254,6 +4273,12 @@
           "description": ""
         },
         {
+          "name": "hit",
+          "type": "boolean",
+          "optional": true,
+          "description": "Paint an invisible wide duplicate of the route for pointer travel. The visible stroke never changes; the duplicate only receives the pointer."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
@@ -4276,7 +4301,8 @@
       "defaults": {
         "smooth": false,
         "arrow": "end",
-        "tone": "line"
+        "tone": "line",
+        "hit": false
       },
       "required": [
         "points"

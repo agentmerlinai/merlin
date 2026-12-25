@@ -11,6 +11,9 @@ export type ArrowMarkerAnchor = 'tip' | 'base';
 export const lineClassName = (tone: DiagramLineTone, dashed = false): string =>
   [styles['line'], styles[tone], dashed ? styles['dashed'] : null].filter(Boolean).join(' ');
 
+/** Pointer-only duplicate route class; see `.hit` in line.module.css. */
+export const hitLineClassName = styles['hit'] ?? '';
+
 /* Data-derived SVG id fragment: same server/client value by construction, so
    island renderers can mint marker ids without useId. */
 export const svgIdPart = (value: string): string => value.replaceAll(/[^A-Za-z0-9_-]/g, '-');
