@@ -90,18 +90,30 @@ function QueueStats({ out, inputs }: { out: Estimate; inputs: EstimationInputs }
   return (
     <dl className="batch-calc-stats">
       <Stat label="Mean completion per workflow run" value={out.feasible ? duration(out.meanCompletionSeconds) : DASH} />
-      <Stat label="Offered load" value={`${formatNumber(out.offeredLoad, 1)} of ${int(inputs.activeSlots)} slots`} />
+      <Stat label="Offered load" value={`${formatNumber(out.offeredLoad, 1)} of ${int(out.fleetSlots)} slots`} />
+      {out.shards > 1 ? <Stat label="Queue shards" value={`${int(out.shards)} pools`} /> : null}
       <Stat label="Utilisation" value={pct(out.utilization, 1)} />
       <Stat label="Mean slot wait per visit" value={duration(out.meanSlotWaitSeconds)} />
       <Stat label="Expected failed turns per job" value={formatNumber(out.failureRate, 4)} />
+      {out.fanoutChildren > 0 ? (
+        <Stat label="Agents per run" value={`1 : ${out.fanoutChildren} (${out.familySize})`} />
+      ) : null}
     </dl>
   );
 }
+
+const CLUSTER_LABELS = { none: 'None', idle: 'Idle-freeze', resident: 'Resident' } as const;
 
 function HostStats({ out, inputs }: { out: Estimate; inputs: EstimationInputs }) {
   return (
     <dl className="batch-calc-stats">
       <Stat label="Peak RAM" value={`${formatNumber(out.peakRamGiB, 1)} / ${int(inputs.machineRamGiB)} GiB`} />
+      {inputs.clusterMode !== 'none' ? (
+        <>
+          <Stat label="Shared cluster VM" value={`${CLUSTER_LABELS[inputs.clusterMode]} · ${formatNumber(out.clusterRamGiB, 1)} GiB`} />
+          <Stat label="Shared cluster VM cost" value={`${usd(out.clusterCostPer1000)} / 1,000 runs`} />
+        </>
+      ) : null}
       <Stat label="RAM saving vs live-only" value={out.feasible ? pct(out.ramSaving, 1) : DASH} />
       <Stat label="Typical snapshot disk (mean frozen)" value={disk(out.meanFrozenDiskGiB)} />
       <Stat label="Sizing snapshot disk (mean + 3√mean)" value={disk(out.sizingFrozenDiskGiB)} />
@@ -125,6 +137,7 @@ function CostRows({ costs, profile }: { costs: Costs; profile: ProviderProfile }
       {storageApplicable ? <Stat label="API cache storage" value={usd(costs.storage)} /> : null}
       {feeApplicable ? <Stat label="API fees" value={usd(costs.fee)} /> : null}
       <Stat label="Local snapshot" value={usd(costs.snapshot)} />
+      {costs.cluster > 0 ? <Stat label="Shared cluster VM" value={usd(costs.cluster)} /> : null}
       {costs.holding > 0 ? <Stat label="Local hold (slot through wait)" value={usd(costs.holding)} /> : null}
     </>
   );

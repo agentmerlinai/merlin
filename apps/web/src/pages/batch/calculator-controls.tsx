@@ -22,6 +22,16 @@ const PRESETS: readonly { id: WorkloadSelection; label: string }[] = [
   { id: 'custom', label: 'Custom' },
 ];
 
+/* Fan-out: children per parent. Aggregates stay per agent; the estimator
+   scales per-run totals for independent agents, one VM each. Tool time
+   per turn stays the per-member driver. */
+const FANOUT_OPTIONS = [
+  { id: '0', label: '1 : 0 · solo' },
+  { id: '1', label: '1 : 1' },
+  { id: '3', label: '1 : 3' },
+  { id: '10', label: '1 : 10' },
+];
+
 const CACHE_MODES = [
   { id: 'measured', label: 'Measured' },
   { id: 'forecast', label: 'Forecast' },
@@ -62,7 +72,7 @@ function TokenSliders({ selection, aggregates, aggregatePatch }: WorkloadFieldsP
         value={aggregates.inputPerOutput} display={`${formatNumber(aggregates.inputPerOutput, 1)} : 1`}
         ariaText={`${formatNumber(aggregates.inputPerOutput, 1)} to 1`}
         onChange={(inputPerOutput) => { aggregatePatch({ inputPerOutput }); }} />
-      <SliderField idKey="turnsPerJob" label="Turns per workflow run" min={1} max={60} step={1}
+      <SliderField idKey="turnsPerJob" label="Turns per agent per run" min={1} max={60} step={1}
         value={aggregates.turnsPerJob} display={String(Math.round(aggregates.turnsPerJob))}
         ariaText={`${Math.round(aggregates.turnsPerJob)} turns`}
         onChange={(turnsPerJob) => { aggregatePatch({ turnsPerJob }); }} />
@@ -144,6 +154,14 @@ export function PresetFields({ selection, onSelect }: {
   );
 }
 
+function FanoutField({ inputs, patch }: Pick<CalculatorState, 'inputs' | 'patch'>) {
+  return (
+    <ChoiceRow label="Fan-out (parent : children)" options={FANOUT_OPTIONS}
+      value={String(inputs.fanoutChildren)}
+      onSelect={(id) => { patch({ fanoutChildren: Number(id) }); }} />
+  );
+}
+
 function LoadSlider({ inputs, patch }: Pick<WorkloadFieldsProps, 'inputs' | 'patch'>) {
   return (
     <SliderField idKey="jobsPerHour" label="Workflow runs per hour" min={10} max={5_000} step={10}
@@ -158,6 +176,7 @@ export function WorkloadFields(props: WorkloadFieldsProps) {
   return (
     <fieldset className="batch-calc-group">
       <legend>Workload &amp; cache</legend>
+      <FanoutField inputs={props.inputs} patch={props.patch} />
       <TokenSliders {...props} />
       <CacheFields {...props} />
     </fieldset>

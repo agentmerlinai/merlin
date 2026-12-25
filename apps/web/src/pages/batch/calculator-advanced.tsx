@@ -65,6 +65,60 @@ function AgentSliders({ inputs, patch }: Slice) {
   );
 }
 
+const CLUSTER_MODES = [
+  { id: 'none', label: 'None' },
+  { id: 'idle', label: 'Idle-freeze' },
+  { id: 'resident', label: 'Resident' },
+] as const;
+
+/* One shared cluster service VM per run; cost stays per run at any fan-out. */
+function ClusterSliders({ inputs, patch }: Slice) {
+  return (
+    <>
+      <ChoiceRow label="Shared cluster VM" options={CLUSTER_MODES} value={inputs.clusterMode}
+        onSelect={(id) => { patch({ clusterMode: id === 'idle' ? 'idle' : id === 'resident' ? 'resident' : 'none' }); }} />
+      <SliderField idKey="clusterVmMiB" label="Cluster VM RAM" min={128} max={4_096} step={128}
+        value={inputs.clusterVmMiB} display={`${int(inputs.clusterVmMiB)} MiB`} ariaText={`${int(inputs.clusterVmMiB)} MiB`}
+        onChange={(clusterVmMiB) => { patch({ clusterVmMiB }); }} />
+      <SliderField idKey="clusterSnapshotMiB" label="Cluster snapshot size" min={16} max={2_048} step={16}
+        value={inputs.clusterSnapshotMiB} display={`${int(inputs.clusterSnapshotMiB)} MiB`} ariaText={`${int(inputs.clusterSnapshotMiB)} MiB`}
+        onChange={(clusterSnapshotMiB) => { patch({ clusterSnapshotMiB }); }} />
+      {inputs.clusterMode === 'idle' ? (
+        <SliderField idKey="clusterLiveShare" label="Cluster live share of run time" min={0} max={1} step={0.01}
+          value={inputs.clusterLiveShare} display={pct(inputs.clusterLiveShare, 0)} ariaText={pct(inputs.clusterLiveShare, 0)}
+          onChange={(clusterLiveShare) => { patch({ clusterLiveShare }); }} />
+      ) : null}
+    </>
+  );
+}
+
+/* Affinity shards partition the fleet queue; a cache miss pays delta transfer. */
+function FleetSliders({ inputs, patch }: Slice) {
+  return (
+    <>
+      <SliderField idKey="shards" label="Queue shards (affinity partitions)" min={1} max={16} step={1}
+        value={inputs.shards} display={int(inputs.shards)} ariaText={`${int(inputs.shards)} shards`}
+        onChange={(shards) => { patch({ shards }); }} />
+      <SliderField idKey="rootCacheHitShare" label="Root/delta cache hit share" min={0} max={1} step={0.05}
+        value={inputs.rootCacheHitShare} display={pct(inputs.rootCacheHitShare, 0)}
+        ariaText={pct(inputs.rootCacheHitShare, 0)}
+        onChange={(rootCacheHitShare) => { patch({ rootCacheHitShare }); }} />
+      {inputs.rootCacheHitShare < 1 ? (
+        <>
+          <SliderField idKey="transferUsdPerGiB" label="Delta transfer cost (assumed)" min={0} max={0.05} step={0.001}
+            value={inputs.transferUsdPerGiB} display={`$${formatNumber(inputs.transferUsdPerGiB, 3)}/GiB`}
+            ariaText={`${formatNumber(inputs.transferUsdPerGiB, 3)} dollars per GiB transferred`}
+            onChange={(transferUsdPerGiB) => { patch({ transferUsdPerGiB }); }} />
+          <SliderField idKey="transferGiBPerSecond" label="Delta transfer bandwidth (assumed)" min={0.05} max={10} step={0.05}
+            value={inputs.transferGiBPerSecond} display={`${formatNumber(inputs.transferGiBPerSecond, 2)} GiB/s`}
+            ariaText={`${formatNumber(inputs.transferGiBPerSecond, 2)} GiB per second`}
+            onChange={(transferGiBPerSecond) => { patch({ transferGiBPerSecond }); }} />
+        </>
+      ) : null}
+    </>
+  );
+}
+
 function LocalCostSliders({ inputs, patch }: Slice) {
   return (
     <>
@@ -94,6 +148,8 @@ function HostSliders({ inputs, patch }: Slice) {
       <SlotSliders inputs={inputs} patch={patch} />
       <VariationSliders inputs={inputs} patch={patch} />
       <AgentSliders inputs={inputs} patch={patch} />
+      <ClusterSliders inputs={inputs} patch={patch} />
+      <FleetSliders inputs={inputs} patch={patch} />
       <LocalCostSliders inputs={inputs} patch={patch} />
     </Cluster>
   );

@@ -1,8 +1,9 @@
-/* The router's decision surface, per trapped call. The host sees more than
+/* The router's decision surface, per agent. The host sees more than
    inference calls: cache writes, reads and expiry pass through it too, so
-   warmth is measured traffic. Hard bounds filter first; context length,
-   measured warmth and the input:output ratio then price the survivors;
-   only a clear saving freezes the VM for batch. */
+   warmth is measured traffic per agent. Hard bounds filter first; context
+   length, measured warmth and the input:output ratio then price that
+   agent; only a clear, sustained saving freezes that agent's VM for batch,
+   at its own turn boundary. One agent's traffic never moves another. */
 import type { DiagramSpec } from '@merlin/ui/diagram-contract';
 
 const spec: DiagramSpec = {
@@ -10,8 +11,8 @@ const spec: DiagramSpec = {
   kind: 'flow',
   direction: 'DOWN',
   size: 'md',
-  alt: 'The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.',
-  caption: 'Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.',
+  alt: 'The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.',
+  caption: 'Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.',
   nodes: [
     { id: 'sees', title: 'Host sees it all', meta: 'calls + cache traffic', icon: 'database', role: 'control' },
     { id: 'bounds', title: 'Hard bounds', meta: 'policy · deadline', icon: 'shield-check', role: 'control' },
@@ -20,7 +21,7 @@ const spec: DiagramSpec = {
     { id: 'ratio', title: 'I : O ratio', meta: 'output-heavy → batch', icon: 'arrows-horizontal', role: 'control' },
     { id: 'choose', title: 'Batch cheaper?', shape: 'diamond', icon: 'git-fork', role: 'control' },
     { id: 'live', title: 'Send live now', meta: 'warm cache wins', icon: 'lightning', role: 'product' },
-    { id: 'wait', title: 'Freeze & batch', meta: 'cold cache wins', icon: 'hard-drive', role: 'control' },
+    { id: 'wait', title: 'Freeze & batch', meta: 'this agent only', icon: 'hard-drive', role: 'control' },
   ],
   edges: [
     { from: 'sees', to: 'bounds' },

@@ -7,18 +7,18 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
-      "width": 457.51,
+      "width": 519.45,
       "height": 733.66
     },
     "groups": [
       {
         "id": "band",
-        "title": "Batch queue",
+        "title": "Shard queue · pull",
         "direction": "DOWN",
         "depth": 0,
         "x": 16,
         "y": 16,
-        "width": 425.51,
+        "width": 487.45,
         "height": 701.66
       }
     ],
@@ -26,7 +26,8 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "entry",
         "parent": "band",
-        "title": "New agents",
+        "title": "Turn-jobs",
+        "meta": "delta digest · deps",
         "icon": "users-three",
         "size": "md",
         "shape": "card",
@@ -34,7 +35,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 83.51,
+        "x": 145.45,
         "y": 44,
         "width": 184,
         "height": 68
@@ -42,8 +43,8 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "queue",
         "parent": "band",
-        "title": "Frozen queue",
-        "meta": "on disk · no RAM",
+        "title": "Shard queue",
+        "meta": "queue · no RAM",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -51,7 +52,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 83.51,
+        "x": 145.45,
         "y": 152,
         "width": 184,
         "height": 68
@@ -59,15 +60,15 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "slots",
         "parent": "band",
-        "title": "50 slots free?",
-        "icon": "git-fork",
+        "title": "Idle worker host?",
+        "icon": "plug",
         "size": "md",
         "shape": "diamond",
         "role": "control",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 106.18,
+        "x": 168.12,
         "y": 314.83,
         "width": 116,
         "height": 116
@@ -84,7 +85,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 72.18,
+        "x": 134.12,
         "y": 525.66,
         "width": 184,
         "height": 68
@@ -101,7 +102,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 41.51,
+        "x": 103.45,
         "y": 633.66,
         "width": 184,
         "height": 68
@@ -109,8 +110,8 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "freeze",
         "parent": "band",
-        "title": "Freeze & requeue",
-        "meta": "back to disk queue",
+        "title": "Publish & ack",
+        "meta": "back to queue",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -118,7 +119,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 241.51,
+        "x": 303.45,
         "y": 633.66,
         "width": 184,
         "height": 68
@@ -134,11 +135,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            175.51,
+            237.45,
             112
           ],
           [
-            175.51,
+            237.45,
             152
           ]
         ]
@@ -152,11 +153,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            144.85,
+            206.79,
             220
           ],
           [
-            144.85,
+            206.79,
             334.16
           ]
         ]
@@ -170,19 +171,19 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            164.18,
+            226.12,
             430.83
           ],
           [
-            164.18,
+            226.12,
             525.66
           ]
         ],
-        "label": "slot free — resume",
+        "label": "claim — materialise locally",
         "labelBox": {
           "x": 32,
           "y": 470.83,
-          "width": 130.18,
+          "width": 192.12,
           "height": 14.83
         }
       },
@@ -195,27 +196,27 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            183.51,
+            245.45,
             334.16
           ],
           [
-            183.51,
+            245.45,
             284.83
           ],
           [
-            206.18,
+            268.12,
             284.83
           ],
           [
-            206.18,
+            268.12,
             220
           ]
         ],
-        "label": "no slot — stay queued",
+        "label": "no idle host — stay queued",
         "labelBox": {
-          "x": 209.18,
+          "x": 271.12,
           "y": 260,
-          "width": 150.83,
+          "width": 185.23,
           "height": 14.83
         }
       },
@@ -228,11 +229,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            133.51,
+            195.45,
             593.66
           ],
           [
-            133.51,
+            195.45,
             633.66
           ]
         ]
@@ -246,19 +247,19 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            194.85,
+            256.79,
             593.66
           ],
           [
-            194.85,
+            256.79,
             603.66
           ],
           [
-            333.51,
+            395.45,
             603.66
           ],
           [
-            333.51,
+            395.45,
             633.66
           ]
         ]
@@ -266,8 +267,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "Frozen agents wait on disk in a queue of any length, using no RAM. Resume needs a free slot: at most 50 run at once, each using 512 MiB, so peak RAM is 50 × 512 MiB = 25 GiB however long the queue grows. Disk use grows with the queue, one frozen snapshot per waiting agent. When a running agent finishes it is done; when it freezes again it goes back to the disk queue. A new agent resumes only as slots free.",
-      "caption": "Waiting agents cost disk, not RAM. At most 50 resume at a time — a slot must free first.",
+      "alt": "Turn-jobs wait on a sharded queue in any number, using no RAM. An idle worker host claims the next job and materialises its agent locally — cached read-only root plus home delta fetched by digest; nothing live moves between hosts. At most 50 run at once per pool, each using 512 MiB, so agent peak RAM is 50 × 512 MiB = 25 GiB, plus any resident shared cluster VM, however long the queue grows. A family’s service VM idle-freezes with its agents when none is live, and an ensure job brings it up before agents claim work that needs it. Disk use grows with the queue, one frozen snapshot per waiting agent. When a running agent finishes it is done; when it freezes again it publishes its new home delta, acks, and returns to the queue.",
+      "caption": "Waiting turn-jobs cost disk, not RAM. Idle worker hosts pull the next job — nothing migrates.",
       "legend": [
         {
           "mark": "role",
@@ -297,19 +298,19 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Batch queue",
-        "Product system — New agents",
-        "Deterministic control plane — Frozen queue: on disk · no RAM",
-        "Decision — Deterministic control plane — 50 slots free?",
+        "Shard queue · pull",
+        "Product system — Turn-jobs: delta digest · deps",
+        "Deterministic control plane — Shard queue: queue · no RAM",
+        "Decision — Deterministic control plane — Idle worker host?",
         "Agent work — Running: 512 MiB each",
         "Product system — Done: finished",
-        "Deterministic control plane — Freeze & requeue: back to disk queue",
-        "New agents → Frozen queue",
-        "Frozen queue → 50 slots free?",
-        "50 slots free? → Running (slot free — resume)",
-        "50 slots free? → Frozen queue (no slot — stay queued) — Provisional transfer",
+        "Deterministic control plane — Publish & ack: back to queue",
+        "Turn-jobs → Shard queue",
+        "Shard queue → Idle worker host?",
+        "Idle worker host? → Running (claim — materialise locally)",
+        "Idle worker host? → Shard queue (no idle host — stay queued) — Provisional transfer",
         "Running → Done",
-        "Running → Freeze & requeue"
+        "Running → Publish & ack"
       ]
     }
   },
@@ -318,18 +319,18 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 1437.01,
+      "width": 1533.35,
       "height": 240.67
     },
     "groups": [
       {
         "id": "band",
-        "title": "Batch queue",
+        "title": "Shard queue · pull",
         "direction": "RIGHT",
         "depth": 0,
         "x": 16,
         "y": 16,
-        "width": 1405.01,
+        "width": 1501.35,
         "height": 208.67
       }
     ],
@@ -337,7 +338,8 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "entry",
         "parent": "band",
-        "title": "New agents",
+        "title": "Turn-jobs",
+        "meta": "delta digest · deps",
         "icon": "users-three",
         "size": "md",
         "shape": "card",
@@ -353,8 +355,8 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "queue",
         "parent": "band",
-        "title": "Frozen queue",
-        "meta": "on disk · no RAM",
+        "title": "Shard queue",
+        "meta": "queue · no RAM",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -370,15 +372,15 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "slots",
         "parent": "band",
-        "title": "50 slots free?",
-        "icon": "git-fork",
+        "title": "Idle worker host?",
+        "icon": "plug",
         "size": "md",
         "shape": "diamond",
         "role": "control",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 670.83,
+        "x": 705.23,
         "y": 44,
         "width": 116,
         "height": 116
@@ -395,7 +397,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 997.01,
+        "x": 1093.35,
         "y": 68,
         "width": 184,
         "height": 68
@@ -412,7 +414,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1221.01,
+        "x": 1317.35,
         "y": 56.67,
         "width": 184,
         "height": 68
@@ -420,8 +422,8 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "freeze",
         "parent": "band",
-        "title": "Freeze & requeue",
-        "meta": "back to disk queue",
+        "title": "Publish & ack",
+        "meta": "back to queue",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -429,7 +431,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1221.01,
+        "x": 1317.35,
         "y": 140.67,
         "width": 184,
         "height": 68
@@ -467,7 +469,7 @@ export const readings: DiagramDrawing['readings'] = [
             82.67
           ],
           [
-            690.16,
+            724.56,
             82.67
           ]
         ]
@@ -481,19 +483,19 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            786.83,
+            821.23,
             102
           ],
           [
-            997.01,
+            1093.35,
             102
           ]
         ],
-        "label": "slot free — resume",
+        "label": "claim — materialise locally",
         "labelBox": {
-          "x": 826.83,
+          "x": 861.23,
           "y": 105,
-          "width": 130.18,
+          "width": 192.12,
           "height": 14.83
         }
       },
@@ -506,15 +508,15 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            690.16,
+            724.56,
             121.33
           ],
           [
-            640.83,
+            675.23,
             121.33
           ],
           [
-            640.83,
+            675.23,
             111.67
           ],
           [
@@ -530,11 +532,11 @@ export const readings: DiagramDrawing['readings'] = [
             105.33
           ]
         ],
-        "label": "no slot — stay queued",
+        "label": "no idle host — stay queued",
         "labelBox": {
           "x": 480,
           "y": 114.67,
-          "width": 150.83,
+          "width": 185.23,
           "height": 14.83
         }
       },
@@ -547,11 +549,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            1181.01,
+            1277.35,
             90.67
           ],
           [
-            1221.01,
+            1317.35,
             90.67
           ]
         ]
@@ -565,19 +567,19 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            1181.01,
+            1277.35,
             113.33
           ],
           [
-            1191.01,
+            1287.35,
             113.33
           ],
           [
-            1191.01,
+            1287.35,
             174.67
           ],
           [
-            1221.01,
+            1317.35,
             174.67
           ]
         ]
@@ -585,8 +587,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "Frozen agents wait on disk in a queue of any length, using no RAM. Resume needs a free slot: at most 50 run at once, each using 512 MiB, so peak RAM is 50 × 512 MiB = 25 GiB however long the queue grows. Disk use grows with the queue, one frozen snapshot per waiting agent. When a running agent finishes it is done; when it freezes again it goes back to the disk queue. A new agent resumes only as slots free.",
-      "caption": "Waiting agents cost disk, not RAM. At most 50 resume at a time — a slot must free first.",
+      "alt": "Turn-jobs wait on a sharded queue in any number, using no RAM. An idle worker host claims the next job and materialises its agent locally — cached read-only root plus home delta fetched by digest; nothing live moves between hosts. At most 50 run at once per pool, each using 512 MiB, so agent peak RAM is 50 × 512 MiB = 25 GiB, plus any resident shared cluster VM, however long the queue grows. A family’s service VM idle-freezes with its agents when none is live, and an ensure job brings it up before agents claim work that needs it. Disk use grows with the queue, one frozen snapshot per waiting agent. When a running agent finishes it is done; when it freezes again it publishes its new home delta, acks, and returns to the queue.",
+      "caption": "Waiting turn-jobs cost disk, not RAM. Idle worker hosts pull the next job — nothing migrates.",
       "legend": [
         {
           "mark": "role",
@@ -616,19 +618,19 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Batch queue",
-        "Product system — New agents",
-        "Deterministic control plane — Frozen queue: on disk · no RAM",
-        "Decision — Deterministic control plane — 50 slots free?",
+        "Shard queue · pull",
+        "Product system — Turn-jobs: delta digest · deps",
+        "Deterministic control plane — Shard queue: queue · no RAM",
+        "Decision — Deterministic control plane — Idle worker host?",
         "Agent work — Running: 512 MiB each",
         "Product system — Done: finished",
-        "Deterministic control plane — Freeze & requeue: back to disk queue",
-        "New agents → Frozen queue",
-        "Frozen queue → 50 slots free?",
-        "50 slots free? → Running (slot free — resume)",
-        "50 slots free? → Frozen queue (no slot — stay queued) — Provisional transfer",
+        "Deterministic control plane — Publish & ack: back to queue",
+        "Turn-jobs → Shard queue",
+        "Shard queue → Idle worker host?",
+        "Idle worker host? → Running (claim — materialise locally)",
+        "Idle worker host? → Shard queue (no idle host — stay queued) — Provisional transfer",
         "Running → Done",
-        "Running → Freeze & requeue"
+        "Running → Publish & ack"
       ]
     }
   }

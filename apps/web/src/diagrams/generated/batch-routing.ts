@@ -126,7 +126,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "wait",
         "title": "Freeze & batch",
-        "meta": "cold cache wins",
+        "meta": "this agent only",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -316,8 +316,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -347,7 +347,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: cold cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
@@ -482,7 +482,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "wait",
         "title": "Freeze & batch",
-        "meta": "cold cache wins",
+        "meta": "this agent only",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -704,8 +704,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -735,7 +735,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: cold cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
@@ -870,7 +870,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "wait",
         "title": "Freeze & batch",
-        "meta": "cold cache wins",
+        "meta": "this agent only",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -1124,8 +1124,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -1155,7 +1155,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: cold cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
@@ -1290,7 +1290,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "wait",
         "title": "Freeze & batch",
-        "meta": "cold cache wins",
+        "meta": "this agent only",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -1544,8 +1544,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -1575,7 +1575,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: cold cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
@@ -1710,7 +1710,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "wait",
         "title": "Freeze & batch",
-        "meta": "cold cache wins",
+        "meta": "this agent only",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -1932,8 +1932,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -1963,7 +1963,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: cold cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
@@ -2098,7 +2098,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "wait",
         "title": "Freeze & batch",
-        "meta": "cold cache wins",
+        "meta": "this agent only",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -2288,8 +2288,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Context length favours batch as input grows, measured warmth favours live when the prefix is warm on the live road, and an output-heavy ratio favours batch. The decision sends live wins or ties live now, and a clear saving freezes the VM for batch.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or it stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -2319,7 +2319,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: cold cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",

@@ -7,8 +7,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
-      "width": 952.81,
-      "height": 1580.15
+      "width": 1120,
+      "height": 1570.15
     },
     "groups": [
       {
@@ -17,7 +17,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "one agent · isolated",
         "direction": "DOWN",
         "depth": 0,
-        "x": 58,
+        "x": 141.6,
         "y": 16,
         "width": 550.81,
         "height": 644.49
@@ -28,7 +28,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "cloud service · yours",
         "direction": "DOWN",
         "depth": 0,
-        "x": 692.81,
+        "x": 776.41,
         "y": 260.25,
         "width": 216,
         "height": 156
@@ -39,7 +39,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "portable core · per-OS driver",
         "direction": "DOWN",
         "depth": 0,
-        "x": 347.41,
+        "x": 424,
         "y": 785.32,
         "width": 216,
         "height": 420
@@ -50,8 +50,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "OpenAI / Anthropic compatible",
         "direction": "DOWN",
         "depth": 0,
-        "x": 668.41,
-        "y": 1320.15,
+        "x": 888,
+        "y": 1310.15,
         "width": 216,
         "height": 244
       },
@@ -61,8 +61,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "hosts you configure",
         "direction": "DOWN",
         "depth": 0,
-        "x": 382.41,
-        "y": 1364.15,
+        "x": 602,
+        "y": 1354.15,
         "width": 216,
         "height": 156
       },
@@ -72,8 +72,19 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "VM state",
         "direction": "DOWN",
         "depth": 0,
-        "x": 110.4,
-        "y": 1364.15,
+        "x": 330,
+        "y": 1354.15,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "clustervm",
+        "title": "Service VM · per family",
+        "meta": "shared cluster · run-scoped",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 44,
+        "y": 1354.15,
         "width": 216,
         "height": 156
       }
@@ -83,7 +94,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "image",
         "parent": "vm",
         "title": "Your Docker image",
-        "meta": "OCI · runs unchanged",
+        "meta": "OCI · read-only root",
         "icon": "puzzle-piece",
         "size": "md",
         "shape": "card",
@@ -91,7 +102,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 197.22,
+        "x": 280.82,
         "y": 44,
         "width": 184,
         "height": 68
@@ -108,7 +119,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 166.56,
+        "x": 250.16,
         "y": 206.83,
         "width": 184,
         "height": 68
@@ -125,7 +136,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 366.56,
+        "x": 450.16,
         "y": 206.83,
         "width": 184,
         "height": 68
@@ -142,7 +153,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 260,
+        "x": 343.6,
         "y": 369.66,
         "width": 184,
         "height": 68
@@ -159,7 +170,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 166.56,
+        "x": 250.16,
         "y": 532.49,
         "width": 184,
         "height": 68
@@ -176,7 +187,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 708.81,
+        "x": 792.41,
         "y": 288.25,
         "width": 184,
         "height": 68
@@ -193,7 +204,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 363.41,
+        "x": 440,
         "y": 813.32,
         "width": 184,
         "height": 68
@@ -210,7 +221,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 363.41,
+        "x": 440,
         "y": 901.32,
         "width": 184,
         "height": 68
@@ -227,7 +238,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 363.41,
+        "x": 440,
         "y": 989.32,
         "width": 184,
         "height": 68
@@ -244,7 +255,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 363.41,
+        "x": 440,
         "y": 1077.32,
         "width": 184,
         "height": 68
@@ -261,8 +272,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 684.41,
-        "y": 1348.15,
+        "x": 904,
+        "y": 1338.15,
         "width": 184,
         "height": 68
       },
@@ -278,8 +289,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 684.41,
-        "y": 1436.15,
+        "x": 904,
+        "y": 1426.15,
         "width": 184,
         "height": 68
       },
@@ -295,8 +306,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 398.41,
-        "y": 1392.15,
+        "x": 618,
+        "y": 1382.15,
         "width": 184,
         "height": 68
       },
@@ -304,7 +315,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "snapshot",
         "parent": "storage",
         "title": "Snapshot store",
-        "meta": "snapshot + disk clone",
+        "meta": "snapshot + home disk",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -312,8 +323,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 126.4,
-        "y": 1392.15,
+        "x": 346,
+        "y": 1382.15,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cluster",
+        "parent": "clustervm",
+        "title": "k3s cluster",
+        "meta": "shared by the family",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 60,
+        "y": 1382.15,
         "width": 184,
         "height": 68
       }
@@ -328,41 +356,41 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            892.81,
+            976.41,
             322.25
           ],
           [
-            936.81,
+            1020.41,
             322.25
           ],
           [
-            936.81,
+            1020.41,
             670.49
           ],
           [
-            795.04,
+            878.63,
             670.49
           ],
           [
-            795.04,
+            878.63,
             765.32
           ],
           [
-            319.4,
+            396,
             765.32
           ],
           [
-            319.4,
+            396,
             847.32
           ],
           [
-            363.41,
+            440,
             847.32
           ]
         ],
         "label": "pull by digest",
         "labelBox": {
-          "x": 696.2,
+          "x": 779.79,
           "y": 700.49,
           "width": 96.84,
           "height": 14.83
@@ -377,35 +405,35 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
+            624,
             847.32
           ],
           [
-            591.41,
+            668,
             847.32
           ],
           [
-            591.41,
+            668,
             775.32
           ],
           [
-            156.77,
+            240.37,
             775.32
           ],
           [
-            156.77,
+            240.37,
             680.49
           ],
           [
-            16,
+            99.6,
             680.49
           ],
           [
-            16,
+            99.6,
             78
           ],
           [
-            197.22,
+            280.82,
             78
           ]
         ]
@@ -419,11 +447,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            258.56,
+            342.16,
             112
           ],
           [
-            258.56,
+            342.16,
             206.83
           ]
         ]
@@ -437,25 +465,25 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            319.89,
+            403.49,
             112
           ],
           [
-            319.89,
+            403.49,
             122
           ],
           [
-            458.56,
+            542.16,
             122
           ],
           [
-            458.56,
+            542.16,
             206.83
           ]
         ],
         "label": "config: spawner off",
         "labelBox": {
-          "x": 461.56,
+          "x": 545.16,
           "y": 152,
           "width": 131.25,
           "height": 14.83
@@ -470,25 +498,25 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            458.56,
+            542.16,
             274.83
           ],
           [
-            458.56,
+            542.16,
             339.66
           ],
           [
-            382.66,
+            466.26,
             339.66
           ],
           [
-            382.66,
+            466.26,
             369.66
           ]
         ],
         "label": "replaced by",
         "labelBox": {
-          "x": 380.36,
+          "x": 463.96,
           "y": 314.83,
           "width": 76.2,
           "height": 14.83
@@ -503,25 +531,25 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            289.22,
+            372.82,
             274.83
           ],
           [
-            289.22,
+            372.82,
             284.83
           ],
           [
-            321.33,
+            404.93,
             284.83
           ],
           [
-            321.33,
+            404.93,
             369.66
           ]
         ],
         "label": "tool call",
         "labelBox": {
-          "x": 256.89,
+          "x": 340.49,
           "y": 314.83,
           "width": 62.44,
           "height": 14.83
@@ -536,25 +564,25 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            352,
+            435.6,
             437.66
           ],
           [
-            352,
+            435.6,
             502.49
           ],
           [
-            289.22,
+            372.82,
             502.49
           ],
           [
-            289.22,
+            372.82,
             532.49
           ]
         ],
         "label": "control call",
         "labelBox": {
-          "x": 355,
+          "x": 438.6,
           "y": 477.66,
           "width": 83.08,
           "height": 14.83
@@ -569,17 +597,17 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            227.89,
+            311.49,
             274.83
           ],
           [
-            227.89,
+            311.49,
             532.49
           ]
         ],
         "label": "placeholder credential",
         "labelBox": {
-          "x": 74,
+          "x": 157.6,
           "y": 396.24,
           "width": 151.89,
           "height": 14.83
@@ -594,41 +622,41 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            350.56,
+            434.16,
             564.49
           ],
           [
-            664.81,
+            748.41,
             564.49
           ],
           [
-            664.81,
+            748.41,
             670.49
           ],
           [
-            681.2,
+            764.79,
             670.49
           ],
           [
-            681.2,
+            764.79,
             755.32
           ],
           [
-            305.4,
+            382,
             755.32
           ],
           [
-            305.4,
+            382,
             935.32
           ],
           [
-            363.41,
+            440,
             935.32
           ]
         ],
         "label": "compatible call",
         "labelBox": {
-          "x": 575.48,
+          "x": 659.07,
           "y": 700.49,
           "width": 103.72,
           "height": 14.83
@@ -643,41 +671,41 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            350.56,
+            434.16,
             580.49
           ],
           [
-            650.81,
+            734.41,
             580.49
           ],
           [
-            650.81,
+            734.41,
             680.49
           ],
           [
-            560.48,
+            644.07,
             680.49
           ],
           [
-            560.48,
+            644.07,
             745.32
           ],
           [
-            291.4,
+            368,
             745.32
           ],
           [
-            291.4,
+            368,
             1023.32
           ],
           [
-            363.41,
+            440,
             1023.32
           ]
         ],
         "label": "substitution",
         "labelBox": {
-          "x": 475.4,
+          "x": 558.99,
           "y": 700.49,
           "width": 83.08,
           "height": 14.83
@@ -692,42 +720,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
+            624,
             1023.32
           ],
           [
-            633.41,
+            724,
             1023.32
           ],
           [
-            633.41,
-            1225.32
+            724,
+            1235.32
           ],
           [
-            500.94,
-            1225.32
+            686.19,
+            1235.32
           ],
           [
-            500.94,
-            1310.15
+            686.19,
+            1300.15
           ],
           [
-            354.41,
-            1310.15
+            574,
+            1300.15
           ],
           [
-            354.41,
-            1426.15
+            574,
+            1416.15
           ],
           [
-            398.41,
-            1426.15
+            618,
+            1416.15
           ]
         ],
         "label": "real credential",
         "labelBox": {
-          "x": 395.22,
-          "y": 1265.32,
+          "x": 580.47,
+          "y": 1245.32,
           "width": 103.72,
           "height": 14.83
         }
@@ -741,42 +769,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
+            624,
             935.32
           ],
           [
-            675.41,
+            766,
             935.32
           ],
           [
-            675.41,
-            1255.32
+            766,
+            1215.32
           ],
           [
-            633.52,
-            1255.32
+            818.77,
+            1215.32
           ],
           [
-            633.52,
-            1290.15
+            818.77,
+            1270.15
           ],
           [
-            640.41,
-            1290.15
+            860,
+            1270.15
           ],
           [
-            640.41,
-            1382.15
+            860,
+            1372.15
           ],
           [
-            684.41,
-            1382.15
+            904,
+            1372.15
           ]
         ],
         "label": "live",
         "labelBox": {
-          "x": 636.52,
-          "y": 1265.32,
+          "x": 821.77,
+          "y": 1245.32,
           "width": 28.03,
           "height": 14.83
         }
@@ -790,42 +818,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
+            624,
             951.32
           ],
           [
-            661.41,
+            752,
             951.32
           ],
           [
-            661.41,
-            1245.32
+            752,
+            1225.32
           ],
           [
-            618.52,
-            1245.32
+            803.77,
+            1225.32
           ],
           [
-            618.52,
-            1290.15
+            803.77,
+            1280.15
           ],
           [
-            626.41,
-            1290.15
+            846,
+            1280.15
           ],
           [
-            626.41,
-            1470.15
+            846,
+            1460.15
           ],
           [
-            684.41,
-            1470.15
+            904,
+            1460.15
           ]
         ],
         "label": "batch",
         "labelBox": {
-          "x": 581.61,
-          "y": 1265.32,
+          "x": 766.86,
+          "y": 1245.32,
           "width": 34.91,
           "height": 14.83
         }
@@ -839,42 +867,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
+            624,
             967.32
           ],
           [
-            647.41,
+            738,
             967.32
           ],
           [
-            647.41,
+            738,
             1235.32
           ],
           [
-            566.61,
+            751.86,
             1235.32
           ],
           [
-            566.61,
-            1300.15
+            751.86,
+            1290.15
           ],
           [
-            82.4,
-            1300.15
+            302,
+            1290.15
           ],
           [
-            82.4,
-            1426.15
+            302,
+            1416.15
           ],
           [
-            126.4,
-            1426.15
+            346,
+            1416.15
           ]
         ],
         "label": "suspend",
         "labelBox": {
-          "x": 515.94,
-          "y": 1265.32,
+          "x": 701.19,
+          "y": 1245.32,
           "width": 48.67,
           "height": 14.83
         }
@@ -888,41 +916,41 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            350.56,
+            434.16,
             596.49
           ],
           [
-            636.81,
+            720.41,
             596.49
           ],
           [
-            636.81,
+            720.41,
             670.49
           ],
           [
-            460.4,
+            543.99,
             670.49
           ],
           [
-            460.4,
+            543.99,
             735.32
           ],
           [
-            277.4,
+            354,
             735.32
           ],
           [
-            277.4,
+            354,
             1111.32
           ],
           [
-            363.41,
+            440,
             1111.32
           ]
         ],
         "label": "spawn / wait / cancel",
         "labelBox": {
-          "x": 313.39,
+          "x": 396.98,
           "y": 700.49,
           "width": 145.01,
           "height": 14.83
@@ -937,41 +965,41 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
-            1111.32
+            624,
+            1109.32
           ],
           [
-            605.41,
-            1111.32
+            682,
+            1109.32
           ],
           [
-            605.41,
+            682,
             725.32
           ],
           [
-            298.39,
+            381.98,
             725.32
           ],
           [
-            298.39,
+            381.98,
             670.49
           ],
           [
-            30,
+            113.6,
             670.49
           ],
           [
-            30,
+            113.6,
             94
           ],
           [
-            197.22,
+            280.82,
             94
           ]
         ],
         "label": "new VM per child",
         "labelBox": {
-          "x": 185.77,
+          "x": 269.37,
           "y": 700.49,
           "width": 110.61,
           "height": 14.83
@@ -986,51 +1014,100 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            547.41,
-            1127.32
+            624,
+            1125.32
           ],
           [
-            619.41,
-            1127.32
+            710,
+            1125.32
           ],
           [
-            619.41,
-            1215.32
+            710,
+            1225.32
           ],
           [
-            380.22,
-            1215.32
+            565.47,
+            1225.32
           ],
           [
-            380.22,
-            1290.15
+            565.47,
+            1280.15
           ],
           [
-            68.4,
-            1290.15
+            288,
+            1280.15
           ],
           [
-            68.4,
-            1442.15
+            288,
+            1432.15
           ],
           [
-            126.4,
-            1442.15
+            346,
+            1432.15
           ]
         ],
         "label": "freeze parent",
         "labelBox": {
-          "x": 288.26,
-          "y": 1265.32,
+          "x": 473.51,
+          "y": 1245.32,
           "width": 89.96,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-17",
+        "from": "broker",
+        "to": "cluster",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            624,
+            1141.32
+          ],
+          [
+            696,
+            1141.32
+          ],
+          [
+            696,
+            1215.32
+          ],
+          [
+            458.51,
+            1215.32
+          ],
+          [
+            458.51,
+            1270.15
+          ],
+          [
+            16,
+            1270.15
+          ],
+          [
+            16,
+            1416.15
+          ],
+          [
+            60,
+            1416.15
+          ]
+        ],
+        "label": "cluster API via host fabric",
+        "labelBox": {
+          "x": 270.21,
+          "y": 1245.32,
+          "width": 186.3,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image unchanged in its guest OS, beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its cloned disk. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services.",
-      "caption": "Your image runs unchanged. The host owns the price, the route, and the freeze.",
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is pull, not migration: idle worker hosts claim turn-jobs from a sharded commodity queue (workspace and family are the shard keys), materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: cluster up, root cached, credential minted. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. When a family shares a cluster, a per-family service VM runs k3s beside the agent VMs: agents reach its API only through the host fabric, children inherit the endpoint narrow-only, and the service VM freezes only when no family agent is live; an ensure job brings it up, and a turn-job that needs the cluster is claimable only once it reports ready.",
+      "caption": "Read-only root, writable home. The host owns the price, the route, and the freeze.",
       "legend": [
         {
           "mark": "role",
@@ -1061,7 +1138,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Inference APIs: OpenAI / Anthropic compatible",
         "External services: hosts you configure",
         "Host disk: VM state",
-        "Agent work — Your Docker image: OCI · runs unchanged",
+        "Service VM · per family: shared cluster · run-scoped",
+        "Agent work — Your Docker image: OCI · read-only root",
         "Agent work — Agent loop: Pi · FreeHand · CLI",
         "Built-in spawner: blocked in image",
         "Deterministic control plane — Proxy tools: MCP · profile names",
@@ -1074,7 +1152,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Product system — Live API: immediate",
         "Product system — Batch API: queued",
         "Product system — External services: configured hosts",
-        "Deterministic control plane — Snapshot store: snapshot + disk clone",
+        "Deterministic control plane — Snapshot store: snapshot + home disk",
+        "Agent work — k3s cluster: shared by the family",
         "Your registry → Image cache (pull by digest) — Provisional transfer",
         "Image cache → Your Docker image",
         "Your Docker image → Agent loop",
@@ -1091,7 +1170,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Cost router → Snapshot store (suspend) — Provisional transfer",
         "Localhost proxy → Agent broker (spawn / wait / cancel)",
         "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
-        "Agent broker → Snapshot store (freeze parent) — Provisional transfer"
+        "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
+        "Agent broker → k3s cluster (cluster API via host fabric)"
       ]
     }
   },
@@ -1100,8 +1180,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "RIGHT",
     "bounds": {
-      "width": 1443.54,
-      "height": 904.49
+      "width": 1546.12,
+      "height": 916.49
     },
     "groups": [
       {
@@ -1110,8 +1190,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "one agent · isolated",
         "direction": "DOWN",
         "depth": 0,
-        "x": 26,
-        "y": 216,
+        "x": 36,
+        "y": 256,
         "width": 550.81,
         "height": 644.49
       },
@@ -1121,7 +1201,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "cloud service · yours",
         "direction": "DOWN",
         "depth": 0,
-        "x": 360.81,
+        "x": 370.81,
         "y": 44,
         "width": 216,
         "height": 156
@@ -1133,7 +1213,7 @@ export const readings: DiagramDrawing['readings'] = [
         "direction": "DOWN",
         "depth": 0,
         "x": 811.82,
-        "y": 242.25,
+        "y": 269.25,
         "width": 216,
         "height": 420
       },
@@ -1143,8 +1223,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "OpenAI / Anthropic compatible",
         "direction": "DOWN",
         "depth": 0,
-        "x": 1211.54,
-        "y": 158.25,
+        "x": 1314.12,
+        "y": 78.25,
         "width": 216,
         "height": 244
       },
@@ -1154,8 +1234,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "hosts you configure",
         "direction": "DOWN",
         "depth": 0,
-        "x": 1211.54,
-        "y": 590.25,
+        "x": 1314.12,
+        "y": 338.25,
         "width": 216,
         "height": 156
       },
@@ -1165,8 +1245,19 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "VM state",
         "direction": "DOWN",
         "depth": 0,
-        "x": 1211.54,
-        "y": 418.25,
+        "x": 1314.12,
+        "y": 510.25,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "clustervm",
+        "title": "Service VM · per family",
+        "meta": "shared cluster · run-scoped",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 1314.12,
+        "y": 682.25,
         "width": 216,
         "height": 156
       }
@@ -1176,7 +1267,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "image",
         "parent": "vm",
         "title": "Your Docker image",
-        "meta": "OCI · runs unchanged",
+        "meta": "OCI · read-only root",
         "icon": "puzzle-piece",
         "size": "md",
         "shape": "card",
@@ -1184,8 +1275,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 165.22,
-        "y": 244,
+        "x": 175.22,
+        "y": 284,
         "width": 184,
         "height": 68
       },
@@ -1201,8 +1292,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 134.56,
-        "y": 406.83,
+        "x": 144.56,
+        "y": 446.83,
         "width": 184,
         "height": 68
       },
@@ -1218,8 +1309,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 334.56,
-        "y": 406.83,
+        "x": 344.56,
+        "y": 446.83,
         "width": 184,
         "height": 68
       },
@@ -1235,8 +1326,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 228,
-        "y": 569.66,
+        "x": 238,
+        "y": 609.66,
         "width": 184,
         "height": 68
       },
@@ -1252,8 +1343,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 134.56,
-        "y": 732.49,
+        "x": 144.56,
+        "y": 772.49,
         "width": 184,
         "height": 68
       },
@@ -1269,7 +1360,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 376.81,
+        "x": 386.81,
         "y": 72,
         "width": 184,
         "height": 68
@@ -1287,7 +1378,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 1,
         "x": 827.82,
-        "y": 270.25,
+        "y": 297.25,
         "width": 184,
         "height": 68
       },
@@ -1304,7 +1395,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 1,
         "x": 827.82,
-        "y": 358.25,
+        "y": 385.25,
         "width": 184,
         "height": 68
       },
@@ -1321,7 +1412,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 1,
         "x": 827.82,
-        "y": 446.25,
+        "y": 473.25,
         "width": 184,
         "height": 68
       },
@@ -1338,7 +1429,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 1,
         "x": 827.82,
-        "y": 534.25,
+        "y": 561.25,
         "width": 184,
         "height": 68
       },
@@ -1354,8 +1445,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1227.54,
-        "y": 186.25,
+        "x": 1330.12,
+        "y": 106.25,
         "width": 184,
         "height": 68
       },
@@ -1371,8 +1462,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1227.54,
-        "y": 274.25,
+        "x": 1330.12,
+        "y": 194.25,
         "width": 184,
         "height": 68
       },
@@ -1388,8 +1479,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1227.54,
-        "y": 618.25,
+        "x": 1330.12,
+        "y": 366.25,
         "width": 184,
         "height": 68
       },
@@ -1397,7 +1488,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "snapshot",
         "parent": "storage",
         "title": "Snapshot store",
-        "meta": "snapshot + disk clone",
+        "meta": "snapshot + home disk",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -1405,8 +1496,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1227.54,
-        "y": 446.25,
+        "x": 1330.12,
+        "y": 538.25,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cluster",
+        "parent": "clustervm",
+        "title": "k3s cluster",
+        "meta": "shared by the family",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 1330.12,
+        "y": 710.25,
         "width": 184,
         "height": 68
       }
@@ -1421,34 +1529,34 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            560.81,
+            570.81,
             106
           ],
           [
-            586.81,
+            606.81,
             106
           ],
           [
-            586.81,
-            391.67
+            606.81,
+            394.5
           ],
           [
-            791.82,
-            391.67
+            801.82,
+            394.5
           ],
           [
-            791.82,
-            304.25
+            801.82,
+            331.25
           ],
           [
             827.82,
-            304.25
+            331.25
           ]
         ],
         "label": "pull by digest",
         "labelBox": {
           "x": 650.9,
-          "y": 394.67,
+          "y": 397.5,
           "width": 96.84,
           "height": 14.83
         }
@@ -1463,43 +1571,43 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            304.25
+            331.25
           ],
           [
             1037.82,
-            304.25
+            331.25
           ],
           [
             1037.82,
-            214.25
+            241.25
           ],
           [
-            781.82,
-            214.25
+            791.82,
+            241.25
           ],
           [
-            781.82,
-            362.67
-          ],
-          [
-            596.81,
-            362.67
+            791.82,
+            441.33
           ],
           [
             596.81,
-            16
+            441.33
           ],
           [
-            16,
-            16
+            596.81,
+            228
           ],
           [
-            16,
-            278
+            26,
+            228
           ],
           [
-            165.22,
-            278
+            26,
+            318
+          ],
+          [
+            175.22,
+            318
           ]
         ]
       },
@@ -1512,12 +1620,12 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            226.56,
-            312
+            236.56,
+            352
           ],
           [
-            226.56,
-            406.83
+            236.56,
+            446.83
           ]
         ]
       },
@@ -1530,26 +1638,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            287.89,
-            312
+            297.89,
+            352
           ],
           [
-            287.89,
-            322
+            297.89,
+            362
           ],
           [
-            426.56,
-            322
+            436.56,
+            362
           ],
           [
-            426.56,
-            406.83
+            436.56,
+            446.83
           ]
         ],
         "label": "config: spawner off",
         "labelBox": {
-          "x": 429.56,
-          "y": 352,
+          "x": 439.56,
+          "y": 392,
           "width": 131.25,
           "height": 14.83
         }
@@ -1563,26 +1671,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            426.56,
-            474.83
+            436.56,
+            514.83
           ],
           [
-            426.56,
-            539.66
+            436.56,
+            579.66
           ],
           [
-            350.66,
-            539.66
+            360.66,
+            579.66
           ],
           [
-            350.66,
-            569.66
+            360.66,
+            609.66
           ]
         ],
         "label": "replaced by",
         "labelBox": {
-          "x": 348.36,
-          "y": 514.83,
+          "x": 358.36,
+          "y": 554.83,
           "width": 76.2,
           "height": 14.83
         }
@@ -1596,26 +1704,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            257.22,
-            474.83
+            267.22,
+            514.83
           ],
           [
-            257.22,
-            484.83
+            267.22,
+            524.83
           ],
           [
-            289.33,
-            484.83
+            299.33,
+            524.83
           ],
           [
-            289.33,
-            569.66
+            299.33,
+            609.66
           ]
         ],
         "label": "tool call",
         "labelBox": {
-          "x": 224.89,
-          "y": 514.83,
+          "x": 234.89,
+          "y": 554.83,
           "width": 62.44,
           "height": 14.83
         }
@@ -1629,26 +1737,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            320,
-            637.66
+            330,
+            677.66
           ],
           [
-            320,
-            702.49
+            330,
+            742.49
           ],
           [
-            257.22,
-            702.49
+            267.22,
+            742.49
           ],
           [
-            257.22,
-            732.49
+            267.22,
+            772.49
           ]
         ],
         "label": "control call",
         "labelBox": {
-          "x": 323,
-          "y": 677.66,
+          "x": 333,
+          "y": 717.66,
           "width": 83.08,
           "height": 14.83
         }
@@ -1662,18 +1770,18 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            195.89,
-            474.83
+            205.89,
+            514.83
           ],
           [
-            195.89,
-            732.49
+            205.89,
+            772.49
           ]
         ],
         "label": "placeholder credential",
         "labelBox": {
-          "x": 42,
-          "y": 596.24,
+          "x": 52,
+          "y": 636.24,
           "width": 151.89,
           "height": 14.83
         }
@@ -1687,34 +1795,34 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            318.56,
-            764.49
+            328.56,
+            804.49
           ],
           [
-            586.81,
-            764.49
+            596.81,
+            804.49
           ],
           [
-            586.81,
-            424.5
-          ],
-          [
-            801.82,
-            424.5
+            596.81,
+            470.33
           ],
           [
             801.82,
-            392.25
+            470.33
+          ],
+          [
+            801.82,
+            419.25
           ],
           [
             827.82,
-            392.25
+            419.25
           ]
         ],
         "label": "compatible call",
         "labelBox": {
           "x": 647.45,
-          "y": 427.5,
+          "y": 473.33,
           "width": 103.72,
           "height": 14.83
         }
@@ -1728,34 +1836,34 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            318.56,
-            780.49
+            328.56,
+            820.49
           ],
           [
-            596.81,
-            780.49
+            606.81,
+            820.49
           ],
           [
-            596.81,
-            457.33
-          ],
-          [
-            781.82,
-            457.33
+            606.81,
+            503.16
           ],
           [
             781.82,
-            480.25
+            503.16
+          ],
+          [
+            781.82,
+            507.25
           ],
           [
             827.82,
-            480.25
+            507.25
           ]
         ],
         "label": "substitution",
         "labelBox": {
           "x": 657.78,
-          "y": 460.33,
+          "y": 506.16,
           "width": 83.08,
           "height": 14.83
         }
@@ -1770,33 +1878,33 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            480.25
+            507.25
           ],
           [
             1037.82,
-            480.25
+            507.25
           ],
           [
             1037.82,
-            508.49
+            465.24
           ],
           [
-            1181.54,
-            508.49
+            1294.12,
+            465.24
           ],
           [
-            1181.54,
-            652.25
+            1294.12,
+            400.25
           ],
           [
-            1227.54,
-            652.25
+            1330.12,
+            400.25
           ]
         ],
         "label": "real credential",
         "labelBox": {
-          "x": 1067.82,
-          "y": 511.49,
+          "x": 1119.11,
+          "y": 468.24,
           "width": 103.72,
           "height": 14.83
         }
@@ -1811,33 +1919,33 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            392.25
+            419.25
           ],
           [
             1037.82,
-            392.25
+            419.25
           ],
           [
             1037.82,
-            395
+            384.59
           ],
           [
-            1181.54,
-            395
+            1274.12,
+            384.59
           ],
           [
-            1181.54,
-            220.25
+            1274.12,
+            140.25
           ],
           [
-            1227.54,
-            220.25
+            1330.12,
+            140.25
           ]
         ],
         "label": "live",
         "labelBox": {
-          "x": 1105.67,
-          "y": 377.17,
+          "x": 1156.96,
+          "y": 366.76,
           "width": 28.03,
           "height": 14.83
         }
@@ -1852,33 +1960,33 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            408.25
+            435.25
           ],
           [
-            1037.82,
-            408.25
+            1057.82,
+            435.25
           ],
           [
-            1037.82,
-            410
+            1057.82,
+            399.59
           ],
           [
-            1191.54,
-            410
+            1284.12,
+            399.59
           ],
           [
-            1191.54,
-            308.25
+            1284.12,
+            228.25
           ],
           [
-            1227.54,
-            308.25
+            1330.12,
+            228.25
           ]
         ],
         "label": "batch",
         "labelBox": {
-          "x": 1102.22,
-          "y": 413,
+          "x": 1153.51,
+          "y": 402.59,
           "width": 34.91,
           "height": 14.83
         }
@@ -1893,33 +2001,33 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            424.25
+            451.25
           ],
           [
-            1037.82,
-            424.25
+            1067.82,
+            451.25
           ],
           [
-            1037.82,
-            460.66
+            1067.82,
+            432.42
           ],
           [
-            1191.54,
-            460.66
+            1304.12,
+            432.42
           ],
           [
-            1191.54,
-            480.25
+            1304.12,
+            572.25
           ],
           [
-            1227.54,
-            480.25
+            1330.12,
+            572.25
           ]
         ],
         "label": "suspend",
         "labelBox": {
-          "x": 1095.35,
-          "y": 442.83,
+          "x": 1146.64,
+          "y": 435.42,
           "width": 48.67,
           "height": 14.83
         }
@@ -1933,34 +2041,34 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            318.56,
-            796.49
+            328.56,
+            836.49
           ],
           [
-            606.81,
-            796.49
+            616.81,
+            836.49
           ],
           [
-            606.81,
-            490.16
+            616.81,
+            535.99
           ],
           [
-            791.82,
-            490.16
+            781.82,
+            535.99
           ],
           [
-            791.82,
-            568.25
+            781.82,
+            595.25
           ],
           [
             827.82,
-            568.25
+            595.25
           ]
         ],
         "label": "spawn / wait / cancel",
         "labelBox": {
           "x": 626.81,
-          "y": 493.16,
+          "y": 538.99,
           "width": 145.01,
           "height": 14.83
         }
@@ -1975,49 +2083,49 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            568.25
+            593.25
           ],
           [
-            1037.82,
-            568.25
+            1047.82,
+            593.25
           ],
           [
-            1037.82,
-            690.25
-          ],
-          [
-            781.82,
-            690.25
+            1047.82,
+            227.25
           ],
           [
             781.82,
-            522.99
+            227.25
+          ],
+          [
+            781.82,
+            361.67
           ],
           [
             616.81,
-            522.99
+            361.67
           ],
           [
             616.81,
-            888.49
+            16
           ],
           [
             16,
-            888.49
+            16
           ],
           [
             16,
-            294
+            334
           ],
           [
-            165.22,
-            294
+            175.22,
+            334
           ]
         ],
         "label": "new VM per child",
         "labelBox": {
           "x": 644.01,
-          "y": 525.99,
+          "y": 364.67,
           "width": 110.61,
           "height": 14.83
         }
@@ -2032,42 +2140,83 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             1011.82,
-            584.25
+            609.25
           ],
           [
-            1047.82,
-            584.25
+            1057.82,
+            609.25
           ],
           [
-            1047.82,
-            475.66
+            1057.82,
+            498.07
           ],
           [
-            1181.54,
-            475.66
+            1284.12,
+            498.07
           ],
           [
-            1181.54,
-            496.25
+            1284.12,
+            588.25
           ],
           [
-            1227.54,
-            496.25
+            1330.12,
+            588.25
           ]
         ],
         "label": "freeze parent",
         "labelBox": {
-          "x": 1074.7,
-          "y": 478.66,
+          "x": 1125.99,
+          "y": 501.07,
           "width": 89.96,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-17",
+        "from": "broker",
+        "to": "cluster",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            1011.82,
+            625.25
+          ],
+          [
+            1067.82,
+            625.25
+          ],
+          [
+            1067.82,
+            530.91
+          ],
+          [
+            1274.12,
+            530.91
+          ],
+          [
+            1274.12,
+            744.25
+          ],
+          [
+            1330.12,
+            744.25
+          ]
+        ],
+        "label": "cluster API via host fabric",
+        "labelBox": {
+          "x": 1077.82,
+          "y": 533.91,
+          "width": 186.3,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image unchanged in its guest OS, beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its cloned disk. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services.",
-      "caption": "Your image runs unchanged. The host owns the price, the route, and the freeze.",
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is pull, not migration: idle worker hosts claim turn-jobs from a sharded commodity queue (workspace and family are the shard keys), materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: cluster up, root cached, credential minted. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. When a family shares a cluster, a per-family service VM runs k3s beside the agent VMs: agents reach its API only through the host fabric, children inherit the endpoint narrow-only, and the service VM freezes only when no family agent is live; an ensure job brings it up, and a turn-job that needs the cluster is claimable only once it reports ready.",
+      "caption": "Read-only root, writable home. The host owns the price, the route, and the freeze.",
       "legend": [
         {
           "mark": "role",
@@ -2098,7 +2247,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Inference APIs: OpenAI / Anthropic compatible",
         "External services: hosts you configure",
         "Host disk: VM state",
-        "Agent work — Your Docker image: OCI · runs unchanged",
+        "Service VM · per family: shared cluster · run-scoped",
+        "Agent work — Your Docker image: OCI · read-only root",
         "Agent work — Agent loop: Pi · FreeHand · CLI",
         "Built-in spawner: blocked in image",
         "Deterministic control plane — Proxy tools: MCP · profile names",
@@ -2111,7 +2261,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Product system — Live API: immediate",
         "Product system — Batch API: queued",
         "Product system — External services: configured hosts",
-        "Deterministic control plane — Snapshot store: snapshot + disk clone",
+        "Deterministic control plane — Snapshot store: snapshot + home disk",
+        "Agent work — k3s cluster: shared by the family",
         "Your registry → Image cache (pull by digest) — Provisional transfer",
         "Image cache → Your Docker image",
         "Your Docker image → Agent loop",
@@ -2128,7 +2279,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Cost router → Snapshot store (suspend) — Provisional transfer",
         "Localhost proxy → Agent broker (spawn / wait / cancel)",
         "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
-        "Agent broker → Snapshot store (freeze parent) — Provisional transfer"
+        "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
+        "Agent broker → k3s cluster (cluster API via host fabric)"
       ]
     }
   },
@@ -2138,7 +2290,7 @@ export const readings: DiagramDrawing['readings'] = [
     "direction": "DOWN",
     "bounds": {
       "width": 1700.53,
-      "height": 1185.66
+      "height": 1175.66
     },
     "groups": [
       {
@@ -2169,7 +2321,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "portable core · per-OS driver",
         "direction": "RIGHT",
         "depth": 0,
-        "x": 721.27,
+        "x": 714.27,
         "y": 390.83,
         "width": 216,
         "height": 420
@@ -2180,8 +2332,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "OpenAI / Anthropic compatible",
         "direction": "RIGHT",
         "depth": 0,
-        "x": 1042.26,
-        "y": 925.66,
+        "x": 1178.26,
+        "y": 915.66,
         "width": 216,
         "height": 244
       },
@@ -2191,8 +2343,8 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "hosts you configure",
         "direction": "RIGHT",
         "depth": 0,
-        "x": 756.27,
-        "y": 969.66,
+        "x": 892.27,
+        "y": 959.66,
         "width": 216,
         "height": 156
       },
@@ -2202,8 +2354,19 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "VM state",
         "direction": "RIGHT",
         "depth": 0,
-        "x": 484.27,
-        "y": 969.66,
+        "x": 620.27,
+        "y": 959.66,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "clustervm",
+        "title": "Service VM · per family",
+        "meta": "shared cluster · run-scoped",
+        "direction": "RIGHT",
+        "depth": 0,
+        "x": 334.27,
+        "y": 959.66,
         "width": 216,
         "height": 156
       }
@@ -2213,7 +2376,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "image",
         "parent": "vm",
         "title": "Your Docker image",
-        "meta": "OCI · runs unchanged",
+        "meta": "OCI · read-only root",
         "icon": "puzzle-piece",
         "size": "md",
         "shape": "card",
@@ -2323,7 +2486,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 737.27,
+        "x": 730.27,
         "y": 418.83,
         "width": 184,
         "height": 68
@@ -2340,7 +2503,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 737.27,
+        "x": 730.27,
         "y": 506.83,
         "width": 184,
         "height": 68
@@ -2357,7 +2520,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 737.27,
+        "x": 730.27,
         "y": 594.83,
         "width": 184,
         "height": 68
@@ -2374,7 +2537,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 737.27,
+        "x": 730.27,
         "y": 682.83,
         "width": 184,
         "height": 68
@@ -2391,8 +2554,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1058.26,
-        "y": 953.66,
+        "x": 1194.26,
+        "y": 943.66,
         "width": 184,
         "height": 68
       },
@@ -2408,8 +2571,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1058.26,
-        "y": 1041.66,
+        "x": 1194.26,
+        "y": 1031.66,
         "width": 184,
         "height": 68
       },
@@ -2425,8 +2588,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 772.27,
-        "y": 997.66,
+        "x": 908.27,
+        "y": 987.66,
         "width": 184,
         "height": 68
       },
@@ -2434,7 +2597,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "snapshot",
         "parent": "storage",
         "title": "Snapshot store",
-        "meta": "snapshot + disk clone",
+        "meta": "snapshot + home disk",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -2442,8 +2605,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 500.27,
-        "y": 997.66,
+        "x": 636.27,
+        "y": 987.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cluster",
+        "parent": "clustervm",
+        "title": "k3s cluster",
+        "meta": "shared by the family",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 350.27,
+        "y": 987.66,
         "width": 184,
         "height": 68
       }
@@ -2478,15 +2658,15 @@ export const readings: DiagramDrawing['readings'] = [
             370.83
           ],
           [
-            693.27,
+            686.27,
             370.83
           ],
           [
-            693.27,
+            686.27,
             452.83
           ],
           [
-            737.27,
+            730.27,
             452.83
           ]
         ],
@@ -2507,15 +2687,15 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
+            914.27,
             452.83
           ],
           [
-            965.27,
+            958.27,
             452.83
           ],
           [
-            965.27,
+            958.27,
             380.83
           ],
           [
@@ -2744,15 +2924,15 @@ export const readings: DiagramDrawing['readings'] = [
             360.83
           ],
           [
-            679.27,
+            672.27,
             360.83
           ],
           [
-            679.27,
+            672.27,
             540.83
           ],
           [
-            737.27,
+            730.27,
             540.83
           ]
         ],
@@ -2793,15 +2973,15 @@ export const readings: DiagramDrawing['readings'] = [
             350.83
           ],
           [
-            665.27,
+            658.27,
             350.83
           ],
           [
-            665.27,
+            658.27,
             628.83
           ],
           [
-            737.27,
+            730.27,
             628.83
           ]
         ],
@@ -2822,42 +3002,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
+            914.27,
             628.83
           ],
           [
-            1007.27,
+            1014.27,
             628.83
           ],
           [
-            1007.27,
-            830.83
+            1014.27,
+            840.83
           ],
           [
-            874.8,
-            830.83
+            976.45,
+            840.83
           ],
           [
-            874.8,
-            915.66
+            976.45,
+            905.66
           ],
           [
-            728.27,
-            915.66
+            864.27,
+            905.66
           ],
           [
-            728.27,
-            1031.66
+            864.27,
+            1021.66
           ],
           [
-            772.27,
-            1031.66
+            908.27,
+            1021.66
           ]
         ],
         "label": "real credential",
         "labelBox": {
-          "x": 769.08,
-          "y": 870.83,
+          "x": 870.73,
+          "y": 850.83,
           "width": 103.72,
           "height": 14.83
         }
@@ -2871,42 +3051,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
+            914.27,
             540.83
           ],
           [
-            1049.26,
+            1056.26,
             540.83
           ],
           [
-            1049.26,
-            860.83
+            1056.26,
+            820.83
           ],
           [
-            1007.38,
-            860.83
+            1109.03,
+            820.83
           ],
           [
-            1007.38,
-            895.66
+            1109.03,
+            875.66
           ],
           [
-            1014.27,
-            895.66
+            1150.26,
+            875.66
           ],
           [
-            1014.27,
-            987.66
+            1150.26,
+            977.66
           ],
           [
-            1058.26,
-            987.66
+            1194.26,
+            977.66
           ]
         ],
         "label": "live",
         "labelBox": {
-          "x": 1010.38,
-          "y": 870.83,
+          "x": 1112.03,
+          "y": 850.83,
           "width": 28.03,
           "height": 14.83
         }
@@ -2920,42 +3100,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
+            914.27,
             556.83
           ],
           [
-            1035.26,
+            1042.26,
             556.83
           ],
           [
-            1035.26,
-            850.83
+            1042.26,
+            830.83
           ],
           [
-            992.38,
-            850.83
+            1094.03,
+            830.83
           ],
           [
-            992.38,
-            895.66
+            1094.03,
+            885.66
           ],
           [
-            1000.27,
-            895.66
+            1136.26,
+            885.66
           ],
           [
-            1000.27,
-            1075.66
+            1136.26,
+            1065.66
           ],
           [
-            1058.26,
-            1075.66
+            1194.26,
+            1065.66
           ]
         ],
         "label": "batch",
         "labelBox": {
-          "x": 955.47,
-          "y": 870.83,
+          "x": 1057.12,
+          "y": 850.83,
           "width": 34.91,
           "height": 14.83
         }
@@ -2969,42 +3149,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
+            914.27,
             572.83
           ],
           [
-            1021.27,
+            1028.26,
             572.83
           ],
           [
-            1021.27,
+            1028.26,
             840.83
           ],
           [
-            940.47,
+            1042.12,
             840.83
           ],
           [
-            940.47,
-            905.66
+            1042.12,
+            895.66
           ],
           [
-            456.27,
-            905.66
+            592.27,
+            895.66
           ],
           [
-            456.27,
-            1031.66
+            592.27,
+            1021.66
           ],
           [
-            500.27,
-            1031.66
+            636.27,
+            1021.66
           ]
         ],
         "label": "suspend",
         "labelBox": {
-          "x": 889.8,
-          "y": 870.83,
+          "x": 991.45,
+          "y": 850.83,
           "width": 48.67,
           "height": 14.83
         }
@@ -3038,15 +3218,15 @@ export const readings: DiagramDrawing['readings'] = [
             340.83
           ],
           [
-            651.27,
+            644.27,
             340.83
           ],
           [
-            651.27,
+            644.27,
             716.83
           ],
           [
-            737.27,
+            730.27,
             716.83
           ]
         ],
@@ -3067,15 +3247,15 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
-            716.83
+            914.27,
+            714.83
           ],
           [
-            979.27,
-            716.83
+            972.27,
+            714.83
           ],
           [
-            979.27,
+            972.27,
             330.83
           ],
           [
@@ -3116,51 +3296,100 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            921.27,
-            732.83
+            914.27,
+            730.83
           ],
           [
-            993.27,
-            732.83
+            1000.27,
+            730.83
           ],
           [
-            993.27,
-            820.83
+            1000.27,
+            830.83
           ],
           [
-            754.08,
-            820.83
+            855.73,
+            830.83
           ],
           [
-            754.08,
-            895.66
+            855.73,
+            885.66
           ],
           [
-            442.27,
-            895.66
+            578.27,
+            885.66
           ],
           [
-            442.27,
-            1047.66
+            578.27,
+            1037.66
           ],
           [
-            500.27,
-            1047.66
+            636.27,
+            1037.66
           ]
         ],
         "label": "freeze parent",
         "labelBox": {
-          "x": 662.12,
-          "y": 870.83,
+          "x": 763.77,
+          "y": 850.83,
           "width": 89.96,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-17",
+        "from": "broker",
+        "to": "cluster",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            914.27,
+            746.83
+          ],
+          [
+            986.27,
+            746.83
+          ],
+          [
+            986.27,
+            820.83
+          ],
+          [
+            748.77,
+            820.83
+          ],
+          [
+            748.77,
+            875.66
+          ],
+          [
+            306.27,
+            875.66
+          ],
+          [
+            306.27,
+            1021.66
+          ],
+          [
+            350.27,
+            1021.66
+          ]
+        ],
+        "label": "cluster API via host fabric",
+        "labelBox": {
+          "x": 560.47,
+          "y": 850.83,
+          "width": 186.3,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image unchanged in its guest OS, beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its cloned disk. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services.",
-      "caption": "Your image runs unchanged. The host owns the price, the route, and the freeze.",
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is pull, not migration: idle worker hosts claim turn-jobs from a sharded commodity queue (workspace and family are the shard keys), materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: cluster up, root cached, credential minted. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. When a family shares a cluster, a per-family service VM runs k3s beside the agent VMs: agents reach its API only through the host fabric, children inherit the endpoint narrow-only, and the service VM freezes only when no family agent is live; an ensure job brings it up, and a turn-job that needs the cluster is claimable only once it reports ready.",
+      "caption": "Read-only root, writable home. The host owns the price, the route, and the freeze.",
       "legend": [
         {
           "mark": "role",
@@ -3191,7 +3420,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Inference APIs: OpenAI / Anthropic compatible",
         "External services: hosts you configure",
         "Host disk: VM state",
-        "Agent work — Your Docker image: OCI · runs unchanged",
+        "Service VM · per family: shared cluster · run-scoped",
+        "Agent work — Your Docker image: OCI · read-only root",
         "Agent work — Agent loop: Pi · FreeHand · CLI",
         "Built-in spawner: blocked in image",
         "Deterministic control plane — Proxy tools: MCP · profile names",
@@ -3204,7 +3434,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Product system — Live API: immediate",
         "Product system — Batch API: queued",
         "Product system — External services: configured hosts",
-        "Deterministic control plane — Snapshot store: snapshot + disk clone",
+        "Deterministic control plane — Snapshot store: snapshot + home disk",
+        "Agent work — k3s cluster: shared by the family",
         "Your registry → Image cache (pull by digest) — Provisional transfer",
         "Image cache → Your Docker image",
         "Your Docker image → Agent loop",
@@ -3221,7 +3452,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Cost router → Snapshot store (suspend) — Provisional transfer",
         "Localhost proxy → Agent broker (spawn / wait / cancel)",
         "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
-        "Agent broker → Snapshot store (freeze parent) — Provisional transfer"
+        "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
+        "Agent broker → k3s cluster (cluster API via host fabric)"
       ]
     }
   }

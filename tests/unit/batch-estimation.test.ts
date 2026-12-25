@@ -195,6 +195,112 @@ test('turns scale token cost linearly', () => {
   assert.ok(Math.abs(two.liveExpectedCostPer1000! - 2 * one.liveExpectedCostPer1000!) < 1e-9);
 });
 
+test('fanout: agent count scales total work, not the critical path', () => {
+  // Fixed live route at negligible load: isolates scaling from auto
+  // re-routing and queue waits, which legitimately change with load.
+  const solo = singleTurnCustom({ mode: 'live', jobsPerHour: 1 });
+  const oneOne = singleTurnCustom({ mode: 'live', jobsPerHour: 1, fanoutChildren: 1 });
+  const oneThree = singleTurnCustom({ mode: 'live', jobsPerHour: 1, fanoutChildren: 3 });
+  assert.equal(solo.familySize, 1);
+  assert.equal(oneOne.familySize, 2);
+  assert.equal(oneThree.familySize, 4);
+  assert.ok(Math.abs(oneOne.liveExpectedCostPer1000! - 2 * solo.liveExpectedCostPer1000!) < 1e-9);
+  assert.ok(Math.abs(oneThree.liveExpectedCostPer1000! - 4 * solo.liveExpectedCostPer1000!) < 1e-9);
+  // Parallel members: per-member chain length is unchanged by fan-out.
+  assert.ok(Math.abs(oneThree.perTaskActiveSeconds! - 4 * solo.perTaskActiveSeconds!) < 1e-9);
+  assert.ok(Math.abs(oneThree.meanCompletionSeconds! - solo.meanCompletionSeconds!) < 0.1);
+});
+
+test('fanout: agents claim individually — no gang constraint; solo default unchanged', () => {
+  // Negligible load isolates the gang rule: fan-out beyond slot count is
+  // feasible per agent; only overload or host limits can block it.
+  const wide = singleTurnCustom({ mode: 'live', jobsPerHour: 1, fanoutChildren: 10, activeSlots: 4, machineRamGiB: 1000 });
+  assert.equal(wide.familySize, 11);
+  assert.equal(wide.feasible, true);
+  assert.equal(wide.reason, null);
+  assert.match(wide.notes.join(' '), /individually/);
+  assert.equal(ESTIMATION_DEFAULTS.fanoutChildren, 0);
+  assert.equal(estimateQueue().familySize, 1);
+});
+
+test('cluster: none (default) leaves every key default output unchanged', () => {
+  const result = estimateQueue();
+  assert.equal(ESTIMATION_DEFAULTS.clusterMode, 'none');
+  assert.equal(ESTIMATION_DEFAULTS.clusterVmMiB, 1024);
+  assert.equal(ESTIMATION_DEFAULTS.clusterSnapshotMiB, 512);
+  assert.equal(ESTIMATION_DEFAULTS.clusterLiveShare, 0.3);
+  assert.equal(result.clusterRamGiB, 0);
+  assert.equal(result.clusterCostPer1000, 0);
+  assert.equal(result.costsPer1000!.cluster, 0);
+  // Values recorded before the cluster model existed.
+  assert.ok(Math.abs(result.expectedCostPer1000! - 66.41796803652967) < 1e-9);
+  assert.ok(Math.abs(result.liveExpectedCostPer1000! - 100.892) < 1e-9);
+  assert.ok(Math.abs(result.batchExpectedCostPer1000! - 81.17971461187214) < 1e-9);
+  assert.equal(result.peakRamGiB, 25);
+  assert.ok(Math.abs(result.meanCompletionSeconds! - 11953.23000010239) < 1e-6);
+  assert.ok(Math.abs(result.snapshotCostPerAttemptUsd - 0.0001395357686453577) < 1e-12);
+});
+
+test('cluster: resident raises the peak-RAM screen and screens out a tight machine', () => {
+  const none = estimateQueue();
+  const resident = estimateQueue({ ...ESTIMATION_DEFAULTS, clusterMode: 'resident', machineRamGiB: 1e9 });
+  assert.ok(resident.clusterRamGiB > none.clusterRamGiB);
+  assert.ok(resident.peakRamGiB + resident.clusterRamGiB > none.peakRamGiB + none.clusterRamGiB);
+  // Default machine holds agents alone (25 GiB) but not agents + cluster.
+  const tight = estimateQueue({ ...ESTIMATION_DEFAULTS, clusterMode: 'resident' });
+  assert.equal(tight.fitsMachine, false);
+  assert.equal(tight.feasible, false);
+  assert.match(tight.reason ?? '', /shared cluster/);
+});
+
+test('cluster: idle cost is per run — unchanged as fan-out grows', () => {
+  const base = { mode: 'live' as const, jobsPerHour: 1, clusterMode: 'idle' as const, machineRamGiB: 1000 };
+  const solo = singleTurnCustom(base);
+  const wide = singleTurnCustom({ ...base, fanoutChildren: 3 });
+  assert.ok(solo.clusterCostPer1000 > 0);
+  assert.equal(wide.clusterCostPer1000, solo.clusterCostPer1000);
+  assert.equal(wide.familySize, 4);
+});
+
+test('cluster: breakdown parts sum to expected cost when resident', () => {
+  const result = singleTurnCustom({ mode: 'live', clusterMode: 'resident', machineRamGiB: 1000 });
+  assert.equal(result.feasible, true);
+  assert.ok(result.clusterCostPer1000 > 0);
+  const parts = result.costsPer1000!;
+  assert.equal(parts.cluster, result.clusterCostPer1000);
+  const total = parts.ordinary + parts.cacheRead + parts.cacheWrite + parts.output
+    + parts.storage + parts.fee + parts.snapshot + parts.holding + parts.cluster;
+  assert.ok(Math.abs(total - result.expectedCostPer1000!) < 1e-9);
+});
+
+test('fleet: defaults are one pool with full cache hits — outputs unchanged', () => {
+  const result = estimateQueue();
+  assert.equal(ESTIMATION_DEFAULTS.shards, 1);
+  assert.equal(ESTIMATION_DEFAULTS.rootCacheHitShare, 1);
+  assert.equal(result.shards, 1);
+  assert.equal(result.fleetSlots, ESTIMATION_DEFAULTS.activeSlots);
+});
+
+test('fleet: sharding loses pooling — equal fleet slots wait longer per shard pool', () => {
+  const huge = { machineRamGiB: 1e9, machineDiskGiB: 1e9 };
+  const single = estimateQueue({ ...ESTIMATION_DEFAULTS, ...huge, shards: 1 });
+  const sharded = estimateQueue({ ...ESTIMATION_DEFAULTS, ...huge, shards: 5 });
+  assert.equal(sharded.fleetSlots, single.fleetSlots);
+  assert.equal(single.feasible, true);
+  assert.equal(sharded.feasible, true);
+  assert.ok(sharded.meanSlotWaitSeconds! > single.meanSlotWaitSeconds!);
+  assert.match(sharded.notes.join(' '), /queue shards 5/);
+});
+
+test('fleet: cache miss pays delta transfer on the miss share only', () => {
+  const base = estimateQueue();
+  const hit = estimateQueue({ ...ESTIMATION_DEFAULTS, rootCacheHitShare: 1 });
+  assert.equal(hit.snapshotCostPerAttemptUsd, base.snapshotCostPerAttemptUsd);
+  const miss = estimateQueue({ ...ESTIMATION_DEFAULTS, rootCacheHitShare: 0, transferUsdPerGiB: 0.01, machineDiskGiB: 1e9 });
+  assert.ok(miss.snapshotCostPerAttemptUsd > base.snapshotCostPerAttemptUsd);
+  assert.match(miss.notes.join(' '), /cache hit share/);
+});
+
 test('explicit mixed defaults equal no-arg estimate', () => {
   const explicit = estimateQueue(ESTIMATION_DEFAULTS, workloadSteps('mixed', WORKLOAD_AGGREGATES.mixed));
   assert.deepEqual(explicit, estimateQueue());

@@ -16,11 +16,24 @@
    - A frozen turn (batch/background) incurs one provider wait + one snapshot
      cycle (suspend + restore visits) PER ATTEMPT, OR a hold-resident variant:
      the slot stays occupied through the wait and pays wait x slot-rate x
-     all-live baseline utilization instead of a snapshot. Auto chooses per
+     all-live baseline utilization instead of a snapshot.
+   - Fan-out: fanoutChildren = children per parent (1:N); familySize = 1+N
+     agents per run. Workload aggregates describe ONE agent. Each agent
+     runs in its own VM, freezes at its own turn boundary, and routes
+     per agent — no gang resume, no family epoch. Total turns, frozen
+     visits, snapshot disk and slot load scale by familySize; completion
+     is the per-member critical path (members run in parallel, desynced).
+     Per-turn tool time (toolSecondsPerJob) is unchanged per member and
+     remains the TTL-survival driver in forecast mode. Auto chooses per
      step among live / freeze / hold by expected cost. Snapshot $ is derived
      (freeze/restore seconds at the host slot rate + snapshot GiB write and
-     wait storage), never a bare constant, unless an override is set. A
-     slot-occupied turn (live/priority/ultrafast) incurs one slot visit. Retries are expected events:
+     wait storage), never a bare constant, unless an override is set.
+   - Shared cluster VM: at most one dedicated service VM per run (family),
+     driven externally by the agents. 'idle' freezes it between uses (one
+     snapshot cycle per run); 'resident' holds it for the whole turnaround.
+     Its cost is constant per run by construction — never scaled by
+     familySize, because the family shares the one VM. A slot-occupied
+     turn (live/priority/ultrafast) incurs one slot visit. Retries are expected events:
      'live' = one guaranteed live success after the first failure (slot time
      charged), 'resubmit' = geometric same-tier attempts (full wait, snapshot
      and service re-charged per attempt). Local snapshot cost is due on every
@@ -33,7 +46,13 @@
      baselines on the same basis; they are reported whenever the profile
      offers that tier, independent of whether the chosen plan is feasible.
    - Queue: Erlang C over slot visits with Allen-Cunneen variation; offered
-     load in slots; capacity, deadline and machine fit are screened BEFORE
+     load in slots. The fleet is partitioned into affinity shards (shared
+     workspace / family cluster); each shard is its own Erlang-C pool, so
+     sharding costs pooling efficiency at equal total slots. Defaults
+     (1 shard) reproduce the single-pool model exactly. A restore whose
+     root/delta is not already local pays a transfer edge (time + $/GiB)
+     on the miss share only; hit share 1 (default) pays nothing.
+     Capacity, deadline and machine fit are screened BEFORE
      any saving is reported. Auto enumerates nondominated per-step routes and
      picks the cheapest feasible mix; all-live is the fallback unless a
      discounted mix beats it by TIE_MARGIN. Window (expiry-bound) frozen
@@ -74,6 +93,7 @@ export const SEED_TURNS: Readonly<Record<WorkloadId, number>> = {
 };
 export const CUSTOM_SEED_TURNS = 9;
 
+export type ClusterMode = 'none' | 'idle' | 'resident';
 export type RetryPolicy = 'live' | 'resubmit';
 export type Payment = 'card' | 'crypto' | 'business' | 'byok';
 export type CacheMode = 'measured' | 'forecast';
@@ -106,6 +126,23 @@ export type EstimationInputs = {
   writeShare: number | null;
   /* Forecast reusable prefix share of input (0..1). */
   prefixShare: number;
+  /* Children per parent (1:fanoutChildren); 0 = solo agent. */
+  fanoutChildren: number;
+  /* Shared cluster service VM, one per run. 'none' adds nothing. */
+  clusterMode: ClusterMode;
+  clusterVmMiB: number;
+  clusterSnapshotMiB: number;
+  /* Idle only: expected share of run turnaround the cluster VM is live. */
+  clusterLiveShare: number;
+  /* Affinity shards partitioning the fleet queue; 1 = single pool. */
+  shards: number;
+  /* Share of restores whose root + home delta are already on the claiming
+     host (0..1); the miss share pays the transfer edge below. */
+  rootCacheHitShare: number;
+  /* Assumed transfer price and bandwidth for a cache-miss delta (USD/GiB,
+     GiB/s). Labelled assumptions; inert at rootCacheHitShare 1. */
+  transferUsdPerGiB: number;
+  transferGiBPerSecond: number;
   /* Selected cache write per route; empty uses the tier default write. */
   cacheWriteIds: Partial<Record<Route, string>>;
   pricingDate: string;
@@ -151,6 +188,15 @@ export const ESTIMATION_DEFAULTS: EstimationInputs = {
   freezeRestoreSeconds: 2,
   mode: 'auto',
   profileId: DEFAULT_PROFILE.id,
+  fanoutChildren: 0,
+  clusterMode: 'none',
+  clusterVmMiB: HARDWARE.clusterVmMiB,
+  clusterSnapshotMiB: HARDWARE.clusterSnapshotMiB,
+  clusterLiveShare: 0.3,
+  shards: 1,
+  rootCacheHitShare: 1,
+  transferUsdPerGiB: 0.001,
+  transferGiBPerSecond: 1,
   tierWaitSeconds: {},
   deadlineSeconds: null,
   cacheMode: 'measured',
@@ -200,6 +246,8 @@ export type CostBreakdown = {
   fee: number;
   snapshot: number;
   holding: number;
+  /* Shared cluster VM, per run (never scaled by familySize). */
+  cluster: number;
 };
 
 type Output = {
@@ -210,9 +258,16 @@ type Output = {
   stable: boolean;
   utilization: number | null;
   offeredLoad: number;
+  /* Queue shards and effective fleet slots after per-shard rounding:
+     shards x slots-per-shard; equals activeSlots at shards 1. */
+  shards: number;
+  fleetSlots: number;
   meanSlotWaitSeconds: number | null;
   meanCompletionSeconds: number | null;
   perTaskActiveSeconds: number;
+  /* Run shape actually modelled: 1 + fanoutChildren independent agents. */
+  fanoutChildren: number;
+  familySize: number;
   batchVisitsPerJob: number;
   meanFrozenJobs: number | null;
   meanFrozenDiskGiB: number | null;
@@ -221,6 +276,10 @@ type Output = {
   windowFrozenJobs: number | null;
   windowFrozenDiskGiB: number | null;
   peakRamGiB: number;
+  /* Shared cluster VM RAM in the peak screen: 0 when clusterMode is 'none'. */
+  clusterRamGiB: number;
+  /* Shared cluster VM cost per 1000 runs; 0 when 'none'. Per run, not per agent. */
+  clusterCostPer1000: number;
   fitsMachine: boolean;
   snapshotWritesGiBPer1000: number;
   routes: readonly { id: string; label: string; route: Route; tierLabel: string; endpoint: string }[];
@@ -251,6 +310,8 @@ type Output = {
 
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+const pctLabel = (value: number): string => `${Math.round(clamp01(value) * 100)}%`;
+const numLabel = (value: number): string => String(Number(value.toFixed(3)));
 const stepsOf = (workload: WorkloadId): readonly Step[] => STEPS.filter((step) => step.workload === workload);
 const stagesOf = (workload: WorkloadId): number => stepsOf(workload).length;
 const meanSeedTurns = sum(WORKLOADS.map((w) => SEED_TURNS[w.id])) / WORKLOADS.length;
@@ -455,9 +516,9 @@ type TurnEval = {
 };
 
 const breakdownSum = (b: CostBreakdown): number =>
-  b.ordinary + b.cacheRead + b.cacheWrite + b.output + b.storage + b.fee + b.snapshot + b.holding;
+  b.ordinary + b.cacheRead + b.cacheWrite + b.output + b.storage + b.fee + b.snapshot + b.holding + b.cluster;
 const zeroBreakdown = (): CostBreakdown =>
-  ({ ordinary: 0, cacheRead: 0, cacheWrite: 0, output: 0, storage: 0, fee: 0, snapshot: 0, holding: 0 });
+  ({ ordinary: 0, cacheRead: 0, cacheWrite: 0, output: 0, storage: 0, fee: 0, snapshot: 0, holding: 0, cluster: 0 });
 const addScaled = (target: CostBreakdown, source: CostBreakdown, scale: number): void => {
   target.ordinary += source.ordinary * scale;
   target.cacheRead += source.cacheRead * scale;
@@ -467,6 +528,7 @@ const addScaled = (target: CostBreakdown, source: CostBreakdown, scale: number):
   target.fee += source.fee * scale;
   target.snapshot += source.snapshot * scale;
   target.holding += source.holding * scale;
+  target.cluster += source.cluster * scale;
 };
 
 /* Cache token split for one turn.
@@ -500,16 +562,57 @@ const cacheSplit = (tier: Tier, step: Step, input: EstimationInputs, profile: Pr
    residency over the provider wait (Little: mean frozen jobs are sized
    from the same waits in assess()). A flat override scaled by MiB/128
    replaces the derivation when set. */
+/* WHY floor per shard: Erlang C is defined for integer servers; the
+   remainder slots are the honest pooling loss of partitioning. */
+const poolShape = (input: EstimationInputs) => {
+  const shards = Math.max(1, Math.floor(input.shards) || 1);
+  const perShardSlots = shards === 1 ? input.activeSlots
+    : input.activeSlots > 0 ? Math.max(1, Math.floor(input.activeSlots / shards)) : 0;
+  return { shards, perShardSlots, fleetSlots: perShardSlots * shards };
+};
+
+/* Cache-miss share of one delta: seconds to transfer it once per cycle. */
+const transferSeconds = (input: EstimationInputs, snapshotMiB: number): number => {
+  const miss = 1 - clamp01(input.rootCacheHitShare);
+  const rate = Math.max(0, input.transferGiBPerSecond);
+  return miss > 0 && rate > 0 ? miss * (Math.max(0, snapshotMiB) / 1024) / rate : 0;
+};
+
+/* One suspend+restore cycle: both edges plus any miss transfer. */
+const cycleSeconds = (input: EstimationInputs, snapshotMiB: number): number =>
+  2 * Math.max(0, input.freezeRestoreSeconds) + transferSeconds(input, snapshotMiB);
+
+const derivedSnapshotUsd = (input: EstimationInputs, snapshotMiB: number, waitSeconds: number): number => {
+  const snapshotGiB = Math.max(0, snapshotMiB) / 1024;
+  const timeUsd = (cycleSeconds(input, snapshotMiB) / 3600) * Math.max(0, input.hostUsdPerSlotHour);
+  const writeUsd = snapshotGiB * Math.max(0, input.diskWriteUsdPerGiB);
+  const transferUsd = (1 - clamp01(input.rootCacheHitShare)) * snapshotGiB * Math.max(0, input.transferUsdPerGiB);
+  const storageUsd = snapshotGiB * (Math.max(0, input.storageUsdPerGiBMonth) / 730) * (Math.max(0, waitSeconds) / 3600);
+  return timeUsd + writeUsd + transferUsd + storageUsd;
+};
+
 const snapshotCostForAttempt = (input: EstimationInputs, waitSeconds: number): number => {
   const snapshotMiB = effectiveSnapshot(input);
   if (input.snapshotCostOverrideUsd !== null) {
     return Math.max(0, input.snapshotCostOverrideUsd) * snapshotMiB / SIMULATION.suspendReferenceMiB;
   }
-  const snapshotGiB = snapshotMiB / 1024;
-  const timeUsd = (2 * Math.max(0, input.freezeRestoreSeconds) / 3600) * Math.max(0, input.hostUsdPerSlotHour);
-  const writeUsd = snapshotGiB * Math.max(0, input.diskWriteUsdPerGiB);
-  const storageUsd = snapshotGiB * (Math.max(0, input.storageUsdPerGiBMonth) / 730) * (Math.max(0, waitSeconds) / 3600);
-  return timeUsd + writeUsd + storageUsd;
+  return derivedSnapshotUsd(input, snapshotMiB, waitSeconds);
+};
+
+/* WHY one cycle per run in idle: the cluster VM is frozen once per family
+   wave, however many agents share it; clusterLiveShare sizes only the
+   frozen storage residency, it does not multiply cycles. WHY turnaround
+   (not queue wait) for resident: the VM is held from run start to end. */
+const clusterCostPerRunUsd = (input: EstimationInputs, turnaroundSeconds: number): number => {
+  if (input.clusterMode === 'none') return 0;
+  const turnaround = Math.max(0, turnaroundSeconds);
+  if (input.clusterMode === 'resident') {
+    const slots = input.vmMiB > 0 ? Math.max(0, input.clusterVmMiB) / input.vmMiB : 0;
+    return slots * Math.max(0, input.hostUsdPerSlotHour) * turnaround / 3600;
+  }
+  const frozenSeconds = (1 - clamp01(input.clusterLiveShare)) * turnaround;
+  const snapshotMiB = Math.min(Math.max(0, input.clusterSnapshotMiB), Math.max(0, input.clusterVmMiB));
+  return derivedSnapshotUsd(input, snapshotMiB, frozenSeconds);
 };
 
 /* One successful attempt: discounted API parts, fee on discounted API,
@@ -533,6 +636,7 @@ const successBreakdown = (tier: Tier, step: Step, input: EstimationInputs, profi
     fee: (api.ordinary + api.cacheRead + api.cacheWrite + api.output) * feeRateFor(input, profile),
     snapshot: snapshotUsd,
     holding: 0,
+    cluster: 0,
   };
 };
 
@@ -551,6 +655,7 @@ const failureBreakdown = (tier: Tier, face: CostBreakdown, input: EstimationInpu
     fee: api * feeRateFor(input, profile),
     snapshot: face.snapshot,
     holding: face.holding,
+    cluster: face.cluster,
   };
 };
 
@@ -578,7 +683,7 @@ const evalTurn = (tier: Tier, step: Step, input: EstimationInputs, profile: Prov
   const success: Attempt = hold
     ? { breakdown: face, segment: wait + input.freezeRestoreSeconds + tool, queueVisits: 1, frozenVisits: 0, latency: 0 }
     : frozen
-      ? { breakdown: face, segment: 2 * input.freezeRestoreSeconds + tool, queueVisits: 2, frozenVisits: 1, latency: wait }
+      ? { breakdown: face, segment: cycleSeconds(input, effectiveSnapshot(input)) + tool, queueVisits: 2, frozenVisits: 1, latency: wait }
       : { breakdown: face, segment: baseLive, queueVisits: 1, frozenVisits: 0, latency: 0 };
   const failLatency = tier.id === 'batch' ? (tier.expirySeconds ?? tier.targetSeconds ?? wait) : 0;
   const failure: Attempt = {
@@ -693,6 +798,10 @@ type Mix = {
   batchAvailable: boolean;
   forcedRouteOffered: boolean;
   sizingDiskGiB: number | null;
+  /* Per-run turnaround (service + provider waits, queue excluded) and the
+     shared cluster VM cost it drives. Per run: never x familySize. */
+  perRunTurnaroundSeconds: number;
+  clusterCostPer1000: number;
 };
 
 type Assess = {
@@ -707,6 +816,7 @@ type Assess = {
   sizingFrozenDiskGiB: number | null;
   windowFrozenJobs: number | null;
   windowFrozenDiskGiB: number | null;
+  clusterRamGiB: number;
   fitsMachine: boolean;
   feasible: boolean;
   reason: string | null;
@@ -718,7 +828,16 @@ const batchCacheScaleNote = (scale: number): string | null =>
   scale === 1 ? null : `batchCacheScale ${scale.toFixed(2)}: measured batchCache scaled down for frozen/hold tiers (realized-discount sensitivity)`;
 
 export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, workload?: WorkloadSteps, fixedRoutes?: Readonly<Record<string, Route>>): Output => {
-  const selected = workload ?? MIXED_WORKLOAD;
+  /* Fan-out: aggregates are per agent; a run carries familySize
+     independent agents, so total turns (and every total derived from
+     turns) scale. Completion divides back out: members run in parallel. */
+  const fanoutChildren = Math.max(0, Math.floor(input.fanoutChildren || 0));
+  const familySize = fanoutChildren + 1;
+  const baseWorkload = workload ?? MIXED_WORKLOAD;
+  const selected: WorkloadSteps = familySize === 1 ? baseWorkload : {
+    ...baseWorkload,
+    turnsPerStep: baseWorkload.turnsPerStep.map((t) => t * familySize),
+  };
   const profile = profileById(input.profileId);
   const offered = new Set(profile.tiers.map((t) => t.id));
   const forcedRouteOffered = input.mode === 'auto' || offered.has(input.mode);
@@ -726,6 +845,7 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
   const liveTier = profile.tiers[liveIdx];
   const lambda = input.jobsPerHour / 3600;
   const snapshot = effectiveSnapshot(input);
+  const pool = poolShape(input);
   const peakRamGiB = input.activeSlots * input.vmMiB / 1024;
 
   // Per-step option matrix: one standard eval per tier plus a hold-resident
@@ -799,9 +919,13 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
         batchSnapshot += m * matrix[i][batchOptIdx].cost.snapshot * 1000;
       }
     }
+    const perRunTurnaroundSeconds = (active + frozenLatencyTotal + latencyExtraTotal) / familySize;
+    const clusterCostPer1000 = clusterCostPerRunUsd(input, perRunTurnaroundSeconds) * 1000;
+    costPer1000 += clusterCostPer1000;
+    brk.cluster += clusterCostPer1000;
     return {
       profile, assignment, active, liveActive, visits, queueVisits,
-      frozenLatencyTotal, latencyExtraTotal, costPer1000,
+      frozenLatencyTotal, latencyExtraTotal, costPer1000, perRunTurnaroundSeconds, clusterCostPer1000,
       failurePerJob, boundWindowWaitPerJob, boundFrozenVisitsPerJob,
       allFrozenBounded: allFrozenBounded && hasFrozen, hasFrozen, brk, routes,
       liveExpectedPer1000, batchExpectedPer1000: hasBatch ? batchExpected : null,
@@ -813,27 +937,33 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
 
   const assess = (mix: Mix): Assess => {
     const offeredLoad = lambda * mix.active;
-    const stable = offeredLoad < input.activeSlots;
+    const stable = pool.perShardSlots > 0 && offeredLoad / pool.shards < pool.perShardSlots;
     const meanVisitWait = stable ? meanWaitPerVisit(
-      input.activeSlots, offeredLoad, mix.active / Math.max(1e-9, mix.queueVisits),
+      pool.perShardSlots, offeredLoad / pool.shards, mix.active / Math.max(1e-9, mix.queueVisits),
       input.arrivalVariation, input.serviceVariation,
     ) : null;
     const visitWaitTotal = stable && meanVisitWait !== null ? mix.queueVisits * meanVisitWait : 0;
     const completion = stable
-      ? mix.active + visitWaitTotal + mix.frozenLatencyTotal + mix.latencyExtraTotal : null;
+      ? (mix.active + visitWaitTotal + mix.frozenLatencyTotal + mix.latencyExtraTotal) / familySize : null;
     // Frozen residency includes resume: restore service per frozen attempt
     // plus the mean slot wait of its restore visit.
     const resumePerJob = stable && meanVisitWait !== null
-      ? mix.visits * (input.freezeRestoreSeconds + meanVisitWait) : mix.visits * input.freezeRestoreSeconds;
+      ? mix.visits * (input.freezeRestoreSeconds + transferSeconds(input, snapshot) + meanVisitWait) : mix.visits * (input.freezeRestoreSeconds + transferSeconds(input, snapshot));
     const meanFrozenJobs = stable && mix.visits > 0 ? little(lambda, mix.frozenLatencyTotal + resumePerJob) : null;
     const meanFrozenDiskGiB = meanFrozenJobs === null ? null : meanFrozenJobs * snapshot / 1024;
     const sizingFrozenJobs = meanFrozenJobs === null ? null : sizingJobs(meanFrozenJobs);
     const sizingFrozenDiskGiB = sizingFrozenJobs === null ? null : sizingFrozenJobs * snapshot / 1024;
-    const boundResume = mix.boundFrozenVisitsPerJob * (input.freezeRestoreSeconds + (meanVisitWait ?? 0));
+    const boundResume = mix.boundFrozenVisitsPerJob * (input.freezeRestoreSeconds + transferSeconds(input, snapshot) + (meanVisitWait ?? 0));
     const windowFrozenJobs = stable && mix.allFrozenBounded
       ? little(lambda, mix.boundWindowWaitPerJob + boundResume) : null;
     const windowFrozenDiskGiB = windowFrozenJobs === null ? null : windowFrozenJobs * snapshot / 1024;
-    const fitsMachine = peakRamGiB <= input.machineRamGiB
+    /* Little on run turnaround: mean concurrent runs x one cluster VM each.
+       Idle scales by the live share (expected live VMs); resident holds all. */
+    const clusterLiveFactor = input.clusterMode === 'resident' ? 1
+      : input.clusterMode === 'idle' ? clamp01(input.clusterLiveShare) : 0;
+    const clusterRamGiB = Math.max(0, input.clusterVmMiB) / 1024 * lambda * mix.perRunTurnaroundSeconds * clusterLiveFactor;
+    const effectivePeakRamGiB = peakRamGiB + clusterRamGiB;
+    const fitsMachine = effectivePeakRamGiB <= input.machineRamGiB
       && (sizingFrozenDiskGiB === null || sizingFrozenDiskGiB <= input.machineDiskGiB);
 
     let reason: string | null = null;
@@ -842,31 +972,33 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
     } else if (fixedInvalid) {
       reason = `fixed route not offered by ${profile.id}`;
     } else if (!stable) {
-      reason = `overloaded (offered ${offeredLoad.toFixed(1)} of ${input.activeSlots} slots)`;
+      reason = `overloaded (offered ${offeredLoad.toFixed(1)} of ${pool.fleetSlots} slots)`;
     } else if (input.deadlineSeconds !== null && completion !== null && completion > input.deadlineSeconds) {
       reason = `deadline unmet (mean completion ${Math.round(completion)}s > ${input.deadlineSeconds}s)`;
     } else if (!fitsMachine) {
-      reason = peakRamGiB > input.machineRamGiB
-        ? `peak RAM ${peakRamGiB.toFixed(1)} GiB exceeds machine ${input.machineRamGiB} GiB`
+      reason = effectivePeakRamGiB > input.machineRamGiB
+        ? (clusterRamGiB > 0
+          ? `peak RAM ${peakRamGiB.toFixed(1)} GiB + shared cluster ${clusterRamGiB.toFixed(1)} GiB exceeds machine ${input.machineRamGiB} GiB`
+          : `peak RAM ${peakRamGiB.toFixed(1)} GiB exceeds machine ${input.machineRamGiB} GiB`)
         : `sizing disk ${sizingFrozenDiskGiB?.toFixed(1)} GiB exceeds machine ${input.machineDiskGiB} GiB`;
     }
     let violation = 0;
-    if (input.activeSlots > 0) violation += Math.max(0, offeredLoad / input.activeSlots - 1);
+    if (pool.fleetSlots > 0) violation += Math.max(0, offeredLoad / pool.fleetSlots - 1);
     if (input.deadlineSeconds !== null && completion !== null && input.deadlineSeconds > 0) {
       violation += Math.max(0, completion / input.deadlineSeconds - 1);
     }
     if (sizingFrozenDiskGiB !== null && input.machineDiskGiB > 0) {
       violation += Math.max(0, sizingFrozenDiskGiB / input.machineDiskGiB - 1);
     }
-    if (peakRamGiB > input.machineRamGiB && input.machineRamGiB > 0) {
-      violation += Math.max(0, peakRamGiB / input.machineRamGiB - 1);
+    if (effectivePeakRamGiB > input.machineRamGiB && input.machineRamGiB > 0) {
+      violation += Math.max(0, effectivePeakRamGiB / input.machineRamGiB - 1);
     }
     mix.sizingDiskGiB = sizingFrozenDiskGiB;
     return {
       mix, offeredLoad, stable, meanVisitWait,
       meanCompletionSeconds: completion,
       meanFrozenJobs, meanFrozenDiskGiB, sizingFrozenJobs, sizingFrozenDiskGiB,
-      windowFrozenJobs, windowFrozenDiskGiB, fitsMachine,
+      windowFrozenJobs, windowFrozenDiskGiB, clusterRamGiB, fitsMachine,
       feasible: reason === null, reason, violation,
     };
   };
@@ -963,6 +1095,10 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
     : `snapshotCostPerAttemptUsd: $${snapshotCostPerAttemptUsd.toFixed(5)} derived (2×freezeRestoreSeconds at $${input.hostUsdPerSlotHour}/slot-hour + snapshot GiB write/storage); hold-resident turns pay wait×slot-rate×baseline utilization (${(baselineUtil * 100).toFixed(0)}%) instead`);
   const cacheScaleNote = batchCacheScaleNote(input.batchCacheScale);
   if (cacheScaleNote) notes.push(cacheScaleNote);
+  if (fanoutChildren > 0) notes.push(`fanout 1:${fanoutChildren}: ${familySize} independent agents per run, one VM each; turns, frozen visits, snapshot disk and slot load scale x${familySize}; completion is the per-member critical path; each agent claims its next turn-job individually — no gang resume, no lockstep freeze; shared cluster VM cost is per run and never scales x${familySize}`);
+  if (input.clusterMode !== 'none') notes.push(`shared cluster VM (${input.clusterMode}): one per run, constant per run — never scaled by familySize; peak-RAM screen adds ${final.clusterRamGiB.toFixed(1)} GiB; idle pays one snapshot cycle per run, resident pays RAM-time over the turnaround`);
+  if (pool.shards > 1) notes.push(`queue shards ${pool.shards}: each shard is its own pool of ${pool.perShardSlots} slots (fleet ${pool.fleetSlots}); equal total slots wait longer than one pool — the pooling cost of affinity partitioning`);
+  if (clamp01(input.rootCacheHitShare) < 1) notes.push(`root cache hit share ${pctLabel(input.rootCacheHitShare)}: the miss share pays delta transfer ($${numLabel(input.transferUsdPerGiB)}/GiB at ${numLabel(input.transferGiBPerSecond)} GiB/s) on every snapshot cycle`);
 
   return {
     feasible: final.feasible,
@@ -970,11 +1106,15 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
     failureRate: mix.failurePerJob,
     notes,
     stable: final.stable,
-    utilization: final.feasible && final.stable ? final.offeredLoad / input.activeSlots : null,
+    utilization: final.feasible && final.stable && pool.fleetSlots > 0 ? final.offeredLoad / pool.fleetSlots : null,
     offeredLoad: final.offeredLoad,
+    shards: pool.shards,
+    fleetSlots: pool.fleetSlots,
     meanSlotWaitSeconds: final.feasible && final.meanVisitWait !== null ? final.meanVisitWait : null,
     meanCompletionSeconds: final.feasible ? final.meanCompletionSeconds : null,
     perTaskActiveSeconds: mix.active,
+    fanoutChildren,
+    familySize,
     batchVisitsPerJob: mix.visits,
     meanFrozenJobs: final.feasible ? final.meanFrozenJobs : null,
     meanFrozenDiskGiB: final.feasible ? final.meanFrozenDiskGiB : null,
@@ -983,6 +1123,8 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
     windowFrozenJobs: final.feasible ? final.windowFrozenJobs : null,
     windowFrozenDiskGiB: final.feasible ? final.windowFrozenDiskGiB : null,
     peakRamGiB,
+    clusterRamGiB: final.clusterRamGiB,
+    clusterCostPer1000: mix.clusterCostPer1000,
     fitsMachine: final.fitsMachine,
     snapshotWritesGiBPer1000: mix.visits * 1000 * snapshot / 1024,
     routes: mix.routes,
