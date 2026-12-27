@@ -6,7 +6,7 @@ values themselves live in `apps/web/public/design-system.json`.
 ## Re-hue the brand
 
 ```js
-defineThemePack({ id: 'mine', label: 'Mine', config: { primaryHue: 210, accentHue: 25 } });
+{ primaryHue: 210, accentHue: 25 }
 ```
 
 Every ramp, CTA fill, and semantic hue re-solves. Check the CTA text stays AA.
@@ -23,12 +23,11 @@ the report names it and nothing blocks it.
 ## Change a face
 
 ```js
-config: { families: { preset: 'plex', overrides: { heading: 'Newsreader' } } }
+config: { families: { preset: 'source', overrides: { heading: 'Source Serif 4' } } }
 ```
 
 The preset fills every role; an override replaces one. Code sub-roles collapse to
-the code face unless the preset mixes faces. A pack may register its own face and
-name it here.
+the code face unless the preset mixes faces.
 
 ## Square the corners
 
@@ -53,7 +52,7 @@ config: {
 `action` defaults to `accent`: the brand hue is the button. `action: 'primary'`
 routes the click through the primary pair, so an ink-first brand keeps its hue
 for decoration. A zero-chroma role cannot supply an action: declare one of these
-two shapes, or the pack fails at definition time.
+two shapes, or the brand fails validation.
 
 ## Respace the page
 
@@ -84,7 +83,7 @@ config: { measure: { prose: '62ch', lede: '46ch' } }
 
 Roles default to `none`, so text fills its slot. A concrete role emits
 `--measure-<role>` in `ch`; `measure.css` applies the cap on the text part
-through `data-measure`. Tune a role when a pack face changes the character
+through `data-measure`. Tune a role when a brand face changes the character
 count, never with a grid span.
 
 ## Move one role or one metric

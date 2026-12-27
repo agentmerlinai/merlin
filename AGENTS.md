@@ -1,8 +1,9 @@
 # AGENTS.md
 
-Merlin is one token engine (`packages/theme`), one React kit (`packages/ui`), and
-one prerendered site (`apps/web`). This file is a pointer, not a copy: every fact
-it names lives in a generated artifact or a page.
+Merlin is a software factory. Its presentation subsystem is one token engine
+(`packages/theme`), one React kit (`packages/ui`), and one prerendered site
+(`apps/web`). This file is a pointer, not a copy: every fact it names lives in a
+generated artifact or a page.
 
 ## Read first
 
@@ -11,8 +12,10 @@ it names lives in a generated artifact or a page.
 3. `/design-system/reference/` — axes, precedence, guards, seams. `/design-system/components/` — per-component guidance.
 
 `npm run generate` keeps all three current. Never edit a generated file:
-`packages/theme/{semantic,properties,icon-kits}.css`, `packages/theme/schema.json`,
-`packages/ui/kit-manifest.json`, `apps/web/public/{llms.txt,design-system.json}`.
+`packages/theme/{semantic,properties,layout,measure,layers}.css`,
+`packages/theme/schema.json`, `packages/ui/kit-manifest.json`,
+`apps/web/routes.json`, `apps/web/public/{llms.txt,design-system.json}`, and
+`apps/web/public/design-system/*`.
 
 ## Skill
 
@@ -56,5 +59,4 @@ listed doctrine topics, then run `npm run docs:gate`.
 ## Verify
 
 `npm run build` (generate → prerender → typecheck → unit + render). Then
-`npm run test:pages` and `npm run test:pages:dev`. Visual work: `npm run preview`
-and `agent-browser`.
+`npm run test:pages`. Visual work: `npm run preview` and `agent-browser`.

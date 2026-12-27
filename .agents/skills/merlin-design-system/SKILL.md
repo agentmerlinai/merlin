@@ -5,9 +5,9 @@ description: Change Merlin's visual language through the token engine. Use when 
 
 # Merlin design system
 
-Merlin is one token engine (`packages/theme`), one React kit (`packages/ui`), and
-one prerendered site (`apps/web`). A change lands once, in the engine, and every
-surface follows.
+Merlin is a software factory. Its presentation subsystem is one token engine
+(`packages/theme`), one React kit (`packages/ui`), and one prerendered site
+(`apps/web`). A change lands once, in the engine, and every surface follows.
 
 ## Read in this order
 
@@ -26,7 +26,7 @@ The axes, in the order `packages/theme/axis-spec.ts` lists them:
 
 ```
 primaryHue accentHue roleHues chroma palette action
-families weights scale iconKit radius
+families weights scale radius
 sizing layout measure elevation states
 semantic components motion
 ```
@@ -54,7 +54,7 @@ L3 one composed screen: `apps/web`.
   `--brand-shadow`, `--brand-emboss`, `--brand-accent`, `--art-*`). The colour
   roles live in `COLOR_ROLES`; read the generated contract for the current list.
   `--color-action` and its family copy the role the `action` axis names, so a
-  page reads one action name and a pack chooses the source role.
+  page reads one action name and the brand chooses the source role.
 - Fills and surfaces: `--color-<role>` is a fill/field behind `--on-<role>`. It
   keeps its light value in dark mode and is never text, icon, SVG fill/stroke,
   border, or standalone swatch; use `--color-<role>-fg` or an illustration token
@@ -103,17 +103,17 @@ L3 one composed screen: `apps/web`.
   resolves to the bright action core plus a contrast casing; `accent` carries
   the brand-hue relation as safe ink. Never use a fill as a mark or infer
   brightness from a tone name. Add an engine paint pair when an intent lacks one.
-- Icons: every kit sprite is normalized to `ICON_CANVAS` by measured painted ink,
-  and a heading icon is sized from cap height (`--header-icon-size`), never from a
-  pack's viewBox padding. Change vendored art, then run `npm run icons:metrics`.
+- Icons: the sprite is normalized to `ICON_CANVAS` by measured painted ink, and
+  a heading icon is sized from cap height (`--header-icon-size`), never from the
+  sprite's viewBox padding. Change vendored art, then run `npm run icons:metrics`.
 - Every foreground paint uses an ink token: text, icons, SVG fill/stroke,
   borders, and swatches use `--text-*`, `--on-*` on its pair,
   `--color-<role>-fg`, or an illustration token (`--brand-*`, `--art-*`). Never
   paint a mark with `--color-<role>`: a fill keeps its light value in dark mode
   and fails contrast as ink. Visible art marks hold 3:1 against their backdrop.
-- `contrastReport` never blocks an explicit override, but the computed floor and
-  every pack are gated at WCAG AA (4.5:1 ink text, 3:1 marks and lines), rendered
-  pages are gated at the same floors, and the ink rule is enforced.
+- `contrastReport` never blocks an explicit override, but the computed floor is
+  gated at WCAG AA (4.5:1 ink text, 3:1 marks and lines), rendered pages are
+  gated at the same floors, and the ink rule is enforced.
 
 ## Authored interaction
 
@@ -137,9 +137,9 @@ npm run check:ui -- --component Header   # one component/route geometry probe
 npm run generate
 npm run lint
 npm run build
-npm run test:pages      # runtime law: every route at six viewports
+npm run test:pages      # runtime law: every route at three viewports
 npm run test:edge       # the boundary law: composition.boundary
-npm run test:pages:dev
+npm run test:e2e        # non-page end-to-end contracts
 npm run verify          # full pre-handoff gate, including the visual set
 ```
 
@@ -149,14 +149,14 @@ baselines are review artifacts, not verification output: inspect the diff and
 name the intended visual change before accepting an update.
 
 `npm run test:pages` runs the runtime law read from `apps/web/routes.ts`: every
-route at the six `tests/support/viewports.ts` sizes must read one type tuple, fit
-its fixed panels, clear the running head, and stay inside the page width. The same
+route at the three `tests/support/viewports.ts` sizes must read one type tuple,
+fit its panels, and stay inside the page width. The same
 suite carries `state.surface` and `interaction.reachable`: every exposed state
 paints a distinct surface at rest and under hover, and every control answers the
 hit test at its centre, with popovers open, at 390 and 1440. Both use real pointer
-input from `tests/support/interaction.ts`, and both ship a canary that proves the
-gate can fail. `tests/unit/coverage.test.ts` proves the sweep reads the manifest
-and the visual set is derived, never hand-listed.
+input from `tests/support/interaction.ts`. The law suite ships canaries for
+boundary, overlap, reachability, and diagram fit. `tests/unit/coverage.test.ts` proves the sweep reads the manifest
+and the visual set stays hero-only.
 
 ## References
 

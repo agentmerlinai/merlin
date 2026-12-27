@@ -2,13 +2,13 @@
 
 **Token names in this guide are illustrative.** Merlin's shipped vocabulary and exact values live in `DESIGN_SYSTEM.md` and `/design-system/reference/`.
 
-Production spatial system generation using psychophysical shape perception, Gestalt grouping thresholds, Fitts' law motor modeling, modular proportion scales, and PAD-mapped geometric emotion. Designed as agent-executable specification — every formula is code-ready. Domain-agnostic: works for any brand category.
+Token-engine contract for the Merlin presentation subsystem (website + UI of the software factory): spacing scale, border radii, line weights, surface hierarchy, proportion ratios, and target sizes from Gestalt grouping thresholds, Fitts' law, and modular scales. Designed as an agent-executable specification — every formula is code-ready. Inputs are theme/token inputs (`layout`, `density`, radius preset, type `scale` in `packages/theme`); no brand geometry strategy — a theme preset supplies the values, this guide computes the tokens.
 
-This guide is the spatial counterpart to `COLOR_GUIDE.md`. It takes three inputs — a validated color palette, a chosen typography stack, and a brand emotional profile (target PAD vector) — and produces a complete, validated spatial token system: spacing scale, border radii, line weights, surface hierarchy, proportion ratios, and target sizes.
+This guide is the spatial counterpart to `COLOR_GUIDE.md`. It takes theme/token inputs — a validated color palette, a typography stack, base unit, density, radius preset, and type scale — and produces a complete, validated spatial token system.
 
-Two phases: **Spatial Strategy** (human-driven brand geometry decisions grounded in perception science) and **Spatial Engineering** (agent-executable math producing token values). The first phase establishes the geometric personality of the brand. The second phase computes every token from that personality.
+One phase: **Spatial Engineering** (Phase 1, agent-executable math producing token values from theme inputs).
 
-**Prerequisite:** Complete COLOR_GUIDE.md Phases 1–3 first. This guide references the PAD emotional model, font-color congruence framework, and three-tier token architecture defined there.
+**Prerequisite:** Complete `COLOR_GUIDE.md` Phases 1–2 first (palette and text application). This guide references the three-tier token architecture defined there.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
 
@@ -28,7 +28,7 @@ This guide teaches methodology. The shipped engine applies it as follows.
 
 `measure` owns opt-in reading caps by role: `display`, `title`, `heading`,
 `subhead`, `lede`, `prose`, and `narrow`. Roles default to `none`, so text fills
-its available slot. A pack may set a role in `ch`, `em`, or `rem`; the generated
+its available slot. A theme may set a role in `ch`, `em`, or `rem`; the generated
 `measure.css` utility then caps the text part, never a grid span.
 
 ### Generated grid
@@ -39,7 +39,7 @@ its available slot. A pack may set a role in `ch`, `em`, or `rem`; the generated
 for specimens, and a collapse at `stackBelow` where every child spans the row.
 `stackBelow` is a breakpoint key, never a length, so the query reads the same
 table the page names. A nested `document-main` container mirrors that rung
-when the slot, not the window, is narrow. Text fills the slot unless a pack
+when the slot, not the window, is narrow. Text fills the slot unless a theme
 opts into a `measure` cap that resolves in `ch` after the role font.
 
 ### Responsive ladder
@@ -47,7 +47,7 @@ opts into a `measure` cap that resolves in `ch` after the role font.
 A rung is `{ columns?, gutter? }` under a breakpoint key:
 `layout.responsive = { md: { columns: 8 }, lg: { gutter: … } }`. Each rung is one
 media query that redefines `--grid-columns`, `--layout-gutter`, and the
-semantic `--layout-span-*` values from that breakpoint up, so one pack can step
+semantic `--layout-span-*` values from that breakpoint up, so one theme can step
 4 → 8 → 12 columns without a second grid utility. Column counts must not
 decrease across ascending rungs.
 
@@ -66,7 +66,7 @@ components read them. A level that names a surface emits
 `--elevation-<n>-surface`, which is tonal elevation: depth expressed as a
 background step instead of, or beside, a shadow. A level whose shadow paints an
 outer layer also emits `--elevation-<n>-cast`, the same rung as an SVG `filter`:
-the cast is derived from the shadow, so a page or a pack cannot state a second
+the cast is derived from the shadow, so a page or a theme cannot state a second
 depth. A spread has no `drop-shadow` form and is dropped; a rung with no visible
 outer layer emits no cast. Both themes come from the one
 ladder, so a level cannot exist in light and be missing in dark.
@@ -117,146 +117,31 @@ the bound, and the page gates probe it on a page frame and on a document frame.
 
 ---
 
-## Phase 1: Spatial Strategy (Human Judgment)
-
-Before computing spatial tokens, ground the geometric decisions in perception science. The agent assists with research retrieval and PAD alignment checks; the human makes the judgment call on brand geometry.
-
-### Geometric Personality Framework
-
-Color triggers emotional response along Pleasure-Arousal-Dominance. So do spatial properties — but on partially different axes. The table below maps each spatial dimension to its primary PAD axis, based on converging evidence from psychophysics, neuroaesthetics, and HCI research.
-
-| Spatial Property | Primary PAD Axis | Direction | Evidence Strength | Key Source |
-|---|---|---|---|---|
-| Curvature (border-radius) | Pleasure | Curved ↑, Angular ↓ | Strong (fMRI, cross-cultural, cross-species) | Bar & Neta 2007; Gómez-Puerto et al. 2015 |
-| Whitespace amount | Pleasure | More space ↑ | Moderate (+20% comprehension) | Mapletree Studio 2024; Fogg et al. 2003 |
-| Border weight | Dominance | Thicker ↑ | Moderate (accessibility audits) | WordPress 5.3 audit 2019 |
-| Element size | Dominance | Larger ↑ | Strong (Fitts' law, cross-domain) | Fitts 1954; ISO 9241-411 |
-| Spacing density | Arousal | Tighter ↑ | Moderate (cognitive load studies) | NNG 2024 |
-| Symmetry | Pleasure | Symmetric ↑ | Strong (EEG, eye-tracking) | Frontiers in Psychology 2016 |
-| Asymmetry | Arousal | Asymmetric ↑ | Moderate | Frontiers in Human Neuroscience 2015 |
-| Proportion (golden ratio) | Pleasure | Closer to φ ↑ | Moderate (aesthetic-usability effect) | Tractinsky et al. 2000 |
-| Surface luminance stepping | Dominance | Greater step ↑ | Moderate | Material Design elevation studies |
-
-**Critical insight:** Color saturation is the dominant arousal lever (η² = .693, Wilms & Oberfeld 2018). Font weight is the dominant dominance lever (see COLOR_GUIDE.md). Curvature is the dominant *spatial* pleasure lever. These three axes are partially orthogonal — they combine multiplicatively, not additively. Bold text + high chroma + angular geometry = maximum arousal AND dominance AND low pleasure (urgent, commanding, aggressive). Light text + medium chroma + curved geometry = moderate arousal, low dominance, high pleasure (friendly, approachable, warm).
-
-### Curvature Preference: The Evidence Base
-
-The human preference for curved over angular contours is one of the most replicated findings in visual perception. It is not a design opinion — it is a measured neural response.
-
-**Source:** Gómez-Puerto, G., Munar, E., & Nadal, M. (2015). "Preference for curvature: A historical and conceptual framework." *Frontiers in Human Neuroscience*, 9:712. Comprehensive review spanning decades of curvature research.
-
-Key experimental findings, chronologically:
-
-| Study | Sample | Finding |
-|---|---|---|
-| Fantz & Miranda 1975 | 1-week-old neonates | Longer fixation on curved vs. sharp contour forms |
-| Lundholm 1921 | Adults | Curved lines perceived as "gentle, quiet"; sharp lines as "agitating, hard, furious" |
-| Poffenberger & Barrows 1924 | Adults | Confirmed Lundholm's affective associations |
-| Bar & Neta 2006, *Psychological Science* | Adults | Curved stimuli liked more than angular even at 84ms exposure (subliminal threshold) |
-| Bar & Neta 2007, *Neuropsychologia* | Adults (fMRI) | Sharp contours activate amygdala bilaterally; curved do not. Sharp = neural threat signal |
-| Quinn et al. 1997 | 3–4 month infants | Curvature preference facilitates Gestalt organization |
-| Leder et al. 2011, *Perception* | Adults | Curvature preference only significant when object has positive/neutral valence |
-| Silvia & Barona 2009 | Adults | Non-experts prefer circles to hexagons; expertise moderates effect |
-| Gómez-Puerto et al. 2013 | Rural Ghana | Curvature preference confirmed cross-culturally in non-Western population |
-| Munar et al. 2015 | Non-human primates | Curvature preference observed across species |
-| Vartanian et al. 2013 | Adults | Curved interior architectural spaces subjectively preferred |
-| UXPA Journal 2024 | N=187 (between-subjects) | Rounded app corners → higher aesthetics (M=4.63/7, α=.89), warmth (M=5.25/7, α=.83), ease of use, satisfaction, and prosocial behavior |
-
-**Critical moderator (Leder et al. 2011):** Curvature preference disappears when the object carries negative semantic valence. This means curvature is not a universal "make it better" lever — it works when the content supports a positive or neutral emotional frame. Error states, destructive actions, and danger signals are semantically negative. Applying high curvature to negative-valence UI elements is incongruent and may reduce perceived severity.
-
-### Shape × Emotion Associations
-
-**Sources:** Lundholm (1921); Aronoff et al. (1992); Larson et al. (2007); Uher (1991).
-
-| Contour Type | Emotional Association | Neural Basis |
-|---|---|---|
-| Smooth curves | Gentle, quiet, safe, affiliative, happy | No amygdala activation; fluent processing |
-| Wavy lines | Affiliative adjectives (Uher 1991) | Low spatial frequency, easy to parse |
-| Sharp angles | Agitating, hard, furious, threatening | Bilateral amygdala activation (Bar & Neta 2007) |
-| Zigzag lines | Antagonistic adjectives (Uher 1991) | High spatial frequency, effortful processing |
-| V-shapes | Anger (Aronoff et al. 1992; Larson et al. 2007) | Threat geometry (eyebrow configuration) |
-| Rounded shapes | Happiness (Larson et al. 2007) | Approach motivation |
-
-**Processing fluency explanation:** Curves are preferred partly because they are computationally cheaper for the visual system. Smooth contours have lower spatial frequency — the visual cortex encodes them more economically, leading to faster mental rotation and improved visual search performance (Frontiers in Computer Science, 2024). Fluent processing → positive affect (the "beauty-in-averageness" / processing fluency pathway).
-
-### Context-Dependent Shape Meaning
-
-Like color emotion (Elliot & Maier 2012, Color-in-Context Theory), shape emotion is context-dependent:
-
-| Context | Angular = | Curved = | Source |
-|---|---|---|---|
-| Service environment (crowded) | Competence → higher satisfaction | — | Ohio State, news.osu.edu |
-| Service environment (uncrowded) | — | Friendliness → higher satisfaction | Ohio State, news.osu.edu |
-| Consumer power state: high | Preferred (competence signal) | — | Frontiers in Psychology 2021 |
-| Consumer power state: low | — | Preferred (warmth signal) | Frontiers in Psychology 2021 |
-| Professional/institutional setting | Structure, efficiency | Too casual | Architizer 2024 |
-| Consumer/personal setting | Cold, impersonal | Inviting, warm | Architizer 2024 |
-
-**Implication for agents:** The optimal curvature is not fixed — it depends on the brand's target PAD profile, the audience power state, and the interaction context. The agent should compute curvature values that match the brand's target emotional profile, not default to maximum curvature.
-
-### Flat vs. Elevated Surfaces
-
-**Sources:** Interaction Design Foundation, Material Design documentation; Smashing Magazine (2017), "Using shadows and blur effects in UI design"; Kota.co.uk (2024), "The texture of trust."
-
-Flat design (no shadows, no gradients) and material design (elevation via shadows) represent two strategies for the same goal: communicating interactive hierarchy.
-
-| Strategy | Depth Mechanism | Trust Signal | Risk |
-|---|---|---|---|
-| Flat | Spacing + border contrast + surface tone | Modernity, premium, clarity | Loss of affordance cues (NNG: unlabeled elements, hidden actions) |
-| Flat 2.0 | Subtle tone stepping + border emphasis | Clean but navigable | Requires disciplined surface hierarchy |
-| Material | Drop shadows at computed elevation | Physical metaphor → intuitive | Visual noise if overused; complexity budget |
-
-**For flat design systems:** Without shadows, perceived depth is created entirely by **luminance stepping** between surface tiers. This is computable:
-
-```
-perceived_elevation = |L_surface − L_page_background|
-```
-
-The agent must ensure each surface tier has sufficient luminance difference to be perceptible. The Weber fraction for luminance discrimination is approximately 1–3% for the adapted observer. Surface steps should exceed this threshold.
-
-### Decision Framework
-
-Score each spatial decision against the brand's target PAD vector:
-
-| Dimension | What to Evaluate | Alignment Check |
-|---|---|---|
-| Curvature profile | Border-radius range across component types | Does curvature match target Pleasure level? |
-| Spacing density | Base unit × scale factor | Does density match target Arousal level? |
-| Border weight range | Min/max stroke widths | Does weight match target Dominance level? |
-| Proportion system | Type scale ratio, layout ratios | Does scale contrast match hierarchy needs? |
-| Surface hierarchy | Number of tiers, luminance stepping | Does depth match information architecture? |
-| Symmetry strategy | Default symmetric vs. intentional asymmetry | Does layout energy match target Arousal? |
-| Target sizing | Touch targets, interactive areas | Do sizes meet accessibility thresholds? |
-
-The human operator evaluates these qualitatively against brand intent. The agent can compute PAD-congruent token values. Once the geometric personality is chosen, everything below is math.
-
----
-
-## Phase 2: Spatial Engineering (Agent Math)
+## Phase 1: Spatial Engineering (Agent Math)
 
 From this point forward, the agent generates the spatial token system autonomously. The human provides perceptual feedback during validation.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
 
-## Input: Brand Geometry Table
+## Input: Theme Spatial Table
 
-The only human judgment calls. Everything downstream is computable math.
+Theme/token inputs only. Everything downstream is computable math: the theme preset (`layout`, `density`, radius, `scale`) supplies these values.
 
 | Parameter | Value | Rationale |
 |---|---|---|
-| Target Pleasure | Low / Medium / High | From brand PAD profile |
-| Target Arousal | Low / Medium / High | From brand PAD profile |
-| Target Dominance | Low / Medium / High | From brand PAD profile |
-| Base spacing unit | 4px or 8px | Brand decision; industry converges on 4 or 8; Merlin ships 4px |
+| Curvature preset | Low / Medium / High | Theme radius preset (`radius.*`); sets the default curvature (see Border Radius System) |
+| Density preset | Generous / Default / Compact | Theme `density` (`--density`); sets spacing-step usage (see Spacing Density by Theme Density) |
+| Contrast preset | Subtle / Default / Strong | Theme surface/border contrast (`--border-*`, surface ladder); sets tier stepping and border weight |
+| Base spacing unit | 4px or 8px | Theme decision; industry converges on 4 or 8; Merlin ships 4px |
 | Type scale ratio | 1.125–1.618 | See Proportion System section |
-| Base font size | 14–18px | From typography decisions |
-| Primary surface strategy | Flat / Flat 2.0 / Elevated | From design philosophy |
+| Base font size | 14–18px | From theme type `scale` |
+| Primary surface strategy | Flat / Flat 2.0 / Elevated | From theme surface/elevation tokens (`--surface-*`, `elevation.levels`) |
 
 ## Spacing Scale Generation
 
 ### Base Unit Selection
 
-The base unit is a brand decision. The industry converges on 4 or 8px (Google Material, Apple HIG, IBM Carbon, Shopify Polaris). Merlin ships a 4px grid: steps 2/4/6/8/12/16/20/24/32/40/48/64/80/96. An 8px unit works because:
+The base unit is a theme decision. The industry converges on 4 or 8px (Google Material, Apple HIG, IBM Carbon, Shopify Polaris). Merlin ships a 4px grid: steps 2/4/6/8/12/16/20/24/32/40/48/64/80/96. An 8px unit works because:
 
 1. **Divisibility:** 8 divides cleanly into common viewport widths (320, 360, 375, 390, 414, 768, 1024, 1440)
 2. **Sub-pixel avoidance:** Halving yields 4px → 2px → 1px — all integers on 1×, 2×, and 3× displays
@@ -281,15 +166,15 @@ The multiplier progression: ×1, ×2, ×1.5, ×1.33, ×1.5, ×1.33, ×1.25, ×1.
 
 **Why not pure geometric (e.g., ×1.5 throughout)?** A strict 1.5× scale from 8px yields: 8, 12, 18, 27, 40.5... — non-integer values that cause sub-pixel rendering artifacts. The hybrid approach preserves integer multiples of the base unit while maintaining roughly proportional steps.
 
-### Spacing Density by Brand Arousal
+### Spacing Density by Theme Density
 
-The spacing scale is the same for all brands. What changes is which steps are used for which purposes:
+The spacing scale is the same for all themes. What changes is which steps are used for which purposes:
 
-| Target Arousal | Component padding | Section gap | Page margin | Emotional Effect |
+| Theme density | Component padding | Section gap | Page margin | Emotional Effect |
 |---|---|---|---|---|
-| Low (calm) | step 3–4 (24–32px) | step 6–7 (64–80px) | step 8–9 (96–128px) | Generous space → low arousal, high pleasure |
-| Medium (balanced) | step 2–3 (16–24px) | step 5–6 (48–64px) | step 7–8 (80–96px) | Moderate density → neutral arousal |
-| High (energetic) | step 1–2 (8–16px) | step 4–5 (32–48px) | step 5–6 (48–64px) | Tight density → high arousal, high dominance |
+| Generous (calm) | step 3–4 (24–32px) | step 6–7 (64–80px) | step 8–9 (96–128px) | Generous space → low arousal, high pleasure |
+| Default (balanced) | step 2–3 (16–24px) | step 5–6 (48–64px) | step 7–8 (80–96px) | Moderate density → neutral arousal |
+| Compact (energetic) | step 1–2 (8–16px) | step 4–5 (32–48px) | step 5–6 (48–64px) | Tight density → high arousal, high dominance |
 
 **Quantitative basis:** Generous whitespace around paragraphs increases reading comprehension by up to 20% (cognitive load research synthesized by Mapletree Studio 2024). Grid-based alignment improves usability ratings (Parallel HQ 2026). Tight spacing increases cognitive load but also increases perceived information density and system capability — valued in data-heavy professional contexts (NNG; MASTERCAWEB UX density research).
 
@@ -341,7 +226,7 @@ Snapping ensures that every text block, every component, and every section bound
 | Context | Ratio | Rationale | Source |
 |---|---|---|---|
 | Body text (Latin) | 1.4–1.6× | Saccade return accuracy | Bringhurst 2004 |
-| Body text (CJK, Thai, Devanagari) | 1.6–1.8× | Stroke density + diacritical clearance | COLOR_GUIDE.md Phase 3 |
+| Body text (CJK, Thai, Devanagari) | 1.6–1.8× | Stroke density + diacritical clearance | COLOR_GUIDE.md Phase 2 |
 | Headings (display) | 1.1–1.2× | Tight for visual cohesion at large sizes | Convention |
 | Code blocks | 1.3–1.5× | Monospace alignment | Convention |
 | Captions, metadata | 1.3–1.4× | Compact but readable | Convention |
@@ -350,7 +235,7 @@ Snapping ensures that every text block, every component, and every section bound
 
 ### Curvature as Computed Emotional Lever
 
-Border radius modulates the curved–angular continuum from Phase 1. The agent computes radius values from the brand's target Pleasure level, the element's semantic role, and the element's size.
+Border radius modulates the curved–angular continuum from the theme curvature preset. The agent computes radius values from the theme curvature preset, the element's semantic role, and the element's size.
 
 **Normalized curvature metric:**
 
@@ -365,18 +250,18 @@ curvature_ratio(r, width, height) = r / (min(width, height) / 2)
   1.0 = circle (square element with r = 50%)
 ```
 
-### Curvature by Brand Pleasure Target
+### Curvature by Theme Curvature Preset
 
-| Target Pleasure | Default curvature_ratio | Pixel Range (for 40px-tall element) | Emotional Signal |
+| Theme curvature | Default curvature_ratio | Pixel Range (for 40px-tall element) | Emotional Signal |
 |---|---|---|---|
 | Low (austere) | 0.0–0.05 | 0–1px | Sharp, institutional, authoritative |
-| Medium (balanced) | 0.10–0.20 | 2–4px | Professional, approachable, structured |
+| Default (balanced) | 0.10–0.20 | 2–4px | Professional, approachable, structured |
 | High (warm) | 0.25–0.40 | 5–8px | Friendly, inviting, consumer-facing |
 | Maximum (playful) | 0.50 | pill | Casual, youthful, high warmth |
 
 ### Curvature by Semantic Role
 
-Semantic role overrides brand default when congruence demands it. Error states should be sharper (threat congruence); success states can be rounder (positive valence congruence).
+Semantic role overrides the theme default when congruence demands it. Error states should be sharper (threat congruence); success states can be rounder (positive valence congruence).
 
 **Source for congruence penalty:** Fox, D., Shaikh, A. D., & Chaparro, B. S. (2007). "Effect of typeface appropriateness on the perception of documents." Measured 22% credibility loss for incongruent typography. The same principle applies to shape-emotion congruence.
 
@@ -385,16 +270,16 @@ Semantic role overrides brand default when congruence demands it. Error states s
 | Error/danger states | −50% from default (sharper) | Angular = threat congruent (Bar & Neta 2007) |
 | Warning states | −25% from default | Mild threat signal |
 | Success/positive states | +25% from default (rounder) | Curved = positive valence congruent (Leder et al. 2011) |
-| Neutral/informational | Brand default | No semantic override needed |
+| Neutral/informational | Theme default | No semantic override needed |
 | Avatars, user photos | 50% (circle) | Maximum warmth for human representation |
 | Input fields | −25% from default | Structure signals "fill this in" |
 
 **Formula:**
 
 ```
-element_radius(element_role, brand_default_ratio, element_height) =
+element_radius(element_role, theme_curvature_ratio, element_height) =
   let adjustment = semantic_adjustment[element_role]  // -0.5, -0.25, 0, +0.25
-  let adjusted_ratio = clamp(brand_default_ratio × (1 + adjustment), 0, 0.5)
+  let adjusted_ratio = clamp(theme_curvature_ratio × (1 + adjustment), 0, 0.5)
   return round(adjusted_ratio × (element_height / 2))
 ```
 
@@ -403,11 +288,11 @@ element_radius(element_role, brand_default_ratio, element_height) =
 Rather than computing per-element, generate a radius token scale and assign tokens semantically:
 
 ```
-radius_scale(brand_pleasure, base_unit) =
-  let base_r = base_unit × pleasure_multiplier[brand_pleasure]
+radius_scale(theme_curvature, base_unit) =
+  let base_r = base_unit × curvature_multiplier[theme_curvature]
   return [0, base_r × 0.5, base_r, base_r × 1.5, base_r × 2, base_r × 3, 9999]
 
-pleasure_multiplier:
+curvature_multiplier:
   low    = 0.5   → base_r = 4px  (with 8px base unit)
   medium = 1.0   → base_r = 8px
   high   = 1.5   → base_r = 12px
@@ -419,7 +304,7 @@ The shipped corner tokens are `--radius-none … --radius-full … --radius-dot`
 
 The runtime ships three coherent styles (Soft, Sharp, Round) rather than a
 free multiplier. A control and a field then pick their own rung by name —
-`radius.control` and `radius.field` — so a brand can square its panels while it
+`radius.control` and `radius.field` — so a theme can square its panels while it
 pills its buttons. The values, and the rule that `--radius-full` follows the
 style, live in the `radius` axis row of DESIGN_SYSTEM.md and
 `packages/theme/kits.ts`, the single source. This guide owns the derivation, not
@@ -429,7 +314,7 @@ the shipped numbers.
 
 ### Border Weight as Dominance Lever
 
-Line weight operates on the **Dominance** axis — analogous to font weight (see COLOR_GUIDE.md Phase 1 § Font Weight as Independent Emotional Lever). Thicker borders command attention and assert structural authority. Thinner borders recede and defer.
+Line weight operates on the **Dominance** axis — analogous to font weight. Thicker borders command attention and assert structural authority. Thinner borders recede and defer.
 
 **Source:** WordPress 5.3 accessibility audit (make.wordpress.org, 2019). Documented measurable improvements in element discoverability when borders shifted from `1px solid #ddd` (low contrast, thin) to `1px solid #7e8993` (adequate contrast). The variable is contrast × thickness jointly — a high-contrast 1px border can outweigh a low-contrast 2px border.
 
@@ -454,7 +339,7 @@ Line weight and font weight should be congruent on the Dominance axis. Mismatche
 
 ### Border Density Budget
 
-**Observation from user research:** Excessive borders ("lines lines lines everywhere") increase cognitive load and decrease pleasure. This parallels the chroma budget concept in COLOR_GUIDE.md Phase 3 (body text C < 0.04) and the cognitive load limits (max 2–3 emphasis colors, max 6–8 categorical colors).
+**Observation from user research:** Excessive borders ("lines lines lines everywhere") increase cognitive load and decrease pleasure. This parallels the chroma budget concept in COLOR_GUIDE.md Phase 2 (body text C < 0.04) and the cognitive load limits (max 2–3 emphasis colors, max 6–8 categorical colors).
 
 ```
 borders_per_viewport_section ≤ 4 visible structural lines
@@ -504,11 +389,11 @@ Dark mode (page L = 0.11):
 
 Dark mode uses smaller initial steps because the Weber fraction increases at low luminance (the visual system is less sensitive to absolute differences in dark ranges). Subsequent steps can be larger.
 
-### Surface Tiers by Brand Dominance
+### Surface Tiers by Theme Contrast Preset
 
-Higher dominance brands use **more contrast between tiers** (bolder surface differentiation). Lower dominance brands use **subtler stepping** (less visual assertiveness):
+Higher-contrast themes use **more contrast between tiers** (bolder surface differentiation). Lower-contrast themes use **subtler stepping** (less visual assertiveness):
 
-| Target Dominance | ΔL between tiers (light) | ΔL between tiers (dark) | Emotional Effect |
+| Theme contrast | ΔL between tiers (light) | ΔL between tiers (dark) | Emotional Effect |
 |---|---|---|---|
 | Low | 0.02–0.03 | 0.01–0.02 | Subtle, minimal, premium |
 | Medium | 0.04–0.05 | 0.02–0.04 | Clear but not commanding |
@@ -553,9 +438,9 @@ font_size(step) = base_size × ratio^step
 | 1.500 | Perfect Fifth | High | Bold, declarative, commanding | Marketing landing pages |
 | 1.618 | Golden Ratio | Maximum | Monumental, dramatic, display | Display-only typography |
 
-### Scale Ratio × Brand Congruence
+### Scale Ratio × Theme Congruence
 
-The type scale ratio should align with the brand's target PAD profile:
+The type scale ratio should align with the theme type scale:
 
 | Target Profile | Congruent Scale | Rationale |
 |---|---|---|
@@ -616,7 +501,7 @@ content_width / sidebar_width ≈ φ  (1.618:1 or ~62%:38%)
 | Target Arousal | Layout Strategy | Effect |
 |---|---|---|
 | Low (calm, orderly) | Symmetric (centered, equal columns) | High pleasure, low arousal |
-| Medium (balanced) | Mostly symmetric with focal asymmetry | Moderate arousal, focused attention |
+| Default (balanced) | Mostly symmetric with focal asymmetry | Moderate arousal, focused attention |
 | High (dynamic, energetic) | Intentional asymmetry (off-center, unequal columns) | High arousal, tension |
 
 **Default:** Symmetric grid. Use asymmetry only for intentional emphasis — e.g., off-center hero text, asymmetric content:sidebar ratios, staggered card layouts.
@@ -665,7 +550,7 @@ This creates a natural visual weight hierarchy driven by Fitts' law (larger = fa
 
 ### Content Width & Line Length
 
-**Source:** Bringhurst (2004); WCAG SC 1.4.8. See also COLOR_GUIDE.md Phase 3 § Typography Layout and Color Fatigue.
+**Source:** Bringhurst (2004); WCAG SC 1.4.8. See also COLOR_GUIDE.md Phase 2 § Typography Layout and Color Fatigue.
 
 ```
 Optimal line length: 45–75 characters (66 ideal for Latin script)
@@ -729,13 +614,13 @@ For every generated spatial system, verify:
 - [ ] Vertical cadence: all line-heights snap to base unit multiples
 
 **Border radius:**
-- [ ] Radius scale generated from brand pleasure target
+- [ ] Radius scale generated from theme curvature preset
 - [ ] Semantic role adjustments applied (error sharper, success rounder)
 - [ ] No radius exceeds min(width, height) / 2 for any element
 - [ ] Radius tokens named and mapped to component roles
 
 **Line weight:**
-- [ ] Border weight range matches brand dominance target
+- [ ] Border weight range matches theme contrast preset
 - [ ] Border weight congruent with font weight selection (±1 dominance tier)
 - [ ] Border density ≤ 4 structural lines per viewport section
 - [ ] All borders have sufficient contrast: perceived_weight > 0.03
@@ -748,7 +633,7 @@ For every generated spatial system, verify:
 - [ ] No pure black (#000000) backgrounds; no pure white (#ffffff) body text on dark
 
 **Proportions:**
-- [ ] Type scale ratio selected and congruent with brand PAD profile
+- [ ] Type scale ratio selected and congruent with theme type scale
 - [ ] Font sizes generated, rounded to integers, with grid-snapped line-heights
 - [ ] Layout proportions defined (content:sidebar ratios)
 - [ ] Content containers have max-width set (66ch Latin, 40ch CJK)

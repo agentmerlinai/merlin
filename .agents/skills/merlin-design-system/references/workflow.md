@@ -5,7 +5,6 @@
 | You want to | Edit | Never |
 |---|---|---|
 | change a computed value | `packages/theme/tokens.ts` | a generated CSS file |
-| move a whole climate | `packages/theme/packs/<id>.ts` + `packages/theme/packs/index.ts` | a component sheet |
 | add an axis | `packages/theme/axis-spec.ts`, then the owning resolver | only the schema |
 | change a component | `packages/ui/src/components/<Name>/` | a page sheet |
 | change a page | `apps/web/src/pages/<route>/` | a token value |
@@ -16,7 +15,7 @@
 
 `npm run generate` writes:
 
-- `packages/theme/semantic.css`, `properties.css`, `icon-kits.css`, `layout.css`, `measure.css`
+- `packages/theme/semantic.css`, `properties.css`, `layout.css`, `measure.css`
 - `packages/theme/schema.json`
 - `packages/ui/kit-manifest.json`
 - `packages/theme/design-system.json`, `packages/theme/design-system/*.json`
@@ -42,7 +41,7 @@ metrics.
 4. `npm run lint` — the manifest-driven CSS gate; fastest failure, line-level.
 5. `npm run build` — prerender, typecheck, unit tests, render tests.
 6. `npm run test:pages` — the built client's computed styles.
-7. `npm run test:pages:dev` — the same contract against the dev server.
+7. `npm run test:e2e` — the non-page end-to-end contracts.
 8. `npm run verify` — lint, build, the page law, and the visual set; the
    pre-handoff and PR gate.
 9. `npm run preview` + `agent-browser` — the visual diff a test cannot see.
@@ -51,8 +50,7 @@ metrics.
    node, and its body reads in the note voice.
 
 Iterate with `check` and targeted `check:ui`; do not run full-page visual or
-all-route suites for every edit. Component crops live in
-`tests/visual/components.spec.ts`: `npx playwright test tests/visual/components.spec.ts
---project=component-desktop -g Header` is the single-component pixel check.
+all-route suites for every edit. The visual set is hero-only (`/` and
+`/batch/` in `tests/visual/site.spec.ts`); component pixel crops are retired —
+the runtime law and unit/render suites own component proof.
 
-`npm run report:tokens -- --diff` lists the token paths a pack moves.

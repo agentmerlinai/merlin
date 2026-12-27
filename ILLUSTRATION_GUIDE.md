@@ -1,12 +1,12 @@
 # Illustration & Diagram Generation Guide for AI Agents
 
-Production illustration generation using shape grammar formalism, parametric curve mathematics, cross-modal psychophysics, Gestalt composition constraints, and computational aesthetic validation. Designed as agent-executable specification — every formula is code-ready. Domain-agnostic: works for any brand category.
+Token-engine contract for the Merlin presentation subsystem (website + UI of the software factory): shape vocabulary, construction rules, composition algorithms, and aesthetic quality metrics from shape grammar formalism, parametric curve mathematics, and Gestalt composition constraints. Designed as an agent-executable specification — every formula is code-ready. Inputs are theme/token inputs (color palette tokens, spatial tokens, `--brand-*`/`--art-*` illustration tokens in `packages/theme`); no brand illustration strategy — a theme preset supplies the tokens, this guide computes the geometry.
 
-This guide is the illustration counterpart to `COLOR_GUIDE.md` (color science, palette engineering, typography accessibility) and `SPATIAL_GUIDE.md` (spacing, curvature, proportions, target sizes). It takes three inputs — a validated color palette, a spatial token system, and a brand emotional profile (target PAD vector) — and produces a complete, validated illustration system: shape vocabulary, construction rules, composition algorithms, and aesthetic quality metrics.
+This guide is the illustration counterpart to `COLOR_GUIDE.md` (color science, palette engineering, typography accessibility) and `SPATIAL_GUIDE.md` (spacing, curvature, proportions, target sizes). It takes theme/token inputs — a validated color palette, a spatial token system, and illustration tokens — and produces a complete, validated illustration system.
 
-Four phases: **Illustration Strategy** (human-driven shape semantics and conceptual metaphor decisions grounded in perception science), **Shape Engineering** (agent-executable parametric math), **Composition & Layout** (agent-executable arrangement algorithms), and **Aesthetic Validation** (agent verification of complexity, balance, and congruence). The first phase grounds the human operator in shape psychophysics and visual communication research. The remaining phases are fully computable.
+Three phases: **Shape Engineering** (Phase 1, agent-executable parametric math), **Composition & Layout** (Phase 2, agent-executable arrangement algorithms), and **Aesthetic Validation** (Phase 3, agent verification of complexity, balance, and congruence).
 
-**Prerequisite:** Complete `COLOR_GUIDE.md` Phases 1–3 and `SPATIAL_GUIDE.md` Phases 1–2 first. This guide references the PAD emotional model, color token architecture, font-color congruence framework, border radius system, spacing scale, and Gestalt proximity threshold defined there.
+**Prerequisite:** Complete `COLOR_GUIDE.md` Phases 1–2 and `SPATIAL_GUIDE.md` Phase 1 first. This guide references the color token architecture, border radius system, spacing scale, and Gestalt proximity threshold defined there.
 
 ---
 
@@ -32,10 +32,10 @@ This guide teaches methodology. The shipped engine applies it as follows.
   carries the brand-hue relation through contrast-safe accent ink
   (`--art-ink-accent`). Every bypass paints one accessible accent ink with no
   casing or second paint layer; the ink holds the text contrast floor against
-  both page surfaces in every pack. Bright fills are not marks by themselves;
+  both page surfaces in every theme. Bright fills are not marks by themselves;
   all links keep single-ink tones.
 - Illustration washes are engine tokens (`--art-wash-*`), blended in OKLab and
-  resolved after pack and reader overrides. Never mix brand ink into a surface
+  resolved after theme overrides. Never mix brand ink into a surface
   with `color-mix(in oklch, …)`: hue interpolation can flip through the
   complementary side when ink and plate sit near 180° apart (the dark accent
   wash bug).
@@ -83,152 +83,13 @@ This guide teaches methodology. The shipped engine applies it as follows.
 
 ---
 
-## Phase 1: Illustration Strategy (Human Judgment)
-
-Before generating shapes or composing diagrams, ground the decisions in shape perception science, conceptual metaphor theory, and multimedia learning research. The agent assists with shape-emotion mapping and constraint validation; the human makes the judgment call on visual vocabulary and metaphor selection.
-
-### Shape Semantics Framework
-
-Geometric shapes carry measurable semantic associations. These associations are cross-culturally robust for basic forms but context-dependent for complex compositions — parallel to color-in-context theory (Elliot & Maier 2012, see `COLOR_GUIDE.md` Phase 1).
-
-**Sources:** Lundholm (1921); Aronoff et al. (1992); Larson et al. (2007); Dehaene et al. (2025), *eLife*.
-
-| Shape | Primary Semantic | Secondary Associations | Cultural Variations |
-|---|---|---|---|
-| Circle | Unity, wholeness, cycles, protection | Infinity, perfection, continuity | Zen: enlightenment; Chinese: heavens; Universal: sun/moon |
-| Triangle (point-up) | Hierarchy, stability, ascent | Direction, dynamism, trinity | Religious trinity; navigation; fire element |
-| Triangle (point-down) | Descent, instability, feminine energy | Funnel, concentration | Water element; inverted hierarchy |
-| Square | Solidity, order, material world | Dependability, permanence | Chinese: earth; Native American: permanence |
-| Hexagon | Balance, equilibrium, structure | Efficiency, tessellation | Beehive/nature; Star of David |
-| Star (5-pointed) | Hope, protection, wholeness | Achievement, five elements | Islam: hope; Wicca: protection |
-| Arrow | Direction, movement, causality | Progress, force, flow | Universal: path/trajectory; maps to PATH image schema |
-| Rounded rectangle | Containment with approachability | Screens, cards, containers | Modern UI convention |
-
-**Neural basis:** Geometric shapes activate intraparietal and inferior temporal regions also involved in mathematical processing, indicating a strong link between geometric intuition and mathematical cognition (Dehaene et al. 2025). Humans encode shapes symbolically via discrete regularities (symmetries, parallelism), distinct from continuous visual processing.
-
-### Conceptual Metaphor Theory
-
-**Source:** Lakoff, G. & Johnson, M. (1980). *Metaphors We Live By*. University of Chicago Press.
-
-Humans understand abstract concepts by mapping them onto concrete spatial experiences. This operates through **image schemas** — recurring pre-conceptual patterns arising from embodied experience. Every diagram implicitly uses these schemas; making them explicit improves communication effectiveness.
-
-| Image Schema | Structure | Visual Representation | Abstract Mapping |
-|---|---|---|---|
-| CONTAINER | Inside, outside, boundary | Enclosed shapes, bordered regions | Inclusion/exclusion, scope, categories |
-| PATH | Source, trajectory, goal | Arrows, lines, flow diagrams | Progress, process, narrative sequence |
-| FORCE | Push, pull, resistance | Thickness, weight, directional emphasis | Causality, influence, agency |
-| UP-DOWN | Vertical axis | Vertical positioning | GOOD IS UP, MORE IS UP, POWER IS UP |
-| LINK | Connection between entities | Lines, connectors | Relationship, dependency |
-| BALANCE | Equilibrium point | Symmetry, centering | Fairness, stability |
-
-**Spatial metaphors in design** (Casasanto & Bottini 2022, *Frontiers in Psychology*):
-- **GOOD IS UP**: Positive valence associated with upward spatial position — reflected in UI patterns where success states appear above failure states.
-- **GOOD IS RIGHT**: Positive emotions linked to right-side space. Products placed on the right are preferred.
-- **Mental number line**: Smaller numbers instinctively mapped left, larger numbers right (reversed in right-to-left reading cultures).
-
-**Design implication:** Visual metaphors are not universal — the direction of mental timelines varies across cultures (left-to-right vs. right-to-left). Ignoring cultural variation in spatial metaphors degrades user experience.
-
-### Bouba/Kiki Cross-Modal Correspondences
-
-**Sources:** Kohler (1929), *Gestalt Psychology*; Ramachandran & Hubbard (2001), *J. Consciousness Studies*; Fort et al. (2022), *Scientific Reports*.
-
-Shape properties map systematically to abstract concepts through cross-modal correspondences. The bouba/kiki effect — first observed as "maluma/takete" by Kohler — demonstrates that rounded shapes associate with softness, warmth, and low pitch, while angular shapes associate with sharpness, coldness, and high pitch. Agreement rate: **95–98%** across cultures, replicated in preverbal infants as young as 4 months.
-
-| Shape Property | Abstract Mapping | Direction | Mechanism |
-|---|---|---|---|
-| Rounded/curvy | Lower pitch, larger size, heavier weight, slower speed | Round = low-frequency, large, heavy | Physical sound-shape correspondence |
-| Angular/spiky | Higher pitch, smaller size, lighter weight, faster speed | Sharp = high-frequency, small, light | Abrupt spectral changes map to sharp contours |
-| Symmetrical | Stability, order, competence | Regularity = trustworthiness | Processing fluency |
-| Asymmetrical | Dynamism, creativity, novelty | Irregularity = energy | Effortful processing → arousal |
-
-**Quantitative findings:**
-- Curvature preference meta-analysis: **Hedges' g = 0.39** (medium effect size) across tasks and contexts (Chuquichambi et al., CBS working paper).
-- "Balance x Continuity" model predicts bouba/kiki with **mean R² = 0.60** (range 0.26–0.94) from existing datasets (Fort et al. 2022).
-
-**Implication for illustration:** Shape property choices are not arbitrary stylistic decisions — they carry measurable semantic weight. An angular illustration vocabulary signals precision/urgency; a rounded vocabulary signals warmth/approachability. These map directly onto the PAD model (see `SPATIAL_GUIDE.md` Phase 1 § Geometric Personality Framework).
-
-### Shape-Emotion PAD Mapping
-
-Extending `SPATIAL_GUIDE.md` Phase 1 with quantitative data from shape psychophysics:
-
-| Shape Property | Primary PAD Axis | Direction | Effect Size | Key Source |
-|---|---|---|---|---|
-| Curvature | Pleasure | Curved ↑ | g = 0.39 | Chuquichambi et al. (meta-analysis) |
-| Angularity | Arousal + Dominance | Angular ↑ | Amygdala bilateral activation | Bar & Neta 2007 |
-| Symmetry | Pleasure | Symmetric ↑ | Longer fixation, higher ratings | Frontiers in Psychology 2016 |
-| Complexity (D) | Arousal | Mid-range ↑ | D = 1.3–1.5 sweet spot | Taylor et al. 2011 |
-| Size | Dominance | Larger ↑ | Fitts' law, cross-domain | Fitts 1954 |
-| Regularity | Pleasure + Dominance | Regular ↑ | Shorter description length | Feldman 2003 |
-| Organic noise | Arousal (low) + Pleasure | Organic ↑ | 60% stress reduction at D ~1.4 | Taylor (Oregon lab) |
-
-**Critical moderator** (Leder et al. 2011, *Perception*): Curvature preference disappears when the object carries negative semantic valence. Applying high curvature to error states, destructive actions, or danger signals is incongruent and may reduce perceived severity. See `SPATIAL_GUIDE.md` Phase 2 § Curvature by Semantic Role.
-
-### Diagram Effectiveness Principles
-
-**Source:** Mayer, R. E. (2009). *Multimedia Learning* (2nd ed.). Cambridge University Press; Mayer & Fiorella (2014), *Cambridge Handbook of Multimedia Learning*.
-
-Mayer's Cognitive Theory of Multimedia Learning rests on three assumptions: dual-channel processing (visual + auditory), limited capacity per channel, and active processing (select, organize, integrate). These produce measurable design principles with replicated effect sizes:
-
-| Principle | Description | Studies Supporting | Median Effect Size (d) |
-|---|---|---|---|
-| Spatial Contiguity | Place words and pictures near each other | 22/22 | **1.10** |
-| Temporal Contiguity | Present corresponding words and pictures simultaneously | 9/9 | **1.22** |
-| Coherence | Exclude extraneous material | 23/23 | **0.86** |
-| Redundancy | Graphics + narration > graphics + narration + text | 16/16 | **0.86** |
-| Signaling | Add cues to highlight organization | 24/28 | **0.41** |
-| Segmenting | Break complex information into user-paced segments | — | Moderate |
-| Pre-training | Teach component names before processes | — | Moderate |
-
-**Application to illustration:**
-- **Spatial contiguity (d = 1.10)** is the strongest effect. Labels must be placed directly adjacent to the element they describe — never in a separate legend when space permits.
-- **Coherence (d = 0.86)** means decorative elements that do not support the message actively harm learning. Every shape must serve a communicative purpose.
-- **Signaling (d = 0.41)** supports the use of visual hierarchy (weight, size, color) to guide attention through the diagram.
-
-### Icon and Pictogram Design Constraints
-
-**Source:** FHWA-RD-03-065 (2003), *Symbol Signs: Icon Design Guidelines*. Federal Highway Administration.
-
-The FHWA research defines mathematical constraints for recognizable symbols, grounded in Gestalt psychology:
-
-| Constraint | Specification |
-|---|---|
-| Design grid | 20 x 20 units |
-| Minimum feature size | No significant detail smaller than 1 grid unit (5% of symbol area) |
-| Minimum visual angle (detail) | 3 degrees for significant details |
-| Minimum visual angle (stroke) | 2 degrees for line thickness |
-| Detail budget rule | Only details whose removal would reduce recognition should be included |
-
-**Gestalt-based symbol principles (FHWA):**
-1. **Figure/ground**: Clear, stable, solid relationship between symbol elements and background.
-2. **Figure edges**: Solid shapes preferred over thin/dotted lines (except for depicting motion).
-3. **Closure**: Closed figures without discontinuous lines or disjointed elements.
-4. **Simplicity**: Include only necessary detail. Removing any essential detail should significantly reduce recognition.
-5. **Unity**: All parts enclosed within a single boundary.
-
-### Decision Framework
-
-Score each candidate shape vocabulary against the brand's target PAD vector and communication goals:
-
-| Dimension | Weight | What to Evaluate |
-|---|---|---|
-| Semantic Clarity | High | Does each shape carry a clear, unambiguous meaning for the target audience? |
-| PAD Congruence | High | Does the shape vocabulary's PAD profile match the brand's target? (See Shape-Emotion PAD Mapping) |
-| Cross-Modal Fit | Medium | Do shapes align with bouba/kiki correspondences for intended concepts? |
-| Diagram Effectiveness | Medium | Does the vocabulary support spatial contiguity (d = 1.10) and coherence (d = 0.86)? |
-| Construction Feasibility | Medium | Can shapes be generated from parametric primitives? (See Phase 2) |
-| Color System Fit | Medium | Does the shape vocabulary compose well with semantic color tokens? (See `COLOR_GUIDE.md`) |
-| Cultural Safety | Low | Are shapes free of unintended cultural associations for the target audience? |
-| Complexity Budget | Low | Is the total number of distinct shape types within cognitive load limits (6–8 categories max)? |
-
-The human operator evaluates these qualitatively against brand intent. The agent can compute PAD congruence checks and construction feasibility. Once the shape vocabulary is chosen, everything below is math.
-
----
-
-## Phase 2: Shape Engineering (Agent Math)
+## Phase 1: Shape Engineering (Agent Math)
 
 From this point forward, the agent generates shape primitives autonomously. The human provides perceptual feedback during validation.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
+
+Theme/token inputs: color palette tokens, spatial tokens (`--radius-dot`, `--graphics-*`), and illustration tokens (`--brand-*`, `--art-*`). Shapes are computed from these tokens, never from a brand profile.
 
 ## Shape Primitive Vocabulary
 
@@ -553,7 +414,7 @@ f_i(x, y) = (a_i*x + b_i*y + e_i, c_i*x + d_i*y + f_i)
 
 ---
 
-## Phase 3: Composition & Layout (Agent Math)
+## Phase 2: Composition & Layout (Agent Math)
 
 From this point forward, the agent composes shapes into diagrams and illustrations autonomously. The human provides perceptual feedback during validation.
 
@@ -649,7 +510,7 @@ log(p_k / p_base) = -alpha * (d_k / d_base - 1) + beta * delta_L
 
 where `delta_L` is the luminance difference supporting grouping and `beta` is the similarity weight.
 
-**Application:** This formalizes the Gestalt proximity threshold from `SPATIAL_GUIDE.md` Phase 2 § Gestalt Proximity Threshold (`within_group_spacing < between_group_spacing * 0.5`) as a special case of the pure distance law.
+**Application:** This formalizes the Gestalt proximity threshold from `SPATIAL_GUIDE.md` Phase 1 § Gestalt Proximity Threshold (`within_group_spacing < between_group_spacing * 0.5`) as a special case of the pure distance law.
 
 ### Continuity as Curvature Minimization
 
@@ -792,9 +653,9 @@ Narrative diagrams use the `useActs` hook and `ScrollDrivenFigure` wrapper. See 
 
 ---
 
-## Phase 4: Aesthetic Validation (Agent Verification)
+## Phase 3: Aesthetic Validation (Agent Verification)
 
-Phase 2 produces shape primitives. Phase 3 composes them into illustrations. Phase 4 verifies that the result meets quantitative aesthetic thresholds and is congruent with the color and spatial systems.
+Phase 1 produces shape primitives. Phase 2 composes them into illustrations. Phase 3 verifies that the result meets quantitative aesthetic thresholds and is congruent with the color and spatial systems.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
 
@@ -903,7 +764,7 @@ Signaling (d = 0.41):
 
 Redundant Encoding (WCAG 1.4.1):
   Every color signal paired with a non-color indicator (shape, label, pattern).
-  See COLOR_GUIDE.md Phase 3 § Color-Only Information.
+  See COLOR_GUIDE.md Phase 2 § Color-Only Information.
 ```
 
 ## Congruence Check
@@ -960,7 +821,7 @@ For every generated illustration, verify:
 
 **Accessibility:**
 - [ ] Every color signal has redundant encoding (WCAG 1.4.1)
-- [ ] Minimum contrast for text within illustrations meets APCA thresholds (see `COLOR_GUIDE.md` Phase 3)
+- [ ] Minimum contrast for text within illustrations meets APCA thresholds (see `COLOR_GUIDE.md` Phase 2)
 - [ ] Illustrations function in both light and dark mode
 - [ ] No seizure-risk content (no large-area saturated red transitions, no flashing > 3 Hz)
 - [ ] `prefers-reduced-motion` respected for animated illustrations
@@ -979,18 +840,11 @@ For every generated illustration, verify:
 - **Bar, M. & Neta, M.** — "Humans prefer curved visual objects" (*Psychological Science*, 2006, 17(8), 645–648). Curvature preference at 84ms subliminal exposure.
 - **Bar, M. & Neta, M.** — "Visual elements of subjective preference modulate amygdala activation" (*Neuropsychologia*, 2007, 45(10), 2191–2200). fMRI: sharp contours activate amygdala bilaterally.
 - **Leder, H., Tinio, P. P. & Bar, M.** — "Emotional valence modulates the preference for curved objects" (*Perception*, 2011, 40(6), 649–655). Curvature preference only significant for positive/neutral valence.
-- **Ramachandran, V. S. & Hubbard, E. M.** — "Synaesthesia — A window into perception, thought and language" (*J. Consciousness Studies*, 2001, 8(12), 3–34). Bouba/kiki effect formalization.
-- **Kohler, W.** — *Gestalt Psychology* (Liveright, 1929). Original maluma/takete observation.
-- **Fort, M., Schwartz, J.-L. & Boulle, G.** — "Resolving the bouba-kiki effect enigma by rooting iconic sound symbolism in physical properties of round and spiky objects" (*Scientific Reports*, 2022, 12, 19172). Balance x Continuity model, R² = 0.60.
 - **Chuquichambi, E. G., Palumbo, L., Rey, G. D. & Munar, E.** — "How universal is preference for visual curvature?" (CBS working paper). Meta-analysis: Hedges' g = 0.39.
 - **Dehaene, S. et al.** — "Neural mechanisms of geometric shape perception" (*eLife*, 2025, reviewed preprint 106464). Geometric intuition linked to mathematical cognition.
 - **Lundholm, H.** — "The affective tone of lines" (*Psychological Review*, 1921). Curved = gentle/quiet; angular = agitating/hard/furious.
 - **Aronoff, J., Barclay, A. M. & Stevenson, L. A.** — "The recognition of threatening facial stimuli" (*J. Personality and Social Psychology*, 1992). V-shapes → anger association.
 - **Larson, C. L., Aronoff, J. & Stearns, J. J.** — "The shape of threat" (*Emotion*, 2007). Angular → anger; rounded → happiness.
-
-### Conceptual Metaphor & Spatial Cognition
-- **Lakoff, G. & Johnson, M.** — *Metaphors We Live By* (University of Chicago Press, 1980). Conceptual Metaphor Theory and image schemas.
-- **Casasanto, D. & Bottini, R.** — "Spatial metaphors in design and everyday objects" (*Frontiers in Psychology*, 2022). GOOD IS UP, GOOD IS RIGHT, mental number line.
 
 ### Multimedia Learning
 - **Mayer, R. E.** — *Multimedia Learning* (2nd ed., Cambridge University Press, 2009). Dual-channel, limited-capacity, active-processing model.
@@ -1055,4 +909,4 @@ For every generated illustration, verify:
 
 ### Data Visualization
 - **Wilkinson, L.** — *The Grammar of Graphics* (Springer, 2005). Formal framework for data-to-visual mapping.
-- **Okabe, M. & Ito, K.** — "Color Universal Design" (2002). CVD-safe categorical palette. (See `COLOR_GUIDE.md` Phase 3.)
+- **Okabe, M. & Ito, K.** — "Color Universal Design" (2002). CVD-safe categorical palette. (See `COLOR_GUIDE.md` Phase 2.)

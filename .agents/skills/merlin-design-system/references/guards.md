@@ -18,20 +18,20 @@
    illustration, never a fill.
 7. `!important` only stops motion or pins a measured pose.
 8. One owner per selector.
-9. Icons are canonical names (`chat-circle`); markup never names a kit.
+9. Icons are canonical names (`chat-circle`); markup never names a sprite id.
 10. New component: catalog row plus showcase, then the counts follow.
 
 ## Stance
 
 - `contrastReport` is advisory for explicit overrides: it names the pair and the
-  shortfall, never throws, and never rejects an override. The computed floor and
-  every pack are gated at WCAG AA, rendered pages are gated at the same floors,
-  and the ink rule is enforced.
+  shortfall, never throws, and never rejects an override. The computed floor is
+  gated at WCAG AA, rendered pages are gated at the same floors, and the ink
+  rule is enforced.
 - No MCP server and no write CLI. An agent edits source and reloads. The thin
-  diagnostics are `npm run report:tokens` and the reference page.
+  diagnostic is the reference page.
 - Values are generated. The skill routes; the JSON holds the numbers.
-- Precedence is fixed: computed floor, pack, reader, instance. CSS layers repeat
-  the order so specificity cannot reorder it.
+- Precedence is fixed: computed floor, reader, component token, instance. CSS
+  layers repeat the order so specificity cannot reorder it.
 
 ## Guards that fail a build
 
@@ -43,19 +43,20 @@ in `tests/e2e/pages-*.test.ts`:
 | Rule id | Canary |
 |---|---|
 | `composition.frame` | — |
+| `composition.figure-copy` | `law canary: the figure copy gate catches a drifted note` |
 | `composition.spacing-model` | — |
 | `composition.clearance` | — |
-| `composition.inset` | `law canary: the inset gate catches content touching a painted frame` |
+| `composition.inset` | — |
 | `composition.boundary` | `law canary: the boundary gate catches a doubled edge` |
 | `overlap.role` | `law canary: the overlap gate catches every declared role rule` |
-| `layout.containment` | `law canary: the overlap gate catches every declared role rule` |
-| `layout.reading-measure` | `law canary: the reading gate catches a narrow rail or oversized inspector` |
-| `chrome.focus` | `law canary: the overlap gate catches every declared role rule` |
-| `floating.inset` | `law canary: the overlap gate catches every declared role rule` |
+| `layout.containment` | — |
+| `layout.reading-measure` | — |
+| `chrome.focus` | — |
+| `floating.inset` | — |
 | `shape.surface` | — |
 | `shape.chip` | — |
-| `heading.prefix` | `law canary: the heading icon gate catches a small or block-centred icon` |
-| `state.surface` | `law canary: the state gate catches a copied hover state` |
+| `heading.prefix` | — |
+| `state.surface` | — |
 | `diagram.text-fits` | `law canary: the diagram gate catches text past its node` |
 | `interaction.reachable` | `law canary: the reachability gate catches a click-through layer` |
 
@@ -71,36 +72,28 @@ An id not in this table is static (below) or `review`; read `gate` in
   layout paints no perimeter; a single-side divider stays legal).
   Canaries: `tests/unit/lint.test.ts`.
 - `tests/e2e/pages-*.test.ts` — the runtime law: every route in
-  `apps/web/routes.ts` at the six `tests/support/viewports.ts` sizes. Each box
+  `apps/web/routes.ts` at the three `tests/support/viewports.ts` sizes. Each box
   reads one declared style tuple, family included; a component part must match a
-  style its contract declares. Every fixed panel fits and keeps its content
-  inside; the running head keeps its air above the rail and below the chip, and
-  clears its elevation footprint; the page never overflows horizontally. Every
+  style its contract declares. Every panel fits and keeps its content inside;
+  the page never overflows horizontally. Every
   diagram node holds its own text: art escapes the overlap law, so the probe
   reads the painted label against the node box. A diagram paints its wide
   reading whenever the slot can hold it: the slot at the drawing's measure
   paints wide, one pixel below it paints the perpendicular frame, and a painted
   wide frame never scrolls. A diagram inspector keeps the note voice, at least
   a 30ch reading measure, content inset by the inspector pad, and no hidden
-  scroll when docked. The same contract runs against the dev server.
+  scroll when docked.
 - `tests/unit/coverage.test.ts` — the law reads the manifest, the visual set is
-  derived from it, and the ordered e2e suite names every browser file.
-- `tests/visual/site.spec.ts` — one baseline per document route at desktop,
-  tablet, phone, and (for fixed-panel compositions) the 320 short fold, plus
-  the open inspector state for routes that own a detail set. Baseline changes
-  are reviewed diffs, never routine verification.
-- `tests/visual/diagram.spec.ts` — one crop per rendered diagram at DPR 2. The
-  set is derived from what renders, never a list; a tile width or proportion
-  change lands as a diff a human approves.
-- `tests/visual/components.spec.ts` — one locator crop per catalog component at
-  desktop and phone, derived from the catalog routes. `-g <Component>` runs one
-  crop; the full set runs in CI on the pinned `macos-26` runner.
+  hero-only, and the ordered e2e suite names every browser file.
+- `tests/visual/site.spec.ts` — hero baselines for `/` and `/batch/` at desktop
+  and phone. Baseline changes are reviewed diffs, never routine verification.
 - `npm run check` / `scripts/check-ui.ts` — the fast inner loop. It maps changed
   files to components and routes, runs mapped unit tests and the heading-prefix
   geometry probe against the dev server, and escalates shared tokens, layouts,
   or the catalog to `npm run verify`.
 - `tests/unit/contract.test.ts` — generated files match their writers.
-- `tests/unit/pack.test.ts` — packs validate every axis; a null resets to the floor.
+- `tests/unit/contrast.test.ts` — the default theme holds the contrast floors.
+- `tests/unit/separation.test.ts` — the default theme keeps its role pairs apart.
 - `tests/unit/css.test.ts` — page sheets use tokens; no raw hex.
 - `tests/unit/components.test.ts` — every public seam is declared by the theme.
 - `tests/unit/docs.test.ts` — every token and axis named in prose exists.

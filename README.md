@@ -7,13 +7,15 @@
 
 ## What is Merlin?
 
-Merlin is an agent-first page builder. Designers and front-end teams own the
-tokens, the component kit, and the layout. Agents write pages as typed intent.
-The compiler proves each page against the design system, then emits static HTML
-and a typed React surface from one tree.
+Merlin is a software factory. It is a batch orchestrator for agent work: it
+plans a workload, runs it, and proves the result before the work merges.
 
-Merlin replaces a docs-site builder such as Docusaurus or Astro with one system
-that owns the page, the components, and the guards. Three layers stay separate:
+The development process documented here is one example workload. It shows how
+humans own design and agents run execution, gated by review, when the workload
+is building Merlin itself. The factory can run other workloads the same way.
+
+The token engine, the component kit, and this site form the presentation
+subsystem: the factory's website and UI. Three layers stay separate there:
 
 - **Tokens** own values and roles.
 - **The kit** owns components and layouts.

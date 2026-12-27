@@ -1,7 +1,8 @@
 # Merlin Design System
 
-Merlin is one token engine (`packages/theme`), one React kit (`packages/ui`), and
-one prerendered site (`apps/web`). Values are computed once, in the engine, and
+Merlin is a software factory. Its presentation subsystem is one token engine
+(`packages/theme`), one React kit (`packages/ui`), and one prerendered site
+(`apps/web`). Values are computed once, in the engine, and
 emitted as generated CSS. No prose in this file restates a value: read
 `apps/web/public/design-system.json` for exact numbers and prop contracts.
 
@@ -17,7 +18,7 @@ artifact. The writers are:
   page, and this doc all read it.
 - `packages/theme/{axes,sizing,layout,measure,scale,elevation,states,fonts,kits}.ts` —
   owned value registries.
-- `packages/theme/pack.ts` — named, validated packs; `merge.ts` applies the
+- `packages/theme/defaults.ts` — the computed floor; `merge.ts` applies the
   fixed layer order.
 - `packages/theme/artifacts.ts` — the CSS sheets and `schema.json`, as pure bytes.
 - `packages/provider-ts/` — the TypeScript provider: the kit manifest and the
@@ -42,11 +43,10 @@ Generated artifacts, never hand-edited:
 | `packages/theme/semantic.css` | the semantic layer: light, dark, spacing, components, layout, motion |
 | `packages/theme/layout.css` | `.wrap`, `.grid`, `.grid-span-<n>`, the responsive rungs, the collapse rung |
 | `packages/theme/measure.css` | `[data-measure="<role>"]` opt-in reading-cap utility |
-| `packages/theme/icon-kits.css` | the sprite gates |
-| `packages/theme/schema.json` | the JSON schema for theme input: packs and reader overrides |
+| `packages/theme/schema.json` | the JSON schema for theme input: reader overrides |
 | `packages/ui/kit-manifest.json` | per-component contracts: props, defaults, required, parts, seams |
 | `packages/provider-merlin/model.json` | the namespaced fact model every documentation page renders |
-| `packages/theme/design-system.json` | axes, attributes, density, tokens, palettes, packs, grid, components |
+| `packages/theme/design-system.json` | axes, attributes, density, tokens, palettes, grid, components |
 | `packages/theme/design-system/tokens.json` | resolved tokens by group (light, dark, spacing, components, layout, motion) |
 | `packages/theme/design-system/components.json` | the component contracts, one entry per component |
 | `packages/theme/design-system/dtcg.json` | the light tokens in DTCG 2025.10 format |
@@ -57,29 +57,28 @@ Generated artifacts, never hand-edited:
 The project skill is `.agents/skills/merlin-design-system/SKILL.md`. Its read
 order is `llms.txt` → `design-system.json` → this file.
 
-## The nineteen axes
+## The eighteen axes
 
-A pack and a reader address an axis by its key (the first column). Each axis has
+A brand and a reader address an axis by its key (the first column). Each axis has
 one validator, named below, that rejects invalid input at build time. The order
 is the order `axis-spec.ts` lists them in.
 
 | Axis | What moves | Accepted values | Default | Validator | Example |
 |---|---|---|---|---|---|
-| `primaryHue` | Builds the primary ramp and re-solves its CTA fill and text. | 0–360, an OKLCH hue angle | 280 | `assertHue` | `{ "primaryHue": 210 }` |
-| `accentHue` | Builds the accent ramp; the climate also shifts the semantic hues. | 0–360, an OKLCH hue angle | 90 | `assertHue` | `{ "accentHue": 25 }` |
-| `roleHues` | Pins one role hue; the rest keep the solved climate. | neutral, tertiary, error, warning, success; each 0–360 | {} | `assertRoleHues` | `{ "roleHues": { "tertiary": 340 } }` |
+| `primaryHue` | Builds the primary ramp and re-solves its CTA fill and text. | 0–360, an OKLCH hue angle | 280 | `axisChoice` | `{ "primaryHue": 210 }` |
+| `accentHue` | Builds the accent ramp; the climate also shifts the semantic hues. | 0–360, an OKLCH hue angle | 90 | `axisChoice` | `{ "accentHue": 25 }` |
+| `roleHues` | Pins one role hue; the rest keep the solved climate. | neutral, tertiary, error, warning, success; each 0–360 | {} | `readRoleHues` | `{ "roleHues": { "tertiary": 340 } }` |
 | `chroma` | Sets ramp saturation per role. Zero is an achromatic brand, not 66 hex overrides. | primary, accent, tertiary, neutral, error, warning, success; each 0–1 | the solved peak per role | `resolveChroma` | `{ "chroma": { "neutral": 0, "primary": 0 } }` |
-| `palette` | Replaces single ramp steps. Contrast is reported, never used to reject. | primary, accent, tertiary, error, warning, success, neutral; steps 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, cta, cta-light, cta-dark | {} | `assertPalette` | `{ "palette": { "primary": { "500": "…" } } }` |
-| `action` | Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action. | accent, primary | accent | `assertActionDeclaration` | `{ "action": "primary" }` |
-| `families` | Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`. A pack may register its own faces. | presets monaspace, geist, plex, source, hyperlegible, roboto; per-role families 18 bundled, or any face a pack registers | the source preset | `resolveFonts / resolveCode` | `{ "families": { "preset": "plex" } }` |
+| `palette` | Replaces single ramp steps. Contrast is reported, never used to reject. | primary, accent, tertiary, error, warning, success, neutral; steps 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, cta, cta-light, cta-dark | {} | `readPalette` | `{ "palette": { "primary": { "500": "…" } } }` |
+| `action` | Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action. | accent, primary | accent | `axisChoice` | `{ "action": "primary" }` |
+| `families` | Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`. | presets source; per-role families 3 bundled | the source preset | `resolveFonts / resolveCode` | `{ "families": { "preset": "source" } }` |
 | `weights` | Names the four weights components read, so no sheet hardcodes a number. | regular, medium, semibold, bold; each 100–900 | regular 400, medium 500, semibold 600, bold 700 | `resolveWeights` | `{ "weights": { "semibold": 650 } }` |
 | `scale` | The whole type scale. A fluid role interpolates between two endpoints across the viewport range with a rem term; extras are free. | roles: required display, title, heading, body, label, control, meta; each { size, leading, tracking?, weight?, fluid? }; range?: [min, max] | the default twelve roles | `resolveScale` | `{ "scale": { "roles": { "display": { "size": "4rem", "leading": "1", "fluid": ["2.5rem", "4.5rem"] } } } }` |
-| `iconKit` | Reveals one sprite per kit; markup names a registry id, never a kit. | phosphor, lucide, pixel, material-symbols | phosphor | `isIconKit` | `{ "iconKit": "lucide" }` |
 | `radius` | Chooses a corner preset or replaces individual radius steps. A control and a field each pick their own rung. | soft, sharp, round, or a scale object (none, sm, md, lg, xl, full + dot + control/field rungs) | soft | `radiusVars` | `{ "radius": { "control": "full" } }` |
 | `sizing` | Moves the space base, the step list, and both density multipliers. | base, steps, density, typeDensity | the default space scale | `resolveSizing` | `{ "sizing": { "base": 4.5, "density": 0.9 } }` |
 | `layout` | Owns the container, the gutters, the column count, the grid rungs, and the per-breakpoint ladder. It owns placement, not text width. | maxWidth, gutter, gutterCompact, columns, breakpoints, stackBelow, gridGap, responsive | the default layout | `resolveLayout` | `{ "layout": { "columns": 4, "responsive": { "lg": { "columns": 8 } } } }` |
 | `measure` | Opts text roles into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills the available slot. | display, title, heading, subhead, lede, prose, narrow; each none or a positive ch, em, or rem length | all roles `none` | `resolveMeasure` | `{ "measure": { "prose": "62ch" } }` |
-| `elevation` | The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a pack cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung. | levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair | the default ladder | `resolveElevation` | `{ "elevation": { "levels": { "4": { "shadow": "…", "shadowDark": "…", "surface": "var(--surface-3)" } } } }` |
+| `elevation` | The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a brand cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung. | levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair | the default ladder | `resolveElevation` | `{ "elevation": { "levels": { "4": { "shadow": "…", "shadowDark": "…", "surface": "var(--surface-3)" } } } }` |
 | `states` | Interaction opacities. Components composite these over their own container with color-mix. | hover, focus, pressed, selected, disabled, dim; each 0–1 | the default six multipliers | `resolveStates` | `{ "states": { "hover": 0.12 } }` |
 | `semantic` | Replaces a light or dark role value: surfaces, inks, elevations, brand inks. | light and dark maps over 110 declared tokens | {} | `resolveSemanticOverrides` | `{ "semantic": { "dark": { "--surface-1": "…" } } }` |
 | `components` | Retunes one shared control metric for every component that reads it. | 186 declared component tokens | {} | `resolveComponentOverrides` | `{ "components": { "--control-pad-md": "…" } }` |
@@ -97,7 +96,7 @@ restyled.
 Thirteen roles ship: `display`, `title`, `heading`, `subhead`, `lede`, `body`,
 `prose`, `code-block`, `control`, `field`, `label`, `caption`, and `meta`. Seven are required — `display`, `title`,
 `heading`, `body`, `label`, `control`, `meta` — because a component that reads an
-absent size paints at the browser default and nothing else notices. A pack may
+absent size paints at the browser default and nothing else notices. A brand may
 add roles; extras cost nothing and no component depends on them.
 
 A control reads a UI role: `control`, `field`, `label`, `caption`, or `meta`. A prose
@@ -124,7 +123,7 @@ the part in `design-system/components.json`, so an agent reads the rule where it
 chooses. Sizes are in `rem`; every size multiplies `--type-density`.
 
 The four named weights are separate: `--weight-regular`, `--weight-medium`,
-`--weight-semibold`, `--weight-bold`. Components read the name, so a pack may set
+`--weight-semibold`, `--weight-bold`. Components read the name, so a brand may set
 `medium` to 450 and every component follows.
 
 ## Surfaces, elevation, and states
@@ -193,7 +192,7 @@ and swatches resolve to `--text-*`, `--on-*` on its paired fill or container,
 `--color-<role>` is a fill, not an ink: it sits behind `--on-<role>`, keeps its
 light value in dark mode, and is never text, icon, SVG fill/stroke, border, or
 standalone swatch. Use `--color-<role>-fg` for theme-adaptive ink on a page
-surface, or `--brand-*` / `--art-*` for illustration marks. A local `--art-ink`
+surface, or `--brand-*` / `--art-*` for illustration marks. A local --art-ink
 alias resolves to an ink or illustration token, never a fill. Visible art marks
 hold a 3:1 non-text floor against their painted backdrop.
 
@@ -205,7 +204,7 @@ and cast come from the same role recipe a card reads. A band is a
 container, so it paints the neutral page step and the neutral outline, never a
 role tint. A node boundary needs one perceivable carrier: the fill step against
 the band, a 3:1 edge, or the panel cast. The rendered contract is the
-`pack-diagram` weight test.
+weight gate in `tests/unit/separation.test.ts`.
 
 Diagram presentation is a rendering layer, not a layout rung. `presentation="abstract"` scales the compiled drawing uniformly by `--diagram-abstract-scale`, hides all drawing text and the derived key, paints cards as flat role chips with no cast, and paints the motif unframed and start-aligned so the page layout owns its placement. Geometry, readings, roles, channels, shapes, groups, routes, alt text, and the structure list stay unchanged. Abstract presentation is for decorative motifs; it rejects `nodeContent` and `inspector`.
 
@@ -219,27 +218,27 @@ with `agent` and keeps a dotted channel. The compiler derives the visible key
 and the text equivalent from the roles, shapes, and dashed bands the drawing
 uses. A spec never names a tone, a channel, a weight, or a legend entry.
 
-Charts read one closed series registry in `packages/ui/src/graphics/chart-series.ts` and one graphics geometry source in `packages/theme/graphics.ts`. `--chart-series-1` through `--chart-series-8` are an ordered categorical palette derived from the solved pack roles; each series also carries a pattern, marker, and line channel, so meaning survives a pack that collapses hues, greyscale print, and color-vision deficiency. Every series holds 3:1 against `--chart-surface`. `--chart-separator` cuts adjacent marks with the chart surface, `--chart-grid` and `--chart-axis` carry structure, and `--chart-ink` / `--chart-muted` carry labels. The `Chart` component builds its legend from real text and uses the shared `ArtFrame` shell, so figures, diagrams, and charts share one caption, key, and reading column. Diagram, chart, and illustration geometry read `--graphics-unit`, `--graphics-stroke-*`, `--graphics-dash-*`, and `--graphics-gap`; `Shape` and `Connector` paint those same tokens. ELK remains the diagram topology layout engine; charts use SVG/DOM geometry and never import ELK. The `chart.marks` and `chart.encoding` rules bind the family.
+Charts read one closed series registry in `packages/ui/src/graphics/chart-series.ts` and one graphics geometry source in `packages/theme/graphics.ts`. `--chart-series-1` through `--chart-series-8` are an ordered categorical palette derived from the solved brand roles; each series also carries a pattern, marker, and line channel, so meaning survives a brand that collapses hues, greyscale print, and color-vision deficiency. Every series holds 3:1 against `--chart-surface`. `--chart-separator` cuts adjacent marks with the chart surface, `--chart-grid` and `--chart-axis` carry structure, and `--chart-ink` / `--chart-muted` carry labels. The `Chart` component builds its legend from real text and uses the shared `ArtFrame` shell, so figures, diagrams, and charts share one caption, key, and reading column. Diagram, chart, and illustration geometry read `--graphics-unit`, `--graphics-stroke-*`, `--graphics-dash-*`, and `--graphics-gap`; `Shape` and `Connector` paint those same tokens. ELK remains the diagram topology layout engine; charts use SVG/DOM geometry and never import ELK. The `chart.marks` and `chart.encoding` rules bind the family.
 
 The action family is a copy of one role's family: `--color-action`, `--on-action`,
 and the four tint steps. The `action` axis names the source role — `accent`
 (default) for a hued action, `primary` for an ink action. Pages read the action
-name, so a pack chooses once and every page follows.
+name, so the brand chooses once and every page follows.
 
 ## Precedence
 
-Values resolve through four fixed layers, least to most specific:
+Values resolve through fixed layers, least to most specific:
 
 1. **Computed floor** — the engine's solved defaults.
-2. **Pack** — `packs/*.js`, selected by id.
-3. **Reader** — explicit per-token overrides a user stores.
+2. **Config override** — explicit axis and token overrides passed to `computeTheme`.
+3. **Component token** — a custom property set by a component or region scope.
 4. **Instance** — inline overrides applied to a live element.
 
-`mergeLayers` merges the first three; `applyOverrides` writes the fourth. A
-`null` in any layer resets that leaf to the computed floor, so an override never
-silently keeps a pack value it meant to clear. Pack and reader values are merged
-in JavaScript before the sheet is written, so they own no CSS layer. The three
-authored layers are `tokens.primitives`, `tokens.semantic`, and
+`mergeLayers` merges the floor and config; the component and instance layers are
+written as CSS. A `null` in any layer resets that leaf to the computed floor, so
+an override never silently keeps a value it meant to clear. Config values are
+merged in JavaScript before the sheet is written, so they own no CSS layer. The
+three authored layers are `tokens.primitives`, `tokens.semantic`, and
 `tokens.components`; no specificity accident can reorder them. An unlayered page
 rule wins over all layers.
 
@@ -254,7 +253,7 @@ rule wins over all layers.
 - `.grid` — a CSS grid with `--grid-columns` columns and `--grid-gap` gutter.
 - `[data-layout-span="<role>"]` — a semantic placement role
   (`document-main`, `bento-half`, …) resolved to an integer span for the active
-  pack and rung from `LAYOUT_ROLES`; no frame or page writes a numeral.
+  brand and rung from `LAYOUT_ROLES`; no frame or page writes a numeral.
 - `.grid-span-<n>` — explicit specimen/utility spans, generated from the widest
   column count the config names. Children default to spanning one column.
 - `stackBelow` — a breakpoint key, never a length. Below that rung every child
@@ -262,7 +261,7 @@ rule wins over all layers.
   names, so the rung cannot drift from the value.
 - `measure` — opt-in reading caps. Emits `--measure-<role>` values (`none` by
   default) and a generated `packages/theme/measure.css` utility. A text part
-  declares `data-measure="<role>"`; when a pack sets a role, the utility applies
+  declares `data-measure="<role>"`; when a brand sets a role, the utility applies
   `max-inline-size: min(100%, var(--measure-<role>))`. Text fills its slot by
   default, and no span carries a text width.
 - `responsive` — `{ [breakpoint]: { columns?, gutter? } }`. Each rung is a media
@@ -341,11 +340,11 @@ heading reads as a separate element; the page test rejects it.
 
 Icons share one optical canvas: `ICON_CANVAS` in `packages/theme/kits.ts`.
 `scripts/icon-metrics.ts` measures painted ink for every glyph (stroke included)
-and the sprite rescales each kit's keyline into that canvas, so viewBox padding
-never shifts apparent size between packs. Size a heading icon from the title's
-cap height through `--header-icon-size`, never from a pack's internal padding.
-Change vendored art, then run `npm run icons:metrics` before `npm run generate`;
-the unit guard rejects stale metrics.
+and the sprite rescales the art keyline into that canvas, so viewBox padding
+never shifts apparent size. Size a heading icon from the title's cap height
+through `--header-icon-size`, never from the sprite's internal padding. Change
+vendored art, then run `npm run icons:metrics` before `npm run generate`; the
+unit guard rejects stale metrics.
 
 ## Structure selection
 
@@ -365,18 +364,17 @@ choice.
 
 Contrast has two regimes. `contrastReport` is advisory for explicit overrides:
 it names the pair and the shortfall and never throws or rejects a reader's
-deliberate choice. The **computed floor** and every pack are gated at WCAG AA
+deliberate choice. The **computed floor** is gated at WCAG AA
 (4.5:1 ink text, 3:1 marks and lines), the rendered pages are gated at the same
 floors, and the ink rule is enforced. A visible art mark holds its 3:1 floor
 against its painted backdrop.
 
 ## What is deliberately not an axis
 
-- Resolved faces (`fonts`, `code`) are engine inputs, not pack axes: a pack may
-  not pin a resolved face. Use `families` instead.
-- `name` and `pack` identify a config; they address no token.
-- The theme, brand, and icon-kit attributes (`data-theme`, `data-brand`,
-  `data-icon-kit`) select which sheet wins; they are not axes.
+- Resolved faces (`fonts`, `code`) are engine inputs, not axes: a brand may not
+  pin a resolved face. Use `families` instead.
+- `name` identifies a config; it addresses no token.
+- The theme attribute (`data-theme`) selects which sheet wins; it is not an axis.
 - Generated output — CSS sheets, schema, manifests, contract JSON — is never an
   axis. Change the source, then regenerate.
 
@@ -408,7 +406,6 @@ The full recipes live in `apps/web/public/llms.txt` and the skill's
 |---|---|---|
 | change a computed value | `packages/theme/tokens.ts` | a generated CSS file |
 | change an axis default | its registry (`scale.ts`, `elevation.ts`, `states.ts`, …) plus `axis-spec.ts` | the schema |
-| move a whole climate | `packages/theme/packs/<id>.ts` | a component sheet |
 | add an axis | `packages/theme/axis-spec.ts`, then the owning resolver | only the schema |
 | change a component | `packages/ui/src/components/<Name>/` | a page sheet |
 | change a page | `apps/web/src/pages/<route>/` | a token value |
@@ -420,9 +417,9 @@ you edited the wrong place. Read the role token: no raw hex, no raw spacing
 length, no invented shadow.
 
 `npm run test:pages` is the runtime law. It reads every route in
-`apps/web/routes.ts` and the six sizes in `tests/support/viewports.ts`: each
-route must read one type tuple, fit its fixed panels, keep the running head's
-air above the rail and below the chip, and stay inside the page width. A breakpoint that changes a size restates the whole
+`apps/web/routes.ts` and the three sizes in `tests/support/viewports.ts`: each
+route must read one type tuple, fit its panels, and stay inside the page width.
+A breakpoint that changes a size restates the whole
 tuple; size, leading, weight, and tracking never come from different roles. Compose `@merlin/ui`; never open a second button,
 table, card, or badge recipe.
 
@@ -432,9 +429,8 @@ table, card, or badge recipe.
 npm run generate        # artifacts and registries agree
 npm run lint            # the stylesheet law: roles, tokens, page scope
 npm run build           # prerender, typecheck, unit + render tests
-npm run test:pages      # runtime law: every route at six viewports
-npm run test:pages:dev  # the same contract against the dev server
-npm run test:visual     # baselines derived from the route manifest
-npm run report:tokens -- --diff   # token paths a pack moves
+npm run test:pages      # runtime law: every route at three viewports
+npm run test:e2e        # non-page end-to-end contracts
+npm run test:visual     # hero-only baselines for / and /batch/
 npm run preview          # then agent-browser for a manual pass
 ```

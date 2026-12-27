@@ -2,9 +2,9 @@
 
 **Token names in this guide are illustrative.** Merlin's shipped vocabulary and exact values live in `DESIGN_SYSTEM.md` and `/design-system/reference/`.
 
-Production color palette generation using OKLCH color science, color emotion psychophysics, WCAG/APCA contrast validation, three-tier token architecture, and typography-aware accessibility engineering. Designed as agent-executable specification — every formula is code-ready. Domain-agnostic: works for any brand category.
+Token-engine contract for the Merlin presentation subsystem (website + UI of the software factory): OKLCH palette generation, WCAG/APCA contrast validation, and three-tier token architecture. Designed as an agent-executable specification — every formula is code-ready. Inputs are theme/token inputs (`primaryHue`, `accentHue`, `roleHues`, `chroma`, `semantic` in `packages/theme`); no brand strategy — a theme preset supplies the hues, this guide computes the tokens.
 
-This guide has three phases: **Brand Strategy** (human-driven research and hue selection), **Palette Engineering** (agent-executable math), and **Typography, Localization & Accessibility** (agent verification when applying the palette to content). The first phase grounds the human operator in marketing science, color emotion research, and competitor analysis before they commit to a hue. The second phase takes that hue and generates a complete, validated token system. The third phase verifies that the palette produces legible, accessible results across font sizes, weights, scripts, and user capabilities.
+This guide has two phases: **Palette Engineering** (Phase 1, agent-executable math from hue inputs) and **Typography, Localization & Accessibility** (Phase 2, agent verification when applying the palette to text content).
 
 ---
 
@@ -49,7 +49,7 @@ emit a quiet fill (`--color-<role>-quiet`): the container when the two role
 tones separate in that mode, else the subtle. Either base is then moved one
 lightness step when it would collapse onto the band (`--surface-1`) or the
 other role's container, so a quiet tile is always content, never a second
-band. The pair is declared in `SEPARATION_PAIRS` and swept per pack and mode.
+band. The pair is declared in `SEPARATION_PAIRS` and swept in both modes.
 
 `--color-<role>` is a fill/field behind `--on-<role>`, not an ink. It keeps its
 light value in dark mode; using it as text, icon, SVG fill/stroke, border, or a
@@ -65,7 +65,7 @@ registry in `packages/ui/diagram-contract.ts`: `neutral`, `control`, `human`, `a
 owns its channel and weight; the compiler derives the key and text equivalent
 from that one record. `control` paints the plain panel for deterministic
 control-plane work. `classifier` shares the `accent` family with `agent` and
-differs by its dotted channel. Brand packs may re-hue the families, but they
+differs by its dotted channel. The brand may re-hue the families, but it
 cannot rename the meaning.
 
 ### Chart roles
@@ -73,9 +73,9 @@ cannot rename the meaning.
 Charts never read a raw brand role directly. They use the ordered chart series
 family in `packages/ui/src/graphics/chart-series.ts`: `--chart-series-1`
 through `--chart-series-8` derive from the solved role inks and text inks, so a
-pack re-hue carries into charts without a second palette. Every series also owns
+brand re-hue carries into charts without a second palette. Every series also owns
 a pattern, marker, and line channel; this is the redundant encoding that keeps
-meaning when two pack hues collapse or a reader cannot separate hues. Every
+meaning when two brand hues collapse or a reader cannot separate hues. Every
 series holds 3:1 against `--chart-surface`. Adjacent marks are cut with
 `--chart-separator` (the chart surface), never a text ink. Structure reads
 `--chart-grid` and `--chart-axis`; labels read `--chart-ink` and
@@ -94,9 +94,8 @@ siblings. The `action` axis picks the role they copy. Two lawful shapes:
   decoration: chips, marks, selection.
 
 A role with zero chroma has no hue to fill: the CTA solver returns a mid-grey,
-which reads as disabled. The pack must declare the action. `pack.ts` rejects a
-zero-chroma action with no declared CTA at definition time, and
-`tests/unit/pack.test.ts` sweeps every pack for the same rule.
+which reads as disabled. The brand must declare the action, and
+`tests/unit/contrast.test.ts` gates the computed contrast floor.
 
 ### State layers
 
@@ -117,356 +116,20 @@ shadow.
 `contrastReport` is advisory for explicit overrides: it names a pair and its
 shortfall when an override lands below AA, never throws, and never rejects the
 override. A reader may choose a low-contrast pair deliberately. The computed
-floor and every registered pack are gated at WCAG AA (4.5:1 ink text, 3:1 marks
+floor is gated at WCAG AA (4.5:1 ink text, 3:1 marks
 and lines), rendered pages are gated at the same floors, and the ink rule is
 enforced. A visible art mark holds a 3:1 non-text floor against its painted
 backdrop.
 
 ### Computed floor AA
 
-The computed floor and every pack are AA-tested: `tokens.test.ts` and
-`pack-contrast.test.ts` check light and dark pairs on every run. Overrides are
-reported, not re-checked. If you override a pair, verify the result yourself;
+The computed floor is AA-tested: `tokens.test.ts` and `contrast.test.ts`
+check light and dark pairs on every run. Overrides are reported, not re-checked. If you override a pair, verify the result yourself;
 the report lists what needs your eye.
 
 ---
 
-## Phase 1: Brand Strategy (Human Judgment)
-
-Before picking a hue, ground the decision in marketing science, color emotion research, competitor landscape, and audience psychology. The agent assists with research retrieval; the human makes the judgment call.
-
-### Distinctive Brand Assets Framework
-
-**Source:** Jenni Romaniuk, *Building Distinctive Brand Assets* (Oxford University Press, 2018). Based on the Ehrenberg-Bass Institute for Marketing Science (University of South Australia) — decades of empirical data across thousands of brands.
-
-Brand colors are evaluated on two axes:
-
-```
-                    HIGH UNIQUENESS
-                         │
-           Signature     │    Aspirational
-          (own it, use   │   (build fame
-            it heavily)  │    to match)
-                         │
-  LOW FAME ──────────────┼──────────────── HIGH FAME
-                         │
-           Avoid         │    Cemetery
-          (no value,     │   (everyone uses it,
-           retire it)    │    no one owns it)
-                         │
-                    LOW UNIQUENESS
-```
-
-- **Fame**: % of category buyers who associate the element with *any* brand
-- **Uniqueness**: % who associate it with *only your* brand
-
-A color shared by many competitors sits in the **Cemetery quadrant** — high fame, zero uniqueness. It triggers category recall ("a fintech app") but not brand recall ("*your* brand"). The goal is to move toward **Signature**: high fame *and* high uniqueness.
-
-**Key formula:**
-
-```
-Brand Salience = Σ (Category Entry Points × DBA Linkage Strength)
-```
-
-Where DBA Linkage Strength is the probability that encountering the asset triggers recall of *your* brand specifically. A unique color maximizes this linkage; a shared color dilutes it across competitors.
-
-**IMPORTANT:** purple/fuchsia/magenta has become the generic "AI" color. Do NOT pick this family unless it's correct for the brand's specific story and domain.
-
-> **Exception: intentional ownership.** This warning targets reflexive defaults — choosing purple because it "looks like AI." If a brand has a genuine, documented semantic rationale for purple (archetype, heritage, cultural code, or established ownership in its category), purple is appropriate. The test is Romaniuk's DBA criterion: *Is the color distinctively yours, or just familiar?*
-
-### Sharp's Laws of Brand Growth
-
-**Source:** Byron Sharp, *How Brands Grow* (Oxford University Press, 2010); *How Brands Grow Part 2* (2016).
-
-Core empirical findings relevant to color selection:
-
-1. **Growth comes from penetration, not loyalty.** Market share differences are explained almost entirely by *how many people know you*, not how often they engage. Implication: maximize recognizability across the broadest audience.
-
-2. **Consumers perceive weak differentiation between rivals.** In practice, 72% of Coke drinkers also buy Pepsi. Meaningful product differences matter less than being *noticed and remembered*. Implication: invest in sensory distinctiveness (color, shape, sound), not messaging differentiation.
-
-3. **Mental availability drives growth.** The easier it is for someone to think of your brand in a buying/learning situation, the more likely they are to choose it. Mental availability is built through consistent, unique sensory cues encountered across many touchpoints.
-
-> *"Rather than striving for meaningful, perceived differentiation, marketers should seek meaningless distinctiveness."*
-> — Byron Sharp
-
-**Application:** Copying the dominant color in your category (e.g., blue in finance, purple in AI, green in sustainability) is textbook category conformity. It maximizes category association but destroys brand-level recall. A distinctive color builds a Distinctive Brand Asset that is exclusively yours.
-
-### Color Emotion Science
-
-Color triggers measurable physiological and psychological responses along three orthogonal dimensions: Pleasure, Arousal, and Dominance (PAD). Crucially, **saturation and lightness drive emotional response more than hue does** — a finding that overturns the popular "red = exciting, blue = calm" simplification.
-
-**Sources:** Valdez & Mehrabian (1994), *J. Experimental Psychology: General*; Wilms & Oberfeld (2018), *Psychological Research*; Mehrabian & Russell (1974), *An Approach to Environmental Psychology*, MIT Press.
-
-#### Emotional Response by Color Property
-
-| Color Property | Pleasure (Valence) | Arousal | Dominance | Evidence Strength |
-|---|---|---|---|---|
-| **High lightness** | Strong ↑ | Moderate ↑ (at high sat only) | ↓ (lighter = approachable) | Very strong, cross-cultural |
-| **High saturation** | Curvilinear — medium optimal | Strong ↑ (η² = .693) | ↑ (commanding) | Very strong |
-| **Hue (red vs blue)** | Weak / non-significant (p = .051) | Red > Blue (high sat only) | Weak | Moderate, context-dependent |
-
-Key findings:
-
-1. **Saturation is the dominant emotional lever.** Effect size η² = .693 for arousal (Wilms & Oberfeld 2018) — the largest of any color property. Two blues at different saturations produce more divergent emotional responses than red vs. blue at the same saturation.
-
-2. **Medium saturation maximizes pleasantness; high saturation maximizes arousal.** These are different goals. Backgrounds and surfaces want medium chroma (pleasant, non-fatiguing). Alerts and CTAs want high chroma (attention-grabbing). Valence peaks at medium saturation (M = 5.82) and drops slightly at high saturation (M = 5.52).
-
-3. **Lightness → pleasure is the most reliable cross-cultural finding.** Confirmed across 30 nations (Jonauskaite et al. 2020, r = .88 cross-country agreement). Lighter colors consistently evoke positive responses; darker colors evoke authority and dominance.
-
-4. **Hue effects on valence are non-significant** when saturation and brightness are properly controlled (Wilms & Oberfeld 2018, p = .051). The blue > green > red preference ranking only emerges at high saturation levels.
-
-5. **Color emotion is context-dependent.** Elliot & Maier's Color-in-Context Theory (2012) demonstrated that the same color produces opposite behavioral responses depending on context — red increased approach motivation in romantic contexts but avoidance in achievement contexts. Any hue→emotion mapping without context specification is incomplete.
-
-6. **Ecological valence explains 80% of color preference.** Palmer & Schloss (2010) showed that people prefer colors associated with objects they like (blue → clear sky/water) and dislike colors associated with negative objects (brown → waste). These associations are partially domain-specific: terminal green for developers, institutional blue for finance, clinical white for healthcare.
-
-#### Critical Interaction Effects
-
-These interactions are as large as main effects — you cannot reason about dimensions independently (Wilms & Oberfeld 2018):
-
-| Interaction | η² | Implication |
-|---|---|---|
-| Hue × Saturation on arousal | .637 | Red-is-arousing only shows up at high saturation. A desaturated red feels similar to a desaturated blue. |
-| Brightness × Saturation on arousal | .543 | Brightness only increases arousal when saturation is also high. A bright but desaturated color is not arousing. |
-| Brightness × Saturation on valence | — | At low saturation, valence strongly depends on brightness. At high saturation, brightness matters less. |
-
-#### Physiological vs. Subjective Responses
-
-Skin conductance (autonomic arousal) correlates only moderately with self-reported arousal (r = 0.42). Saturation significantly affected skin conductance (η² = .184); hue did not (p = .113). People's felt responses and their bodies' responses are related but not identical.
-
-### Color Associations by Domain
-
-Hue associations are **contextual tendencies** modulated by saturation and lightness (per Elliot & Maier 2012), not fixed properties. At low saturation, hue-based associations largely disappear. The table below maps general associations and shows how domain context shifts their signal.
-
-| Color Family | General Associations | Example Domain Signals |
-|---|---|---|
-| Purple (260–280°) | Authority, innovation, wisdom | Education: "advanced"; AI: saturated/low uniqueness; Luxury: "premium" |
-| Blue (220–250°) | Trust, reliability, competence | Finance: "institutional trust"; Tech: generic; Healthcare: "clinical calm" |
-| Cyan (185–210°) | Precision, clarity, digital | Dev tools: "terminal culture"; Science: "analytical"; Health: "clinical precision" |
-| Green (130–160°) | Growth, freshness, progression | Education: "leveling up"; Finance: "prosperity"; Sustainability: "natural" |
-| Red (0–30°) | Energy, urgency, danger | Conflicts with error semantic — avoid as primary in any domain |
-| Orange (30–55°) | Energy, warmth, boldness | Media: "creative energy"; Food: "appetite"; conflicts with warning semantic |
-| Fuchsia (310–340°) | Boldness, modernity, creativity | Maximum distinctiveness; Fashion: "avant-garde"; can feel less formal |
-
-**Source for personality mappings:** Labrecque & Milne (2012), *J. Academy of Marketing Science* — Red → Excitement, Blue → Competence, White → Sincerity, Black/Purple/Pink → Sophistication, Brown → Ruggedness. Saturation amplifies the existing hue-personality association; it does not create new ones.
-
-Quantitative findings on color and cognition (SHIFT eLearning):
-- Intentional color schemes amplify learning by **55–78%** and comprehension by **up to 73%**
-- Cool colors (blue, green, purple) set focused moods for concentrated study
-- Cognitive overload from too many bright colors is a significant risk — minimalism matters
-- Colors used to segment information act as mnemonic aids for complex topics
-
-### Typeface Personality Science
-
-Font classifications trigger measurable personality associations analogous to color
-emotion. Like color, typeface personality operates in PAD-adjacent space — but font
-weight primarily modulates Dominance while color primarily modulates Pleasure/Arousal,
-making them partially orthogonal. They should be selected jointly, not independently.
-
-#### Typeface Personality Dimensions
-
-Three dimensions (Brumberger 2003, factor analysis of 15 typefaces rated on 20
-adjective pairs):
-
-| Font Dimension | PAD Mapping | Description |
-|---|---|---|
-| Elegance | ≈ Arousal | Refined, sophisticated, distinguished |
-| Directness | ≈ Dominance | Professional, stable, assertive |
-| Friendliness | ≈ Pleasure | Warm, playful, approachable |
-
-#### Font Classification → PAD Profile
-
-(Synthesized from Brumberger 2003, Shaikh et al. 2006, Henderson et al. 2004,
-Monotype/Neurons 2023)
-
-| Classification | Pleasure | Arousal | Dominance | Personality Keywords |
-|---|---|---|---|---|
-| Serif (Old Style) | Med | Low | Med-High | Trustworthy, traditional, scholarly |
-| Serif (Transitional) | Med | Low-Med | High | Authoritative, refined, professional |
-| Serif (Didone/Modern) | Med-High | Med | High | Elegant, dramatic, fashionable |
-| Sans (Geometric) | Low-Med | Med | Med | Precise, cold, modern, innovative |
-| Sans (Humanist) | High | Med | Med | Warm, friendly, accessible, readable |
-| Sans (Neo-Grotesque) | Med | Low | Med | Neutral, corporate, invisible |
-| Slab Serif | Low-Med | High | High | Bold, industrial, confident |
-| Monospace | Low | Low | Med | Technical, precise, honest |
-| Script (Formal) | High | Low | Low | Elegant, personal, feminine |
-| Script (Casual) | High | Med | Low | Playful, creative, youthful |
-| Display | Variable | High | High | Unique, bold, attention-grabbing |
-
-#### Font Weight as Independent Emotional Lever
-
-Weight operates on the Dominance axis independently of hue:
-
-| Weight Range | Dominance | Personality |
-|---|---|---|
-| 100–200 (Thin) | Low | Exclusive, delicate, luxury, minimal |
-| 300 (Light) | Low-Med | Elegant, refined, airy |
-| 400 (Regular) | Med | Neutral, readable, default |
-| 500–600 (Medium) | Med-High | Confident, structured, clear |
-| 700 (Bold) | High | Authoritative, urgent, confident |
-| 800–900 (Black) | Very High | Maximum impact, commanding |
-
-Color saturation is the dominant arousal lever (η² = .693). Font weight is the
-dominant dominance lever. They are partially orthogonal — bold + high chroma =
-maximum arousal AND dominance (not merely additive).
-
-#### Font-Color Congruence
-
-Font personality and color emotion should align. When they conflict, the penalty
-is real: 22% credibility loss for incongruent typography (Fox et al. 2007), and
-incongruent signals create active confusion, not neutral averaging.
-
-Congruence examples:
-
-| Target Profile | Congruent Font | Congruent Color | Why It Works |
-|---|---|---|---|
-| Calm Trust | Humanist sans, traditional serif | Blue (210–240°), teal | Both signal accessibility + stability |
-| Urgent Authority | Slab serif, bold geometric sans | Red, deep orange | Both signal dominance + arousal |
-| Friendly Innovation | Humanist sans, rounded geometric | Cyan (185–210°), bright green | Both signal warmth + modernity |
-| Luxury Elegance | Didone serif, light weights | Deep purple, gold | Both signal refinement + exclusivity |
-| Technical Precision | Monospace, geometric sans | Cool neutrals, cyan | Both signal rationality + honesty |
-
-Incongruence red flags:
-- Script font + saturated red → font says "elegant," color says "urgent"
-- Heavy slab serif + pastel pink → font says "industrial," color says "soft"
-- Comic Sans/casual script in any professional domain → immediate credibility loss
-
-#### Font Classification × Domain Associations
-
-Like color, font classifications carry domain associations. When font-domain and
-color-domain signals align, the effect is multiplicative:
-
-| Domain | Expected Font | Expected Color | Mismatched Font Signal |
-|---|---|---|---|
-| Law, finance | Serif (transitional) | Navy blue, dark green | Sans-serif = "too casual" |
-| Tech, SaaS | Sans (geometric/humanist) | Blue, cyan, purple | Serif = "dated" |
-| Developer tools | Monospace + sans body | Cyan, green, neutral | Script = "not serious" |
-| Healthcare | Humanist sans | Teal, green, blue | Display = "not trustworthy" |
-| Luxury, fashion | Didone serif, thin weights | Gold, deep purple, black | Slab serif = "too industrial" |
-| Education | Humanist sans, readable serif | Blue, green, warm accents | Monospace = "too technical" |
-
-#### Serif vs Sans-Serif: The Readability Non-Issue
-
-72 studies reviewed (Lund 1999): no meaningful readability difference between serif
-and sans-serif on screen. Arditi & Cho (2005): the minor serif advantage sometimes
-observed is a spacing artifact. Choose serif vs sans-serif for personality, not
-readability. What actually affects legibility: x-height, open counters, character
-differentiation, stroke uniformity, spacing (see Phase 3 § X-Height and Font Metrics).
-
-At sizes below ~10px on screen, serifs become noise and reduce reading speed
-(Morris et al. 2002). At 18px+, they are decorative signal contributing to personality.
-
-#### Monospace: Developer Context
-
-Monospace carries precision/honesty associations (Shaikh et al. 2006: 40% chose
-monospace for programming contexts) but also "dull/plain/conforming" personality.
-For developer-facing brands wanting both technical credibility and approachability,
-pair monospace (code blocks) with a humanist sans (body text) — the contrast creates
-"warm but competent."
-
-Monospace typography is typically exempt from brand color — syntax highlighting
-dominates. The font's personality contribution is structural (uniform advance width,
-even typographic color) rather than chromatic.
-
-#### Cultural Variation
-
-Monotype/Neurons (2023, N=1,957, 8 countries):
-- Humanist sans-serif scored highest for trust in 7 of 8 countries
-- Germany uniquely preferred serif (Cotford) for trust
-- Romance-language countries preferred classic serif styles
-- Japan: low-contrast humanistic typefaces → innovation; brushstroke-feel → trust
-
-Font personality associations have significant cultural modulation. When targeting
-non-English markets, validate font choice with locale-specific research.
-
-#### Evidence Quality Caveat
-
-Font classification → personality: strong evidence (multiple replicated studies).
-Font-color interaction: weak evidence (inferential only, no controlled experiments
-manipulating both variables simultaneously). The congruence framework above is
-grounded in theory and converging practitioner evidence, not in direct measurement
-of interaction effects.
-
-### Competitor Landscape Analysis
-
-The agent should research the current competitor color map before the human selects a hue. Use this template:
-
-```
-Research query: "[your category] brands and platforms primary colors [current year]"
-```
-
-**Competitor map template:**
-
-| Brand | Primary Hue | Hex | Sub-category |
-|---|---|---|---|
-| [Competitor 1] | ???° | #?????? | [sub-category] |
-| [Competitor 2] | ???° | #?????? | [sub-category] |
-| ... | | | |
-
-The agent populates this table via web research. The human reviews for completeness.
-
-**Key observations to surface:**
-- Which hue zones are crowded (Cemetery quadrant — high fame, zero uniqueness)?
-- Which category leaders have already differentiated away from the dominant hue?
-- Which hue zones are unoccupied in your specific category?
-- What is the minimum hue distance achievable from the nearest competitor (target ≥40°)?
-
-### Audience Credibility & Color-Brand Congruence
-
-**Sources:** Bottomley & Doyle (2006), *Marketing Theory*; Labrecque & Milne (2012), *J. Academy of Marketing Science*.
-
-Two findings create productive tension with Sharp's distinctiveness advice:
-
-1. **Color-product congruence increases processing fluency.** When a color "fits" the category, it increases brand recognition and positive evaluation (Bottomley & Doyle 2006). Consistent color usage can increase brand recognition by up to 80%.
-
-2. **Atypical colors grab attention but can decrease purchase intent.** Schema incongruity attracts notice but increases skepticism, especially in categories with strong color conventions.
-
-**Resolution:** Distinctiveness works when the brand has substance to back it up. Audiences in every domain evaluate credibility on content quality, transparency, and peer validation — not on whether your color matches the category leaders. A distinctive color signals confidence; a copied color signals imitation.
-
-**Brand personality hue mapping** (Labrecque & Milne 2012):
-
-| Hue | Brand Personality Dimension |
-|---|---|
-| Red | Excitement |
-| Blue | Competence |
-| White | Sincerity |
-| Black, Purple, Pink | Sophistication |
-| Brown | Ruggedness |
-
-High saturation amplifies the existing hue-personality association (e.g., saturated red = more exciting). It does not create new personality dimensions.
-
-### Hue Distance Formula
-
-When evaluating candidate hues against competitors and semantic roles, calculate angular distance on the 360° wheel:
-
-```
-distance(h1, h2) = min(|h1 − h2|, 360 − |h1 − h2|)
-```
-
-Minimum recommended distances:
-- **≥30°** from any semantic role hue (error, warning, success)
-- **≥40°** from the nearest direct competitor
-- **≥60°** from the previous brand color (if rebranding) for the shift to be perceptible to casual viewers
-
-### Decision Framework
-
-Score each candidate hue across these dimensions:
-
-| Dimension | Weight | What to Evaluate |
-|---|---|---|
-| Differentiation | High | Hue distance from competitors; uniqueness in category |
-| Semantic Safety | High | Hue distance from error (25°), warning (70°), success (155°) |
-| Emotional Profile | Medium | Does the PAD profile at planned peak chroma match brand intent? (See Color Emotion Science) |
-| Authority Signal | Medium | Color psychology fit for target audience |
-| Dual-Mode WCAG | Medium | Can shade 600 pass AA on white AND shade 400 pass AA on dark? |
-| Domain Fit | Medium | Does it signal appropriate values for your category? |
-| Typeface Congruence | Medium | Does the chosen font's PAD profile align with the color's PAD profile? (See Typeface Personality Science) |
-| Cultural Resonance | Low | Domain-specific subculture associations (varies by audience) |
-
-The human operator evaluates these qualitatively. The agent can compute hue distances and WCAG numbers to support the decision. Once a hue is chosen, everything below is math.
-
----
-
-## Phase 2: Palette Engineering (Agent Math)
+## Phase 1: Palette Engineering (Agent Math)
 
 From this point forward, the agent generates the palette autonomously. The human provides perceptual feedback during validation.
 
@@ -485,17 +148,17 @@ All palette math operates in OKLCH. sRGB hex is output-only.
 
 ## Input: Source Hue Table
 
-The only human judgment calls. Everything downstream is computable math.
+Theme/token inputs only. Everything downstream is computable math: the theme preset (`primaryHue`, `accentHue`, `roleHues`, `chroma`) supplies these values.
 
 | Role | Hue | Peak Chroma | Rationale |
 |------|-----|-------------|-----------|
-| Primary | _chosen_ | 0.13–0.15 | Brand identity, CTAs, active states |
-| Neutral | _same as primary_ | 0.015 | Brand-tinted gray (same hue, ~10% chroma) |
+| Primary | _theme preset_ | 0.13–0.15 | Theme primary role; CTAs, active states |
+| Neutral | _same as primary_ | 0.015 | Primary-tinted gray (same hue, ~10% chroma) |
 | Error | 15–35° (focal 25°) | 0.15 | Convention: red-family window for danger |
 | Warning | 55–88° (focal 72°) | 0.12 | Convention: amber window for caution |
 | Success | 135–175° (focal 155°) | 0.13 | Teal-green window — colorblind-safe vs error red |
 
-Error is red because users expect it. Success uses teal-green (not pure green) because teal remains distinguishable from error-red under protanopia and deuteranopia. These are **convention-bounded**, not brand-derived: the hue moves inside its window as the brand climate changes, but it never leaves the family. The resolver lives in `packages/theme/semantic-fields.ts`; a preset that cannot keep the 30° separation is snapped away from the collision.
+Error is red because users expect it. Success uses teal-green (not pure green) because teal remains distinguishable from error-red under protanopia and deuteranopia. These are **convention-bounded**, not freely chosen: the hue moves inside its window as the theme preset changes, but it never leaves the family. The resolver lives in `packages/theme/semantic-fields.ts`; a preset that cannot keep the 30° separation is snapped away from the collision.
 
 ### Primary Hue Selection Constraints
 
@@ -506,7 +169,7 @@ The primary hue must avoid collision with semantic roles:
 | Avoid | 0°–50° | Error red (25°) |
 | Avoid | 55°–85° | Warning amber (70°) |
 | Avoid | 140°–170° | Success teal (155°) |
-| Caution | _category-specific_ | Your category's dominant competitor hue zone — low uniqueness |
+| Caution | _preset-specific_ | Theme hue colliding with a semantic zone — low separation |
 
 Good candidate zones: 90°–135°, 175°–210°, 215°–255°, 285°–350°.
 
@@ -631,7 +294,7 @@ text_color = white_CR ≥ black_CR ? white : black
 
 The crossover occurs around shade 500–600. This is computed, not chosen.
 
-> **Note:** WCAG 2.x contrast ratios are the legal compliance baseline but have known perceptual inaccuracies, especially for dark color pairs (overestimation up to 250%). Phase 3 introduces APCA (Accessible Perceptual Contrast Algorithm) as a perceptual-truth layer. Run both; flag discrepancies.
+> **Note:** WCAG 2.x contrast ratios are the legal compliance baseline but have known perceptual inaccuracies, especially for dark color pairs (overestimation up to 250%). Phase 2 introduces APCA (Accessible Perceptual Contrast Algorithm) as a perceptual-truth layer. Run both; flag discrepancies.
 
 ## Semantic Token Mapping
 
@@ -661,7 +324,7 @@ Harmony rotation produces hue sets for data visualization, illustration, and acc
 
 | Harmony | Rotation from base | Use case |
 |---------|-------------------|----------|
-| Monochromatic | 0° (shade scale only) | Single-brand UIs |
+| Monochromatic | 0° (shade scale only) | Single-hue UIs |
 | Analogous | ±30° | Harmonious palettes, gradients |
 | Complementary | 180° | CTAs, high-contrast accents |
 | Split-complementary | 150° + 210° | Balanced accent pairs |
@@ -676,9 +339,9 @@ Apply harmony at shade 500 lightness (L=0.60) using the parabolic chroma at that
 - Never use pure white (`#ffffff`) for body text on dark — use off-white: `#e6edf3`, `#d4d4d4`.
 - Pure white is acceptable for headings and high-emphasis text.
 - The 60-30-10 rule: 60% dark background, 30% mid-tone surfaces, 10% accent color.
-- Neutral scale uses brand hue at 0.015 chroma — produces brand-tinted gray, not pure gray.
+- Neutral scale uses the primary hue at 0.015 chroma — produces a primary-tinted gray, not pure gray.
 
-> **Note:** Dark mode introduces additional perceptual effects (astigmatic halation, APCA polarity asymmetry, chroma overstatement) covered in Phase 3 § Accessibility Matrix > Dark Mode Accessibility.
+> **Note:** Dark mode introduces additional perceptual effects (astigmatic halation, APCA polarity asymmetry, chroma overstatement) covered in Phase 2 § Accessibility Matrix > Dark Mode Accessibility.
 
 ## Validation Checklist
 
@@ -695,13 +358,13 @@ For every generated palette, verify:
 - [ ] Primary hue ≥30° from any semantic role hue
 - [ ] Light and dark theme mappings are complete and cross-validated
 
-Phase 3 extends this checklist with typography, localization, and accessibility verification items. If the palette will be applied to text content, complete both checklists.
+Phase 2 extends this checklist with typography, localization, and accessibility verification items. If the palette will be applied to text content, complete both checklists.
 
 ---
 
-## Phase 3: Typography, Localization & Accessibility (Agent Verification)
+## Phase 2: Typography, Localization & Accessibility (Agent Verification)
 
-Phase 2 produces a validated color palette. Phase 3 verifies that the palette produces legible, accessible results when applied to actual text content. Contrast is not a property of two colors — it is a function of two colors + font size + font weight + x-height ratio + script complexity + rendering context + user capabilities.
+Phase 1 produces a validated color palette. Phase 2 verifies that the palette produces legible, accessible results when applied to actual text content. Contrast is not a property of two colors — it is a function of two colors + font size + font weight + x-height ratio + script complexity + rendering context + user capabilities.
 
 This phase is required when the palette will be used with text. It can be skipped if the palette is decorative-only (e.g., data visualization with labeled values).
 
@@ -709,7 +372,7 @@ This phase is required when the palette will be used with text. It can be skippe
 
 ### APCA: Next-Generation Contrast Model
 
-WCAG 2.x contrast ratios (Phase 2) remain the legal compliance baseline. APCA (Accessible Perceptual Contrast Algorithm) is the perceptual-truth layer used in WCAG 3.0 drafts. Use both; flag discrepancies.
+WCAG 2.x contrast ratios (Phase 1) remain the legal compliance baseline. APCA (Accessible Perceptual Contrast Algorithm) is the perceptual-truth layer used in WCAG 3.0 drafts. Use both; flag discrepancies.
 
 **Why APCA over WCAG 2.x:**
 
@@ -805,7 +468,7 @@ The **Helmholtz-Kohlrausch (H-K) effect** causes highly saturated colors to appe
 |---|---|---|
 | Body text (paragraphs, lists) | C < 0.04 | Minimize H-K distortion, maximize stroke clarity |
 | Labels, captions | C < 0.04 | Same spatial frequency as body text |
-| Interactive text (links, buttons) | C < 0.08 | Brand expression allowed; must verify Lc independently of chroma |
+| Interactive text (links, buttons) | C < 0.08 | Primary-role expression allowed; must verify Lc independently of chroma |
 | Display headings (28px+) | C < 0.12 | Larger size reduces spatial frequency, tolerates more chroma |
 | UI surfaces (button fills, badges) | Full palette | No fine detail to resolve at surface level |
 | Backgrounds | Full palette | Large area, low spatial frequency |
@@ -816,7 +479,7 @@ The **Helmholtz-Kohlrausch (H-K) effect** causes highly saturated colors to appe
 ```
 For any token assigned as a text foreground color:
   assert oklch_chroma(token) <= chroma_limit[role]
-If brand color must appear as text, reduce chroma to the role limit and re-verify Lc.
+If a primary-role color must appear as text, reduce chroma to the role limit and re-verify Lc.
 ```
 
 **Sources:** Helmholtz (1867); von Kohlrausch (1935); Fairchild & Pirrotta (1991), "Predicting the brightness of different hues."
@@ -1179,9 +842,9 @@ CJK: max-width: 40ch (WCAG SC 1.4.8)
 - Saturated backgrounds + sustained reading = chromatic adaptation stress. Use backgrounds at OKLCH C < 0.02 for content surfaces.
 - **Paper reading experience** (Somers): Surround the text block with a neutral surface (`--surface-2`) at ~85% of page background luminance, creating a comfortable luminance transition. This reduces peak luminance while maintaining high Lc within the reading area.
 
-### Extended Validation Checklist (Phase 3)
+### Extended Validation Checklist (Phase 2)
 
-For every palette applied to text content, verify in addition to the Phase 2 checklist:
+For every palette applied to text content, verify in addition to the Phase 1 checklist:
 
 **Contrast (dual-model):**
 - [ ] Body text (14–16px, W400): |Lc| ≥ 75 AND CR ≥ 4.5:1
@@ -1225,12 +888,6 @@ For every palette applied to text content, verify in addition to the Phase 2 che
 - **Bezold-Brücke effect** — Hue shift under varying luminance (psychophysics)
 - **Material Design 3** — Paired foreground token pattern (`on-primary`, `on-error`)
 
-### Branding & Marketing Science
-- **Sharp, B.** — *How Brands Grow* (Oxford University Press, 2010). Empirical evidence that brand growth is driven by penetration and mental availability, not perceived differentiation. Based on Ehrenberg-Bass Institute data across thousands of brands and multiple decades.
-- **Sharp, B.** — *How Brands Grow Part 2* (Oxford University Press, 2016). Extended findings on emerging markets and services. Reinforces that distinctiveness drives recall while differentiation claims are poorly perceived by consumers.
-- **Romaniuk, J.** — *Building Distinctive Brand Assets* (Oxford University Press, 2018). Operational framework for creating and measuring Distinctive Brand Assets (DBAs). Introduces the Fame × Uniqueness grid and DBA linkage measurement methodology.
-- **Ehrenberg-Bass Institute for Marketing Science** — University of South Australia. The empirical research institution behind Sharp and Romaniuk's work. Studies spanning FMCG, technology, services, and B2B markets.
-
 ### Color Emotion & Psychophysiology
 - **Wilms, L., & Oberfeld, D.** — "Color and emotion: Effects of hue, saturation, and brightness" (*Psychological Research*, 2018). Most methodologically rigorous factorial study: 62 participants, 27 chromatic colors, CIE LCh colorimetric control, SAM + physiological measures. Saturation is the dominant driver of arousal (η² = .693). Hue did not significantly affect valence (p = .051).
 - **Valdez, P., & Mehrabian, A.** — "Effects of color on emotions" (*Journal of Experimental Psychology: General*, 1994). Established that brightness is the strongest predictor of pleasure, saturation the strongest predictor of arousal. Set the methodological standard for independent manipulation of color dimensions.
@@ -1238,12 +895,6 @@ For every palette applied to text content, verify in addition to the Phase 2 che
 - **Jonauskaite, D., et al.** — "Universal patterns in color-emotion associations are further shaped by linguistic and geographic proximity" (*Psychological Science*, 2020). 4,598 participants across 30 nations. Cross-country agreement r = .88. Lightness-valence association confirmed cross-culturally.
 - **Palmer, S. E., & Schloss, K. B.** — "An ecological valence theory of human color preferences" (*PNAS*, 2010). 80% of color preference variance explained by the affective valence of associated objects (WAVE model).
 - **Mehrabian, A., & Russell, J. A.** — *An Approach to Environmental Psychology* (MIT Press, 1974). The Pleasure-Arousal-Dominance (PAD) framework for emotional response to environments.
-
-### Color Psychology, Education & Brand Personality
-- **SHIFT eLearning** — Research on color's impact on learning outcomes. Findings: intentional color schemes amplify learning by 55–78% and comprehension by up to 73%. Cool colors (blue, green, purple) promote focused learning moods.
-- **Labrecque, L. I., & Milne, G. R.** — "Exciting red and competent blue: The importance of color in marketing" (*Journal of the Academy of Marketing Science*, 2012). Mapped hues to Aaker's brand personality dimensions. Saturation amplifies existing hue-personality associations.
-- **Bottomley, P. A., & Doyle, J. R.** — "The interactive effects of colors and products on perceptions of brand logo appropriateness" (*Marketing Theory*, 2006). Color-product congruence matters more than color alone. Atypical colors grab attention but decrease purchase intent.
-- **Adams, F. M., & Osgood, C. E.** — "A cross-cultural study of the affective meanings of color" (*Journal of Cross-Cultural Psychology*, 1973). Semantic differential scales across 23 cultures. Brightness-valence association stable cross-culturally.
 
 ### Typeface Personality & Classification
 - **Brumberger, E.** — "The rhetoric of typography: The awareness and impact of typeface appropriateness" (*Technical Communication*, 2003). Factor analysis of 15 typefaces on 20 adjective pairs. Three personality dimensions: Elegance, Directness, Friendliness.
