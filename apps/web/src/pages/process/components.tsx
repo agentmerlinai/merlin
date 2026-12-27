@@ -15,7 +15,7 @@ function GroundingPartner() {
   );
 }
 
-/* The process surface mounts the ChunkHound partner lockup and grounding
+/* Why: this surface mounts the ChunkHound infrastructure lockup and grounding
    illustration without adding product-specific components to the shared kit.
    Other mounts keep the app host. */
 export const processComponents: SurfaceComponents = {

@@ -426,9 +426,6 @@ export function Search() {
                 <Button size="sm" variant="outline" type="button" onClick={() => { setQuery(''); setActive(0); input.current?.focus(); }}>
                   Clear search
                 </Button>
-                <Button asChild size="sm" variant="ghost">
-                  <a href={siteHref('/docs/')} onClick={close}>Browse docs</a>
-                </Button>
               </div>
             </div>
           ) : null}

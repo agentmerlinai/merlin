@@ -1,6 +1,5 @@
 @import '@merlin/ui/styles';
 @import '@merlin/theme/surfaces.css';
-@import '@merlin/theme/icon-kits.css';
 @import './chrome.css';
 @import './site.css';
 @import './shell.css';

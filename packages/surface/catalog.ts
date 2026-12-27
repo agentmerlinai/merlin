@@ -145,7 +145,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
       lead: text(600).optional(),
       spacing: z.enum(['hero', 'close']).optional(),
     }),
-    slots: ['default'],
+    slots: ['default', 'aside'],
     requiredSlots: [],
   },
   Wide: {
@@ -544,24 +544,6 @@ export const SURFACE_COMPONENTS = Object.freeze({
     props: z.strictObject({ id: text(80), frame: z.enum(['demo', 'bare']).optional() }),
     slots: [],
     requiredSlots: [],
-  },
-  BrandCard: {
-    l2: 'Card',
-    kind: 'composition',
-    scope: 'design-system',
-    description: 'One brand pack, resolved by id and rendered by the engine.',
-    props: z.strictObject({ pack: text(80) }),
-    slots: [],
-    requiredSlots: [],
-  },
-  BrandGrid: {
-    l2: 'Grid',
-    kind: 'layout',
-    scope: 'design-system',
-    description: 'The brand card grid.',
-    props: z.strictObject({ id: text(80).optional() }),
-    slots: ['default'],
-    requiredSlots: ['default'],
   },
 } as const);
 

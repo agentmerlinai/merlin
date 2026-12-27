@@ -142,8 +142,7 @@ function report(): void {
   console.log(`tokens: ${Object.keys(theme.semanticLight).length} light, ${Object.keys(theme.semanticDark).length} dark`);
   console.log(`component tokens: ${Object.keys(theme.componentSemantic).length}`);
   console.log(`rules: ${Object.keys(merlin.rules).length}`);
-  console.log(`packs: ${merlin.packs.length}`);
-  console.log(`icon kits: ${merlin.iconKits.length} × ${merlin.icons.canonical.length} glyphs`);
+  console.log(`icons: ${merlin.icons.canonical.length} glyphs`);
   console.log(`fonts: ${merlin.fonts.families.length} families, ${merlin.fonts.presets.length} presets`);
 }
 

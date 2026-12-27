@@ -5,177 +5,275 @@
       "id": "home",
       "path": "/",
       "kind": "home",
-      "title": "Merlin — docs, presentations, and prototypes with agents",
-      "description": "Build docs sites, presentations, and UI prototypes with your agents and a design system they can use, shape, and extend.",
+      "title": "Merlin — Keep your stack. Cut the bill. Cage the agent.",
+      "description": "Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the factory website and UI.",
       "sections": []
     },
     {
-      "id": "docs",
-      "path": "/docs/",
-      "kind": "docs",
-      "title": "Merlin documentation",
-      "description": "Three layers, one owner each: the design system supplies tokens and the kit, the surface compiler turns intent into a page, and the build enforces the seams.",
-      "sections": []
+      "id": "batch",
+      "path": "/batch/",
+      "kind": "batch",
+      "title": "Merlin software factory — batch orchestration",
+      "description": "Merlin is a software factory: a batch orchestrator for agent work. It plans a workload, runs it in batches, and gates the result. Patient work goes down a cheaper, slower path and is picked up when ready; urgent work answers immediately. A simulation explores what that could save.",
+      "sections": [
+        {
+          "id": "cost-gap",
+          "label": "The wait"
+        },
+        {
+          "id": "architecture",
+          "label": "Architecture"
+        },
+        {
+          "id": "queue",
+          "label": "The queue"
+        },
+        {
+          "id": "routing",
+          "label": "Trap, price, freeze"
+        },
+        {
+          "id": "cost-results",
+          "label": "Your workload"
+        },
+        {
+          "id": "boundaries",
+          "label": "Boundaries"
+        }
+      ]
     },
     {
-      "id": "surface",
-      "path": "/surface/",
-      "kind": "surface-thesis",
-      "title": "Merlin surface compiler — the thesis",
-      "description": "A design system is a type system for pages. Merlin makes it executable: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and the graph; the build emits a static site and a typed React surface from one component tree.",
+      "id": "process",
+      "path": "/process/",
+      "kind": "process",
+      "title": "Merlin development process",
+      "description": "Design by humans, execution by agents. Humans own the spec chain and quantitative acceptance; workflows run one-shot implementation, review sweeps, and fixes until the tree is clean.",
+      "sections": [
+        {
+          "id": "premise",
+          "label": "The premise"
+        },
+        {
+          "id": "split",
+          "label": "The split"
+        },
+        {
+          "id": "grounding",
+          "label": "The grounding layer"
+        },
+        {
+          "id": "impact",
+          "label": "The impact"
+        }
+      ]
+    },
+    {
+      "id": "process-design",
+      "path": "/process/design/",
+      "kind": "process-design",
+      "title": "Merlin development process — design",
+      "description": "Phase I: the high-level spec, the adversarial grill, the milestone and micro split, and the design checkpoint that presents the chain. Design owns the contract.",
+      "sections": [
+        {
+          "id": "chain",
+          "label": "The chain"
+        },
+        {
+          "id": "sheets",
+          "label": "The sheets"
+        }
+      ]
+    },
+    {
+      "id": "process-execution",
+      "path": "/process/execution/",
+      "kind": "process-execution",
+      "title": "Merlin development process — execution",
+      "description": "Phase II: grill the spec against main, one-shot the work, converge it with two swarms, inspect the report, and merge. The report is the only input to the next round.",
+      "sections": [
+        {
+          "id": "loop",
+          "label": "The loop"
+        },
+        {
+          "id": "gates",
+          "label": "The gates"
+        }
+      ]
+    },
+    {
+      "id": "process-gates",
+      "path": "/process/gates/",
+      "kind": "process-gates",
+      "title": "Merlin development process — review gates",
+      "description": "Both review workflows take the same six angles on a change: architecture, code quality, correctness, security, tests, UX and operations. Every angle reads the review core and passes the scope contract.",
+      "sections": [
+        {
+          "id": "angles",
+          "label": "Six angles"
+        },
+        {
+          "id": "shared",
+          "label": "Shared contracts"
+        }
+      ]
+    },
+    {
+      "id": "process-precommit-review",
+      "path": "/process/precommit-review/",
+      "kind": "process-precommit-review",
+      "title": "Merlin development process — precommit review",
+      "description": "precommit-review gates a worktree before commit in at most six rounds: selected gate sweeps, unified verification, out-of-scope removal, dependency-ordered fixes, post-work tests, and a human commit decision.",
+      "sections": [
+        {
+          "id": "map",
+          "label": "The map"
+        },
+        {
+          "id": "ledger",
+          "label": "Ledger schema"
+        },
+        {
+          "id": "routing",
+          "label": "Model routing"
+        },
+        {
+          "id": "guardrails",
+          "label": "Guardrails"
+        }
+      ]
+    },
+    {
+      "id": "process-pr-review",
+      "path": "/process/pr-review/",
+      "kind": "process-pr-review",
+      "title": "Merlin development process — PR review",
+      "description": "pr-review-ensemble shares the six gates, scope, severity, selection policy, depth thresholds, and unify contract with precommit review. It fetches the exact PR revisions, stages one diff, runs one concurrent gate sweep of at most four children, unifies the findings, and writes a deterministic report without touching the tree.",
+      "sections": [
+        {
+          "id": "map",
+          "label": "The map"
+        },
+        {
+          "id": "harness",
+          "label": "The harness"
+        },
+        {
+          "id": "inputs",
+          "label": "Frozen inputs"
+        },
+        {
+          "id": "exit",
+          "label": "Exit records"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "path": "/engine/",
+      "kind": "engine",
+      "title": "Merlin docs engine",
+      "description": "A language-neutral docs engine: provider bundles, a validated model, claim checks, and renderer conformance.",
       "sections": [
         {
           "id": "gap",
-          "label": "The gap"
+          "label": "The claim"
         },
         {
-          "id": "idea",
-          "label": "The idea"
+          "id": "model",
+          "label": "One model"
         },
         {
-          "id": "value",
-          "label": "What changes"
-        },
-        {
-          "id": "scope",
-          "label": "The scope"
-        },
-        {
-          "id": "proof",
-          "label": "The proof"
+          "id": "gates",
+          "label": "The gates"
         }
       ]
     },
     {
-      "id": "surface-architecture",
-      "path": "/surface/architecture/",
-      "kind": "surface-architecture",
-      "title": "Merlin surface compiler — architecture",
-      "description": "A typed surface lowers to a React tree; live products stop there; static builds continue the same tree to HTML. The static entry imports the same surface module, never a generated copy.",
+      "id": "engine-contracts",
+      "path": "/engine/contracts/",
+      "kind": "engine-contracts",
+      "title": "Merlin docs engine — contracts",
+      "description": "The wire contracts every provider and renderer shares.",
       "sections": [
         {
-          "id": "sources",
-          "label": "Source layers"
+          "id": "protocol",
+          "label": "Protocol"
         },
         {
-          "id": "pipeline",
-          "label": "One pipeline"
+          "id": "schemas",
+          "label": "Schemas"
         },
         {
-          "id": "invariants",
-          "label": "Invariants"
-        },
-        {
-          "id": "labor",
-          "label": "Division of labor"
-        },
-        {
-          "id": "artifacts",
-          "label": "Artifacts"
+          "id": "transport",
+          "label": "Transport"
         }
       ]
     },
     {
-      "id": "surface-customization",
-      "path": "/surface/customization/",
-      "kind": "surface-customization",
-      "title": "Merlin surface compiler — customization",
-      "description": "Tokens, variants, slots, layouts, motion, states, and content are all customizable through declared keys. Kit, pack, surface, section, and element each own one rung of the merge.",
-      "sections": [
-        {
-          "id": "space",
-          "label": "The design space"
-        },
-        {
-          "id": "precedence",
-          "label": "Precedence"
-        },
-        {
-          "id": "brand",
-          "label": "Brand is global"
-        },
-        {
-          "id": "extend",
-          "label": "The authoring loop"
-        }
-      ]
-    },
-    {
-      "id": "surface-safety",
-      "path": "/surface/safety/",
-      "kind": "surface-safety",
-      "title": "Merlin surface compiler — safe editing",
-      "description": "The agent writes typed surface edits and the pack selection. Deterministic laws run before a human sees a rendered section. The review packet is approver-first at section granularity.",
+      "id": "engine-providers",
+      "path": "/engine/providers/",
+      "kind": "engine-providers",
+      "title": "Merlin docs engine — providers",
+      "description": "The provider boundary and the extraction matrix for TypeScript, Python, Go, Rust, and Java.",
       "sections": [
         {
           "id": "boundary",
-          "label": "The edit boundary"
+          "label": "The boundary"
         },
         {
-          "id": "laws",
-          "label": "The laws"
+          "id": "capabilities",
+          "label": "Capabilities"
         },
         {
-          "id": "islands",
-          "label": "Islands"
+          "id": "languages",
+          "label": "Languages"
         },
         {
-          "id": "review",
-          "label": "Section review"
+          "id": "active",
+          "label": "Active providers"
+        }
+      ]
+    },
+    {
+      "id": "engine-renderers",
+      "path": "/engine/renderers/",
+      "kind": "engine-renderers",
+      "title": "Merlin docs engine — renderers",
+      "description": "Renderer inputs, the conformance suite, and the limits of unverified renderers.",
+      "sections": [
+        {
+          "id": "inputs",
+          "label": "Inputs"
+        },
+        {
+          "id": "law",
+          "label": "Conformance"
         },
         {
           "id": "limits",
-          "label": "What gates cannot prove"
+          "label": "Limits"
         }
       ]
     },
     {
-      "id": "surface-integration",
-      "path": "/surface/integration/",
-      "kind": "surface-integration",
-      "title": "Merlin surface compiler — integration",
-      "description": "The Surface definition and the app component map are the ABI. Live renders the React tree; static prerenders the same pair. The adapter stays replaceable.",
+      "id": "engine-reference",
+      "path": "/engine/reference/",
+      "kind": "engine-reference",
+      "title": "Merlin docs engine — reference",
+      "description": "Packages, the model envelope, and artifact provenance.",
       "sections": [
         {
-          "id": "abi",
-          "label": "The React ABI"
+          "id": "packages",
+          "label": "Packages"
         },
         {
-          "id": "stops",
-          "label": "Two stop points"
+          "id": "envelope",
+          "label": "Model envelope"
         },
         {
-          "id": "adapter",
-          "label": "The adapter"
-        },
-        {
-          "id": "embed",
-          "label": "Embed a surface"
-        }
-      ]
-    },
-    {
-      "id": "surface-milestone",
-      "path": "/surface/milestone/",
-      "kind": "surface-milestone",
-      "title": "Merlin surface compiler — milestone 1",
-      "description": "Five slices, one pricing demo, and the non-goals that keep the runtime agent out of milestone 1. Every metric is measured or labeled a target.",
-      "sections": [
-        {
-          "id": "slices",
-          "label": "Slices"
-        },
-        {
-          "id": "demo",
-          "label": "The demo"
-        },
-        {
-          "id": "non-goals",
-          "label": "Non-goals"
-        },
-        {
-          "id": "risks",
-          "label": "Risks"
+          "id": "provenance",
+          "label": "Provenance"
         }
       ]
     },
@@ -1501,8 +1599,8 @@
           "label": "Type roles, space, and corners"
         },
         {
-          "id": "kits",
-          "label": "Icon kits"
+          "id": "icons",
+          "label": "Icons"
         },
         {
           "id": "surfaces",
@@ -1515,7 +1613,7 @@
       "path": "/design-system/reference/rules/",
       "kind": "reference-domain",
       "title": "Rules — Merlin design system reference",
-      "description": "The axes a pack may move, the order that decides a value, and the guards that stop a second source.",
+      "description": "The axes a brand may move, the order that decides a value, and the guards that stop a second source.",
       "sections": [
         {
           "id": "axes",
@@ -1624,12 +1722,141 @@
       ]
     },
     {
-      "id": "design-system-brands",
-      "path": "/design-system/brands/",
-      "kind": "brands",
-      "title": "Merlin design system — brands",
-      "description": "Brands from one engine: established systems and systems built on Merlin. Every card is live engine output for its pack.",
-      "sections": []
+      "id": "surface",
+      "path": "/surface/",
+      "kind": "surface-overview",
+      "title": "Merlin surface compiler — overview",
+      "description": "Part of the presentation subsystem: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and graph; the build emits static HTML and a typed React surface for the factory website and UI from one component tree.",
+      "sections": [
+        {
+          "id": "gap",
+          "label": "The gap"
+        },
+        {
+          "id": "idea",
+          "label": "The idea"
+        },
+        {
+          "id": "value",
+          "label": "What changes"
+        },
+        {
+          "id": "scope",
+          "label": "The scope"
+        },
+        {
+          "id": "proof",
+          "label": "The proof"
+        }
+      ]
+    },
+    {
+      "id": "surface-architecture",
+      "path": "/surface/architecture/",
+      "kind": "surface-architecture",
+      "title": "Merlin surface compiler — architecture",
+      "description": "A typed surface lowers to a React tree; live products stop there; static builds continue the same tree to HTML. The static entry imports the same surface module, never a generated copy.",
+      "sections": [
+        {
+          "id": "sources",
+          "label": "Source layers"
+        },
+        {
+          "id": "pipeline",
+          "label": "One pipeline"
+        },
+        {
+          "id": "invariants",
+          "label": "Invariants"
+        },
+        {
+          "id": "labor",
+          "label": "Division of labor"
+        },
+        {
+          "id": "artifacts",
+          "label": "Artifacts"
+        }
+      ]
+    },
+    {
+      "id": "surface-customization",
+      "path": "/surface/customization/",
+      "kind": "surface-customization",
+      "title": "Merlin surface compiler — customization",
+      "description": "Tokens, variants, slots, layouts, motion, states, and content are all customizable through declared keys. Kit, brand, surface, section, and element each own one rung of the merge.",
+      "sections": [
+        {
+          "id": "space",
+          "label": "The design space"
+        },
+        {
+          "id": "precedence",
+          "label": "Precedence"
+        },
+        {
+          "id": "brand",
+          "label": "Brand is global"
+        },
+        {
+          "id": "extend",
+          "label": "The authoring loop"
+        }
+      ]
+    },
+    {
+      "id": "surface-safety",
+      "path": "/surface/safety/",
+      "kind": "surface-safety",
+      "title": "Merlin surface compiler — safe editing",
+      "description": "The agent writes typed surface edits against the theme. Deterministic laws run before a human sees a rendered section. The review packet is approver-first at section granularity.",
+      "sections": [
+        {
+          "id": "boundary",
+          "label": "The edit boundary"
+        },
+        {
+          "id": "laws",
+          "label": "The laws"
+        },
+        {
+          "id": "islands",
+          "label": "Islands"
+        },
+        {
+          "id": "review",
+          "label": "Section review"
+        },
+        {
+          "id": "limits",
+          "label": "What gates cannot prove"
+        }
+      ]
+    },
+    {
+      "id": "surface-integration",
+      "path": "/surface/integration/",
+      "kind": "surface-integration",
+      "title": "Merlin surface compiler — integration",
+      "description": "The Surface definition and the app component map are the ABI. Live renders the React tree; static prerenders the same pair. The adapter stays replaceable.",
+      "sections": [
+        {
+          "id": "abi",
+          "label": "The React ABI"
+        },
+        {
+          "id": "stops",
+          "label": "Two stop points"
+        },
+        {
+          "id": "adapter",
+          "label": "The adapter"
+        },
+        {
+          "id": "embed",
+          "label": "Embed a surface"
+        }
+      ]
     },
     {
       "id": "diagrams",
@@ -1661,274 +1888,6 @@
         {
           "id": "reference",
           "label": "Reference"
-        }
-      ]
-    },
-    {
-      "id": "engine",
-      "path": "/engine/",
-      "kind": "engine",
-      "title": "Merlin docs engine",
-      "description": "A language-neutral docs engine: provider bundles, a validated model, claim checks, and renderer conformance.",
-      "sections": [
-        {
-          "id": "gap",
-          "label": "The claim"
-        },
-        {
-          "id": "model",
-          "label": "One model"
-        },
-        {
-          "id": "gates",
-          "label": "The gates"
-        }
-      ]
-    },
-    {
-      "id": "engine-contracts",
-      "path": "/engine/contracts/",
-      "kind": "engine-contracts",
-      "title": "Merlin docs engine — contracts",
-      "description": "The wire contracts every provider and renderer shares.",
-      "sections": [
-        {
-          "id": "protocol",
-          "label": "Protocol"
-        },
-        {
-          "id": "schemas",
-          "label": "Schemas"
-        },
-        {
-          "id": "transport",
-          "label": "Transport"
-        }
-      ]
-    },
-    {
-      "id": "engine-providers",
-      "path": "/engine/providers/",
-      "kind": "engine-providers",
-      "title": "Merlin docs engine — providers",
-      "description": "The provider boundary and the extraction matrix for TypeScript, Python, Go, Rust, and Java.",
-      "sections": [
-        {
-          "id": "boundary",
-          "label": "The boundary"
-        },
-        {
-          "id": "capabilities",
-          "label": "Capabilities"
-        },
-        {
-          "id": "languages",
-          "label": "Languages"
-        },
-        {
-          "id": "active",
-          "label": "Active providers"
-        }
-      ]
-    },
-    {
-      "id": "engine-renderers",
-      "path": "/engine/renderers/",
-      "kind": "engine-renderers",
-      "title": "Merlin docs engine — renderers",
-      "description": "Renderer inputs, the conformance suite, and the limits of unverified renderers.",
-      "sections": [
-        {
-          "id": "inputs",
-          "label": "Inputs"
-        },
-        {
-          "id": "law",
-          "label": "Conformance"
-        },
-        {
-          "id": "limits",
-          "label": "Limits"
-        }
-      ]
-    },
-    {
-      "id": "engine-reference",
-      "path": "/engine/reference/",
-      "kind": "engine-reference",
-      "title": "Merlin docs engine — reference",
-      "description": "Packages, the model envelope, and artifact provenance.",
-      "sections": [
-        {
-          "id": "packages",
-          "label": "Packages"
-        },
-        {
-          "id": "envelope",
-          "label": "Model envelope"
-        },
-        {
-          "id": "provenance",
-          "label": "Provenance"
-        }
-      ]
-    },
-    {
-      "id": "process",
-      "path": "/process/",
-      "kind": "process",
-      "title": "Merlin development process",
-      "description": "Design by humans, execution by agents. Humans own the spec chain and quantitative acceptance; workflows run one-shot implementation, review sweeps, and fixes until the tree is clean.",
-      "sections": [
-        {
-          "id": "premise",
-          "label": "The premise"
-        },
-        {
-          "id": "split",
-          "label": "The split"
-        },
-        {
-          "id": "grounding",
-          "label": "The grounding layer"
-        },
-        {
-          "id": "impact",
-          "label": "The impact"
-        }
-      ]
-    },
-    {
-      "id": "process-design",
-      "path": "/process/design/",
-      "kind": "process-design",
-      "title": "Merlin development process — design",
-      "description": "Phase I: the high-level spec, the adversarial grill, the milestone and micro split, and the deck that presents the chain. Design owns the contract.",
-      "sections": [
-        {
-          "id": "chain",
-          "label": "The chain"
-        },
-        {
-          "id": "sheets",
-          "label": "The sheets"
-        }
-      ]
-    },
-    {
-      "id": "process-execution",
-      "path": "/process/execution/",
-      "kind": "process-execution",
-      "title": "Merlin development process — execution",
-      "description": "Phase II: grill the spec against main, one-shot the work, converge it with two swarms, inspect the report, and merge. The report is the only input to the next round.",
-      "sections": [
-        {
-          "id": "loop",
-          "label": "The loop"
-        },
-        {
-          "id": "gates",
-          "label": "The gates"
-        }
-      ]
-    },
-    {
-      "id": "process-gates",
-      "path": "/process/gates/",
-      "kind": "process-gates",
-      "title": "Merlin development process — review gates",
-      "description": "Both review workflows take the same six angles on a change: architecture, code quality, correctness, security, tests, UX and operations. Every angle reads the review core and passes the scope contract.",
-      "sections": [
-        {
-          "id": "angles",
-          "label": "Six angles"
-        },
-        {
-          "id": "shared",
-          "label": "Shared contracts"
-        }
-      ]
-    },
-    {
-      "id": "process-precommit-review",
-      "path": "/process/precommit-review/",
-      "kind": "process-precommit-review",
-      "title": "Merlin development process — precommit review",
-      "description": "precommit-review gates a worktree before commit in at most six rounds: selected gate sweeps, unified verification, out-of-scope removal, dependency-ordered fixes, post-work tests, and a human commit decision.",
-      "sections": [
-        {
-          "id": "map",
-          "label": "The map"
-        },
-        {
-          "id": "ledger",
-          "label": "Ledger schema"
-        },
-        {
-          "id": "routing",
-          "label": "Model routing"
-        },
-        {
-          "id": "guardrails",
-          "label": "Guardrails"
-        }
-      ]
-    },
-    {
-      "id": "process-pr-review",
-      "path": "/process/pr-review/",
-      "kind": "process-pr-review",
-      "title": "Merlin development process — PR review",
-      "description": "pr-review-ensemble shares the six gates, scope, severity, selection policy, depth thresholds, and unify contract with precommit review. It fetches the exact PR revisions, stages one diff, runs one concurrent gate sweep of at most four children, unifies the findings, and writes a deterministic report without touching the tree.",
-      "sections": [
-        {
-          "id": "map",
-          "label": "The map"
-        },
-        {
-          "id": "harness",
-          "label": "The harness"
-        },
-        {
-          "id": "inputs",
-          "label": "Frozen inputs"
-        },
-        {
-          "id": "exit",
-          "label": "Exit records"
-        }
-      ]
-    },
-    {
-      "id": "batch",
-      "path": "/batch/",
-      "kind": "batch",
-      "title": "Batch orchestration — batch inference economics",
-      "description": "AI agents run many similar jobs that are not urgent. This idea sends waiting work down a cheaper, slower path and picks it up again when ready, while urgent work answers immediately. A simulation explores what that could save.",
-      "sections": [
-        {
-          "id": "cost-gap",
-          "label": "The wait"
-        },
-        {
-          "id": "architecture",
-          "label": "Architecture"
-        },
-        {
-          "id": "queue",
-          "label": "The queue"
-        },
-        {
-          "id": "routing",
-          "label": "Trap, price, freeze"
-        },
-        {
-          "id": "cost-results",
-          "label": "Your workload"
-        },
-        {
-          "id": "boundaries",
-          "label": "Boundaries"
         }
       ]
     }

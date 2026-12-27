@@ -49,22 +49,7 @@ export type SurfaceBindings = {
   diagram?: (id: string) => DiagramDrawing | undefined;
   mount?: (island: string) => ReactNode;
   specimen?: (id: string) => ReactNode;
-  brand?: (pack: string) => BrandView | undefined;
   codeBlock?: (props: CodeBlockProps) => ReactNode;
-};
-
-/* A brand view is resolved by the app: the package owns the card layout, and
-   the registry owns the engine output and the pack's visual sample. */
-export type BrandView = {
-  id: string;
-  label: string;
-  preset: string;
-  declared: readonly string[];
-  axisCount: number;
-  light: Readonly<Record<string, string>>;
-  dark: Readonly<Record<string, string>>;
-  strip: ReactNode;
-  specimen: ReactNode;
 };
 
 type Cell = SurfaceComponentProps['Table']['rows'][number][number];
@@ -120,7 +105,6 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
   const mount = bindings.mount ?? ((island: string) => <div data-island={island} />);
   const diagram = (id: string) => bindings.diagram?.(id);
   const specimen = (id: string) => bindings.specimen?.(id);
-  const brand = (pack: string) => bindings.brand?.(pack);
   const codeBlock = bindings.codeBlock;
 
 
@@ -143,7 +127,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         {children ?? null}
       </Section>
     ),
-    PageHeader: ({ props, children }) => (
+    PageHeader: ({ props, children, slots }) => (
       <PageHeader
         {...optional('id', props.id)}
         {...optional('level', props.level)}
@@ -151,6 +135,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         title={props.title}
         {...optional('lead', props.lead)}
         {...optional('spacing', props.spacing)}
+        aside={slots?.['aside'] ?? null}
       >
         {children ?? null}
       </PageHeader>
@@ -193,27 +178,6 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
       return props.frame === 'bare'
         ? <>{node}</>
         : <div className="surface-specimen ds-demo" data-specimen={props.id}>{node}</div>;
-    },
-    BrandGrid: ({ props, children }) => <div className="brand-grid" {...optional('id', props.id)}>{children ?? null}</div>,
-    BrandCard: ({ props }) => {
-      const view = brand(props.pack);
-      if (!view) throw new Error(`surface: no brand pack "${props.pack}"`);
-      const axes = view.declared.length === 0
-        ? `computed default · ${String(view.axisCount)} axes inherited`
-        : `${String(view.declared.length)}/${String(view.axisCount)} axes`;
-      return (
-        <article className="brand-card" data-brand={view.id}>
-          <header className="brand-head">
-            <h2>{view.label}</h2>
-            <p className="brand-meta"><code>{view.id}</code> · {axes} · {view.preset}</p>
-          </header>
-          <div className="brand-scope" style={view.light}>{view.strip}{view.specimen}</div>
-          <div className="brand-scope brand-scope--dark" style={view.dark}>{view.strip}{view.specimen}</div>
-          <ul className="brand-axes">
-            {view.declared.map((axis) => <li key={axis}>{axis}</li>)}
-          </ul>
-        </article>
-      );
     },
     Header: ({ props }) => (
       <Header

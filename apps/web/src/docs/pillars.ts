@@ -1,7 +1,6 @@
 /* The promise the design system makes to an agent. Authored copy only: this
    module names no route, component, or value, so it cannot become a second
-   registry. The hero, the problem act, and the close read it, so the thesis
-   cannot say three different things. */
+   registry. The design-system page reads it once, so its acts cannot disagree. */
 
 export type PillarId = 'designed' | 'owned' | 'proven';
 

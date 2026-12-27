@@ -30,7 +30,7 @@ const targets: ArtifactTargets = {
 
 /* The generated set the watcher must ignore. A test compares this list to the
    pipeline's own plan, so an added artifact cannot drift here unnoticed. */
-const themeFiles = ['semantic.css', 'properties.css', 'icon-kits.css', 'layout.css', 'measure.css', 'layers.css', 'schema.json'];
+const themeFiles = ['semantic.css', 'properties.css', 'layout.css', 'measure.css', 'layers.css', 'schema.json'];
 const agentFiles = [
   'design-system.json',
   'llms.txt',

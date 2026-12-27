@@ -115,7 +115,7 @@ export function initDiagramFocus(root: HTMLElement): void {
   scope.addEventListener('focusin', onFocusIn);
   scope.addEventListener('focusout', onFocusOut);
   for (const canvas of scope.querySelectorAll<HTMLElement>(CANVAS)) {
-    canvas.addEventListener('pointerleave', () => show(canvas, null));
+    canvas.addEventListener('pointerleave', () => { show(canvas, null); });
   }
   scope.dataset['diagramFocus'] = 'ready';
 }

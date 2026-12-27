@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react';
 import { MarkOrbit } from '../../../islands/mark-orbit/MarkOrbit';
-import { UseCases } from './use-cases/UseCases';
-import { LiveStory } from './live-story/LiveStory';
+import { CostCut } from './cost-cut/CostCut';
+import { SealedLockers } from './sealed-lockers/SealedLockers';
+import { CompatWall } from './compat-wall/CompatWall';
+import { CloseMark } from './close-mark/CloseMark';
 import type { HomeIsland } from './names';
 
 /* The one island registry. The server render reads it directly; the client
@@ -10,6 +12,8 @@ export type { HomeIsland };
 
 export const HOME_ISLANDS = {
   'mark-orbit': MarkOrbit,
-  'use-cases': UseCases,
-  'live-story': LiveStory,
+  'cost-cut': CostCut,
+  'sealed-lockers': SealedLockers,
+  'compat-wall': CompatWall,
+  'close-mark': CloseMark,
 } as const satisfies Record<HomeIsland, ComponentType>;

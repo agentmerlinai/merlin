@@ -11,13 +11,14 @@ import type { DocumentNode, Route, RouteParams, RoutePlan, SectionRef } from './
 type RouteInput = {
   id: string;
   parent: string | null;
+  group?: string;
   label: string;
   path: string;
   kind: string;
   params?: RouteParams;
   title: string;
   description: string;
-  lead?: string;
+  redirect?: string;
   nav?: boolean;
 };
 
@@ -30,14 +31,14 @@ function delivery(plan: RoutePlan, kind: string) {
 }
 
 function route(plan: RoutePlan, input: RouteInput): Route {
-  const { id, parent, label, path, kind, params, title, description, lead, nav = true } = input;
+  const { id, parent, group, label, path, kind, params, title, description, redirect, nav = true } = input;
   const { entry, styles, ssr } = delivery(plan, kind);
   if (!path.startsWith('/') || !path.endsWith('/')) {
     throw new Error(`routes: "${id}" path must start and end with "/" (got "${path}")`);
   }
   return {
     id,
-    nav: nav ? { label, parent } : null,
+    nav: nav ? { label, parent, ...(group ? { group } : {}) } : null,
     path,
     out: outFor(path),
     kind,
@@ -48,7 +49,7 @@ function route(plan: RoutePlan, input: RouteInput): Route {
     title,
     description,
     canonical: `${plan.origin}${path}`,
-    ...(lead ? { lead } : {}),
+    ...(redirect ? { redirect } : {}),
   };
 }
 
@@ -83,7 +84,6 @@ function componentRoute(plan: RoutePlan, node: DocumentNode, component: MerlinFa
     params: { component: slug },
     title: `${component.name} — ${plan.siteName} design system`,
     description: docs.when,
-    lead: docs.when,
   });
 }
 
@@ -105,7 +105,6 @@ function tierRoutes(plan: RoutePlan, node: DocumentNode, model: Model): Route[] 
       params: { tier: tier.id },
       title: `${plan.siteName} design system — ${tier.label.toLowerCase()}`,
       description: `${tier.lead} ${tier.detail}`,
-      lead: tier.lead,
     }));
     routes.push(...members.map((component) => componentRoute(plan, node, component, id)));
   }
@@ -123,22 +122,22 @@ function referenceRoutes(plan: RoutePlan, node: DocumentNode): Route[] {
       params: { domain: domain.id },
       title: `${domain.label} — ${plan.siteName} design system reference`,
       description: domain.lead,
-      lead: domain.lead,
     }),
   );
 }
 
 function walk(plan: RoutePlan, nodes: DocumentNode[], model: Model, parent: string | null = null, routes: Route[] = []): Route[] {
   for (const node of nodes) {
+    if (node.group && parent !== null) throw new Error(`routes: "${node.id}" names a group but is not a root document`);
     routes.push(route(plan, {
       id: node.id,
       parent,
+      ...(node.group ? { group: node.group } : {}),
       label: node.label,
       path: node.path,
       kind: node.kind,
       title: node.title,
       description: node.description,
-      lead: node.lead,
     }));
     if (node.tiers) routes.push(...tierRoutes(plan, node, model));
     if (node.domains) routes.push(...referenceRoutes(plan, node));
@@ -167,22 +166,6 @@ function assertRoutes(routes: Route[], model: Model): void {
   }
 }
 
-/* A journey may only point at a real page, and every document must appear in
-   at least one journey. The hub cannot advertise a path the reader cannot take. */
-function assertJourneys(routes: Route[], plan: RoutePlan): void {
-  const ids = new Set(routes.map((item) => item.id));
-  const used = new Set(plan.journeys.flatMap((journey) => journey.steps));
-  for (const journey of plan.journeys) {
-    for (const step of journey.steps) {
-      if (!ids.has(step)) throw new Error(`routes: journey "${journey.id}" names unknown route "${step}"`);
-    }
-  }
-  const missing = plan.docs.children.filter((document) => !used.has(document.id));
-  if (missing.length > 0) {
-    throw new Error(`routes: no journey reaches ${missing.map((document) => document.id).join(', ')}`);
-  }
-}
-
 export function buildRoutes(model: Model, plan: RoutePlan): Route[] {
   const facts = model.facts['merlin'] as unknown as MerlinFacts | undefined;
   if (!Array.isArray(facts?.components)) throw new Error('routes: the model has no components');
@@ -196,9 +179,25 @@ export function buildRoutes(model: Model, plan: RoutePlan): Route[] {
     description: plan.home.description,
     nav: false,
   });
-  const routes = [home, ...walk(plan, [plan.docs], model)];
+  /* The retired hub path redirects to the first root document. The target is
+     read from the plan order here, so a reorder or replacement of that root
+     moves the redirect with no second authored path to drift. */
+  const first = plan.documents[0];
+  if (!first) throw new Error('routes: the plan names no document for the docs redirect');
+  const redirect = route(plan, {
+    id: plan.docsRedirect.id,
+    parent: null,
+    label: first.label,
+    path: plan.docsRedirect.path,
+    kind: 'redirect',
+    title: first.title,
+    description: first.description,
+    nav: false,
+    redirect: first.path,
+  });
+  redirect.canonical = `${plan.origin}${first.path}`;
+  const routes = [home, redirect, ...walk(plan, plan.documents, model)];
   assertRoutes(routes, model);
-  assertJourneys(routes, plan);
   return routes;
 }
 
@@ -207,7 +206,7 @@ export function buildRoutes(model: Model, plan: RoutePlan): Route[] {
 export function buildDocsIndex(model: Model, routes: Route[], plan: RoutePlan) {
   return {
     $comment: 'Generated by @merlin/site. Do not edit.',
-    routes: routes.map((item) => ({
+    routes: routes.filter((item) => !item.redirect).map((item) => ({
       id: item.id,
       path: item.path,
       kind: item.kind,

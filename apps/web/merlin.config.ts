@@ -6,8 +6,7 @@ import { defineSite } from '@merlin/site/config';
 import { buildDocArtifacts } from './src/doctrine/artifacts.ts';
 import { docsPreset } from '@merlin/preset-docs';
 import paths from './merlin.paths.ts';
-import { DOCS, HOME, KINDS } from './src/docs/plan.ts';
-import { JOURNEYS } from './src/docs/journeys.ts';
+import { DOCUMENTS, HOME, KINDS } from './src/docs/plan.ts';
 import { COMPONENT_SECTIONS } from './src/pages/design-system/component-meta.ts';
 import { STORY_SECTIONS } from './src/pages/design-system/story-meta.ts';
 import { REFERENCE_DOMAINS } from './src/pages/design-system/reference-meta.ts';
@@ -23,9 +22,8 @@ import {
   SURFACE_ARCHITECTURE_SECTIONS,
   SURFACE_CUSTOMIZATION_SECTIONS,
   SURFACE_INTEGRATION_SECTIONS,
-  SURFACE_MILESTONE_SECTIONS,
+  SURFACE_OVERVIEW_SECTIONS,
   SURFACE_SAFETY_SECTIONS,
-  SURFACE_THESIS_SECTIONS,
 } from './src/pages/surface-meta.ts';
 import { BATCH_SECTIONS } from './src/pages/batch-meta.ts';
 import {
@@ -44,12 +42,11 @@ const sections = docsPreset({
   componentSections: COMPONENT_SECTIONS,
   storySections: STORY_SECTIONS,
   surfaceSections: {
-    'surface-thesis': SURFACE_THESIS_SECTIONS,
+    'surface-overview': SURFACE_OVERVIEW_SECTIONS,
     'surface-architecture': SURFACE_ARCHITECTURE_SECTIONS,
     'surface-customization': SURFACE_CUSTOMIZATION_SECTIONS,
     'surface-safety': SURFACE_SAFETY_SECTIONS,
     'surface-integration': SURFACE_INTEGRATION_SECTIONS,
-    'surface-milestone': SURFACE_MILESTONE_SECTIONS,
     process: PROCESS_SECTIONS,
     'process-design': PROCESS_DESIGN_SECTIONS,
     'process-execution': PROCESS_EXECUTION_SECTIONS,
@@ -72,8 +69,8 @@ export default defineSite({
     origin: 'https://agentmerlin.ai',
     siteName: 'Merlin',
     home: HOME,
-    docs: DOCS,
-    journeys: JOURNEYS,
+    documents: DOCUMENTS,
+    docsRedirect: { id: 'docs', path: '/docs/' },
     kinds: KINDS,
     sections,
   },
@@ -86,7 +83,7 @@ export default defineSite({
   system: {
     readOrder: [
       { path: 'apps/web/public/llms.txt', why: 'Commands, the ten constraints, where each fact lives.' },
-      { path: 'apps/web/public/design-system.json', why: 'Axes, rules, packs, and the paths to the value files.' },
+      { path: 'apps/web/public/design-system.json', why: 'Axes, rules, and the paths to the value files.' },
       { path: 'DESIGN_SYSTEM.md', why: 'The prose contract: precedence, grid, seams, stance.' },
     ],
   },

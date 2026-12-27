@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { DocumentFrame, NestedItem, NestedList, NestedRow, Pager } from '@merlin/ui';
+import { DocumentFrame, Icon, NestedItem, NestedList, NestedRow, Pager } from '@merlin/ui';
 import { SiteLayout } from './SiteLayout';
 import {
   isInPath,
-  navChildren,
   navNode,
+  navGroups,
   neighbours,
   trail,
   type NavItem,
@@ -49,9 +49,7 @@ export function DocsShell({
                 aria-expanded="false"
                 aria-label={`Contents: ${node.label}`}
               >
-                <svg className="icon docs-menu-icon" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
+                <Icon name="list" className="icon docs-menu-icon" />
                 <span className="docs-menu-label">Contents</span>
                 <span className="docs-menu-current">{node.label}</span>
                 <span className="docs-menu-chevron" aria-hidden="true" />
@@ -76,8 +74,8 @@ export function DocsShell({
                 </button>
               </div>
               <nav className="docs-tree" aria-label="Documentation">
-                {current === 'docs' ? <PageSections items={pageSections(toc, navChildren('docs'))} /> : null}
-                <TreeItems items={navChildren('docs')} current={current} sections={toc} />
+                {/* The forest roots are the documents: no hub node above them. */}
+                <TreeGroups current={current} sections={toc} />
               </nav>
             </div>
           </div>
@@ -87,6 +85,30 @@ export function DocsShell({
         <DocsPager current={current} />
       </DocumentFrame>
     </SiteLayout>
+  );
+}
+
+/* Roots render under their domain heading. The heading is not a link and
+   never enters the trail: it names the domain, the root below it is the
+   destination. The current domain strengthens its heading. */
+function TreeGroups({ current, sections }: {
+  current: RouteId;
+  sections?: PageSection[];
+}) {
+  const domain = trail(current)[0]?.group;
+  return (
+    <>
+      {navGroups.map((group) => (
+        <section
+          key={group.label}
+          className="docs-tree-group"
+          data-in-path={group.label === domain ? 'true' : undefined}
+        >
+          <p className="docs-tree-group-label">{group.label}</p>
+          <TreeItems items={group.items} current={current} sections={sections} />
+        </section>
+      ))}
+    </>
   );
 }
 

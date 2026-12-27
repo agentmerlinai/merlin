@@ -9,15 +9,15 @@ const LEVEL_COLUMNS: SurfaceComponentProps['Table']['columns'] = ['Level', 'Owne
 
 const LEVEL_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Kit', 'Code', 'Components, contracts, variants, slots, archetypes, axes', 'Any site value'],
-  ['Pack', 'Agent or human', 'Every theme axis', 'Composition'],
-  ['Surface', 'Agent', 'Density, motion, layout knobs, section order, archetype', 'Brand hue or palette'],
+  ['Theme', 'The engine', 'Every theme axis', 'Composition'],
+  ['Surface', 'Agent', 'Density, motion, layout knobs, section order, archetype', 'Theme hue or palette'],
   ['Section', 'Agent', 'Variant, emphasis, declared density and motion, slots', 'Raw colour, size, font, class'],
   ['Element', 'Agent', 'Text, link, action binding, visibility', 'Layout, style, structure'],
 ];
 
 const PRECEDENCE: SurfaceComponentProps['NumberedList']['items'] = [
   'Kit defaults: the computed floor. It always exists.',
-  'Pack: a named climate. It validates when it is defined.',
+  'Theme: the engine axes. Each validates when it is read.',
   'Surface: composition, density, motion, and order for one page.',
   'Section: the variant, the slots, and the emphasis inside a page.',
   'Element: the text, the link, and the action on one node.',
@@ -26,8 +26,8 @@ const PRECEDENCE: SurfaceComponentProps['NumberedList']['items'] = [
 const BRAND_COLUMNS: SurfaceComponentProps['Table']['columns'] = ['Decision', 'Allowed at', 'Rule'];
 
 const BRAND_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  ['Hue, palette, action role', 'Site-global, set by the pack', 'A page may not re-hue the product'],
-  ['Density, motion, layout', 'Pack default, surface override', 'Stays inside the declared range'],
+  ['Hue, palette, action role', 'Site-global, set by the theme', 'A page may not re-hue the product'],
+  ['Density, motion, layout', 'Theme default, surface override', 'Stays inside the declared range'],
   ['Variant, emphasis, slots', 'Section', 'Only variants the contract names'],
   ['Text, link, action, visibility', 'Element', 'No raw value and no class'],
 ];
@@ -43,7 +43,7 @@ const WHY_BRAND: SurfaceComponentProps['Prose']['blocks'] = [
   {
     kind: 'p',
     runs: [
-      'Brand is a site-wide promise. A page that changes the hue makes the next page a different product and makes review impossible: the reviewer cannot tell a brand change from a page change. Composition, density, motion, and expression are enough to make a page distinct.',
+      'Theme is a site-wide promise. A page that changes the hue makes the next page a different product and makes review impossible: the reviewer cannot tell a theme change from a page change. Composition, density, motion, and expression are enough to make a page distinct.',
     ],
   },
 ];
@@ -52,7 +52,7 @@ const WHY_PROVENANCE: SurfaceComponentProps['Prose']['blocks'] = [
   {
     kind: 'p',
     runs: [
-      'The merge records the winning layer for every leaf. The review packet can say “hue from pack acme; density overridden at section plans.” A value never has two owners, and a reviewer never has to guess where it came from.',
+      'The merge records the winning layer for every leaf. The review packet can say “hue from the theme; density overridden at section plans.” A value never has two owners, and a reviewer never has to guess where it came from.',
     ],
   },
 ];

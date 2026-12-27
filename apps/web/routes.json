@@ -10,142 +10,242 @@
       "/src/styles/base.css",
       "/src/pages/home/styles.css"
     ],
-    "title": "Merlin — docs, presentations, and prototypes with agents",
-    "description": "Build docs sites, presentations, and UI prototypes with your agents and a design system they can use, shape, and extend.",
+    "title": "Merlin — Keep your stack. Cut the bill. Cage the agent.",
+    "description": "Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the factory website and UI.",
     "canonical": "https://agentmerlin.ai/"
   },
   {
     "id": "docs",
-    "nav": {
-      "label": "Docs",
-      "parent": null
-    },
+    "nav": null,
     "path": "/docs/",
     "out": "docs/index.html",
-    "kind": "docs",
+    "kind": "redirect",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin software factory — batch orchestration",
+    "description": "Merlin is a software factory: a batch orchestrator for agent work. It plans a workload, runs it in batches, and gates the result. Patient work goes down a cheaper, slower path and is picked up when ready; urgent work answers immediately. A simulation explores what that could save.",
+    "canonical": "https://agentmerlin.ai/batch/",
+    "redirect": "/batch/"
+  },
+  {
+    "id": "batch",
+    "nav": {
+      "label": "Software factory",
+      "parent": null,
+      "group": "Factory system"
+    },
+    "path": "/batch/",
+    "out": "batch/index.html",
+    "kind": "batch",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin software factory — batch orchestration",
+    "description": "Merlin is a software factory: a batch orchestrator for agent work. It plans a workload, runs it in batches, and gates the result. Patient work goes down a cheaper, slower path and is picked up when ready; urgent work answers immediately. A simulation explores what that could save.",
+    "canonical": "https://agentmerlin.ai/batch/"
+  },
+  {
+    "id": "process",
+    "nav": {
+      "label": "Development process",
+      "parent": null,
+      "group": "Factory system"
+    },
+    "path": "/process/",
+    "out": "process/index.html",
+    "kind": "process",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css",
-      "/src/pages/docs/styles.css"
+      "/src/pages/process/styles.css"
     ],
-    "title": "Merlin documentation",
-    "description": "Three layers, one owner each: the design system supplies tokens and the kit, the surface compiler turns intent into a page, and the build enforces the seams.",
-    "canonical": "https://agentmerlin.ai/docs/",
-    "lead": "One home per decision, and a build that proves it. Tokens own the values, the kit owns the components, the surface owns the page."
+    "title": "Merlin development process",
+    "description": "Design by humans, execution by agents. Humans own the spec chain and quantitative acceptance; workflows run one-shot implementation, review sweeps, and fixes until the tree is clean.",
+    "canonical": "https://agentmerlin.ai/process/"
   },
   {
-    "id": "surface",
+    "id": "process-design",
     "nav": {
-      "label": "Surface compiler",
-      "parent": "docs"
+      "label": "Design",
+      "parent": "process"
     },
-    "path": "/surface/",
-    "out": "surface/index.html",
-    "kind": "surface-thesis",
+    "path": "/process/design/",
+    "out": "process/design/index.html",
+    "kind": "process-design",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin surface compiler — the thesis",
-    "description": "A design system is a type system for pages. Merlin makes it executable: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and the graph; the build emits a static site and a typed React surface from one component tree.",
-    "canonical": "https://agentmerlin.ai/surface/",
-    "lead": "An agent writes a page as intent. The compiler proves the page fits your design system. You approve rendered sections. One tree emits static HTML and a typed React surface."
+    "title": "Merlin development process — design",
+    "description": "Phase I: the high-level spec, the adversarial grill, the milestone and micro split, and the design checkpoint that presents the chain. Design owns the contract.",
+    "canonical": "https://agentmerlin.ai/process/design/"
   },
   {
-    "id": "surface-architecture",
+    "id": "process-execution",
     "nav": {
-      "label": "Architecture",
-      "parent": "surface"
+      "label": "Execution",
+      "parent": "process"
     },
-    "path": "/surface/architecture/",
-    "out": "surface/architecture/index.html",
-    "kind": "surface-architecture",
+    "path": "/process/execution/",
+    "out": "process/execution/index.html",
+    "kind": "process-execution",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin surface compiler — architecture",
-    "description": "A typed surface lowers to a React tree; live products stop there; static builds continue the same tree to HTML. The static entry imports the same surface module, never a generated copy.",
-    "canonical": "https://agentmerlin.ai/surface/architecture/",
-    "lead": "One compiler, two stop points. The source layers, the pipeline, the invariants, and the artifacts."
+    "title": "Merlin development process — execution",
+    "description": "Phase II: grill the spec against main, one-shot the work, converge it with two swarms, inspect the report, and merge. The report is the only input to the next round.",
+    "canonical": "https://agentmerlin.ai/process/execution/"
   },
   {
-    "id": "surface-customization",
+    "id": "process-gates",
     "nav": {
-      "label": "Customization",
-      "parent": "surface"
+      "label": "Review gates",
+      "parent": "process"
     },
-    "path": "/surface/customization/",
-    "out": "surface/customization/index.html",
-    "kind": "surface-customization",
+    "path": "/process/gates/",
+    "out": "process/gates/index.html",
+    "kind": "process-gates",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/process-gates/styles.css"
+    ],
+    "title": "Merlin development process — review gates",
+    "description": "Both review workflows take the same six angles on a change: architecture, code quality, correctness, security, tests, UX and operations. Every angle reads the review core and passes the scope contract.",
+    "canonical": "https://agentmerlin.ai/process/gates/"
+  },
+  {
+    "id": "process-precommit-review",
+    "nav": {
+      "label": "Precommit review",
+      "parent": "process"
+    },
+    "path": "/process/precommit-review/",
+    "out": "process/precommit-review/index.html",
+    "kind": "process-precommit-review",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/process/styles.css"
+    ],
+    "title": "Merlin development process — precommit review",
+    "description": "precommit-review gates a worktree before commit in at most six rounds: selected gate sweeps, unified verification, out-of-scope removal, dependency-ordered fixes, post-work tests, and a human commit decision.",
+    "canonical": "https://agentmerlin.ai/process/precommit-review/"
+  },
+  {
+    "id": "process-pr-review",
+    "nav": {
+      "label": "Pull request",
+      "parent": "process"
+    },
+    "path": "/process/pr-review/",
+    "out": "process/pr-review/index.html",
+    "kind": "process-pr-review",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/process/styles.css"
+    ],
+    "title": "Merlin development process — PR review",
+    "description": "pr-review-ensemble shares the six gates, scope, severity, selection policy, depth thresholds, and unify contract with precommit review. It fetches the exact PR revisions, stages one diff, runs one concurrent gate sweep of at most four children, unifies the findings, and writes a deterministic report without touching the tree.",
+    "canonical": "https://agentmerlin.ai/process/pr-review/"
+  },
+  {
+    "id": "engine",
+    "nav": {
+      "label": "Engine",
+      "parent": null,
+      "group": "Factory system"
+    },
+    "path": "/engine/",
+    "out": "engine/index.html",
+    "kind": "engine",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin surface compiler — customization",
-    "description": "Tokens, variants, slots, layouts, motion, states, and content are all customizable through declared keys. Kit, pack, surface, section, and element each own one rung of the merge.",
-    "canonical": "https://agentmerlin.ai/surface/customization/",
-    "lead": "Total control inside a declared design space. Every key has one level; no page writes CSS."
+    "title": "Merlin docs engine",
+    "description": "A language-neutral docs engine: provider bundles, a validated model, claim checks, and renderer conformance.",
+    "canonical": "https://agentmerlin.ai/engine/"
   },
   {
-    "id": "surface-safety",
+    "id": "engine-contracts",
     "nav": {
-      "label": "Safe editing",
-      "parent": "surface"
+      "label": "Contracts",
+      "parent": "engine"
     },
-    "path": "/surface/safety/",
-    "out": "surface/safety/index.html",
-    "kind": "surface-safety",
+    "path": "/engine/contracts/",
+    "out": "engine/contracts/index.html",
+    "kind": "engine-contracts",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin surface compiler — safe editing",
-    "description": "The agent writes typed surface edits and the pack selection. Deterministic laws run before a human sees a rendered section. The review packet is approver-first at section granularity.",
-    "canonical": "https://agentmerlin.ai/surface/safety/",
-    "lead": "The agent may change any page, not the system that makes pages safe. The boundary, the laws, and section review."
+    "title": "Merlin docs engine — contracts",
+    "description": "The wire contracts every provider and renderer shares.",
+    "canonical": "https://agentmerlin.ai/engine/contracts/"
   },
   {
-    "id": "surface-integration",
+    "id": "engine-providers",
     "nav": {
-      "label": "Integration",
-      "parent": "surface"
+      "label": "Providers",
+      "parent": "engine"
     },
-    "path": "/surface/integration/",
-    "out": "surface/integration/index.html",
-    "kind": "surface-integration",
+    "path": "/engine/providers/",
+    "out": "engine/providers/index.html",
+    "kind": "engine-providers",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin surface compiler — integration",
-    "description": "The Surface definition and the app component map are the ABI. Live renders the React tree; static prerenders the same pair. The adapter stays replaceable.",
-    "canonical": "https://agentmerlin.ai/surface/integration/",
-    "lead": "A typed React surface when a product embeds it; static HTML when it deploys. One ABI, two stop points."
+    "title": "Merlin docs engine — providers",
+    "description": "The provider boundary and the extraction matrix for TypeScript, Python, Go, Rust, and Java.",
+    "canonical": "https://agentmerlin.ai/engine/providers/"
   },
   {
-    "id": "surface-milestone",
+    "id": "engine-renderers",
     "nav": {
-      "label": "Milestone 1",
-      "parent": "surface"
+      "label": "Renderers",
+      "parent": "engine"
     },
-    "path": "/surface/milestone/",
-    "out": "surface/milestone/index.html",
-    "kind": "surface-milestone",
+    "path": "/engine/renderers/",
+    "out": "engine/renderers/index.html",
+    "kind": "engine-renderers",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin surface compiler — milestone 1",
-    "description": "Five slices, one pricing demo, and the non-goals that keep the runtime agent out of milestone 1. Every metric is measured or labeled a target.",
-    "canonical": "https://agentmerlin.ai/surface/milestone/",
-    "lead": "The smallest proof: slices, the first demo, the metrics, and what stays out."
+    "title": "Merlin docs engine — renderers",
+    "description": "Renderer inputs, the conformance suite, and the limits of unverified renderers.",
+    "canonical": "https://agentmerlin.ai/engine/renderers/"
+  },
+  {
+    "id": "engine-reference",
+    "nav": {
+      "label": "Repo map",
+      "parent": "engine"
+    },
+    "path": "/engine/reference/",
+    "out": "engine/reference/index.html",
+    "kind": "engine-reference",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin docs engine — reference",
+    "description": "Packages, the model envelope, and artifact provenance.",
+    "canonical": "https://agentmerlin.ai/engine/reference/"
   },
   {
     "id": "design-system",
     "nav": {
       "label": "Design system",
-      "parent": "docs"
+      "parent": null,
+      "group": "Presentation system"
     },
     "path": "/design-system/",
     "out": "design-system/index.html",
@@ -157,8 +257,7 @@
     ],
     "title": "Merlin design system",
     "description": "Designed knobs, one owner per value, and deterministic proof. The problem, the principles, the computed sheet, the component tiers, and the seams that let an agent change it safely.",
-    "canonical": "https://agentmerlin.ai/design-system/",
-    "lead": "A design system built for agents to edit: designed knobs, one owner per value, and a build that proves the pages."
+    "canonical": "https://agentmerlin.ai/design-system/"
   },
   {
     "id": "design-system-components",
@@ -176,8 +275,7 @@
     ],
     "title": "Merlin design system — components",
     "description": "Blocks, structures, compositions, and page pieces, grouped by the decision each one makes. Every page is generated from the parsed contract.",
-    "canonical": "https://agentmerlin.ai/design-system/components/",
-    "lead": "Every piece, its parsed contract, and the tier it belongs to."
+    "canonical": "https://agentmerlin.ai/design-system/components/"
   },
   {
     "id": "design-system-components-blocks",
@@ -198,8 +296,7 @@
     ],
     "title": "Merlin design system — blocks",
     "description": "The pieces you place. One decision each.",
-    "canonical": "https://agentmerlin.ai/design-system/components/blocks/",
-    "lead": "The pieces you place."
+    "canonical": "https://agentmerlin.ai/design-system/components/blocks/"
   },
   {
     "id": "design-system-components-button",
@@ -220,8 +317,7 @@
     ],
     "title": "Button — Merlin design system",
     "description": "Trigger one action.",
-    "canonical": "https://agentmerlin.ai/design-system/components/button/",
-    "lead": "Trigger one action."
+    "canonical": "https://agentmerlin.ai/design-system/components/button/"
   },
   {
     "id": "design-system-components-badge",
@@ -242,8 +338,7 @@
     ],
     "title": "Badge — Merlin design system",
     "description": "Name a status, a count, or a live marker.",
-    "canonical": "https://agentmerlin.ai/design-system/components/badge/",
-    "lead": "Name a status, a count, or a live marker."
+    "canonical": "https://agentmerlin.ai/design-system/components/badge/"
   },
   {
     "id": "design-system-components-input",
@@ -264,8 +359,7 @@
     ],
     "title": "Input — Merlin design system",
     "description": "Collect one line of text.",
-    "canonical": "https://agentmerlin.ai/design-system/components/input/",
-    "lead": "Collect one line of text."
+    "canonical": "https://agentmerlin.ai/design-system/components/input/"
   },
   {
     "id": "design-system-components-code-block",
@@ -286,8 +380,7 @@
     ],
     "title": "CodeBlock — Merlin design system",
     "description": "Show code, configuration, or a literal block.",
-    "canonical": "https://agentmerlin.ai/design-system/components/code-block/",
-    "lead": "Show code, configuration, or a literal block."
+    "canonical": "https://agentmerlin.ai/design-system/components/code-block/"
   },
   {
     "id": "design-system-components-shape",
@@ -308,8 +401,7 @@
     ],
     "title": "Shape — Merlin design system",
     "description": "Draw a closed primitive inside a diagram or an SVG canvas.",
-    "canonical": "https://agentmerlin.ai/design-system/components/shape/",
-    "lead": "Draw a closed primitive inside a diagram or an SVG canvas."
+    "canonical": "https://agentmerlin.ai/design-system/components/shape/"
   },
   {
     "id": "design-system-components-connector",
@@ -330,8 +422,7 @@
     ],
     "title": "Connector — Merlin design system",
     "description": "Draw a line, an elbow, or an arrow inside a diagram or an SVG canvas.",
-    "canonical": "https://agentmerlin.ai/design-system/components/connector/",
-    "lead": "Draw a line, an elbow, or an arrow inside a diagram or an SVG canvas."
+    "canonical": "https://agentmerlin.ai/design-system/components/connector/"
   },
   {
     "id": "design-system-components-token-row",
@@ -352,8 +443,7 @@
     ],
     "title": "TokenRow — Merlin design system",
     "description": "Show a small set of theme tokens as a compact rail.",
-    "canonical": "https://agentmerlin.ai/design-system/components/token-row/",
-    "lead": "Show a small set of theme tokens as a compact rail."
+    "canonical": "https://agentmerlin.ai/design-system/components/token-row/"
   },
   {
     "id": "design-system-components-surface",
@@ -374,8 +464,7 @@
     ],
     "title": "Surface — Merlin design system",
     "description": "Put content on one named surface: panel, well, plate, or none.",
-    "canonical": "https://agentmerlin.ai/design-system/components/surface/",
-    "lead": "Put content on one named surface: panel, well, plate, or none."
+    "canonical": "https://agentmerlin.ai/design-system/components/surface/"
   },
   {
     "id": "design-system-components-tabs",
@@ -396,8 +485,7 @@
     ],
     "title": "Tabs — Merlin design system",
     "description": "Switch between sibling views of one container, with the strip on any side.",
-    "canonical": "https://agentmerlin.ai/design-system/components/tabs/",
-    "lead": "Switch between sibling views of one container, with the strip on any side."
+    "canonical": "https://agentmerlin.ai/design-system/components/tabs/"
   },
   {
     "id": "design-system-components-nested-list",
@@ -418,8 +506,7 @@
     ],
     "title": "NestedList — Merlin design system",
     "description": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
-    "canonical": "https://agentmerlin.ai/design-system/components/nested-list/",
-    "lead": "Nest links, sections, or outline rows under a parent row when the relation is containment."
+    "canonical": "https://agentmerlin.ai/design-system/components/nested-list/"
   },
   {
     "id": "design-system-components-search-trigger",
@@ -440,8 +527,7 @@
     ],
     "title": "SearchTrigger — Merlin design system",
     "description": "Open a search surface from a header utility action.",
-    "canonical": "https://agentmerlin.ai/design-system/components/search-trigger/",
-    "lead": "Open a search surface from a header utility action."
+    "canonical": "https://agentmerlin.ai/design-system/components/search-trigger/"
   },
   {
     "id": "design-system-components-chart",
@@ -462,8 +548,7 @@
     ],
     "title": "Chart — Merlin design system",
     "description": "Present one quantitative comparison or trend with a named series key.",
-    "canonical": "https://agentmerlin.ai/design-system/components/chart/",
-    "lead": "Present one quantitative comparison or trend with a named series key."
+    "canonical": "https://agentmerlin.ai/design-system/components/chart/"
   },
   {
     "id": "design-system-components-wavy-arrow",
@@ -484,8 +569,7 @@
     ],
     "title": "WavyArrow — Merlin design system",
     "description": "Draw a flexible transfer between a source and its outcomes, or paint a wavy diagram edge.",
-    "canonical": "https://agentmerlin.ai/design-system/components/wavy-arrow/",
-    "lead": "Draw a flexible transfer between a source and its outcomes, or paint a wavy diagram edge."
+    "canonical": "https://agentmerlin.ai/design-system/components/wavy-arrow/"
   },
   {
     "id": "design-system-components-callout",
@@ -506,8 +590,7 @@
     ],
     "title": "Callout — Merlin design system",
     "description": "Add an inline aside, caveat, or extra explanation beside a block.",
-    "canonical": "https://agentmerlin.ai/design-system/components/callout/",
-    "lead": "Add an inline aside, caveat, or extra explanation beside a block."
+    "canonical": "https://agentmerlin.ai/design-system/components/callout/"
   },
   {
     "id": "design-system-components-slider",
@@ -528,8 +611,7 @@
     ],
     "title": "Slider — Merlin design system",
     "description": "Set a numeric value within a bounded range.",
-    "canonical": "https://agentmerlin.ai/design-system/components/slider/",
-    "lead": "Set a numeric value within a bounded range."
+    "canonical": "https://agentmerlin.ai/design-system/components/slider/"
   },
   {
     "id": "design-system-components-select",
@@ -550,8 +632,7 @@
     ],
     "title": "Select — Merlin design system",
     "description": "Choose one option from a closed set.",
-    "canonical": "https://agentmerlin.ai/design-system/components/select/",
-    "lead": "Choose one option from a closed set."
+    "canonical": "https://agentmerlin.ai/design-system/components/select/"
   },
   {
     "id": "design-system-components-structures",
@@ -572,8 +653,7 @@
     ],
     "title": "Merlin design system — structures",
     "description": "The pieces that arrange content. They compose blocks.",
-    "canonical": "https://agentmerlin.ai/design-system/components/structures/",
-    "lead": "The pieces that arrange content."
+    "canonical": "https://agentmerlin.ai/design-system/components/structures/"
   },
   {
     "id": "design-system-components-card",
@@ -594,8 +674,7 @@
     ],
     "title": "Card — Merlin design system",
     "description": "Group one subject on a surface.",
-    "canonical": "https://agentmerlin.ai/design-system/components/card/",
-    "lead": "Group one subject on a surface."
+    "canonical": "https://agentmerlin.ai/design-system/components/card/"
   },
   {
     "id": "design-system-components-table",
@@ -616,8 +695,7 @@
     ],
     "title": "Table — Merlin design system",
     "description": "Compare rows across named columns.",
-    "canonical": "https://agentmerlin.ai/design-system/components/table/",
-    "lead": "Compare rows across named columns."
+    "canonical": "https://agentmerlin.ai/design-system/components/table/"
   },
   {
     "id": "design-system-components-definition-list",
@@ -638,8 +716,7 @@
     ],
     "title": "DefinitionList — Merlin design system",
     "description": "Name the values of one record, or independent named items a reader may take in any order.",
-    "canonical": "https://agentmerlin.ai/design-system/components/definition-list/",
-    "lead": "Name the values of one record, or independent named items a reader may take in any order."
+    "canonical": "https://agentmerlin.ai/design-system/components/definition-list/"
   },
   {
     "id": "design-system-components-numbered-list",
@@ -660,8 +737,7 @@
     ],
     "title": "NumberedList — Merlin design system",
     "description": "Order rules or steps the reader takes in one pass, where no row consumes the previous one.",
-    "canonical": "https://agentmerlin.ai/design-system/components/numbered-list/",
-    "lead": "Order rules or steps the reader takes in one pass, where no row consumes the previous one."
+    "canonical": "https://agentmerlin.ai/design-system/components/numbered-list/"
   },
   {
     "id": "design-system-components-disclosure",
@@ -682,8 +758,7 @@
     ],
     "title": "Disclosure — Merlin design system",
     "description": "Put optional detail behind a native summary.",
-    "canonical": "https://agentmerlin.ai/design-system/components/disclosure/",
-    "lead": "Put optional detail behind a native summary."
+    "canonical": "https://agentmerlin.ai/design-system/components/disclosure/"
   },
   {
     "id": "design-system-components-rail",
@@ -704,8 +779,7 @@
     ],
     "title": "Rail — Merlin design system",
     "description": "Each row consumes the row above; the reader must see the chain as one line.",
-    "canonical": "https://agentmerlin.ai/design-system/components/rail/",
-    "lead": "Each row consumes the row above; the reader must see the chain as one line."
+    "canonical": "https://agentmerlin.ai/design-system/components/rail/"
   },
   {
     "id": "design-system-components-compositions",
@@ -726,8 +800,7 @@
     ],
     "title": "Merlin design system — compositions",
     "description": "The pieces that assemble a job. They compose blocks and structures.",
-    "canonical": "https://agentmerlin.ai/design-system/components/compositions/",
-    "lead": "The pieces that assemble a job."
+    "canonical": "https://agentmerlin.ai/design-system/components/compositions/"
   },
   {
     "id": "design-system-components-agent-card",
@@ -748,8 +821,7 @@
     ],
     "title": "AgentCard — Merlin design system",
     "description": "Show one agent run: role, steps, and result.",
-    "canonical": "https://agentmerlin.ai/design-system/components/agent-card/",
-    "lead": "Show one agent run: role, steps, and result."
+    "canonical": "https://agentmerlin.ai/design-system/components/agent-card/"
   },
   {
     "id": "design-system-components-pager",
@@ -770,8 +842,7 @@
     ],
     "title": "Pager — Merlin design system",
     "description": "Move to the previous or next document in one reading order.",
-    "canonical": "https://agentmerlin.ai/design-system/components/pager/",
-    "lead": "Move to the previous or next document in one reading order."
+    "canonical": "https://agentmerlin.ai/design-system/components/pager/"
   },
   {
     "id": "design-system-components-inspector",
@@ -792,8 +863,7 @@
     ],
     "title": "Inspector — Merlin design system",
     "description": "Explain a diagram node beside or under the drawing.",
-    "canonical": "https://agentmerlin.ai/design-system/components/inspector/",
-    "lead": "Explain a diagram node beside or under the drawing."
+    "canonical": "https://agentmerlin.ai/design-system/components/inspector/"
   },
   {
     "id": "design-system-components-illustration",
@@ -814,8 +884,7 @@
     ],
     "title": "Illustration — Merlin design system",
     "description": "Explain one concept with one expressive scene built from a focal hero, supporting cast, layered washes, and gestural links.",
-    "canonical": "https://agentmerlin.ai/design-system/components/illustration/",
-    "lead": "Explain one concept with one expressive scene built from a focal hero, supporting cast, layered washes, and gestural links."
+    "canonical": "https://agentmerlin.ai/design-system/components/illustration/"
   },
   {
     "id": "design-system-components-page",
@@ -836,8 +905,7 @@
     ],
     "title": "Merlin design system — page",
     "description": "The pieces that open and frame a surface. They carry the page outline, the prose, the claims, the actions, and the art.",
-    "canonical": "https://agentmerlin.ai/design-system/components/page/",
-    "lead": "The pieces that open and frame a surface."
+    "canonical": "https://agentmerlin.ai/design-system/components/page/"
   },
   {
     "id": "design-system-components-header",
@@ -858,8 +926,7 @@
     ],
     "title": "Header — Merlin design system",
     "description": "Open a page or a section with a heading and its lead.",
-    "canonical": "https://agentmerlin.ai/design-system/components/header/",
-    "lead": "Open a page or a section with a heading and its lead."
+    "canonical": "https://agentmerlin.ai/design-system/components/header/"
   },
   {
     "id": "design-system-components-prose",
@@ -880,8 +947,7 @@
     ],
     "title": "Prose — Merlin design system",
     "description": "Explain an argument, a rule, or a step in continuous prose.",
-    "canonical": "https://agentmerlin.ai/design-system/components/prose/",
-    "lead": "Explain an argument, a rule, or a step in continuous prose."
+    "canonical": "https://agentmerlin.ai/design-system/components/prose/"
   },
   {
     "id": "design-system-components-feature-group",
@@ -902,8 +968,7 @@
     ],
     "title": "FeatureGroup — Merlin design system",
     "description": "State two to six parallel claims under one subject.",
-    "canonical": "https://agentmerlin.ai/design-system/components/feature-group/",
-    "lead": "State two to six parallel claims under one subject."
+    "canonical": "https://agentmerlin.ai/design-system/components/feature-group/"
   },
   {
     "id": "design-system-components-cta-group",
@@ -924,8 +989,7 @@
     ],
     "title": "CTAGroup — Merlin design system",
     "description": "State the surface's one primary door and an optional secondary.",
-    "canonical": "https://agentmerlin.ai/design-system/components/cta-group/",
-    "lead": "State the surface's one primary door and an optional secondary."
+    "canonical": "https://agentmerlin.ai/design-system/components/cta-group/"
   },
   {
     "id": "design-system-components-diagram",
@@ -946,8 +1010,7 @@
     ],
     "title": "Diagram — Merlin design system",
     "description": "Show a flow, an architecture map, or a state graph whose topology is data.",
-    "canonical": "https://agentmerlin.ai/design-system/components/diagram/",
-    "lead": "Show a flow, an architecture map, or a state graph whose topology is data."
+    "canonical": "https://agentmerlin.ai/design-system/components/diagram/"
   },
   {
     "id": "design-system-components-art-scene",
@@ -968,8 +1031,7 @@
     ],
     "title": "ArtScene — Merlin design system",
     "description": "Wrap one authored illustration whose parts must stay legible around a focal subject.",
-    "canonical": "https://agentmerlin.ai/design-system/components/art-scene/",
-    "lead": "Wrap one authored illustration whose parts must stay legible around a focal subject."
+    "canonical": "https://agentmerlin.ai/design-system/components/art-scene/"
   },
   {
     "id": "design-system-reference",
@@ -987,8 +1049,7 @@
     ],
     "title": "Merlin design system — reference",
     "description": "Every token, axis, guard, and seam in the Merlin design system. Values are imported from the live registries, and every table reads the same object the engine and the tests read.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/",
-    "lead": "The sheet, unfolded."
+    "canonical": "https://agentmerlin.ai/design-system/reference/"
   },
   {
     "id": "design-system-reference-values",
@@ -1009,8 +1070,7 @@
     ],
     "title": "Values — Merlin design system reference",
     "description": "Every value the engine computes, in the shape the build writes.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/values/",
-    "lead": "Every value the engine computes, in the shape the build writes."
+    "canonical": "https://agentmerlin.ai/design-system/reference/values/"
   },
   {
     "id": "design-system-reference-rules",
@@ -1030,9 +1090,8 @@
       "/src/pages/design-system/styles.css"
     ],
     "title": "Rules — Merlin design system reference",
-    "description": "The axes a pack may move, the order that decides a value, and the guards that stop a second source.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/rules/",
-    "lead": "The axes a pack may move, the order that decides a value, and the guards that stop a second source."
+    "description": "The axes a brand may move, the order that decides a value, and the guards that stop a second source.",
+    "canonical": "https://agentmerlin.ai/design-system/reference/rules/"
   },
   {
     "id": "design-system-reference-seams",
@@ -1053,8 +1112,7 @@
     ],
     "title": "Seams — Merlin design system reference",
     "description": "Every supported extension point, with the validation each one carries.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/seams/",
-    "lead": "Every supported extension point, with the validation each one carries."
+    "canonical": "https://agentmerlin.ai/design-system/reference/seams/"
   },
   {
     "id": "design-system-reference-customize",
@@ -1075,8 +1133,7 @@
     ],
     "title": "Customize — Merlin design system reference",
     "description": "Move an axis, choose a rung, and retune one region. Each rung owns less than the one before.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/customize/",
-    "lead": "Move an axis, choose a rung, and retune one region. Each rung owns less than the one before."
+    "canonical": "https://agentmerlin.ai/design-system/reference/customize/"
   },
   {
     "id": "design-system-reference-agent",
@@ -1097,8 +1154,7 @@
     ],
     "title": "Agent — Merlin design system reference",
     "description": "The read order, the hard constraints, and the commands an agent runs.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/agent/",
-    "lead": "The read order, the hard constraints, and the commands an agent runs."
+    "canonical": "https://agentmerlin.ai/design-system/reference/agent/"
   },
   {
     "id": "design-system-reference-operating",
@@ -1119,33 +1175,100 @@
     ],
     "title": "Operating — Merlin design system reference",
     "description": "The known gaps and the order of proof.",
-    "canonical": "https://agentmerlin.ai/design-system/reference/operating/",
-    "lead": "The known gaps and the order of proof."
+    "canonical": "https://agentmerlin.ai/design-system/reference/operating/"
   },
   {
-    "id": "design-system-brands",
+    "id": "surface",
     "nav": {
-      "label": "Brands",
-      "parent": "design-system"
+      "label": "Surface compiler",
+      "parent": null,
+      "group": "Presentation system"
     },
-    "path": "/design-system/brands/",
-    "out": "design-system/brands/index.html",
-    "kind": "brands",
+    "path": "/surface/",
+    "out": "surface/index.html",
+    "kind": "surface-overview",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
-      "/src/styles/base.css",
-      "/src/pages/design-system-brands/styles.css"
+      "/src/styles/base.css"
     ],
-    "title": "Merlin design system — brands",
-    "description": "Brands from one engine: established systems and systems built on Merlin. Every card is live engine output for its pack.",
-    "canonical": "https://agentmerlin.ai/design-system/brands/",
-    "lead": "Brands from one engine."
+    "title": "Merlin surface compiler — overview",
+    "description": "Part of the presentation subsystem: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and graph; the build emits static HTML and a typed React surface for the factory website and UI from one component tree.",
+    "canonical": "https://agentmerlin.ai/surface/"
+  },
+  {
+    "id": "surface-architecture",
+    "nav": {
+      "label": "Architecture",
+      "parent": "surface"
+    },
+    "path": "/surface/architecture/",
+    "out": "surface/architecture/index.html",
+    "kind": "surface-architecture",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin surface compiler — architecture",
+    "description": "A typed surface lowers to a React tree; live products stop there; static builds continue the same tree to HTML. The static entry imports the same surface module, never a generated copy.",
+    "canonical": "https://agentmerlin.ai/surface/architecture/"
+  },
+  {
+    "id": "surface-customization",
+    "nav": {
+      "label": "Customization",
+      "parent": "surface"
+    },
+    "path": "/surface/customization/",
+    "out": "surface/customization/index.html",
+    "kind": "surface-customization",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin surface compiler — customization",
+    "description": "Tokens, variants, slots, layouts, motion, states, and content are all customizable through declared keys. Kit, brand, surface, section, and element each own one rung of the merge.",
+    "canonical": "https://agentmerlin.ai/surface/customization/"
+  },
+  {
+    "id": "surface-safety",
+    "nav": {
+      "label": "Safe editing",
+      "parent": "surface"
+    },
+    "path": "/surface/safety/",
+    "out": "surface/safety/index.html",
+    "kind": "surface-safety",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin surface compiler — safe editing",
+    "description": "The agent writes typed surface edits against the theme. Deterministic laws run before a human sees a rendered section. The review packet is approver-first at section granularity.",
+    "canonical": "https://agentmerlin.ai/surface/safety/"
+  },
+  {
+    "id": "surface-integration",
+    "nav": {
+      "label": "Integration",
+      "parent": "surface"
+    },
+    "path": "/surface/integration/",
+    "out": "surface/integration/index.html",
+    "kind": "surface-integration",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin surface compiler — integration",
+    "description": "The Surface definition and the app component map are the ABI. Live renders the React tree; static prerenders the same pair. The adapter stays replaceable.",
+    "canonical": "https://agentmerlin.ai/surface/integration/"
   },
   {
     "id": "diagrams",
     "nav": {
       "label": "Diagrams",
-      "parent": "docs"
+      "parent": null,
+      "group": "Presentation system"
     },
     "path": "/diagrams/",
     "out": "diagrams/index.html",
@@ -1156,227 +1279,6 @@
     ],
     "title": "Merlin diagrams",
     "description": "The diagram compiler contract: closed roles, shapes, fields, and limits; build-time ELK layout; typed drawing modules; derived keys, structure lists, and inspector panels.",
-    "canonical": "https://agentmerlin.ai/diagrams/",
-    "lead": "A diagram is data: one contract owns meaning, the build lays out every reading, and the kit paints the compiled result."
-  },
-  {
-    "id": "engine",
-    "nav": {
-      "label": "Engine",
-      "parent": "docs"
-    },
-    "path": "/engine/",
-    "out": "engine/index.html",
-    "kind": "engine",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin docs engine",
-    "description": "A language-neutral docs engine: provider bundles, a validated model, claim checks, and renderer conformance.",
-    "canonical": "https://agentmerlin.ai/engine/",
-    "lead": "The docs engine that proves every page: contracts, language providers, renderers, and the model envelope."
-  },
-  {
-    "id": "engine-contracts",
-    "nav": {
-      "label": "Contracts",
-      "parent": "engine"
-    },
-    "path": "/engine/contracts/",
-    "out": "engine/contracts/index.html",
-    "kind": "engine-contracts",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin docs engine — contracts",
-    "description": "The wire contracts every provider and renderer shares.",
-    "canonical": "https://agentmerlin.ai/engine/contracts/",
-    "lead": "Protocol 1: provider bundle, model envelope, page schema, and claims."
-  },
-  {
-    "id": "engine-providers",
-    "nav": {
-      "label": "Providers",
-      "parent": "engine"
-    },
-    "path": "/engine/providers/",
-    "out": "engine/providers/index.html",
-    "kind": "engine-providers",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin docs engine — providers",
-    "description": "The provider boundary and the extraction matrix for TypeScript, Python, Go, Rust, and Java.",
-    "canonical": "https://agentmerlin.ai/engine/providers/",
-    "lead": "A language adapter extracts facts and never ships the site."
-  },
-  {
-    "id": "engine-renderers",
-    "nav": {
-      "label": "Renderers",
-      "parent": "engine"
-    },
-    "path": "/engine/renderers/",
-    "out": "engine/renderers/index.html",
-    "kind": "engine-renderers",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin docs engine — renderers",
-    "description": "Renderer inputs, the conformance suite, and the limits of unverified renderers.",
-    "canonical": "https://agentmerlin.ai/engine/renderers/",
-    "lead": "A renderer consumes the model and passes the page law."
-  },
-  {
-    "id": "engine-reference",
-    "nav": {
-      "label": "Repo map",
-      "parent": "engine"
-    },
-    "path": "/engine/reference/",
-    "out": "engine/reference/index.html",
-    "kind": "engine-reference",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin docs engine — reference",
-    "description": "Packages, the model envelope, and artifact provenance.",
-    "canonical": "https://agentmerlin.ai/engine/reference/",
-    "lead": "This repository as the reference implementation."
-  },
-  {
-    "id": "process",
-    "nav": {
-      "label": "Development process",
-      "parent": "docs"
-    },
-    "path": "/process/",
-    "out": "process/index.html",
-    "kind": "process",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css",
-      "/src/pages/process/styles.css"
-    ],
-    "title": "Merlin development process",
-    "description": "Design by humans, execution by agents. Humans own the spec chain and quantitative acceptance; workflows run one-shot implementation, review sweeps, and fixes until the tree is clean.",
-    "canonical": "https://agentmerlin.ai/process/",
-    "lead": "How Merlin is built: human-owned design, agent-run execution, and the HITL checkpoints between them."
-  },
-  {
-    "id": "process-design",
-    "nav": {
-      "label": "Design",
-      "parent": "process"
-    },
-    "path": "/process/design/",
-    "out": "process/design/index.html",
-    "kind": "process-design",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin development process — design",
-    "description": "Phase I: the high-level spec, the adversarial grill, the milestone and micro split, and the deck that presents the chain. Design owns the contract.",
-    "canonical": "https://agentmerlin.ai/process/design/",
-    "lead": "One intent, narrowed into a chain of specs small enough to test and merge one at a time."
-  },
-  {
-    "id": "process-execution",
-    "nav": {
-      "label": "Execution",
-      "parent": "process"
-    },
-    "path": "/process/execution/",
-    "out": "process/execution/index.html",
-    "kind": "process-execution",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin development process — execution",
-    "description": "Phase II: grill the spec against main, one-shot the work, converge it with two swarms, inspect the report, and merge. The report is the only input to the next round.",
-    "canonical": "https://agentmerlin.ai/process/execution/",
-    "lead": "One spec, one PR, 2–7 rounds: the spec grill, the one-shot, two swarms, and the report review."
-  },
-  {
-    "id": "process-gates",
-    "nav": {
-      "label": "Review gates",
-      "parent": "process"
-    },
-    "path": "/process/gates/",
-    "out": "process/gates/index.html",
-    "kind": "process-gates",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css",
-      "/src/pages/process-gates/styles.css"
-    ],
-    "title": "Merlin development process — review gates",
-    "description": "Both review workflows take the same six angles on a change: architecture, code quality, correctness, security, tests, UX and operations. Every angle reads the review core and passes the scope contract.",
-    "canonical": "https://agentmerlin.ai/process/gates/",
-    "lead": "Six review angles, and the two shared gates that apply them."
-  },
-  {
-    "id": "process-precommit-review",
-    "nav": {
-      "label": "Precommit review",
-      "parent": "process"
-    },
-    "path": "/process/precommit-review/",
-    "out": "process/precommit-review/index.html",
-    "kind": "process-precommit-review",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css",
-      "/src/pages/process/styles.css"
-    ],
-    "title": "Merlin development process — precommit review",
-    "description": "precommit-review gates a worktree before commit in at most six rounds: selected gate sweeps, unified verification, out-of-scope removal, dependency-ordered fixes, post-work tests, and a human commit decision.",
-    "canonical": "https://agentmerlin.ai/process/precommit-review/",
-    "lead": "A bounded round that sweeps, unifies, removes, fixes, and proves the worktree."
-  },
-  {
-    "id": "process-pr-review",
-    "nav": {
-      "label": "Pull request",
-      "parent": "process"
-    },
-    "path": "/process/pr-review/",
-    "out": "process/pr-review/index.html",
-    "kind": "process-pr-review",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css",
-      "/src/pages/process/styles.css"
-    ],
-    "title": "Merlin development process — PR review",
-    "description": "pr-review-ensemble shares the six gates, scope, severity, selection policy, depth thresholds, and unify contract with precommit review. It fetches the exact PR revisions, stages one diff, runs one concurrent gate sweep of at most four children, unifies the findings, and writes a deterministic report without touching the tree.",
-    "canonical": "https://agentmerlin.ai/process/pr-review/",
-    "lead": "One staged diff, one adaptive sweep, one deterministic report."
-  },
-  {
-    "id": "batch",
-    "nav": {
-      "label": "Batch orchestration",
-      "parent": "docs"
-    },
-    "path": "/batch/",
-    "out": "batch/index.html",
-    "kind": "batch",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Batch orchestration — batch inference economics",
-    "description": "AI agents run many similar jobs that are not urgent. This idea sends waiting work down a cheaper, slower path and picks it up again when ready, while urgent work answers immediately. A simulation explores what that could save.",
-    "canonical": "https://agentmerlin.ai/batch/",
-    "lead": "Patient agent work takes a slower, cheaper road; urgent work stays instant."
+    "canonical": "https://agentmerlin.ai/diagrams/"
   }
 ]

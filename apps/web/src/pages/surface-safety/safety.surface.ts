@@ -79,7 +79,7 @@ const MOUNT_CODE: SurfaceComponentProps['CodeBlock']['code'] = `elements: {
 
 export const safety = defineNestedSurface({
   id: 'surface-safety',
-  primaryAction: '/surface/milestone/',
+  primaryAction: '/surface/',
   frame: 'document',
   root: {
     id: 'page',
@@ -111,7 +111,7 @@ export const safety = defineNestedSurface({
             id: 'top-cta',
             type: 'CTAGroup',
             props: {
-              primary: { label: 'Read the milestone', href: '/surface/milestone/' },
+              primary: { label: 'Read the overview', href: '/surface/' },
               secondary: { label: 'Read the architecture', href: '/surface/architecture/' },
             },
             children: [],

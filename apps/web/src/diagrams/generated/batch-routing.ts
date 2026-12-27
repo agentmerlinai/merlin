@@ -248,11 +248,11 @@ export const readings: DiagramDrawing['readings'] = [
             682
           ],
           [
-            186.77,
+            186.9,
             682
           ],
           [
-            186.77,
+            186.9,
             736.83
           ],
           [
@@ -266,9 +266,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 67.28,
+          "x": 69.5,
           "y": 712,
-          "width": 117.49,
+          "width": 115.4,
           "height": 14.83
         }
       },
@@ -289,11 +289,11 @@ export const readings: DiagramDrawing['readings'] = [
             682
           ],
           [
-            201.77,
+            201.9,
             682
           ],
           [
-            201.77,
+            201.9,
             736.83
           ],
           [
@@ -307,9 +307,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "batch — clear saving",
         "labelBox": {
-          "x": 204.77,
+          "x": 204.9,
           "y": 712,
-          "width": 143.95,
+          "width": 141.61,
           "height": 14.83
         }
       }
@@ -636,11 +636,11 @@ export const readings: DiagramDrawing['readings'] = [
             378
           ],
           [
-            217.27,
+            217.4,
             378
           ],
           [
-            217.27,
+            217.4,
             422.83
           ],
           [
@@ -654,9 +654,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 97.78,
+          "x": 100,
           "y": 398,
-          "width": 117.49,
+          "width": 115.4,
           "height": 14.83
         }
       },
@@ -677,11 +677,11 @@ export const readings: DiagramDrawing['readings'] = [
             388
           ],
           [
-            232.27,
+            232.4,
             388
           ],
           [
-            232.27,
+            232.4,
             422.83
           ],
           [
@@ -695,9 +695,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "batch — clear saving",
         "labelBox": {
-          "x": 235.27,
+          "x": 235.4,
           "y": 398,
-          "width": 143.95,
+          "width": 141.61,
           "height": 14.83
         }
       }
@@ -1056,11 +1056,11 @@ export const readings: DiagramDrawing['readings'] = [
             270
           ],
           [
-            347.77,
+            347.9,
             270
           ],
           [
-            347.77,
+            347.9,
             314.83
           ],
           [
@@ -1074,9 +1074,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 228.28,
+          "x": 230.49,
           "y": 290,
-          "width": 117.49,
+          "width": 115.4,
           "height": 14.83
         }
       },
@@ -1097,11 +1097,11 @@ export const readings: DiagramDrawing['readings'] = [
             280
           ],
           [
-            362.77,
+            362.9,
             280
           ],
           [
-            362.77,
+            362.9,
             314.83
           ],
           [
@@ -1115,9 +1115,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "batch — clear saving",
         "labelBox": {
-          "x": 365.77,
+          "x": 365.9,
           "y": 290,
-          "width": 143.95,
+          "width": 141.61,
           "height": 14.83
         }
       }
@@ -1171,7 +1171,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 857.95,
+      "width": 855.61,
       "height": 438
     },
     "groups": [],
@@ -1282,7 +1282,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 657.95,
+        "x": 655.61,
         "y": 143,
         "width": 184,
         "height": 68
@@ -1298,7 +1298,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 657.95,
+        "x": 655.61,
         "y": 227,
         "width": 184,
         "height": 68
@@ -1480,23 +1480,23 @@ export const readings: DiagramDrawing['readings'] = [
             211
           ],
           [
-            627.95,
+            625.61,
             211
           ],
           [
-            627.95,
+            625.61,
             177
           ],
           [
-            657.95,
+            655.61,
             177
           ]
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 487.23,
+          "x": 487.11,
           "y": 193.17,
-          "width": 117.49,
+          "width": 115.4,
           "height": 14.83
         }
       },
@@ -1521,15 +1521,15 @@ export const readings: DiagramDrawing['readings'] = [
             226
           ],
           [
-            627.95,
+            625.61,
             226
           ],
           [
-            627.95,
+            625.61,
             261
           ],
           [
-            657.95,
+            655.61,
             261
           ]
         ],
@@ -1537,7 +1537,7 @@ export const readings: DiagramDrawing['readings'] = [
         "labelBox": {
           "x": 474,
           "y": 229,
-          "width": 143.95,
+          "width": 141.61,
           "height": 14.83
         }
       }
@@ -1591,7 +1591,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 1081.95,
+      "width": 1079.61,
       "height": 293
     },
     "groups": [],
@@ -1702,7 +1702,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 881.95,
+        "x": 879.61,
         "y": 70.5,
         "width": 184,
         "height": 68
@@ -1718,7 +1718,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 881.95,
+        "x": 879.61,
         "y": 154.5,
         "width": 184,
         "height": 68
@@ -1868,23 +1868,23 @@ export const readings: DiagramDrawing['readings'] = [
             138.5
           ],
           [
-            851.95,
+            849.61,
             138.5
           ],
           [
-            851.95,
+            849.61,
             104.5
           ],
           [
-            881.95,
+            879.61,
             104.5
           ]
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 711.23,
+          "x": 711.11,
           "y": 120.67,
-          "width": 117.49,
+          "width": 115.4,
           "height": 14.83
         }
       },
@@ -1909,15 +1909,15 @@ export const readings: DiagramDrawing['readings'] = [
             153.5
           ],
           [
-            851.95,
+            849.61,
             153.5
           ],
           [
-            851.95,
+            849.61,
             188.5
           ],
           [
-            881.95,
+            879.61,
             188.5
           ]
         ],
@@ -1925,7 +1925,7 @@ export const readings: DiagramDrawing['readings'] = [
         "labelBox": {
           "x": 698,
           "y": 156.5,
-          "width": 143.95,
+          "width": 141.61,
           "height": 14.83
         }
       }
@@ -1979,7 +1979,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 1675.95,
+      "width": 1673.61,
       "height": 184
     },
     "groups": [],
@@ -2090,7 +2090,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 1475.95,
+        "x": 1473.61,
         "y": 16,
         "width": 184,
         "height": 68
@@ -2106,7 +2106,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 1475.95,
+        "x": 1473.61,
         "y": 100,
         "width": 184,
         "height": 68
@@ -2224,23 +2224,23 @@ export const readings: DiagramDrawing['readings'] = [
             84
           ],
           [
-            1445.95,
+            1443.61,
             84
           ],
           [
-            1445.95,
+            1443.61,
             50
           ],
           [
-            1475.95,
+            1473.61,
             50
           ]
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 1305.23,
+          "x": 1305.11,
           "y": 66.17,
-          "width": 117.49,
+          "width": 115.4,
           "height": 14.83
         }
       },
@@ -2265,15 +2265,15 @@ export const readings: DiagramDrawing['readings'] = [
             99
           ],
           [
-            1445.95,
+            1443.61,
             99
           ],
           [
-            1445.95,
+            1443.61,
             134
           ],
           [
-            1475.95,
+            1473.61,
             134
           ]
         ],
@@ -2281,7 +2281,7 @@ export const readings: DiagramDrawing['readings'] = [
         "labelBox": {
           "x": 1292,
           "y": 102,
-          "width": 143.95,
+          "width": 141.61,
           "height": 14.83
         }
       }

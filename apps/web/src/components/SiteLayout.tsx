@@ -1,18 +1,27 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@merlin/ui';
-import { docsEntry, isInPath, type RouteId } from '../data/nav';
+import { firstDocument, navNode, type RouteId } from '../data/nav';
 import { repo } from '../data/project';
 import { siteHref } from '../data/site';
+import { BrandMark } from './BrandMark';
+import { DevelopmentBadge } from './DevelopmentBadge';
+import { SiteFooter } from './SiteFooter';
 import { Search } from '../islands/search/Search';
 import { ThemeToggle } from '../islands/theme-toggle/ThemeToggle';
 
-/* One header on every page: brand, the Docs door, the repo, search, and the
-   theme. The active state is read from the route manifest, never re-listed
-   here. The header ends at one edge; no route adds a second chrome row. */
-export function SiteLayout({ current, children }: { current: RouteId; children: ReactNode }) {
-  const docs = docsEntry();
-  const inDocs = isInPath('docs', current);
-  const currentAttr = current === docs.id || inDocs ? 'page' : undefined;
+/* One header on every page: brand, status, and the navigation. Desktop keeps
+   the links inline through display:contents; mobile reveals the same markup
+   as one anchored popover, so no control or island is duplicated. The header
+   ends at one edge; no route adds a second chrome row. */
+export function SiteLayout({
+  current,
+  children,
+}: {
+  current: RouteId;
+  children: ReactNode;
+}) {
+  const docs = firstDocument();
+  const currentAttr = navNode(current) ? 'page' : undefined;
 
   return (
     <div className="site">
@@ -21,34 +30,71 @@ export function SiteLayout({ current, children }: { current: RouteId; children: 
       </a>
       <header className="nav" data-role="chrome" data-slot="head">
         <div className="wrap nav-inner">
-          <a className="brand" href={siteHref('/')} aria-label="Merlin home">
-            <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-              <use href="#merlin-mark" />
-            </svg>
-            <span>Merlin</span>
-          </a>
-
-          <nav className="nav-links" aria-label="Primary">
-            <a href={siteHref(docs.href)} aria-current={currentAttr}>
-              Docs
+          <div className="nav-brand">
+            <a className="brand" href={siteHref('/')} aria-label="Merlin home">
+              <BrandMark className="brand-mark" />
+              <span>Merlin</span>
             </a>
-            <a className="nav-github" href={repo.url} aria-label="Merlin on GitHub">
-              <Icon name="github" />
-            </a>
-          </nav>
+            <DevelopmentBadge />
+          </div>
 
-          <div className="nav-actions">
-            <div className="nav-search" data-island="search">
-              <Search />
-            </div>
-            <div data-island="theme">
-              <ThemeToggle />
+          <div className="nav-menu" data-island="nav-menu">
+            <button
+              className="nav-menu-toggle icon-btn"
+              type="button"
+              popoverTarget="nav-menu"
+              aria-controls="nav-menu"
+              aria-expanded="false"
+              aria-label="Menu"
+            >
+              <Icon name="list" />
+            </button>
+
+            <div
+              className="nav-primary"
+              id="nav-menu"
+              popover="auto"
+              aria-label="Site menu"
+              data-role="transient"
+            >
+              <div className="nav-panel-head">
+                <span className="nav-panel-title">Menu</span>
+                <button
+                  className="dialog-close nav-panel-close"
+                  type="button"
+                  popoverTarget="nav-menu"
+                  popoverTargetAction="hide"
+                >
+                  Close
+                </button>
+              </div>
+
+              <nav className="nav-links" aria-label="Primary">
+                <a href={siteHref(docs.href)} aria-current={currentAttr}>
+                  Docs
+                </a>
+                <a className="nav-github" href={repo.url} aria-label="Merlin on GitHub">
+                  <Icon name="github" />
+                  <span className="nav-row-label">GitHub</span>
+                </a>
+              </nav>
+
+              <div className="nav-actions">
+                <div className="nav-search" data-island="search">
+                  <Search />
+                </div>
+                <div className="nav-theme" data-island="theme">
+                  <span className="nav-row-label">Theme</span>
+                  <ThemeToggle />
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
       <main id="main">{children}</main>
+      <SiteFooter />
     </div>
   );
 }

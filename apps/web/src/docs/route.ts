@@ -5,4 +5,6 @@ export type PageRoute = {
   kind: string;
   path: string;
   params?: Record<string, string>;
+  /* Redirect routes only: the target the generator derived. */
+  redirect?: string;
 };

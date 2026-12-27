@@ -20,4 +20,7 @@ export const freeHandUrl = 'https://github.com/microsoft/FreeHand';
 
 export const project = {
   teamUrl: 'https://goatdb.dev',
+  /* One authorship line, owned by the site footer. */
+  copyright: '© 2026 Agent Merlin',
+  license: { label: 'MIT License', href: repo.blob('LICENSE') },
 } as const;

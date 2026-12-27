@@ -13,7 +13,7 @@ const STOP_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Props', 'The surface plus the component map', 'The same pair at build time'],
   ['Data', 'Host resolver or API', 'Build-time content'],
   ['Actions', 'Site path through the map', 'The same path, prefixed by the base'],
-  ['Theme', 'Host theme', 'Build pack'],
+  ['Theme', 'Host theme', 'The engine default'],
   ['Render', 'SSR or client', 'Prerender and hydrate'],
 ];
 
@@ -47,14 +47,14 @@ const WHY_ADAPTER: SurfaceComponentProps['Prose']['blocks'] = [
   {
     kind: 'p',
     runs: [
-      'The compiler emits the surface and the static page. It does not own the host. The milestone 1 adapter is the Vite SSR path the Merlin site already runs; a TanStack or Next adapter imports the same surface module and the same component map. Swapping the adapter changes the deployment, not the page.',
+      'The compiler emits the surface and the static page. It does not own the host. The current adapter is the Vite SSR path the Merlin site already runs; a TanStack or Next adapter imports the same surface module and the same component map. Swapping the adapter changes the deployment, not the page.',
     ],
   },
 ];
 
 export const integration = defineNestedSurface({
   id: 'surface-integration',
-  primaryAction: '/surface/milestone/',
+  primaryAction: '/surface/',
   frame: 'document',
   root: {
     id: 'page',
@@ -86,7 +86,7 @@ export const integration = defineNestedSurface({
             id: 'top-cta',
             type: 'CTAGroup',
             props: {
-              primary: { label: 'Read the milestone', href: '/surface/milestone/' },
+              primary: { label: 'Read the overview', href: '/surface/' },
               secondary: { label: 'Read the architecture', href: '/surface/architecture/' },
             },
             children: [],
@@ -280,7 +280,7 @@ renderToString(<Surface definition={pricing} components={components} />)`,
           level: 2,
           spacing: 'close',
           title: 'The proof is a scope, not a promise.',
-          lead: 'The milestone page lists the slices, the first demo, the metrics, and what stays out.',
+          lead: 'The overview page states the compiler boundary and the two stop points.',
         },
         children: [],
       },

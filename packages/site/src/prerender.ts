@@ -41,7 +41,7 @@ export async function prerender(config: PrerenderConfig): Promise<PrerenderResul
 
   mkdirSync(config.client, { recursive: true });
   const urls = config.routes
-    .filter((route) => route.ssr !== false)
+    .filter((route) => route.ssr !== false && !route.redirect)
     .map((route) => `  <url><loc>${route.canonical}</loc></url>`)
     .join('\n');
   writeFileSync(

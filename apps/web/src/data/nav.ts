@@ -5,7 +5,7 @@
 import { routes } from '../../routes.ts';
 
 type Route = (typeof routes)[number];
-type NavRoute = Route & { nav: { label: string; parent: string | null }; lead?: string };
+type NavRoute = Route & { nav: { label: string; parent: string | null; group?: string } };
 
 export type RouteId = string;
 
@@ -14,7 +14,8 @@ export type NavNode = {
   label: string;
   href: string;
   parent: RouteId | null;
-  lead?: string;
+  /* Root documents only: the sidebar domain. */
+  group?: string;
 };
 
 export type NavItem = NavNode & { children: NavItem[] };
@@ -26,7 +27,7 @@ export const navNodes: NavNode[] = navRoutes.map((route) => ({
   label: route.nav.label,
   href: route.path,
   parent: route.nav.parent,
-  lead: (route as { lead?: string }).lead,
+  ...(route.nav.group ? { group: route.nav.group } : {}),
 }));
 
 export function navNode(id: RouteId): NavNode | undefined {
@@ -45,16 +46,26 @@ function childItems(parent: RouteId | null): NavItem[] {
 
 export const navTree: NavItem[] = childItems(null);
 
-export function navChildren(id: RouteId): NavItem[] {
-  return childItems(id);
+export type NavGroup = { label: string; items: NavItem[] };
+
+/* Roots grouped by their manifest domain, in first-appearance order. A root
+   with no group fails loudly: an ungrouped root would silently flatten the
+   sidebar back to one domain. */
+export const navGroups: NavGroup[] = groupRoots(navTree);
+
+function groupRoots(roots: NavItem[]): NavGroup[] {
+  const groups: NavGroup[] = [];
+  for (const root of roots) {
+    if (!root.group) throw new Error(`nav: root "${root.id}" has no group`);
+    const group = groups.find((candidate) => candidate.label === root.group);
+    if (group) group.items.push(root);
+    else groups.push({ label: root.group, items: [root] });
+  }
+  return groups;
 }
 
-/* The header's Docs door targets the docs root page, so the label and the
-   landing stay together regardless of manifest reorders or renames. */
-export function docsEntry(): NavNode {
-  const node = navNode('docs');
-  if (!node) throw new Error('nav: missing docs root');
-  return node;
+export function navChildren(id: RouteId): NavItem[] {
+  return childItems(id);
 }
 
 /* Root first, the page itself last. The trail is the breadcrumb and the tree's
@@ -86,6 +97,15 @@ function flatten(items: NavItem[], out: NavNode[] = []): NavNode[] {
 
 export function readingOrder(): NavNode[] {
   return flatten(navTree);
+}
+
+/* The header Docs door and the retired hub redirect share one target: the
+   first page of the reading order, derived from the manifest, so a reorder
+   moves both with no second authored path. */
+export function firstDocument(): NavNode {
+  const order = readingOrder();
+  if (order.length === 0) throw new Error('nav: no first document');
+  return order[0];
 }
 
 export function neighbours(id: RouteId): { previous?: NavNode; next?: NavNode } {

@@ -104,7 +104,8 @@
       "scope": "page",
       "description": "A page opening, or a prose-only closing statement on a document page.",
       "slots": [
-        "default"
+        "default",
+        "aside"
       ],
       "requiredSlots": [],
       "props": {
@@ -422,12 +423,14 @@
               "text-b",
               "text-italic",
               "text-underline",
+              "list",
               "list-numbers",
               "frame-corners",
               "robot",
               "hard-drive",
               "shield-check",
               "arrows-horizontal",
+              "tree-structure",
               "cursor",
               "user",
               "device-tablet",
@@ -435,6 +438,7 @@
               "cpu",
               "plug",
               "key",
+              "lock",
               "arrow-clockwise",
               "scroll",
               "database",
@@ -525,12 +529,14 @@
               "text-b",
               "text-italic",
               "text-underline",
+              "list",
               "list-numbers",
               "frame-corners",
               "robot",
               "hard-drive",
               "shield-check",
               "arrows-horizontal",
+              "tree-structure",
               "cursor",
               "user",
               "device-tablet",
@@ -538,6 +544,7 @@
               "cpu",
               "plug",
               "key",
+              "lock",
               "arrow-clockwise",
               "scroll",
               "database",
@@ -638,12 +645,14 @@
                   "text-b",
                   "text-italic",
                   "text-underline",
+                  "list",
                   "list-numbers",
                   "frame-corners",
                   "robot",
                   "hard-drive",
                   "shield-check",
                   "arrows-horizontal",
+                  "tree-structure",
                   "cursor",
                   "user",
                   "device-tablet",
@@ -651,6 +660,7 @@
                   "cpu",
                   "plug",
                   "key",
+                  "lock",
                   "arrow-clockwise",
                   "scroll",
                   "database",
@@ -714,12 +724,14 @@
                   "text-b",
                   "text-italic",
                   "text-underline",
+                  "list",
                   "list-numbers",
                   "frame-corners",
                   "robot",
                   "hard-drive",
                   "shield-check",
                   "arrows-horizontal",
+                  "tree-structure",
                   "cursor",
                   "user",
                   "device-tablet",
@@ -727,6 +739,7 @@
                   "cpu",
                   "plug",
                   "key",
+                  "lock",
                   "arrow-clockwise",
                   "scroll",
                   "database",
@@ -923,12 +936,14 @@
                     "text-b",
                     "text-italic",
                     "text-underline",
+                    "list",
                     "list-numbers",
                     "frame-corners",
                     "robot",
                     "hard-drive",
                     "shield-check",
                     "arrows-horizontal",
+                    "tree-structure",
                     "cursor",
                     "user",
                     "device-tablet",
@@ -936,6 +951,7 @@
                     "cpu",
                     "plug",
                     "key",
+                    "lock",
                     "arrow-clockwise",
                     "scroll",
                     "database",
@@ -1185,12 +1201,14 @@
                               "text-b",
                               "text-italic",
                               "text-underline",
+                              "list",
                               "list-numbers",
                               "frame-corners",
                               "robot",
                               "hard-drive",
                               "shield-check",
                               "arrows-horizontal",
+                              "tree-structure",
                               "cursor",
                               "user",
                               "device-tablet",
@@ -1198,6 +1216,7 @@
                               "cpu",
                               "plug",
                               "key",
+                              "lock",
                               "arrow-clockwise",
                               "scroll",
                               "database",
@@ -1277,12 +1296,14 @@
                               "text-b",
                               "text-italic",
                               "text-underline",
+                              "list",
                               "list-numbers",
                               "frame-corners",
                               "robot",
                               "hard-drive",
                               "shield-check",
                               "arrows-horizontal",
+                              "tree-structure",
                               "cursor",
                               "user",
                               "device-tablet",
@@ -1290,6 +1311,7 @@
                               "cpu",
                               "plug",
                               "key",
+                              "lock",
                               "arrow-clockwise",
                               "scroll",
                               "database",
@@ -2505,12 +2527,14 @@
                           "text-b",
                           "text-italic",
                           "text-underline",
+                          "list",
                           "list-numbers",
                           "frame-corners",
                           "robot",
                           "hard-drive",
                           "shield-check",
                           "arrows-horizontal",
+                          "tree-structure",
                           "cursor",
                           "user",
                           "device-tablet",
@@ -2518,6 +2542,7 @@
                           "cpu",
                           "plug",
                           "key",
+                          "lock",
                           "arrow-clockwise",
                           "scroll",
                           "database",
@@ -2666,12 +2691,14 @@
                   "text-b",
                   "text-italic",
                   "text-underline",
+                  "list",
                   "list-numbers",
                   "frame-corners",
                   "robot",
                   "hard-drive",
                   "shield-check",
                   "arrows-horizontal",
+                  "tree-structure",
                   "cursor",
                   "user",
                   "device-tablet",
@@ -2679,6 +2706,7 @@
                   "cpu",
                   "plug",
                   "key",
+                  "lock",
                   "arrow-clockwise",
                   "scroll",
                   "database",
@@ -2862,12 +2890,14 @@
               "text-b",
               "text-italic",
               "text-underline",
+              "list",
               "list-numbers",
               "frame-corners",
               "robot",
               "hard-drive",
               "shield-check",
               "arrows-horizontal",
+              "tree-structure",
               "cursor",
               "user",
               "device-tablet",
@@ -2875,6 +2905,7 @@
               "cpu",
               "plug",
               "key",
+              "lock",
               "arrow-clockwise",
               "scroll",
               "database",
@@ -3074,12 +3105,14 @@
                     "text-b",
                     "text-italic",
                     "text-underline",
+                    "list",
                     "list-numbers",
                     "frame-corners",
                     "robot",
                     "hard-drive",
                     "shield-check",
                     "arrows-horizontal",
+                    "tree-structure",
                     "cursor",
                     "user",
                     "device-tablet",
@@ -3087,6 +3120,7 @@
                     "cpu",
                     "plug",
                     "key",
+                    "lock",
                     "arrow-clockwise",
                     "scroll",
                     "database",
@@ -3283,12 +3317,14 @@
               "text-b",
               "text-italic",
               "text-underline",
+              "list",
               "list-numbers",
               "frame-corners",
               "robot",
               "hard-drive",
               "shield-check",
               "arrows-horizontal",
+              "tree-structure",
               "cursor",
               "user",
               "device-tablet",
@@ -3296,6 +3332,7 @@
               "cpu",
               "plug",
               "key",
+              "lock",
               "arrow-clockwise",
               "scroll",
               "database",
@@ -3430,51 +3467,6 @@
         ],
         "additionalProperties": false
       }
-    },
-    "BrandCard": {
-      "l2": "Card",
-      "kind": "composition",
-      "scope": "design-system",
-      "description": "One brand pack, resolved by id and rendered by the engine.",
-      "slots": [],
-      "requiredSlots": [],
-      "props": {
-        "type": "object",
-        "properties": {
-          "pack": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          }
-        },
-        "required": [
-          "pack"
-        ],
-        "additionalProperties": false
-      }
-    },
-    "BrandGrid": {
-      "l2": "Grid",
-      "kind": "layout",
-      "scope": "design-system",
-      "description": "The brand card grid.",
-      "slots": [
-        "default"
-      ],
-      "requiredSlots": [
-        "default"
-      ],
-      "props": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          }
-        },
-        "additionalProperties": false
-      }
     }
   },
   "surfaces": [
@@ -3482,11 +3474,6 @@
       "id": "batch",
       "primaryAction": "/batch/#cost-results",
       "route": "/batch/"
-    },
-    {
-      "id": "design-system-brands",
-      "primaryAction": "/design-system/",
-      "route": "/design-system/brands/"
     },
     {
       "id": "design-system-components-agent-card",
@@ -3719,11 +3706,6 @@
       "route": "/diagrams/"
     },
     {
-      "id": "docs",
-      "primaryAction": "/surface/",
-      "route": "/docs/"
-    },
-    {
       "id": "engine",
       "primaryAction": null,
       "route": "/engine/"
@@ -3750,7 +3732,7 @@
     },
     {
       "id": "home",
-      "primaryAction": "/docs/",
+      "primaryAction": "/batch/",
       "route": "/"
     },
     {
@@ -3780,7 +3762,7 @@
     },
     {
       "id": "process",
-      "primaryAction": "/design-system/",
+      "primaryAction": "/batch/",
       "route": "/process/"
     },
     {
@@ -3795,23 +3777,18 @@
     },
     {
       "id": "surface-integration",
-      "primaryAction": "/surface/milestone/",
-      "route": "/surface/integration/"
-    },
-    {
-      "id": "surface-milestone",
       "primaryAction": "/surface/",
-      "route": "/surface/milestone/"
-    },
-    {
-      "id": "surface-safety",
-      "primaryAction": "/surface/milestone/",
-      "route": "/surface/safety/"
+      "route": "/surface/integration/"
     },
     {
       "id": "surface",
       "primaryAction": "/surface/architecture/",
       "route": "/surface/"
+    },
+    {
+      "id": "surface-safety",
+      "primaryAction": "/surface/",
+      "route": "/surface/safety/"
     }
   ],
   "schema": {
@@ -4043,7 +4020,14 @@
                 "slots": {
                   "type": "object",
                   "additionalProperties": false,
-                  "properties": {}
+                  "properties": {
+                    "aside": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               },
               "required": [
@@ -4443,12 +4427,14 @@
                         "text-b",
                         "text-italic",
                         "text-underline",
+                        "list",
                         "list-numbers",
                         "frame-corners",
                         "robot",
                         "hard-drive",
                         "shield-check",
                         "arrows-horizontal",
+                        "tree-structure",
                         "cursor",
                         "user",
                         "device-tablet",
@@ -4456,6 +4442,7 @@
                         "cpu",
                         "plug",
                         "key",
+                        "lock",
                         "arrow-clockwise",
                         "scroll",
                         "database",
@@ -4564,12 +4551,14 @@
                         "text-b",
                         "text-italic",
                         "text-underline",
+                        "list",
                         "list-numbers",
                         "frame-corners",
                         "robot",
                         "hard-drive",
                         "shield-check",
                         "arrows-horizontal",
+                        "tree-structure",
                         "cursor",
                         "user",
                         "device-tablet",
@@ -4577,6 +4566,7 @@
                         "cpu",
                         "plug",
                         "key",
+                        "lock",
                         "arrow-clockwise",
                         "scroll",
                         "database",
@@ -4709,12 +4699,14 @@
                             "text-b",
                             "text-italic",
                             "text-underline",
+                            "list",
                             "list-numbers",
                             "frame-corners",
                             "robot",
                             "hard-drive",
                             "shield-check",
                             "arrows-horizontal",
+                            "tree-structure",
                             "cursor",
                             "user",
                             "device-tablet",
@@ -4722,6 +4714,7 @@
                             "cpu",
                             "plug",
                             "key",
+                            "lock",
                             "arrow-clockwise",
                             "scroll",
                             "database",
@@ -4785,12 +4778,14 @@
                             "text-b",
                             "text-italic",
                             "text-underline",
+                            "list",
                             "list-numbers",
                             "frame-corners",
                             "robot",
                             "hard-drive",
                             "shield-check",
                             "arrows-horizontal",
+                            "tree-structure",
                             "cursor",
                             "user",
                             "device-tablet",
@@ -4798,6 +4793,7 @@
                             "cpu",
                             "plug",
                             "key",
+                            "lock",
                             "arrow-clockwise",
                             "scroll",
                             "database",
@@ -5029,12 +5025,14 @@
                               "text-b",
                               "text-italic",
                               "text-underline",
+                              "list",
                               "list-numbers",
                               "frame-corners",
                               "robot",
                               "hard-drive",
                               "shield-check",
                               "arrows-horizontal",
+                              "tree-structure",
                               "cursor",
                               "user",
                               "device-tablet",
@@ -5042,6 +5040,7 @@
                               "cpu",
                               "plug",
                               "key",
+                              "lock",
                               "arrow-clockwise",
                               "scroll",
                               "database",
@@ -5327,12 +5326,14 @@
                                         "text-b",
                                         "text-italic",
                                         "text-underline",
+                                        "list",
                                         "list-numbers",
                                         "frame-corners",
                                         "robot",
                                         "hard-drive",
                                         "shield-check",
                                         "arrows-horizontal",
+                                        "tree-structure",
                                         "cursor",
                                         "user",
                                         "device-tablet",
@@ -5340,6 +5341,7 @@
                                         "cpu",
                                         "plug",
                                         "key",
+                                        "lock",
                                         "arrow-clockwise",
                                         "scroll",
                                         "database",
@@ -5419,12 +5421,14 @@
                                         "text-b",
                                         "text-italic",
                                         "text-underline",
+                                        "list",
                                         "list-numbers",
                                         "frame-corners",
                                         "robot",
                                         "hard-drive",
                                         "shield-check",
                                         "arrows-horizontal",
+                                        "tree-structure",
                                         "cursor",
                                         "user",
                                         "device-tablet",
@@ -5432,6 +5436,7 @@
                                         "cpu",
                                         "plug",
                                         "key",
+                                        "lock",
                                         "arrow-clockwise",
                                         "scroll",
                                         "database",
@@ -6716,12 +6721,14 @@
                                     "text-b",
                                     "text-italic",
                                     "text-underline",
+                                    "list",
                                     "list-numbers",
                                     "frame-corners",
                                     "robot",
                                     "hard-drive",
                                     "shield-check",
                                     "arrows-horizontal",
+                                    "tree-structure",
                                     "cursor",
                                     "user",
                                     "device-tablet",
@@ -6729,6 +6736,7 @@
                                     "cpu",
                                     "plug",
                                     "key",
+                                    "lock",
                                     "arrow-clockwise",
                                     "scroll",
                                     "database",
@@ -6923,12 +6931,14 @@
                             "text-b",
                             "text-italic",
                             "text-underline",
+                            "list",
                             "list-numbers",
                             "frame-corners",
                             "robot",
                             "hard-drive",
                             "shield-check",
                             "arrows-horizontal",
+                            "tree-structure",
                             "cursor",
                             "user",
                             "device-tablet",
@@ -6936,6 +6946,7 @@
                             "cpu",
                             "plug",
                             "key",
+                            "lock",
                             "arrow-clockwise",
                             "scroll",
                             "database",
@@ -7152,12 +7163,14 @@
                         "text-b",
                         "text-italic",
                         "text-underline",
+                        "list",
                         "list-numbers",
                         "frame-corners",
                         "robot",
                         "hard-drive",
                         "shield-check",
                         "arrows-horizontal",
+                        "tree-structure",
                         "cursor",
                         "user",
                         "device-tablet",
@@ -7165,6 +7178,7 @@
                         "cpu",
                         "plug",
                         "key",
+                        "lock",
                         "arrow-clockwise",
                         "scroll",
                         "database",
@@ -7417,12 +7431,14 @@
                               "text-b",
                               "text-italic",
                               "text-underline",
+                              "list",
                               "list-numbers",
                               "frame-corners",
                               "robot",
                               "hard-drive",
                               "shield-check",
                               "arrows-horizontal",
+                              "tree-structure",
                               "cursor",
                               "user",
                               "device-tablet",
@@ -7430,6 +7446,7 @@
                               "cpu",
                               "plug",
                               "key",
+                              "lock",
                               "arrow-clockwise",
                               "scroll",
                               "database",
@@ -7672,12 +7689,14 @@
                         "text-b",
                         "text-italic",
                         "text-underline",
+                        "list",
                         "list-numbers",
                         "frame-corners",
                         "robot",
                         "hard-drive",
                         "shield-check",
                         "arrows-horizontal",
+                        "tree-structure",
                         "cursor",
                         "user",
                         "device-tablet",
@@ -7685,6 +7704,7 @@
                         "cpu",
                         "plug",
                         "key",
+                        "lock",
                         "arrow-clockwise",
                         "scroll",
                         "database",
@@ -7870,85 +7890,6 @@
                   "required": [
                     "id"
                   ],
-                  "additionalProperties": false
-                },
-                "hook": {
-                  "type": "string"
-                },
-                "children": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "slots": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {}
-                }
-              },
-              "required": [
-                "type",
-                "props"
-              ]
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "type": {
-                  "const": "BrandCard"
-                },
-                "props": {
-                  "type": "object",
-                  "properties": {
-                    "pack": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 80
-                    }
-                  },
-                  "required": [
-                    "pack"
-                  ],
-                  "additionalProperties": false
-                },
-                "hook": {
-                  "type": "string"
-                },
-                "children": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "slots": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {}
-                }
-              },
-              "required": [
-                "type",
-                "props"
-              ]
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "type": {
-                  "const": "BrandGrid"
-                },
-                "props": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 80
-                    }
-                  },
                   "additionalProperties": false
                 },
                 "hook": {

@@ -61,11 +61,11 @@ export const readings: DiagramDrawing['readings'] = [
             94
           ],
           [
-            156.92,
+            156.06,
             94
           ],
           [
-            156.92,
+            156.06,
             148.83
           ],
           [
@@ -79,9 +79,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "the review gap",
         "labelBox": {
-          "x": 58.08,
+          "x": 58.94,
           "y": 124,
-          "width": 96.84,
+          "width": 95.12,
           "height": 14.83
         }
       }
@@ -111,7 +111,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 576.84,
+      "width": 575.12,
       "height": 100
     },
     "groups": [],
@@ -141,7 +141,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 376.84,
+        "x": 375.12,
         "y": 16,
         "width": 184,
         "height": 68
@@ -169,15 +169,15 @@ export const readings: DiagramDrawing['readings'] = [
             40.59
           ],
           [
-            346.84,
+            345.12,
             40.59
           ],
           [
-            346.84,
+            345.12,
             50
           ],
           [
-            376.84,
+            375.12,
             50
           ]
         ],
@@ -185,7 +185,7 @@ export const readings: DiagramDrawing['readings'] = [
         "labelBox": {
           "x": 240,
           "y": 43.59,
-          "width": 96.84,
+          "width": 95.12,
           "height": 14.83
         }
       }

@@ -134,8 +134,12 @@ const ROLES: Record<string, string | undefined> = {
   summary: 'button',
 };
 
-const roleOf = (element: Element) =>
-  element.getAttribute('role') ?? ROLES[element.tagName.toLowerCase()] ?? 'generic';
+const roleOf = (element: Element) => {
+  const explicit = element.getAttribute('role');
+  if (explicit) return explicit;
+  if (element instanceof HTMLInputElement && element.type === 'range') return 'slider';
+  return ROLES[element.tagName.toLowerCase()] ?? 'generic';
+};
 
 const isComponent = (value: unknown) =>
   typeof value === 'function' || (typeof value === 'object' && value !== null && '$$typeof' in value);
@@ -150,6 +154,7 @@ function valueFor(prop: Prop, variants: Record<string, string[] | undefined>): {
   if (prop.type === 'string') return { ok: true, value: prop.name === 'label' ? 'Label' : 'Text' };
   if (prop.type === 'number') return { ok: true, value: 1 };
   if (prop.type === 'boolean') return { ok: true, value: false };
+  if (prop.type.includes('=>')) return { ok: true, value: () => {} };
   return { ok: false };
 }
 

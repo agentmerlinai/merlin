@@ -15,7 +15,9 @@ export type RouteParams = Record<string, string>;
 
 export type Route = {
   id: string;
-  nav: { label: string; parent: string | null } | null;
+  /* `group` names the nav domain of a root document; absent for every
+     non-root node and for sites that keep one flat domain. */
+  nav: { label: string; parent: string | null; group?: string } | null;
   path: string;
   out: string;
   kind: string;
@@ -26,7 +28,9 @@ export type Route = {
   title: string;
   description: string;
   canonical: string;
-  lead?: string;
+  /* A redirect route carries no page: `redirect` names the target path the
+     generator derived, and the shell canonical follows it. */
+  redirect?: string;
 };
 
 export type SectionRef = { id: string; label: string };
@@ -37,13 +41,6 @@ export type Home = {
   kind: string;
   title: string;
   description: string;
-};
-
-export type Journey = {
-  id: string;
-  label: string;
-  note: string;
-  steps: string[];
 };
 
 export type Tier = {
@@ -64,8 +61,9 @@ export type ReferenceDomain = {
 
 export type DocumentNode = {
   id: string;
+  /* Root documents only: the nav domain this document belongs to. */
+  group?: string;
   label: string;
-  lead: string;
   path: string;
   kind: string;
   title: string;
@@ -76,17 +74,16 @@ export type DocumentNode = {
   domains?: ReferenceDomain[];
 };
 
-export type Docs = DocumentNode & { children: DocumentNode[] };
-
 /* A route plan is authored data plus one projection. The projection is the
    only consumer-specific part: the engine cannot know which sections a
-   consumer's page kinds render. */
+   consumer's page kinds render. `docsRedirect` names the retired hub path;
+   its target is always the first root document, derived here, never authored. */
 export type RoutePlan = {
   origin: string;
   siteName: string;
   home: Home;
-  docs: Docs;
-  journeys: Journey[];
+  documents: DocumentNode[];
+  docsRedirect: { id: string; path: string };
   kinds: Record<string, PageKind>;
   sections: (route: Route, model: Model) => readonly SectionRef[];
 };

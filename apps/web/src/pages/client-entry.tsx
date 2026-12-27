@@ -13,7 +13,7 @@ const pageModules = import.meta.glob('./*/page.tsx');
 
 /* A collection route names its item; the page module is per kind. */
 const KIND_PAGE: Readonly<Record<string, string>> = {
-  'surface-thesis': 'surface-thesis',
+  'surface-overview': 'surface-overview',
   story: 'design-system',
   catalog: 'design-system-components',
   'catalog-tier': 'design-system-components-tier',
@@ -32,10 +32,13 @@ if (import.meta.env.DEV) {
   const page = KIND_PAGE[kind] ?? pageId;
   /* The glob is runtime data: a kind can name a page with no module. */
   const load: ((typeof pageModules)[string]) | undefined = pageModules[`./${page}/page.tsx`];
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the glob is runtime data.
-  if (!load) throw new Error(`client-entry: no page module for "${page}" (${kind || pageId})`);
-  void load().then(async () => {
-    await document.fonts.ready;
-    document.documentElement.dataset.devStyles = 'ready';
-  });
+  /* A redirect route renders no page module; the stub refresh does the work. */
+  if (kind !== 'redirect') {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the glob is runtime data.
+    if (!load) throw new Error(`client-entry: no page module for "${page}" (${kind || pageId})`);
+    void load().then(async () => {
+      await document.fonts.ready;
+      document.documentElement.dataset.devStyles = 'ready';
+    });
+  }
 }

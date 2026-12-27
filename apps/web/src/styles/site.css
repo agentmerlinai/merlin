@@ -4,15 +4,12 @@
 
 html {
   scroll-behavior: smooth;
-  /* Chrome geometry lives in chrome.css: one row, one edge, one head slice,
-     one clearance. A page reads it and never derives a second value. */
-  --panel: 100svh;
-  --panel-gap: clamp(24px, 4vh, 56px);
+  /* Chrome geometry lives in chrome.css: one row and one edge. A page reads it
+     and never derives a second value. */
   color-scheme: dark;
-  /* The UA paints a cyan flash on the tapped element's own box, corners and
-     all (the head's 44px target is square, so the flash is a teal rectangle
-     under a pill). Every pressed state in the system is already painted — the
-     chip moves, a button fills — so the flash is a second, foreign surface. */
+  /* The UA paints a cyan flash on the tapped element's own box. Every pressed
+     state in the system is already painted — a button fills — so the flash is
+     a second, foreign surface. */
   -webkit-tap-highlight-color: transparent;
   /* The page's motion vocabulary: a hand starts from rest, peaks at ~37 %
      of the gesture and spends the rest letting go. Every scene that moves
@@ -43,9 +40,6 @@ img { max-width: 100%; display: block; }
 button { font: inherit; }
 
 .icon { display: block; width: var(--icon-size-6xl); height: var(--icon-size-6xl); flex: none; }
-/* Kit visibility lives in the generated gate (`@merlin/theme/icon-kits.css`),
-   so a new kit never edits this sheet. Partner marks inside `.icon` carry no
-   `data-kit` and stay visible. */
 
 .skip-link {
   position: absolute; left: var(--space-4); top: calc(var(--space-12) * -1); z-index: var(--layer-transient);
@@ -71,6 +65,9 @@ button { font: inherit; }
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-6);
 }
+
+.nav-brand { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }
+.nav-status { flex: none; }
 
 .brand {
   display: inline-flex; align-items: center; gap: var(--space-3);
@@ -116,6 +113,50 @@ button { font: inherit; }
 }
 .icon-btn svg { width: var(--icon-size-6xl); height: var(--icon-size-6xl); }
 
+/* ── Site footer ───────────────────────────────────────────── */
+/* One colophon row closes every route: brand anchor, project exits, authorship.
+   It sits on the page surface at the wrap edge and owns the one gap above it,
+   so the row paints no band line and no fill of its own. */
+.site-footer {
+  padding-block: var(--space-8);
+  color: var(--text-secondary);
+}
+.site-footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+}
+.site-footer .brand { color: var(--text-primary); }
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+}
+.site-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target-min);
+  min-inline-size: var(--touch-target-min);
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--text-secondary);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.site-footer__links a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0_5);
+}
+.site-footer__copyright {
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+
 /* Shell dialogs share one text close control: the contents sheet and the search
    panel are the same dismissal contract. */
 .dialog-close {
@@ -130,30 +171,6 @@ button { font: inherit; }
    never opens a second button recipe: a local metric here would drift from
    `--control-*` and split the product's primary action in two. */
 
-.hero-sub {
-  font-size: var(--font-size-body); line-height: var(--font-leading-body);
-  color: var(--text-secondary);
-}
-
-
-
-/* ── Section shell ─────────────────────────────────────────── */
-/* One page is one frame. A section band owns the nav clearance, the page gap,
-   and the box the frame stacks. Document pages grow with their content. */
-.section {
-  position: relative;
-  height: var(--panel);
-  padding: var(--panel-pad-top) 0 var(--panel-gap);
-}
-.section + .section { border-top: var(--border-width) solid var(--border-muted); }
-/* Document pages grow with their content. They keep the panel floor so the
-   first screen still reads as a page, but never trap their own tail. */
-.section--flow {
-  height: auto;
-  min-height: var(--panel);
-  padding: var(--space-20) 0;
-}
-
 .eyebrow {
   display: flex; align-items: center; gap: var(--space-2);
   font: var(--text-caption);
@@ -162,28 +179,6 @@ button { font: inherit; }
 }
 .eyebrow .icon { width: var(--icon-size-3xl); height: var(--icon-size-3xl); }
 
-.section-sub {
-  font-size: var(--font-size-body); line-height: var(--font-leading-body);
-  color: var(--text-secondary);
-  text-wrap: pretty;
-}
-
-/* ── The kit and the lab ───────────────────────────────────── */
-/* The design-system lab writes the same token layer the page reads, so every
-   surface is the preview. */
-.theme-lab { margin-top: var(--space-8); padding: var(--space-8); }
-.theme-lab .lab-sliders { margin-top: var(--space-6); }
-.presets { display: flex; flex-wrap: wrap; gap: var(--space-1_5); }
-/* One recipe for every two-swatch pair: preset and kit swatches. The edge
-   tint is a variable, so the pair cannot fork into copies. */
-.swatch-pair {
-  --pair-edge: var(--border-default);
-  display: inline-flex; gap: var(--space-0_5);
-}
-.swatch-pair span {
-  width: var(--space-2); height: var(--space-2); border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--pair-edge);
-}
 /* The batch calculator composes Cluster of Slider; only its grouping and
    output grid are new, so no second slider or stat recipe exists. */
 .batch-calc { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -239,59 +234,22 @@ button { font: inherit; }
 .batch-calc-primary-value {
   font: var(--text-title); letter-spacing: var(--text-title-tracking); color: var(--text-primary); font-variant-numeric: tabular-nums;
 }
-.batch-calc-breakdown, .batch-calc-verdict { margin: 0; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.batch-calc-breakdown { margin: 0; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 /* Trade bars: width is data; hues read the closed series registry and hatches
    use separator ink, so the non-color channel survives at any bar width. */
 .batch-calc-trade { margin: 0; display: flex; flex-direction: column; gap: var(--space-1_5); inline-size: 100%; }
 .batch-calc-trade-row { display: flex; align-items: center; gap: var(--space-3); }
 .batch-calc-trade-name { flex: 0 0 calc(var(--space-24) * 1); font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-secondary); }
 .batch-calc-trade-track { flex: 1; min-width: 0; height: var(--space-4); background: var(--surface-2); border-radius: var(--radius-sm); overflow: hidden; }
-.batch-calc-trade-fill { display: block; height: 100%; }
-.batch-calc-trade-fill--1 { background-color: var(--chart-series-1); background-image: repeating-linear-gradient(45deg, transparent 0, transparent var(--space-1), var(--chart-separator) var(--space-1), var(--chart-separator) calc(var(--space-1) + var(--border-width))); }
-.batch-calc-trade-fill--2 { background-color: var(--chart-series-2); background-image: repeating-linear-gradient(-45deg, transparent 0, transparent var(--space-1), var(--chart-separator) var(--space-1), var(--chart-separator) calc(var(--space-1) + var(--border-width))); }
-.batch-calc-trade-fill--3 { background-color: var(--chart-series-3); background-image: radial-gradient(var(--chart-separator) var(--border-width), transparent var(--border-width)); background-size: var(--space-2) var(--space-2); }
+/* Shared DOM bar-mark paint: the series registry token plus its pattern, so
+   meaning never rides on color alone. Pages own layout, never the pattern. */
+.chart-bar { display: block; height: 100%; }
+.chart-bar--1 { background-color: var(--chart-series-1); background-image: repeating-linear-gradient(45deg, transparent 0, transparent var(--space-1), var(--chart-separator) var(--space-1), var(--chart-separator) calc(var(--space-1) + var(--border-width))); }
+.chart-bar--2 { background-color: var(--chart-series-2); background-image: repeating-linear-gradient(-45deg, transparent 0, transparent var(--space-1), var(--chart-separator) var(--space-1), var(--chart-separator) calc(var(--space-1) + var(--border-width))); }
+.chart-bar--3 { background-color: var(--chart-series-3); background-image: radial-gradient(var(--chart-separator) var(--border-width), transparent var(--border-width)); background-size: var(--space-2) var(--space-2); }
 .batch-calc-trade-value { flex: 0 0 auto; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .batch-calc-routes { flex-direction: column; align-items: flex-start; gap: var(--space-1); font: var(--text-caption); color: var(--text-muted); }
 .batch-calc-synopsis { text-transform: none; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.typeface {
-  display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5);
-  padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-muted);
-}
-.typeface-name {
-  font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta); font-weight: var(--weight-bold);
-  letter-spacing: 0; text-transform: uppercase; color: var(--text-secondary);
-}
-.theme-kits {
-  display: grid; gap: var(--space-2); margin-top: var(--space-4); padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--border-muted);
-}
-.kit-row { display: flex; align-items: center; gap: var(--space-3); }
-.kit-name {
-  width: var(--space-12); flex: none; font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta);
-  font-weight: var(--weight-bold); letter-spacing: 0; text-transform: uppercase;
-  color: var(--text-muted);
-}
-.kit-choices { display: flex; flex-wrap: wrap; gap: var(--space-1_5); }
-.choice-glyph { width: var(--space-3); height: var(--space-3); flex: none; }
-.choice-radius {
-  width: var(--space-4); height: var(--space-4); flex: none;
-  border: var(--border-width) solid var(--border-default); background: var(--surface-3);
-}
-.token-tape { display: flex; flex-direction: column; gap: var(--space-1_5); margin-top: var(--space-4); }
-.tape-row { display: flex; align-items: center; gap: var(--space-3); }
-.tape-name {
-  width: var(--space-12); flex: none; font-family: var(--font-caption); font-size: var(--font-size-meta); line-height: var(--font-leading-meta);
-  letter-spacing: 0; text-transform: uppercase; color: var(--text-muted);
-}
-.tape {
-  display: flex; flex: 1; height: var(--space-4); border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border-muted); overflow: hidden;
-}
-.tape span { flex: 1; }
-.lab-actions {
-  display: flex; align-items: center; justify-content: flex-start;
-  gap: var(--space-3); margin-top: var(--space-3);
-}
 /* ── Responsive ────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -831,11 +831,11 @@ export const readings: DiagramDrawing['readings'] = [
             1528
           ],
           [
-            263.12,
+            263.25,
             1528
           ],
           [
-            263.12,
+            263.25,
             1582.83
           ],
           [
@@ -861,9 +861,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "clear",
         "labelBox": {
-          "x": 226.21,
+          "x": 226.95,
           "y": 1558,
-          "width": 34.91,
+          "width": 34.3,
           "height": 14.83
         }
       },
@@ -884,11 +884,11 @@ export const readings: DiagramDrawing['readings'] = [
             1538
           ],
           [
-            278.12,
+            278.25,
             1538
           ],
           [
-            278.12,
+            278.25,
             1592.83
           ],
           [
@@ -906,9 +906,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "flagged",
         "labelBox": {
-          "x": 281.12,
+          "x": 281.25,
           "y": 1558,
-          "width": 48.67,
+          "width": 47.81,
           "height": 14.83
         }
       },
@@ -1919,11 +1919,11 @@ export const readings: DiagramDrawing['readings'] = [
             910
           ],
           [
-            407.88,
+            407.76,
             910
           ],
           [
-            407.88,
+            407.76,
             954.83
           ],
           [
@@ -1949,9 +1949,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "clear",
         "labelBox": {
-          "x": 410.88,
+          "x": 410.76,
           "y": 930,
-          "width": 34.91,
+          "width": 34.3,
           "height": 14.83
         }
       },
@@ -1976,11 +1976,11 @@ export const readings: DiagramDrawing['readings'] = [
             900
           ],
           [
-            392.88,
+            392.76,
             900
           ],
           [
-            392.88,
+            392.76,
             954.83
           ],
           [
@@ -1998,9 +1998,9 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "flagged",
         "labelBox": {
-          "x": 342.21,
+          "x": 342.95,
           "y": 930,
-          "width": 48.67,
+          "width": 47.81,
           "height": 14.83
         }
       },
@@ -2171,7 +2171,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 1870.67,
+      "width": 1869.81,
       "height": 464
     },
     "groups": [
@@ -2230,7 +2230,7 @@ export const readings: DiagramDrawing['readings'] = [
         "title": "Close",
         "direction": "DOWN",
         "depth": 0,
-        "x": 1462.67,
+        "x": 1461.81,
         "y": 58.5,
         "width": 176,
         "height": 304
@@ -2240,7 +2240,7 @@ export const readings: DiagramDrawing['readings'] = [
         "title": "Exit",
         "direction": "DOWN",
         "depth": 0,
-        "x": 1678.67,
+        "x": 1677.81,
         "y": 140,
         "width": 176,
         "height": 184
@@ -2551,7 +2551,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1478.67,
+        "x": 1477.81,
         "y": 86.5,
         "width": 144,
         "height": 60
@@ -2568,7 +2568,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1478.67,
+        "x": 1477.81,
         "y": 186.5,
         "width": 144,
         "height": 60
@@ -2585,7 +2585,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1478.67,
+        "x": 1477.81,
         "y": 286.5,
         "width": 144,
         "height": 60
@@ -2601,7 +2601,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1694.67,
+        "x": 1693.81,
         "y": 168,
         "width": 144,
         "height": 60
@@ -2617,7 +2617,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 1694.67,
+        "x": 1693.81,
         "y": 248,
         "width": 144,
         "height": 60
@@ -3003,31 +3003,31 @@ export const readings: DiagramDrawing['readings'] = [
             239
           ],
           [
-            1432.67,
+            1431.81,
             239
           ],
           [
-            1432.67,
+            1431.81,
             390.5
           ],
           [
-            1648.67,
+            1647.81,
             390.5
           ],
           [
-            1648.67,
+            1647.81,
             198
           ],
           [
-            1694.67,
+            1693.81,
             198
           ]
         ],
         "label": "clear",
         "labelBox": {
-          "x": 1380.88,
+          "x": 1380.76,
           "y": 242,
-          "width": 34.91,
+          "width": 34.3,
           "height": 14.83
         }
       },
@@ -3056,15 +3056,15 @@ export const readings: DiagramDrawing['readings'] = [
             224
           ],
           [
-            1432.67,
+            1431.81,
             224
           ],
           [
-            1432.67,
+            1431.81,
             116.5
           ],
           [
-            1478.67,
+            1477.81,
             116.5
           ]
         ],
@@ -3072,7 +3072,7 @@ export const readings: DiagramDrawing['readings'] = [
         "labelBox": {
           "x": 1374,
           "y": 206.17,
-          "width": 48.67,
+          "width": 47.81,
           "height": 14.83
         }
       },
@@ -3085,11 +3085,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            1550.67,
+            1549.81,
             146.5
           ],
           [
-            1550.67,
+            1549.81,
             186.5
           ]
         ]
@@ -3103,11 +3103,11 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            1550.67,
+            1549.81,
             246.5
           ],
           [
-            1550.67,
+            1549.81,
             286.5
           ]
         ]
@@ -3121,23 +3121,23 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            1550.67,
+            1549.81,
             346.5
           ],
           [
-            1550.67,
+            1549.81,
             405.5
           ],
           [
-            1658.67,
+            1657.81,
             405.5
           ],
           [
-            1658.67,
+            1657.81,
             278
           ],
           [
-            1694.67,
+            1693.81,
             278
           ]
         ]

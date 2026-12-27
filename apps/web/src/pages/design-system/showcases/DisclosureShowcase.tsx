@@ -20,7 +20,7 @@ export const disclosureShowcase = {
   id: 'disclosure',
   title: 'Disclosure',
   description:
-    'A native details element. The root is the surface, so an open body shares one boundary with its summary. Body content aligns on the summary inset axis; Table and CodeBlock stay flush and own their inset. The label is the title, the meta is one tier down. The mark is drawn in CSS, so the icon kit never changes it.',
+    'A native details element. The root is the surface, so an open body shares one boundary with its summary. Body content aligns on the summary inset axis; Table and CodeBlock stay flush and own their inset. The label is the title, the meta is one tier down. The mark is drawn in CSS, so the icon set never changes it.',
   render: () => (
     <div className="ds-stack">
       <Disclosure

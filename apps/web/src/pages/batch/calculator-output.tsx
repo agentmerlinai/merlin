@@ -75,7 +75,7 @@ function TradeoffChart({ out, inputs, profile }: {
         <div key={row.series} className="batch-calc-trade-row">
           <span className="batch-calc-trade-name">{row.name}</span>
           <span className="batch-calc-trade-track">
-            <span className={`batch-calc-trade-fill batch-calc-trade-fill--${row.series}`}
+            <span className={`chart-bar chart-bar--${row.series}`}
               style={{ inlineSize: `${(row.value / max) * 100}%` }} />
           </span>
           <span className="batch-calc-trade-value">{usd(row.value)}</span>
@@ -86,7 +86,7 @@ function TradeoffChart({ out, inputs, profile }: {
   );
 }
 
-function QueueStats({ out, inputs }: { out: Estimate; inputs: EstimationInputs }) {
+function QueueStats({ out }: { out: Estimate }) {
   return (
     <dl className="batch-calc-stats">
       <Stat label="Mean completion per workflow run" value={out.feasible ? duration(out.meanCompletionSeconds) : DASH} />
@@ -267,7 +267,7 @@ export function OutputBreakdown({ out, inputs, profile, composition }: {
         Show the work: queue, host, costs &amp; routes{' '}
         <span className="batch-calc-synopsis">{breakdownSynopsis(out, inputs.jobsPerHour)}</span>
       </summary>
-      <QueueStats out={out} inputs={inputs} />
+      <QueueStats out={out} />
       <HostStats out={out} inputs={inputs} />
       {out.feasible ? <CostBreakdownBlock out={out} profile={profile} /> : null}
       <RouteSchedule out={out} inputs={inputs} profile={profile} />

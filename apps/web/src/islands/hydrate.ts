@@ -3,7 +3,6 @@ import { Fragment, createElement, useEffect, type ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { HOME_LOADERS } from '../pages/home/islands/loaders';
 import { BATCH_LOADERS } from '../pages/batch/islands/loaders';
-import { ThemeLab } from './theme-lab/ThemeLab';
 import { ThemeToggle } from './theme-toggle/ThemeToggle';
 import { initCodeBlocks } from './code-block/controller';
 
@@ -12,7 +11,6 @@ document.documentElement.dataset.uiStyles = Object.keys(COMPONENT_STYLES).length
 
 const reactIslands = {
   theme: ThemeToggle,
-  lab: ThemeLab,
 } as const;
 
 /* The flag means behaviour is live. React commits hydration asynchronously,
@@ -60,6 +58,14 @@ export async function hydrateIslands(): Promise<void> {
     if (name === 'docs-nav') {
       const { initDocsNav } = await import('./docs-nav/controller');
       initDocsNav(root);
+      ready();
+      continue;
+    }
+    /* The header menu mirrors the docs sheet: server markup is the panel,
+       and this chunk adds the disclosure state and focus contract. */
+    if (name === 'nav-menu') {
+      const { initNavMenu } = await import('./nav-menu/controller');
+      initNavMenu(root);
       ready();
       continue;
     }

@@ -79,7 +79,7 @@ export const isKitSheet = (file) => KIT.test(normalize(file));
    page sheet. Without its own predicate every rule would skip it. */
 export const isLayoutSheet = (file) => LAYOUT.test(normalize(file));
 /* The shell's chrome contract is neither a page nor a kit sheet: it owns the
-   running head and reads the chrome geometry it publishes itself. */
+   nav-row height and edge geometry it publishes itself. */
 export const isChromeSheet = (file) => CHROME.test(normalize(file));
 export const isPageSheet = (file) => PAGE.test(normalize(file)) && !isChromeSheet(file);
 

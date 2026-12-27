@@ -122,7 +122,7 @@ const split = (): NestedElement =>
     'split',
     '02 · The split',
     'Two halves, one definition of done.',
-    'The split protects the three ingredients: design owns intent and criteria, execution owns throughput and evidence.',
+    'In this example workload, the split protects the three ingredients: design owns intent and criteria, execution owns throughput and evidence.',
     [
       width('split-wide', [
         {
@@ -147,7 +147,7 @@ const split = (): NestedElement =>
                         {
                           kind: 'p',
                           runs: [
-                            'Humans write the intent; agents refine it against the code and best practices, then prepare the spec chain and quantitative checks. ChunkHound grounds the research in the current code and history, and the web grill in cited sources. The team reviews and agrees on the presentation before execution.',
+                            'Humans write the intent; agents refine it against the code and best practices, then prepare the spec chain and quantitative checks. The code-and-history search index grounds the research in the current code and history, and the web grill in cited sources. The team reviews and agrees on the spec chain before execution.',
                           ],
                         },
                       ],
@@ -202,7 +202,7 @@ const grounding = (): NestedElement => ({
           {
             kind: 'p',
             runs: [
-              'Less searching. Better work. ChunkHound gives agents the context they need without searching the whole codebase each time. They can get to answers and changes faster, use less time and compute, and work from relevant code and history rather than guesses.',
+              'Less searching. Better work. In this example workload, the search index is infrastructure, not a product claim: it supplies relevant code, history, diffs, and cited web sources beside each run, so agents work from evidence rather than a full-codebase scan or guesses.',
             ],
           },
           {
@@ -230,7 +230,7 @@ const grounding = (): NestedElement => ({
           level: 2,
           eyebrow: '03 · The grounding layer',
           title: 'Wherever the process goes.',
-          lead: 'ChunkHound grounds every stage: one index over code, history, web, and docs, running beside the process — laptop, remote, or CI — each kept current with its agent’s view.',
+          lead: 'One search index grounds every stage of this example workload: code, history, web, and docs, running beside the run — laptop, remote, or CI — each kept current with its agent’s view. ChunkHound is the index used here, as infrastructure.',
         },
         children: [],
       },

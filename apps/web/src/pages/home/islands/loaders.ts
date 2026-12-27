@@ -6,6 +6,8 @@ import type { HomeIsland } from './names';
    blank box can ship. */
 export const HOME_LOADERS = {
   'mark-orbit': async () => ({ default: (await import('../../../islands/mark-orbit/MarkOrbit')).MarkOrbit }),
-  'use-cases': async () => ({ default: (await import('./use-cases/UseCases')).UseCases }),
-  'live-story': async () => ({ default: (await import('./live-story/LiveStory')).LiveStory }),
+  'cost-cut': async () => ({ default: (await import('./cost-cut/CostCut')).CostCut }),
+  'sealed-lockers': async () => ({ default: (await import('./sealed-lockers/SealedLockers')).SealedLockers }),
+  'compat-wall': async () => ({ default: (await import('./compat-wall/CompatWall')).CompatWall }),
+  'close-mark': async () => ({ default: (await import('./close-mark/CloseMark')).CloseMark }),
 } satisfies Record<HomeIsland, () => Promise<{ default: ComponentType }>>;

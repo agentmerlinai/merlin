@@ -8,7 +8,6 @@ import { MERLIN } from '../../../docs/model.ts';
 
 const THEME = MERLIN.theme;
 const ICONS = MERLIN.icons.canonical;
-const KITS = MERLIN.iconKits;
 const SAMPLE = 'Build pages your design system owns.';
 
 export function ColourSpecimen() {
@@ -89,20 +88,16 @@ export function RadiiSpecimen() {
 
 export function IconsSpecimen() {
   return (
-    <div className="ds-kits">
-      {KITS.map((kit) => (
-        <Disclosure key={kit.id} label={kit.label} meta={`${ICONS.length} glyphs`}>
-          <div className="ds-icons">
-            {ICONS.map((name) => (
-              <span className="ds-icon" key={name}>
-                <Icon name={name} kit={kit.id} className="ds-kit-icon" />
-                <code>{name}</code>
-              </span>
-            ))}
-          </div>
-        </Disclosure>
-      ))}
-    </div>
+    <Disclosure label="Phosphor" meta={`${ICONS.length} glyphs`}>
+      <div className="ds-icons">
+        {ICONS.map((name) => (
+          <span className="ds-icon" key={name}>
+            <Icon name={name} className="ds-icon-glyph" />
+            <code>{name}</code>
+          </span>
+        ))}
+      </div>
+    </Disclosure>
   );
 }
 

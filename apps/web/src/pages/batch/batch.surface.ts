@@ -18,10 +18,9 @@ import { CATALOG_DATE, DEFAULT_PROFILE } from '../../data/batch-catalog.ts';
 import { ESTIMATION_DEFAULTS } from '../../data/batch-estimation.ts';
 import { HARDWARE, SIMULATION, TIE_MARGIN, WORKLOADS, formatCoeff, formatNumber, formatPercent, formatUsd } from '../../data/batch-workloads.ts';
 
-/* The batch-orchestration page. Visuals carry the argument in order — price
-   metrics, routing diagram, architecture diagram, result metrics. Tables and
-   disclosures hold the evidence underneath. Every figure comes from the
-   simulation module; the closed catalog exposes no chart primitive. */
+/* The batch-orchestration page — Merlin's product core. Why: the hero badge
+   is the single status disclosure (estimator built, orchestrator roadmap).
+   Sections argue the design on its merits; per-backend maturity stays in §03. */
 
 type ProseBlocks = SurfaceComponentProps['Prose']['blocks'];
 type TableColumns = SurfaceComponentProps['Table']['columns'];
@@ -201,28 +200,31 @@ const routing = section('routing', '06 · The route', 'Trap it. Price it. Freeze
   },
 ], 'The agent sees one endpoint. Behind it, the core decides per agent: auto prices each permitted road for that agent and takes the cheaper, unless the agent has declared its road.');
 
-const architecture = section('architecture', '02 · Architecture', 'Your Docker image on a read-only root. A sealed room around it.', [
+const architecture = section('architecture', '02 · Architecture', 'Freeze the whole agent. Resume it anywhere.', [
   prose('architecture-prose', [
-    paragraph('Your OCI image runs on a shared read-only root, inside its own microVM and kernel. Each agent writes only to its private home disk — caches, installs and session state live there, never on the root. The hypervisor is the hard boundary: host and neighbouring guests stay unreachable even if the agent and its tools are compromised, and the guest reaches the host only through core-mediated channels (vsock, virtio-socket).'),
-    paragraph('Secrets stay at the host: the guest holds placeholders by name, and the host proxy swaps in the real credential on the wire to configured hosts. Work does not migrate. Idle worker hosts pull turn-jobs from the shard queue and materialise each agent locally, so the fleet grows by addition. A family that shares one Kubernetes cluster gets one service VM per run. Detail follows: the sealed room (§03), agents and their shared cluster (§04), and how work is pulled and time held across freezes (§05).'),
+    paragraph('Start from your existing OCI image. Run it unchanged in its own microVM and kernel, on a shared read-only root. Give the agent one private, writable home disk: caches, installs and session state go there, never to the root. The hypervisor is the hard boundary — host and neighbouring guests stay unreachable even if agent and tools are compromised. The guest reaches the host only through core-mediated channels (vsock, virtio-socket), and holds secret placeholders by name; real credentials stay at the host (§03).'),
+    paragraph('Now make waiting cheap. Freeze guest memory, device state and the private home disk as one snapshot; the shared root stays out of it. A frozen agent costs disk, not RAM. Scale is then a queue problem, not a migration problem: an idle host claims a turn-job, fetches the home delta by digest, materialises the agent on its cached root, runs to the turn boundary, publishes the new delta, and acks. No live VM moves. A family that shares a cluster gets one service VM per run (§04).'),
   ]),
   { id: 'architecture-figure', type: 'Diagram', props: { id: 'batch-architecture' }, children: [] },
   {
     id: 'architecture-reasons',
     type: 'FeatureGroup',
     props: {
-      label: 'Why a sealed room per agent',
+      label: 'Three bets in this design',
       presentation: 'ruled',
       columns: 3,
       items: [
-        { title: 'Security at scale.', icon: 'shield-check', body: `At most ${HARDWARE.activeSlots} agents run at once; hundreds more wait frozen on disk. Each runs in its own sandbox. If one goes wrong, its tools, files and mistakes stay sandboxed — they cannot reach the host or neighbouring sandboxes.` },
-        { title: 'Freeze the whole setup.', icon: 'hard-drive', body: 'Not just the conversation: the VM captures the whole environment — guest memory, agent code, tools, configuration, home directory and work in progress — and freezes it to disk as one unit: a snapshot of memory and device state, sealed together with its private home disk. The shared read-only root is never duplicated into the snapshot; only an image that opted into a writable root adds its private upper-layer divergence. Waiting costs disk, not RAM. An idle host claims the turn-job and materialises it locally — never by moving a live VM.' },
-        { title: 'Any Docker image. Read-only root, writable home.', icon: 'puzzle-piece', body: ['Pull a standard OCI image from any registry — Docker Hub, GHCR, a private registry — onto the shared read-only root: entrypoint and files untouched, environment names intact, home fully writable for caches, installs and session state, temp capped. An image that needs a writable root declares it in its profile and gets a private copy-on-write upper layer. Host-configured secret overrides swap placeholders for real credentials on the wire. No new registry, no re-push; the orchestrator pins the digest it pulled, so every freeze and resume uses that exact image. The one bound: the image must be Linux for the host architecture — an arm64 image on Apple Silicon. Sub-agents run as separate VMs through the host broker (§04). Best fit: one highly optimal loop — as in ', linkRun(freeHandUrl, 'FreeHand'), ' and ', linkRun('https://pi.dev/', 'Pi'), '.'] },
+        { title: 'Bet 1: the hypervisor is the boundary.', icon: 'shield-check', body: `At most ${HARDWARE.activeSlots} agents run at once; hundreds more wait frozen on disk. Each runs in its own sandbox. If one goes wrong, its tools, files and mistakes stay sandboxed — they cannot reach the host or neighbouring sandboxes.` },
+        { title: 'Bet 2: freeze everything, wait on disk.', icon: 'hard-drive', body: 'Not just the conversation: the VM captures the whole environment — guest memory, agent code, tools, configuration, home directory and work in progress — and freezes it to disk as one unit: a snapshot of memory and device state, sealed together with its private home disk. The shared read-only root is never duplicated into the snapshot; only an image that opted into a writable root adds its private upper-layer divergence. Waiting costs disk, not RAM. An idle host claims the turn-job and materialises it locally — never by moving a live VM.' },
+        { title: 'Bet 3: keep the image unchanged.', icon: 'puzzle-piece', body: ['Pull a standard OCI image from any registry — Docker Hub, GHCR, a private registry — onto the shared read-only root: entrypoint and files untouched, environment names intact, home fully writable for caches, installs and session state, temp capped. An image that needs a writable root declares it in its profile and gets a private copy-on-write upper layer. Host-configured secret overrides swap placeholders for real credentials on the wire. No new registry, no re-push; the orchestrator pins the digest it pulled, so every freeze and resume uses that exact image. The one bound: the image must be Linux for the host architecture — an arm64 image on Apple Silicon. Sub-agents run as separate VMs through the host broker (§04). Best fit: one highly optimal loop — as in ', linkRun(freeHandUrl, 'FreeHand'), ' and ', linkRun('https://pi.dev/', 'Pi'), '.'] },
       ],
     },
     children: [],
   },
-], 'Start on one shard, then add worker hosts. Nothing migrates: idle hosts pull turn-jobs from the shard queue and materialise each agent locally, so the fleet grows by addition, not by moving state.');
+  callout('architecture-callout', 'Pressure-test this design.', [
+    paragraph('Three claims carry the design, and each can fail. (1) Materialise: fetching the delta and restoring the snapshot must cost less than the turn earns. Short turns may break this. (2) Shard: workspace and family keys keep shared state local, but one hot shard can still saturate while other hosts idle. (3) Atomicity: publish-delta, ack, and lease expiry must agree after a crash mid-turn, or the same turn runs twice. §03–§05 give the mechanisms. The numbers decide whether you believe them.'),
+  ], 'warning'),
+], 'Run your image in a sealed room, freeze the whole agent to disk, and let any idle host in the shard resume it. No live migration. Add hosts; do not move running work. The open questions are in §03–§05: boundary, spawn, queue.');
 
 const sealedRoom = section('sealed-room', '03 · The sealed room', 'Read-only root. Writable home. Secrets at the host.', [
   prose('sealed-room-prose', [
@@ -231,6 +233,7 @@ const sealedRoom = section('sealed-room', '03 · The sealed room', 'Read-only ro
     { kind: 'h3', text: 'Secrets by name. Credentials at the host.' },
     paragraph('Configure the overrides on the host: name → credential, allowed hosts — OPENAI_API_KEY, GITHUB_TOKEN. Your image ships a placeholder under each name, and tools use the names as normal. On the wire, the proxy swaps the placeholder for the real credential on every request to a configured host — the LLM endpoint, or configured HTTPS egress. Refresh stays host-side too: when an OAuth access token expires, the host refreshes it, and the guest only ever sees the placeholder. Credentials that must be minted or signed where they are used — cloud IAM authenticators, short-lived cluster tokens — take a second road: a thin exec plugin in the guest asks a host broker over vsock, and the broker returns a short-lived, narrowly scoped credential. The core can also hold a call for batch, replaying the reply as a live stream. Only the placeholder freezes and resumes. No header, no swap: SSH and raw databases use Git-over-HTTPS or a host protocol proxy. Overrides are host configuration, not inspection: a name with no override passes through as the builder left it. The orchestrator enables secret-free guests; it does not police them.'),
   ]),
+  { id: 'sealed-room-figure', type: 'Diagram', props: { id: 'batch-isolation' }, children: [] },
   callout('sealed-room-callout', 'One stable endpoint.', [
     paragraph('Unconfigured names pass through as built. Configured names carry placeholders in the guest, real credentials only on the wire.'),
     paragraph(`The proxy traps calls; the core speaks the provider protocol. Freeze and restore take little time next to inference and tool time, at a derived cost of $${ESTIMATE.snapshotCostPerAttemptUsd.toFixed(5)} per suspend/restore cycle at default host and disk rates (freeze/restore seconds at the slot rate, plus snapshot write and storage) — provided the host releases each suspended VM's memory. When holding the slot resident through a short wait is cheaper, Auto holds instead of freezing.`),
@@ -250,7 +253,7 @@ const sealedRoom = section('sealed-room', '03 · The sealed room', 'Read-only ro
       ['Clock at restore', 'Monotonic frozen with the VM; wall stepped to host time before vCPUs start (clock_realtime — host kernel ≥ 5.16, TSC clocksource).', 'Same contract; exact restore behaviour spike-gated with the backend.'],
       ['Shared cluster service VM', 'One k3s VM per family run; an ensure job brings it up and agents claim work only once it reports ready; frozen only when no family agent is live.', 'Same; same shard as the family it serves.'],
       ['Agent spawn', 'Host broker over the control port of the same channel: spawn / wait / cancel. Each child runs in its own VM (§04).', 'Host broker over the control port of the same channel: spawn / wait / cancel. Each child runs in its own VM (§04).'],
-      ['Status', 'Production. Host requirement: a Btrfs or XFS disk store — ext4 has no reflink.', 'Viable, spike-gated: restore rules, save size and time at target VM size.'],
+      ['Status', 'Roadmap design target — not yet built. Host requirement: a Btrfs or XFS disk store — ext4 has no reflink.', 'Roadmap design target — spike-gated, not yet built: restore rules, save size and time at target VM size.'],
       ]),
     ],
   },
@@ -372,7 +375,7 @@ export const batch = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Batch orchestration · work that can wait',
           title: 'Work that can wait should not pay to be instant.',
-          lead: 'Most agent work is not urgent. Each job follows the same instructions, waits for the model, and moves on. This system spots the jobs that can wait, sends them down a slower and cheaper road, then hands each waiting agent\u2019s next turn to whichever worker host is idle. Urgent work stays instant.',
+          lead: 'Most agent work is not urgent. Each job follows the same instructions, waits for the model, and moves on. This system spots the jobs that can wait, sends them down a slower and cheaper road, then hands each waiting agent\u2019s next turn to whichever worker host is idle. Urgent work stays instant. The estimator on this page is built; the orchestrator machinery it prices is roadmap design, not yet built.',
         },
         children: [
           {
@@ -383,6 +386,7 @@ export const batch = defineNestedSurface({
               { id: 'badge-saving', type: 'Badge', props: { label: 'Lower cost for patient work', variant: 'accent', dot: true }, children: [] },
               { id: 'badge-batch', type: 'Badge', props: { label: 'Priced for waiting, not urgency', variant: 'primary' }, children: [] },
               { id: 'badge-policy', type: 'Badge', props: { label: 'Hands-free, or under your control', variant: 'plate' }, children: [] },
+              { id: 'badge-roadmap', type: 'Badge', props: { label: 'Orchestrator: roadmap — not yet built', variant: 'accent', dot: true }, children: [] },
             ],
           },
           {

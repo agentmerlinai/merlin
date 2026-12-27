@@ -7,12 +7,11 @@ const spec: DiagramSpec = {
   kind: 'architecture',
   direction: 'DOWN',
   size: 'sm',
-  alt: 'Nested rows for kit, pack, surface, section, and element. Each rung declares the keys it may set.',
+  alt: 'Nested rows for kit, surface, section, and element. Each rung declares the keys it may set.',
   caption: 'The space is total inside the declared keys; the authoring loop is the only way out.',
   groups: [
     { id: 'kit', title: 'Kit', meta: 'components · variants · archetypes', direction: 'DOWN' },
-    { id: 'pack', parent: 'kit', title: 'Pack', meta: 'every theme axis', direction: 'DOWN' },
-    { id: 'surface', parent: 'pack', title: 'Surface', meta: 'layout · density · motion', direction: 'DOWN' },
+    { id: 'surface', parent: 'kit', title: 'Surface', meta: 'layout · density · motion', direction: 'DOWN' },
   ],
   nodes: [
     { id: 'section', parent: 'surface', title: 'Section', meta: 'variant · slots' },

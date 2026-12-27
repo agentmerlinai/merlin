@@ -10,7 +10,7 @@ export const pagerShowcase = {
     <div className="ds-stack">
       <Pager
         label="Example pager"
-        previous={{ label: 'Brands', href: siteHref('/design-system/brands/') }}
+        previous={{ label: 'Components', href: siteHref('/design-system/components/') }}
         next={{ label: 'Design', href: siteHref('/design-system/') }}
       />
       <Pager

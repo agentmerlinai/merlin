@@ -18,14 +18,13 @@
     "impact": "/design-system/doc-impact.json"
   },
   "counts": {
-    "axes": 19,
+    "axes": 18,
     "primitives": 246,
     "semantic": {
       "light": 110,
       "dark": 110
     },
-    "components": 32,
-    "packs": 8
+    "components": 32
   },
   "axes": [
     {
@@ -35,7 +34,7 @@
       "path": "primaryHue",
       "default": 280,
       "values": "0–360, an OKLCH hue angle",
-      "validator": "assertHue",
+      "validator": "axisChoice",
       "doc": "Builds the primary ramp and re-solves its CTA fill and text.",
       "example": "{ \"primaryHue\": 210 }"
     },
@@ -46,7 +45,7 @@
       "path": "accentHue",
       "default": 90,
       "values": "0–360, an OKLCH hue angle",
-      "validator": "assertHue",
+      "validator": "axisChoice",
       "doc": "Builds the accent ramp; the climate also shifts the semantic hues.",
       "example": "{ \"accentHue\": 25 }"
     },
@@ -57,7 +56,7 @@
       "path": "roleHues",
       "default": {},
       "values": "neutral, tertiary, error, warning, success; each 0–360",
-      "validator": "assertRoleHues",
+      "validator": "readRoleHues",
       "doc": "Pins one role hue; the rest keep the solved climate.",
       "example": "{ \"roleHues\": { \"tertiary\": 340 } }"
     },
@@ -87,7 +86,7 @@
       "path": "palette",
       "default": {},
       "values": "primary, accent, tertiary, error, warning, success, neutral; steps 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, cta, cta-light, cta-dark",
-      "validator": "assertPalette",
+      "validator": "readPalette",
       "doc": "Replaces single ramp steps. Contrast is reported, never used to reject.",
       "example": "{ \"palette\": { \"primary\": { \"500\": \"…\" } } }"
     },
@@ -98,7 +97,7 @@
       "path": "action",
       "default": "accent",
       "values": "accent, primary",
-      "validator": "assertActionDeclaration",
+      "validator": "axisChoice",
       "doc": "Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action.",
       "example": "{ \"action\": \"primary\" }"
     },
@@ -110,10 +109,10 @@
       "default": {
         "preset": "source"
       },
-      "values": "presets monaspace, geist, plex, source, hyperlegible, roboto; per-role families 18 bundled, or any face a pack registers",
+      "values": "presets source; per-role families 3 bundled",
       "validator": "resolveFonts / resolveCode",
-      "doc": "Selects a preset, then optionally one family per role. A pack may register its own faces.",
-      "example": "{ \"families\": { \"preset\": \"plex\" } }"
+      "doc": "Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`.",
+      "example": "{ \"families\": { \"preset\": \"source\" } }"
     },
     {
       "key": "weights",
@@ -237,17 +236,6 @@
       "example": "{ \"scale\": { \"range\": [\"20rem\", \"90rem\"], \"roles\": { \"display\": { \"size\": \"3rem\", \"leading\": \"1\", \"fluid\": [\"2rem\", \"3rem\"] } } } }"
     },
     {
-      "key": "iconKit",
-      "label": "Icon kit",
-      "group": "Type and shape",
-      "path": "iconKit",
-      "default": "phosphor",
-      "values": "phosphor, lucide, pixel, material-symbols",
-      "validator": "isIconKit",
-      "doc": "Reveals one sprite per kit; markup names a registry id, never a kit.",
-      "example": "{ \"iconKit\": \"lucide\" }"
-    },
-    {
       "key": "radius",
       "label": "Corners",
       "group": "Type and shape",
@@ -365,7 +353,7 @@
       },
       "values": "levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair",
       "validator": "resolveElevation",
-      "doc": "The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a pack cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung.",
+      "doc": "The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a brand cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung.",
       "example": "{ \"elevation\": { \"levels\": { \"4\": { \"shadow\": \"…\", \"shadowDark\": \"…\", \"surface\": \"var(--surface-3)\" } } } }"
     },
     {
@@ -403,7 +391,7 @@
       "group": "Tokens",
       "path": "components",
       "default": {},
-      "values": "186 declared component tokens",
+      "values": "189 declared component tokens",
       "validator": "resolveComponentOverrides",
       "doc": "Retunes one shared control metric for every component that reads it.",
       "example": "{ \"components\": { \"--control-pad-md\": \"…\" } }"
@@ -436,9 +424,7 @@
     }
   ],
   "attributes": {
-    "theme": "data-theme",
-    "brand": "data-brand",
-    "iconKit": "data-icon-kit"
+    "theme": "data-theme"
   },
   "density": {
     "range": [
@@ -631,7 +617,12 @@
         "merlin/composition-law"
       ],
       "statement": "One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Text fills its slot. A reading cap is opt-in on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.",
-      "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a pack opts into --measure-<role>; a paired field ledger column stays within its column."
+      "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a brand opts into --measure-<role>; a paired field ledger column stays within its column."
+    },
+    "composition.figure-copy": {
+      "gate": "law: every figure copy stays in its scene content box",
+      "statement": "Copy attached to a figure stays inside the figure content box. Legend, footer, and caption never outdent past the drawing edge; a copy column that fills the drawing measure starts on the content edge.",
+      "bound": "Every visible [data-art-copy] slot stays within its [data-art] content box horizontally (canvas rect + border + computed padding, ±1px) at every route and guarded viewport; a full-measure copy column shares the content edge."
     },
     "layout.fluid": {
       "gate": "layout: fluid scales are bounded and zoom-safe",
@@ -646,7 +637,6 @@
     "composition.spacing-model": {
       "gate": [
         "rhythm: model, clearance, boundary, and the model seam",
-        "law canary: the spacing model gate catches a non-role gap",
         "merlin/spacing-model"
       ],
       "statement": "A layout declares gap or collapse. Gap spaces items with gap; items carry no block margins. Collapse spaces items with block margins that collapse; flow-root contains them and it declares no gap.",
@@ -680,8 +670,7 @@
     },
     "layout.reading-measure": {
       "gate": [
-        "law: every route holds the type, panel, and chrome law at every viewport",
-        "law canary: the reading gate catches a narrow rail or oversized inspector"
+        "law: every route holds the type, panel, and chrome law at every viewport"
       ],
       "statement": "Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and keeps a readable line length; a docked inspector does not hide its explanation behind an inner scroll.",
       "bound": "A visible inspector body resolves to the note role and measures at least 30ch; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport."
@@ -700,7 +689,6 @@
       "gate": [
         "law: every route holds the type, panel, and chrome law at every viewport",
         "surface: the kit guard throws on a nested painted surface",
-        "law canary: the surface gate catches a nested painted surface",
         "merlin/surface-stack"
       ],
       "statement": "A visual unit paints at most two surfaces. The card is the outer frame; the content inside it is the only inner frame. Hierarchy below that comes from fill step, type, and space — never a new border, radius, or shadow.",
@@ -708,8 +696,7 @@
     },
     "composition.inset": {
       "gate": [
-        "law: every route holds the type, panel, and chrome law at every viewport",
-        "law canary: the inset gate catches content touching a painted frame"
+        "law: every route holds the type, panel, and chrome law at every viewport"
       ],
       "statement": "A painted frame keeps its rendered content clear of its painted perimeter. An edge-sharing child declares `surface=\"none\"`; a seam belongs to the frame.",
       "bound": "Visible text and media clear every painted border and outline edge (>0px, ±1px tolerance) inside any frame on every route and guarded viewport."
@@ -759,7 +746,7 @@
     "edge.roles": {
       "gate": [
         "weight: a band is a container and a quiet fill clears it",
-        "packs: every pack holds the text and non-text contrast floors"
+        "contrast: the default theme holds the text and non-text contrast floors"
       ],
       "statement": "A boundary resolves to one edge role: divider (decorative), outline (functional, 3:1), or role edge (the channel carrier). A container reads divider or outline; a node may read a role edge. A decorative edge is legal only when another carrier keeps the boundary visible.",
       "bound": "A functional edge holds 3:1 against its own fill. A container edge never resolves to a role fill or role edge."
@@ -784,11 +771,15 @@
     },
     "heading.prefix": {
       "gate": [
-        "law: every route holds the type, panel, and chrome law at every viewport",
-        "law canary: the heading icon gate catches a small or block-centred icon"
+        "law: every route holds the type, panel, and chrome law at every viewport"
       ],
       "statement": "A decorative icon prefixes the first title line and scales with the title role. Its normalized canvas is sized from cap height, so every kit keeps its optical size and a wrap never drops the icon between lines.",
       "bound": "Icon box is 1.50× the heading cap height; painted glyph height matches its kit metric; glyph centre sits inside the first line box ±1.5px."
+    },
+    "icon.roles": {
+      "gate": "icons: roles resolve one fill token and one scope rule",
+      "statement": "An icon role picks the weight. Chrome glyphs label controls, badges, navigation, and diagram nodes and read regular; art glyphs belong to an illustration, an art scene, or a focal plate and read duotone. A page names a glyph, never a weight: the placing layer declares the role scope and one art set carries the fill layer the role turns on.",
+      "bound": "Roles: chrome, art. Chrome fill 0, art fill 0.2; art glyphs render at or above 20px. One fill path per glyph, controlled by --icon-fill-opacity."
     },
     "state.surface": {
       "gate": "law: every exposed state paints a distinct surface",
@@ -811,16 +802,16 @@
     "chart.marks": {
       "gate": [
         "chart: the series registry is closed and every series has a non-color channel",
-        "chart: every pack holds chart mark contrast and mode values",
+        "chart: the default theme holds chart mode values",
         "graphics: diagrams, charts, and legends share one geometry and role source"
       ],
       "statement": "A chart reads one closed series registry. Every series holds 3:1 against the chart surface, and every series carries a pattern, marker, and line channel. Separators use the chart surface token. Chart, diagram, and illustration geometry derive from one graphics source.",
-      "bound": "Series 1..8 resolve to chart tokens in both modes and every pack; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives."
+      "bound": "Series 1..8 resolve to chart tokens in both modes; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives."
     },
     "chart.encoding": {
-      "gate": "chart: the home pie uses chart tokens, separator, pattern, and accessible legend",
+      "gate": "chart: the series legend is real text and pattern swatches are decorative",
       "statement": "A chart never encodes meaning by color alone. Marks carry a pattern or marker, the legend is real text, and the figure names the values it plots.",
-      "bound": "The home pie paints a pattern overlay on each slice, maps slices through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe."
+      "bound": "Every chart mark carries a pattern overlay, maps through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe."
     },
     "art.scene": {
       "gate": "law: every art scene keeps its parts inside and clear",
@@ -1199,995 +1190,6 @@
       }
     }
   },
-  "packs": [
-    {
-      "id": "merlin",
-      "label": "Merlin",
-      "config": {}
-    },
-    {
-      "id": "blueprint",
-      "label": "Blueprint",
-      "config": {
-        "primaryHue": 210,
-        "accentHue": 25,
-        "roleHues": {
-          "neutral": 210,
-          "success": 155
-        },
-        "palette": {
-          "primary": {
-            "500": "#2f5d8a"
-          },
-          "accent": {
-            "600": "#b45309"
-          }
-        },
-        "families": {
-          "preset": "plex",
-          "overrides": {
-            "heading": "Newsreader"
-          }
-        },
-        "iconKit": "lucide",
-        "radius": "sharp",
-        "sizing": {
-          "base": 4.5
-        },
-        "scale": {
-          "roles": {
-            "display": {
-              "size": "2.75rem",
-              "leading": "1",
-              "weight": 700,
-              "fluid": [
-                "2rem",
-                "3rem"
-              ]
-            },
-            "body": {
-              "size": "1rem",
-              "leading": "1.65",
-              "weight": 400,
-              "fluid": [
-                "0.9375rem",
-                "1.0625rem"
-              ]
-            }
-          }
-        },
-        "elevation": {
-          "levels": {
-            "3": {
-              "shadow": "0 6px 24px oklch(0 0 0 / .12)",
-              "shadowDark": "0 6px 24px oklch(0 0 0 / .45)"
-            }
-          }
-        },
-        "states": {
-          "hover": 0.1
-        },
-        "layout": {
-          "maxWidth": "1280px",
-          "gutter": "40px",
-          "gutterCompact": "28px",
-          "columns": 4,
-          "breakpoints": {
-            "lg": "900px"
-          },
-          "responsive": {
-            "lg": {
-              "columns": 8
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "material-3",
-      "label": "Material 3",
-      "config": {
-        "palette": {
-          "primary": {
-            "50": "#F6EDFF",
-            "100": "#EADDFF",
-            "200": "#D0BCFF",
-            "300": "#B69DF8",
-            "400": "#9A82DB",
-            "500": "#7F67BE",
-            "600": "#6750A4",
-            "700": "#4F378B",
-            "800": "#381E72",
-            "900": "#21005D",
-            "950": "#000000",
-            "cta-light": "#6750A4",
-            "cta-dark": "#D0BCFF"
-          },
-          "accent": {
-            "50": "#F6EDFF",
-            "100": "#E8DEF8",
-            "200": "#CCC2DC",
-            "300": "#B0A7C0",
-            "400": "#958DA5",
-            "500": "#7A7289",
-            "600": "#625B71",
-            "700": "#4A4458",
-            "800": "#332D41",
-            "900": "#1D192B",
-            "950": "#000000",
-            "cta-light": "#625B71",
-            "cta-dark": "#CCC2DC"
-          },
-          "tertiary": {
-            "50": "#FFECF1",
-            "100": "#FFD8E4",
-            "200": "#EFB8C8",
-            "300": "#D29DAC",
-            "400": "#B58392",
-            "500": "#986977",
-            "600": "#7D5260",
-            "700": "#633B48",
-            "800": "#492532",
-            "900": "#31111D",
-            "950": "#000000",
-            "cta-light": "#7D5260",
-            "cta-dark": "#EFB8C8"
-          },
-          "error": {
-            "50": "#FCEEEE",
-            "100": "#F9DEDC",
-            "200": "#F2B8B5",
-            "300": "#EC928E",
-            "400": "#E46962",
-            "500": "#DC362E",
-            "600": "#B3261E",
-            "700": "#8C1D18",
-            "800": "#601410",
-            "900": "#410E0B",
-            "950": "#000000",
-            "cta-light": "#B3261E",
-            "cta-dark": "#F2B8B5"
-          },
-          "success": {
-            "50": "#E7F6E7",
-            "100": "#D1EDD1",
-            "200": "#A2DAA3",
-            "300": "#77C57A",
-            "400": "#5BA85F",
-            "500": "#3F8D44",
-            "600": "#26742E",
-            "700": "#075B17",
-            "800": "#02400D",
-            "900": "#002904",
-            "950": "#000000",
-            "cta-light": "#26742E",
-            "cta-dark": "#A2DAA3"
-          },
-          "warning": {
-            "50": "#FDEFDF",
-            "100": "#F9DFC2",
-            "200": "#F1BE84",
-            "300": "#E39F48",
-            "400": "#C68326",
-            "500": "#A56B11",
-            "600": "#87560B",
-            "700": "#684105",
-            "800": "#4A2D01",
-            "900": "#301A00",
-            "950": "#000000",
-            "cta-light": "#87560B",
-            "cta-dark": "#F1BE84"
-          },
-          "neutral": {
-            "50": "#F5EEFA",
-            "100": "#E7E0EC",
-            "200": "#CAC4D0",
-            "300": "#AEA9B4",
-            "400": "#938F99",
-            "500": "#79747E",
-            "600": "#605D66",
-            "700": "#49454F",
-            "800": "#322F37",
-            "900": "#1D1A22",
-            "950": "#000000",
-            "cta-light": "#49454F",
-            "cta-dark": "#CAC4D0"
-          }
-        },
-        "families": {
-          "preset": "roboto"
-        },
-        "iconKit": "material-symbols",
-        "weights": {
-          "regular": 400,
-          "medium": 500,
-          "semibold": 500,
-          "bold": 700
-        },
-        "scale": {
-          "roles": {
-            "display": {
-              "size": "3.5625rem",
-              "leading": "1.123",
-              "tracking": "-0.015625rem",
-              "weight": 400,
-              "fluid": [
-                "2.5rem",
-                "3.5625rem"
-              ]
-            },
-            "title": {
-              "size": "1.75rem",
-              "leading": "1.286",
-              "tracking": "0",
-              "weight": 400,
-              "fluid": [
-                "1.5rem",
-                "1.75rem"
-              ]
-            },
-            "heading": {
-              "size": "1.5rem",
-              "leading": "1.333",
-              "tracking": "0",
-              "weight": 400,
-              "fluid": [
-                "1.35rem",
-                "1.5rem"
-              ]
-            },
-            "lede": {
-              "size": "1.375rem",
-              "leading": "1.273",
-              "tracking": "0",
-              "weight": 400,
-              "fluid": [
-                "1.2rem",
-                "1.375rem"
-              ]
-            },
-            "body": {
-              "size": "1rem",
-              "leading": "1.5",
-              "tracking": "0.03125rem",
-              "weight": 400,
-              "fluid": [
-                "0.9375rem",
-                "1rem"
-              ]
-            },
-            "control": {
-              "size": "0.875rem",
-              "leading": "1.429",
-              "tracking": "0.00625rem",
-              "weight": 500
-            },
-            "label": {
-              "size": "0.75rem",
-              "leading": "1.333",
-              "tracking": "0.03125rem",
-              "weight": 500
-            },
-            "caption": {
-              "size": "0.75rem",
-              "leading": "1.333",
-              "tracking": "0.025rem",
-              "weight": 400
-            },
-            "meta": {
-              "size": "0.6875rem",
-              "leading": "1.455",
-              "tracking": "0.03125rem",
-              "weight": 500
-            }
-          }
-        },
-        "radius": {
-          "scale": {
-            "none": "0",
-            "sm": "4px",
-            "md": "8px",
-            "lg": "12px",
-            "xl": "16px",
-            "full": "9999px"
-          },
-          "control": "full",
-          "field": "sm"
-        },
-        "components": {
-          "--control-pad-md": "0.625rem 1.5rem",
-          "--control-pad-sm": "0.375rem 1rem",
-          "--control-pad-lg": "0.875rem 1.5rem",
-          "--control-gap": "0.5rem"
-        },
-        "elevation": {
-          "levels": {
-            "1": {
-              "shadow": "0 1px 2px oklch(0 0 0 / .3), 0 1px 3px 1px oklch(0 0 0 / .15)",
-              "shadowDark": "0 1px 2px oklch(0 0 0 / .3), 0 1px 3px 1px oklch(0 0 0 / .15)",
-              "surface": "var(--surface-2)"
-            },
-            "2": {
-              "shadow": "0 1px 2px oklch(0 0 0 / .3), 0 2px 6px 2px oklch(0 0 0 / .15)",
-              "shadowDark": "0 1px 2px oklch(0 0 0 / .3), 0 2px 6px 2px oklch(0 0 0 / .15)",
-              "surface": "var(--surface-3)"
-            },
-            "3": {
-              "shadow": "0 1px 3px oklch(0 0 0 / .3), 0 4px 8px 3px oklch(0 0 0 / .15)",
-              "shadowDark": "0 1px 3px oklch(0 0 0 / .3), 0 4px 8px 3px oklch(0 0 0 / .15)",
-              "surface": "var(--surface-4)"
-            },
-            "4": {
-              "shadow": "0 2px 3px oklch(0 0 0 / .3), 0 6px 10px 4px oklch(0 0 0 / .15)",
-              "shadowDark": "0 2px 3px oklch(0 0 0 / .3), 0 6px 10px 4px oklch(0 0 0 / .15)",
-              "surface": "var(--surface-5)"
-            },
-            "5": {
-              "shadow": "0 4px 4px oklch(0 0 0 / .3), 0 8px 12px 6px oklch(0 0 0 / .15)",
-              "shadowDark": "0 4px 4px oklch(0 0 0 / .3), 0 8px 12px 6px oklch(0 0 0 / .15)",
-              "surface": "var(--surface-5)"
-            }
-          }
-        },
-        "motion": {
-          "durations": {
-            "instant": "100ms",
-            "fast": "200ms",
-            "base": "300ms",
-            "slow": "500ms"
-          }
-        },
-        "semantic": {
-          "light": {
-            "--surface-1": "#FEF7FF",
-            "--surface-2": "#F7F2FA",
-            "--surface-3": "#F3EDF7",
-            "--surface-4": "#ECE6F0",
-            "--surface-5": "#E6E0E9",
-            "--text-primary": "#1D1B20",
-            "--text-secondary": "#49454F",
-            "--text-muted": "#605D66",
-            "--border-muted": "#CAC4D0",
-            "--border-default": "#79747E",
-            "--border-strong": "#49454F",
-            "--bg-inverse": "#322F35",
-            "--text-inverse": "#F5EFF7",
-            "--scrim": "oklch(0 0 0 / .32)",
-            "--on-primary-container": "#21005D",
-            "--on-accent-container": "#1D192B",
-            "--on-tertiary-container": "#31111D",
-            "--on-error-container": "#410E0B",
-            "--on-success-container": "#002904",
-            "--on-warning-container": "#301A00",
-            "--brand-outline": "#21005D"
-          },
-          "dark": {
-            "--surface-1": "#141218",
-            "--surface-2": "#1D1B20",
-            "--surface-3": "#211F26",
-            "--surface-4": "#2B2930",
-            "--surface-5": "#36343B",
-            "--text-primary": "#E6E0E9",
-            "--text-secondary": "#CAC4D0",
-            "--text-muted": "#938F99",
-            "--border-muted": "#49454F",
-            "--border-default": "#938F99",
-            "--border-strong": "#CAC4D0",
-            "--bg-inverse": "#E6E0E9",
-            "--text-inverse": "#322F35",
-            "--on-primary": "#381E72",
-            "--on-accent": "#332D41",
-            "--on-tertiary": "#492532",
-            "--on-error": "#601410",
-            "--on-success": "#002904",
-            "--on-warning": "#301A00",
-            "--color-primary-fg": "#D0BCFF",
-            "--color-accent-fg": "#CCC2DC",
-            "--color-tertiary-fg": "#EFB8C8",
-            "--color-error-fg": "#F2B8B5",
-            "--color-success-fg": "#A2DAA3",
-            "--color-warning-fg": "#F1BE84",
-            "--color-primary-container": "#4F378B",
-            "--color-accent-container": "#4A4458",
-            "--color-tertiary-container": "#633B48",
-            "--color-error-container": "#8C1D18",
-            "--color-success-container": "#075B17",
-            "--color-warning-container": "#684105",
-            "--color-primary-subtle": "#4F378B",
-            "--color-accent-subtle": "#4A4458",
-            "--color-tertiary-subtle": "#633B48",
-            "--color-error-subtle": "#8C1D18",
-            "--color-success-subtle": "#075B17",
-            "--color-warning-subtle": "#684105",
-            "--surface-tint": "#D0BCFF",
-            "--focus-ring": "#D0BCFF",
-            "--brand-outline": "#21005D"
-          }
-        }
-      }
-    },
-    {
-      "id": "claude",
-      "label": "Claude",
-      "config": {
-        "primaryHue": 39,
-        "accentHue": 39,
-        "roleHues": {
-          "neutral": 97,
-          "tertiary": 288,
-          "success": 172,
-          "error": 25
-        },
-        "chroma": {
-          "primary": 0.55,
-          "accent": 0.55,
-          "tertiary": 0.18,
-          "success": 0.1,
-          "error": 0.45,
-          "warning": 0.3,
-          "neutral": 0.008
-        },
-        "palette": {
-          "primary": {
-            "500": "#d97757",
-            "cta-light": "#141413",
-            "cta-dark": "#faf9f5"
-          },
-          "accent": {
-            "cta": "#d97757"
-          }
-        },
-        "action": "primary",
-        "families": {
-          "preset": "geist",
-          "overrides": {
-            "heading": "Newsreader",
-            "caption": "Geist"
-          }
-        },
-        "weights": {
-          "semibold": 500
-        },
-        "scale": {
-          "roles": {
-            "display": {
-              "size": "3.5rem",
-              "fluid": [
-                "2.625rem",
-                "4.5rem"
-              ],
-              "leading": "1.1",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "title": {
-              "size": "2.25rem",
-              "fluid": [
-                "1.875rem",
-                "2.75rem"
-              ],
-              "leading": "1.2",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "heading": {
-              "size": "2rem",
-              "fluid": [
-                "1.75rem",
-                "2.25rem"
-              ],
-              "leading": "1.3",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "lede": {
-              "size": "1.4rem",
-              "fluid": [
-                "1.375rem",
-                "1.5rem"
-              ],
-              "leading": "1.6",
-              "weight": 400,
-              "tracking": "0"
-            },
-            "subhead": {
-              "size": "1.5rem",
-              "leading": "1.4",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "body": {
-              "size": "0.9375rem",
-              "leading": "1.6",
-              "weight": 400,
-              "tracking": "0",
-              "fluid": [
-                "0.9375rem",
-                "1rem"
-              ]
-            },
-            "control": {
-              "size": "0.9375rem",
-              "leading": "1",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "label": {
-              "size": "0.75rem",
-              "leading": "1.6",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "caption": {
-              "size": "0.75rem",
-              "leading": "1.6",
-              "weight": 500,
-              "tracking": "0"
-            },
-            "meta": {
-              "size": "0.625rem",
-              "leading": "1.6",
-              "weight": 500,
-              "tracking": "0"
-            }
-          }
-        },
-        "radius": {
-          "scale": {
-            "sm": "6px",
-            "md": "8px",
-            "lg": "12px",
-            "xl": "24px",
-            "full": "9999px"
-          },
-          "dot": "50%"
-        },
-        "sizing": {
-          "base": 4,
-          "steps": [
-            0,
-            0.5,
-            1,
-            1.5,
-            2,
-            3,
-            4,
-            5,
-            6,
-            8,
-            10,
-            12,
-            16,
-            20,
-            24,
-            32,
-            48
-          ]
-        },
-        "layout": {
-          "maxWidth": "1440px",
-          "gutter": "64px",
-          "gutterCompact": "32px"
-        },
-        "elevation": {
-          "levels": {
-            "1": {
-              "shadow": "0 2px 8px rgb(0 0 0 / .04)",
-              "shadowDark": "0 2px 8px rgb(0 0 0 / .24)"
-            },
-            "2": {
-              "shadow": "0 4px 20px rgb(0 0 0 / .04)",
-              "shadowDark": "0 4px 20px rgb(0 0 0 / .28)"
-            },
-            "3": {
-              "shadow": "0 4px 16px rgb(0 0 0 / .10)",
-              "shadowDark": "0 4px 16px rgb(0 0 0 / .40)"
-            }
-          }
-        },
-        "semantic": {
-          "light": {
-            "--surface-1": "#faf9f5",
-            "--surface-2": "#ffffff",
-            "--surface-3": "#f0eee6",
-            "--text-primary": "#141413",
-            "--text-secondary": "#5e5d59",
-            "--color-primary-fg": "#5e5d59",
-            "--color-primary-subtle": "#f0eee6",
-            "--on-primary": "#faf9f5",
-            "--border-muted": "#e8e6dc",
-            "--border-default": "#8f8d84",
-            "--border-strong": "#6b6a64"
-          },
-          "dark": {
-            "--surface-1": "#141413",
-            "--surface-2": "#262624",
-            "--surface-3": "#30302e",
-            "--text-primary": "#faf9f5",
-            "--color-primary-fg": "#b7b7b6",
-            "--color-primary-subtle": "#30302e",
-            "--on-primary": "#141413",
-            "--border-muted": "#4d4c48",
-            "--border-default": "#7a7873"
-          }
-        }
-      }
-    },
-    {
-      "id": "chatgpt",
-      "label": "ChatGPT",
-      "config": {
-        "roleHues": {
-          "neutral": 0
-        },
-        "chroma": {
-          "neutral": 0,
-          "primary": 0,
-          "accent": 0,
-          "tertiary": 0
-        },
-        "palette": {
-          "primary": {
-            "cta-light": "#0d0d0d",
-            "cta-dark": "#ededed"
-          },
-          "neutral": {
-            "50": "#ffffff",
-            "100": "#f9f9f9",
-            "200": "#ececec",
-            "300": "#d9d9d9",
-            "400": "#b4b4b4",
-            "500": "#8f8f8f",
-            "600": "#6e6e6e",
-            "700": "#4f4f4f",
-            "800": "#333333",
-            "900": "#1f1f1f",
-            "950": "#0d0d0d"
-          }
-        },
-        "action": "primary",
-        "families": {
-          "preset": "geist"
-        },
-        "scale": {
-          "roles": {
-            "body": {
-              "size": "1rem",
-              "leading": "1.6",
-              "weight": 400,
-              "fluid": [
-                "0.9375rem",
-                "1rem"
-              ]
-            },
-            "control": {
-              "size": "0.9375rem",
-              "leading": "1.4",
-              "weight": 500
-            }
-          }
-        },
-        "radius": {
-          "scale": {
-            "sm": "4px",
-            "md": "8px",
-            "lg": "12px",
-            "xl": "16px",
-            "full": "9999px"
-          },
-          "dot": "50%",
-          "control": "full"
-        },
-        "sizing": {
-          "base": 4.5
-        },
-        "components": {
-          "--control-pad-md": "0.625rem 1rem"
-        },
-        "elevation": {
-          "levels": {
-            "1": {
-              "shadow": "0 1px 2px oklch(0 0 0 / .04)",
-              "shadowDark": "0 1px 2px oklch(0 0 0 / .20)"
-            },
-            "2": {
-              "shadow": "0 2px 6px oklch(0 0 0 / .05)",
-              "shadowDark": "0 2px 6px oklch(0 0 0 / .25)"
-            },
-            "3": {
-              "shadow": "0 4px 12px oklch(0 0 0 / .05)",
-              "shadowDark": "0 4px 12px oklch(0 0 0 / .20)"
-            }
-          }
-        },
-        "states": {
-          "hover": 0.05,
-          "pressed": 0.1
-        },
-        "layout": {
-          "maxWidth": "1320px"
-        },
-        "semantic": {
-          "light": {
-            "--surface-2": "#f9f9f9"
-          }
-        }
-      }
-    },
-    {
-      "id": "paper",
-      "label": "Paper",
-      "config": {
-        "primaryHue": 70,
-        "accentHue": 255,
-        "chroma": {
-          "primary": 0.5,
-          "accent": 0.45,
-          "neutral": 0.02
-        },
-        "roleHues": {
-          "tertiary": 320
-        },
-        "families": {
-          "preset": "hyperlegible"
-        },
-        "sizing": {
-          "base": 4.5,
-          "density": 1.06
-        },
-        "scale": {
-          "roles": {
-            "display": {
-              "size": "2.5rem",
-              "leading": "1.05",
-              "weight": 600,
-              "fluid": [
-                "1.875rem",
-                "2.75rem"
-              ]
-            },
-            "title": {
-              "size": "1.875rem",
-              "leading": "1.15",
-              "weight": 600,
-              "fluid": [
-                "1.5rem",
-                "2rem"
-              ]
-            },
-            "heading": {
-              "size": "1.5rem",
-              "leading": "1.3",
-              "weight": 600,
-              "fluid": [
-                "1.35rem",
-                "1.625rem"
-              ]
-            },
-            "lede": {
-              "size": "1.25rem",
-              "leading": "1.65",
-              "weight": 400,
-              "fluid": [
-                "1.125rem",
-                "1.375rem"
-              ]
-            },
-            "body": {
-              "size": "1.0625rem",
-              "leading": "1.75",
-              "weight": 400,
-              "fluid": [
-                "1rem",
-                "1.125rem"
-              ]
-            },
-            "control": {
-              "size": "0.875rem",
-              "leading": "1.5",
-              "weight": 500
-            },
-            "label": {
-              "size": "0.8125rem",
-              "leading": "1.5",
-              "weight": 500
-            },
-            "meta": {
-              "size": "0.6875rem",
-              "leading": "1.4",
-              "weight": 500
-            }
-          }
-        },
-        "layout": {
-          "maxWidth": "1080px",
-          "gutter": "40px",
-          "gutterCompact": "24px"
-        }
-      }
-    },
-    {
-      "id": "madder",
-      "label": "Madder",
-      "config": {
-        "primaryHue": 330,
-        "accentHue": 175,
-        "chroma": {
-          "primary": 0.55,
-          "accent": 0.5,
-          "neutral": 0.03
-        },
-        "families": {
-          "preset": "monaspace"
-        },
-        "weights": {
-          "regular": 400,
-          "medium": 450,
-          "semibold": 650,
-          "bold": 750
-        },
-        "scale": {
-          "roles": {
-            "display": {
-              "size": "2.25rem",
-              "leading": "1.1",
-              "weight": 650,
-              "fluid": [
-                "1.75rem",
-                "2.5rem"
-              ]
-            },
-            "title": {
-              "size": "1.75rem",
-              "leading": "1.2",
-              "weight": 650,
-              "fluid": [
-                "1.45rem",
-                "1.9rem"
-              ]
-            },
-            "heading": {
-              "size": "1.5rem",
-              "leading": "1.25",
-              "weight": 650,
-              "fluid": [
-                "1.35rem",
-                "1.65rem"
-              ]
-            },
-            "body": {
-              "size": "0.9375rem",
-              "leading": "1.55",
-              "weight": 400,
-              "fluid": [
-                "0.875rem",
-                "1rem"
-              ]
-            }
-          }
-        },
-        "iconKit": "pixel",
-        "radius": "sharp",
-        "sizing": {
-          "base": 3.5,
-          "density": 0.92
-        },
-        "layout": {
-          "columns": 6,
-          "maxWidth": "1120px"
-        },
-        "elevation": {
-          "levels": {
-            "1": {
-              "shadow": "none",
-              "shadowDark": "0 0 0 1px oklch(0 0 0 / .3)"
-            },
-            "2": {
-              "shadow": "0 0 0 1px oklch(0 0 0 / .12)",
-              "shadowDark": "0 0 0 1px oklch(0 0 0 / .3)"
-            },
-            "3": {
-              "shadow": "0 0 0 1px oklch(0 0 0 / .2), 0 2px 6px oklch(0 0 0 / .08)",
-              "shadowDark": "0 0 0 1px oklch(0 0 0 / .35), 0 2px 6px oklch(0 0 0 / .15)"
-            }
-          }
-        },
-        "states": {
-          "hover": 0.12
-        }
-      }
-    },
-    {
-      "id": "field",
-      "label": "Field",
-      "config": {
-        "primaryHue": 145,
-        "accentHue": 45,
-        "chroma": {
-          "primary": 0.5,
-          "accent": 0.8,
-          "neutral": 0.03
-        },
-        "roleHues": {
-          "tertiary": 320
-        },
-        "families": {
-          "preset": "source"
-        },
-        "iconKit": "material-symbols",
-        "weights": {
-          "semibold": 650
-        },
-        "scale": {
-          "roles": {
-            "display": {
-              "size": "3.5rem",
-              "leading": "1",
-              "tracking": "-0.03em",
-              "weight": 700,
-              "fluid": [
-                "2.25rem",
-                "4.5rem"
-              ]
-            },
-            "title": {
-              "size": "2rem",
-              "leading": "1.15",
-              "weight": 650,
-              "fluid": [
-                "1.5rem",
-                "2.5rem"
-              ]
-            },
-            "body": {
-              "size": "1rem",
-              "leading": "1.65",
-              "weight": 400,
-              "fluid": [
-                "0.9375rem",
-                "1.0625rem"
-              ]
-            }
-          }
-        },
-        "radius": "round",
-        "sizing": {
-          "base": 5,
-          "density": 1.06
-        },
-        "layout": {
-          "maxWidth": "1400px",
-          "columns": 4,
-          "breakpoints": {
-            "md": "720px"
-          },
-          "responsive": {
-            "md": {
-              "columns": 8
-            }
-          }
-        }
-      }
-    }
-  ],
-  "iconKits": [
-    {
-      "id": "phosphor",
-      "label": "Phosphor"
-    },
-    {
-      "id": "lucide",
-      "label": "Lucide"
-    },
-    {
-      "id": "pixel",
-      "label": "Pixelarticons"
-    },
-    {
-      "id": "material-symbols",
-      "label": "Material Symbols"
-    }
-  ],
   "layers": {
     "art": {
       "z": -1,
@@ -2272,7 +1274,8 @@
       },
       "PageHeader": {
         "slots": [
-          "default"
+          "default",
+          "aside"
         ],
         "layer": "flow",
         "spacing": "gap",
@@ -2408,7 +1411,7 @@
       "title": "none",
       "heading": "none",
       "subhead": "none",
-      "lede": "none",
+      "lede": "68ch",
       "prose": "none",
       "narrow": "none"
     }

@@ -4,21 +4,19 @@ import { createCodeHighlight } from '@merlin/site/code';
 import { routes } from '../routes.ts';
 import { CodeHighlightProvider } from './surfaces/CodeSample.tsx';
 import type { PageRoute } from './docs/route';
+import { siteHref } from './data/site';
 import DesignSystemReferenceDomainPage from './pages/design-system-reference-domain/page';
 import DesignSystemTierPage from './pages/design-system-components-tier/page';
 import DesignSystemComponentPage from './pages/design-system-component/page';
 import DesignSystemPage from './pages/design-system/page';
-import DocsPage from './pages/docs/page';
 import DesignSystemComponentsPage from './pages/design-system-components/page';
-import DesignSystemBrandsPage from './pages/design-system-brands/page';
 import DesignSystemReferencePage from './pages/design-system-reference/page';
 import HomePage from './pages/home/page';
-import SurfaceThesisPage from './pages/surface-thesis/page';
+import SurfaceOverviewPage from './pages/surface-overview/page';
 import SurfaceArchitecturePage from './pages/surface-architecture/page';
 import SurfaceCustomizationPage from './pages/surface-customization/page';
 import SurfaceSafetyPage from './pages/surface-safety/page';
 import SurfaceIntegrationPage from './pages/surface-integration/page';
-import SurfaceMilestonePage from './pages/surface-milestone/page';
 import ProcessPage from './pages/process/page';
 import ProcessDesignPage from './pages/process-design/page';
 import ProcessExecutionPage from './pages/process-execution/page';
@@ -36,22 +34,38 @@ import EnginePage from './pages/engine/page';
    synchronous; only highlighter boot is async. */
 const highlight = await createCodeHighlight();
 
+/* The retired hub path carries no page. Its target was derived from the
+   plan order at generation and stamped on the route, so this stub follows
+   the first root document through every reorder. */
+function DocsRedirectPage({ route }: { route: PageRoute }) {
+  const target = route.redirect;
+  if (!target) throw new Error(`redirect route "${route.id}" has no target`);
+  /* The refresh carries the deployment prefix like every other link. */
+  const href = siteHref(target);
+  return (
+    <>
+      <meta httpEquiv="refresh" content={`0; url=${href}`} />
+      <p>
+        Redirecting to <a href={href}>{target}</a>.
+      </p>
+    </>
+  );
+}
+
 const PAGES: Record<string, ComponentType<{ route: PageRoute }>> = {
   home: HomePage,
-  docs: DocsPage,
+  redirect: DocsRedirectPage,
   story: DesignSystemPage,
   catalog: DesignSystemComponentsPage,
   'catalog-tier': DesignSystemTierPage,
   'catalog-component': DesignSystemComponentPage,
   reference: DesignSystemReferencePage,
   'reference-domain': DesignSystemReferenceDomainPage,
-  brands: DesignSystemBrandsPage,
-  'surface-thesis': SurfaceThesisPage,
+  'surface-overview': SurfaceOverviewPage,
   'surface-architecture': SurfaceArchitecturePage,
   'surface-customization': SurfaceCustomizationPage,
   'surface-safety': SurfaceSafetyPage,
   'surface-integration': SurfaceIntegrationPage,
-  'surface-milestone': SurfaceMilestonePage,
   process: ProcessPage,
   'process-design': ProcessDesignPage,
   'process-execution': ProcessExecutionPage,

@@ -41,7 +41,7 @@ const spec: DiagramSpec = {
   nodes: [
     { id: 'spec', parent: 'design', title: 'Behavioral spec', meta: 'quantitative criteria', icon: 'file-text', role: 'agent' },
     { id: 'milestones', parent: 'design', title: 'Milestones → PRs', meta: 'micro specs · ≤2k', icon: 'git-fork', role: 'agent' },
-    { id: 'align', parent: 'design', title: 'HITL · design', meta: 'deck clears gaps', icon: 'users-three', role: 'human' },
+    { id: 'align', parent: 'design', title: 'HITL · design', meta: 'review clears gaps', icon: 'users-three', role: 'human' },
     { id: 'setup', parent: 'execution', title: 'Spec check', meta: 'HITL · vs main', icon: 'wrench', role: 'human' },
     { id: 'run', parent: 'execution', title: 'Autonomous run', meta: 'one-shot · no look', icon: 'robot', role: 'agent' },
     { id: 'review', parent: 'execution', title: 'PR review loop', meta: 'HITL reads report', icon: 'arrow-clockwise', role: 'human' },

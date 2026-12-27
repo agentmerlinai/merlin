@@ -13,6 +13,26 @@
 
 /* NestedList owns the tree geometry. This sheet styles only the docs ink,
    type, and active states. */
+/* Domain headings separate the factory documents from the presentation
+   documents. A later group carries the divider; the current domain's
+   heading takes primary ink, like an ancestor link on the trail. */
+.docs-tree-group-label {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
+  text-transform: uppercase; color: var(--text-muted);
+}
+.docs-tree-group + .docs-tree-group {
+  margin-top: var(--space-4); padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-muted);
+}
+.docs-tree-group[data-in-path] .docs-tree-group-label {
+  color: var(--text-primary); font-weight: var(--weight-semibold);
+}
+/* Roots outrank their children: primary ink here, secondary ink below. */
+.docs-tree-group > ul > li > a {
+  color: var(--text-primary); font-weight: var(--weight-semibold);
+}
 .docs-tree .docs-tree-sections a {
   color: var(--text-muted);
   font: var(--text-label);

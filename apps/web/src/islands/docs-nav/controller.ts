@@ -5,10 +5,7 @@
    loop, and keeping the current leaf in view when the sheet opens. */
 
 import { initDocsSections } from './sections';
-
-type ToggleEvent = Event & { newState?: string };
-
-const FOCUSABLE = 'a[href], button:not([disabled])';
+import { initPopoverDisclosure } from '../popover-disclosure';
 
 function currentIntoView(panel: HTMLElement, current: HTMLElement | null): void {
   if (!current || panel.scrollHeight <= panel.clientHeight) return;
@@ -34,70 +31,25 @@ export function initDocsNav(root: HTMLElement): void {
 
   const current = panel.querySelector<HTMLElement>('.docs-tree a[aria-current="page"]');
   const close = panel.querySelector<HTMLButtonElement>('.docs-panel-close');
-  let restoreFocus = false;
-  let linkLeaving = false;
 
-  const setOpen = (open: boolean): void => {
-    trigger.setAttribute('aria-expanded', String(open));
-    if (open) {
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-modal', 'true');
-    } else {
-      panel.removeAttribute('role');
-      panel.removeAttribute('aria-modal');
-    }
-  };
-
-  panel.addEventListener('beforetoggle', (event) => {
-    if ((event as ToggleEvent).newState === 'open') restoreFocus = true;
-  });
-
-  panel.addEventListener('toggle', (event) => {
-    const open = (event as ToggleEvent).newState === 'open';
-    setOpen(open);
-    if (open) {
+  initPopoverDisclosure({
+    trigger,
+    panel,
+    onOpen: () => {
       currentIntoView(panel, current);
       close?.focus({ preventScroll: true });
-      return;
-    }
-    if (restoreFocus && !linkLeaving) trigger.focus({ preventScroll: true });
-    restoreFocus = false;
-    linkLeaving = false;
-  });
-
-  panel.addEventListener('click', (event) => {
-    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
-    if (!link) return;
-    linkLeaving = true;
-    panel.hidePopover();
-    const anchor = samePageAnchor(link);
-    if (!anchor) return;
-    event.preventDefault();
-    const target = document.getElementById(anchor.hash.slice(1));
-    if (target) {
-      target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
-    }
-    window.location.hash = anchor.hash;
-  });
-
-  panel.addEventListener('keydown', (event) => {
-    if (event.key !== 'Tab' || !panel.matches(':popover-open')) return;
-    const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)]
-      .filter((el) => el.getClientRects().length > 0);
-    if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || !panel.contains(active))) {
+    },
+    onLink: (link, event) => {
+      const anchor = samePageAnchor(link);
+      if (!anchor) return;
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
-      event.preventDefault();
-      first.focus();
-    }
+      const target = document.getElementById(anchor.hash.slice(1));
+      if (target) {
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
+      window.location.hash = anchor.hash;
+    },
   });
-
-  setOpen(panel.matches(':popover-open'));
   initDocsSections(root);
 }

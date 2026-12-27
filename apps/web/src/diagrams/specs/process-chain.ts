@@ -14,7 +14,7 @@ const spec: DiagramSpec = {
     { id: 'spec', title: 'Refine', meta: 'solo · ≤2–3k', icon: 'file-text', role: 'agent' },
     { id: 'milestones', title: 'Milestones', meta: 'coherent order', icon: 'git-fork', role: 'agent' },
     { id: 'micro', title: 'Micro specs', meta: 'one per PR', icon: 'list-numbers', role: 'agent' },
-    { id: 'align', title: 'Approve', meta: 'human · deck', icon: 'users-three', role: 'human' },
+    { id: 'align', title: 'Approve', meta: 'human · gate', icon: 'users-three', role: 'human' },
   ],
   edges: [
     { from: 'intent', to: 'spec' },

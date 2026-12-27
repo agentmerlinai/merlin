@@ -33,7 +33,7 @@ const bareSpacing = (value) => value.split(/\s+/).every((part) => /^(?:0|auto|no
 const WEIGHT = /^(?:var\(--(?:weight|font-weight)-[a-z][\w-]*\)|normal|bold|inherit)$/;
 const TRACKING = /^(?:var\(--font-tracking-[a-z][\w-]*\)|var\(--text-[a-z][\w-]*-tracking\)|normal|0)$/;
 const FAMILY = /^var\(--font-[a-z][\w-]*\)/;
-const CHROME_TOKEN = /^--(?:nav-h|chrome-h|chrome-edge|head-line|zone-inset|chip-air|chip-h|chip-radius|chip-pad-inline|chip-top|zone-h|pager-target|chrome-clearance|panel-pad-top)$/;
+const CHROME_TOKEN = /^--(?:nav-h|chrome-h|chrome-edge)$/;
 
 function declarationsOf(rule) {
   return new Map(rule.nodes
@@ -148,7 +148,7 @@ function pageScope({ root, file, context, reject }) {
 }
 
 /* A page's type is a role tuple. Outside the art block every face, size,
-   leading, weight and tracking must read the engine, so a density or pack
+   leading, weight and tracking must read the engine, so a density or config
    change moves the document with it and no page invents a second scale. */
 function pageType({ root, file, reject }) {
   if (!isPageSheet(file)) return;
@@ -267,15 +267,16 @@ function variantNoTypeMetric({ root, file, context, reject }) {
    second box is how the chip's pad, its radius, and its target drifted apart. */
 function surfaceRole({ root, file, reject }) {
   if (!isPageSheet(file) && !isChromeSheet(file) && !isKitSheet(file) && !isLayoutSheet(file)) return;
+  const PAINT = /^(?:background|background-color|border|border-(?:top|right|bottom|left|block|inline)(?:-(?:start|end|color|width))?|box-shadow|outline)$/;
   root.walkRules((rule) => {
+    if (artScoped(rule)) return;
     const selector = (rule.selectors ?? [rule.selector ?? '']).join(', ');
     if (!/::(?:before|after)\b/.test(selector)) return;
     const decls = declarationsOf(rule);
-    const paints = decls.has('background') || decls.has('background-color');
+    const paints = [...decls.keys()].some((prop) => PAINT.test(prop));
     const rounded = decls.has('border-radius');
     const positioned = decls.get('position') === 'absolute' && decls.has('inset');
-    const sized = decls.has('height') || decls.has('width') || decls.has('border') || decls.has('box-shadow');
-    if (!(paints && rounded && positioned && sized)) return;
+    if (!(paints && rounded && positioned)) return;
     reject(rule, selector, `Pseudo ${selector} paints a surface; a surface is an element with content.`);
   });
 }

@@ -2,8 +2,8 @@ import { composePage } from '@merlin/docs/compose';
 import { MODEL } from '../../docs/model.ts';
 import { designTopics } from '../../doctrine/design.ts';
 
-/* Phase I of the development process. The chain and the two artifact sheets
-   are authored doctrine; this map owns the page opening and topic order. */
+/* Phase I of the example workload. Doctrine owns the chain and sheets; this
+   map owns only the page opening and topic order. */
 export const processDesign = composePage({
   id: 'process-design',
   frame: 'document',
@@ -21,9 +21,9 @@ export const processDesign = composePage({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'Phase I · Design',
+          eyebrow: 'Example workload · Phase I design',
           title: 'Write the spec chain.',
-          lead: 'Design produces two of the three inputs: the task scope and its acceptance checks. It narrows one human-written intent into a chain of specs — each smaller, each testable — and ends by putting the chain in front of the team as a deck. Execution starts only after that gate.',
+          lead: 'In this example workload, design produces two of the three inputs: the task scope and its acceptance checks. It narrows one human-written intent into a chain of specs — each smaller, each testable — and ends at a human gate: the team reviews and approves the chain. Execution starts only after that gate.',
         },
         children: [],
       },

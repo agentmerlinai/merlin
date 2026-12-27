@@ -2,8 +2,8 @@ import { composePage } from '@merlin/docs/compose';
 import { MODEL } from '../../docs/model.ts';
 import { executionTopics } from '../../doctrine/execution.ts';
 
-/* Phase II of the development process. The loop and human gates are authored
-   doctrine; workflow details live in the workflow provider. */
+/* Phase II of the example workload. Doctrine owns the loop and gates;
+   workflow details live in the workflow provider. */
 export const processExecution = composePage({
   id: 'process-execution',
   frame: 'document',
@@ -21,9 +21,9 @@ export const processExecution = composePage({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'Phase II · Execution',
+          eyebrow: 'Example workload · Phase II execution',
           title: 'Run the loop.',
-          lead: 'One micro spec becomes one PR. A human grills the spec against main; an agent one-shots it; two swarms converge it; a human inspects the report. Findings re-enter at the one-shot, usually for 2–7 rounds, and then the PR merges.',
+          lead: 'In this example workload, one micro spec becomes one PR. A human grills the spec against main; an agent one-shots it; two swarms converge it; a human inspects the report. Findings re-enter at the one-shot, usually for 2–7 rounds, and then the PR merges.',
         },
         children: [],
       },

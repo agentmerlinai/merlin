@@ -26,14 +26,14 @@ const SEEDS: Omit<ReferenceDomain, 'href'>[] = [
       { id: 'accessibility', label: 'Accessible by construction' },
       { id: 'palettes', label: 'Palettes' },
       { id: 'type', label: 'Type roles, space, and corners' },
-      { id: 'kits', label: 'Icon kits' },
+      { id: 'icons', label: 'Icons' },
       { id: 'surfaces', label: 'Surfaces, elevation, and states' },
     ],
   },
   {
     id: 'rules',
     label: 'Rules',
-    lead: 'The axes a pack may move, the order that decides a value, and the guards that stop a second source.',
+    lead: 'The axes a brand may move, the order that decides a value, and the guards that stop a second source.',
     sections: [
       { id: 'axes', label: 'Axes' },
       { id: 'precedence', label: 'Precedence' },

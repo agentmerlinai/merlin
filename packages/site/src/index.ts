@@ -3,10 +3,8 @@ export type { Model } from '@merlin/engine';
 export type {
   ArtifactTargets,
   ClaimDirs,
-  Docs,
   DocumentNode,
   Home,
-  Journey,
   PageKind,
   ReferenceDomain,
   Route,

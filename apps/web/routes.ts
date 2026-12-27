@@ -9,20 +9,18 @@ import data from './routes.json' with { type: 'json' };
 
 export type RouteKind =
   | 'home'
-  | 'docs'
-  | 'surface-thesis'
+  | 'redirect'
+  | 'surface-overview'
   | 'surface-architecture'
   | 'surface-customization'
   | 'surface-safety'
   | 'surface-integration'
-  | 'surface-milestone'
   | 'story'
   | 'catalog'
   | 'catalog-tier'
   | 'catalog-component'
   | 'reference'
   | 'reference-domain'
-  | 'brands'
   | 'process'
   | 'process-design'
   | 'process-execution'
@@ -39,8 +37,9 @@ export type RouteKind =
 
 export type Route = {
   id: string;
-  /* Nav node: one label + the parent route id. `null` keeps the page out. */
-  nav: { label: string; parent: string | null } | null;
+  /* Nav node: one label + the parent route id. `null` keeps the page out.
+     `group` names the root document's nav domain. */
+  nav: { label: string; parent: string | null; group?: string } | null;
   path: string;
   out: string;
   kind: RouteKind;
@@ -51,8 +50,8 @@ export type Route = {
   title: string;
   description: string;
   canonical: string;
-  /* The one-line lead the docs hub shows. */
-  lead?: string;
+  /* A redirect route names its derived target path. */
+  redirect?: string;
   /* A client-only route (the runtime probe) is never prerendered. */
   ssr?: boolean;
 };

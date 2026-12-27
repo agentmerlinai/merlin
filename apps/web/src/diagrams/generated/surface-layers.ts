@@ -7,8 +7,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
-      "width": 272,
-      "height": 356
+      "width": 240,
+      "height": 268
     },
     "groups": [
       {
@@ -19,30 +19,18 @@ export const readings: DiagramDrawing['readings'] = [
         "depth": 0,
         "x": 16,
         "y": 16,
-        "width": 240,
-        "height": 324
-      },
-      {
-        "id": "pack",
-        "parent": "kit",
-        "title": "Pack",
-        "meta": "every theme axis",
-        "direction": "DOWN",
-        "depth": 1,
-        "x": 32,
-        "y": 44,
         "width": 208,
         "height": 236
       },
       {
         "id": "surface",
-        "parent": "pack",
+        "parent": "kit",
         "title": "Surface",
         "meta": "layout · density · motion",
         "direction": "DOWN",
-        "depth": 2,
-        "x": 48,
-        "y": 72,
+        "depth": 1,
+        "x": 32,
+        "y": 44,
         "width": 176,
         "height": 148
       }
@@ -58,9 +46,9 @@ export const readings: DiagramDrawing['readings'] = [
         "role": "neutral",
         "channel": "solid",
         "emphasis": "strong",
-        "depth": 3,
-        "x": 64,
-        "y": 100,
+        "depth": 2,
+        "x": 48,
+        "y": 72,
         "width": 144,
         "height": 60
       }
@@ -68,11 +56,10 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [],
     "stops": [],
     "text": {
-      "alt": "Nested rows for kit, pack, surface, section, and element. Each rung declares the keys it may set.",
+      "alt": "Nested rows for kit, surface, section, and element. Each rung declares the keys it may set.",
       "caption": "The space is total inside the declared keys; the authoring loop is the only way out.",
       "structure": [
         "Kit: components · variants · archetypes",
-        "Pack: every theme axis",
         "Surface: layout · density · motion",
         "Section: variant · slots"
       ]

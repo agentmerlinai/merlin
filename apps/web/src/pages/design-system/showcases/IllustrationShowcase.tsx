@@ -82,15 +82,15 @@ const LAYERED: IllustrationSpec = {
 const STORY: IllustrationSpec = {
   id: 'showcase-illustration-story',
   layout: 'story',
-  alt: 'An agent writes a live page directly while a retired draft mockup in between is bypassed.',
-  caption: 'A story scene uses a retired draft, a page specimen hero, checks, and a bypass link over the retired figure.',
+  alt: 'An agent prepares a factory page while a retired manual hand-off is bypassed.',
+  caption: 'A story scene uses a retired hand-off, a factory page hero, checks, and a bypass link over the retired figure.',
   figures: [
-    { id: 'agent', figure: 'support', title: 'Your agent', meta: 'writes the page', icon: 'robot', tone: 'accent' },
+    { id: 'agent', figure: 'support', title: 'Agent', meta: 'writes the page', icon: 'robot', tone: 'accent' },
     {
-      id: 'mockup',
+      id: 'handoff',
       figure: 'draft',
-      title: 'Mockup',
-      meta: 'a picture of the page',
+      title: 'Manual hand-off',
+      meta: 'a copy-paste review',
       badge: '2025 · retired',
       icon: 'frame-corners',
       state: 'retired',
@@ -99,19 +99,19 @@ const STORY: IllustrationSpec = {
     {
       id: 'live',
       figure: 'page',
-      title: 'Ship the real page.',
-      meta: 'Real components, real copy.',
+      title: 'Ship the factory page.',
+      meta: 'Typed surface, real data.',
       badge: '2027 · live',
       icon: 'check-circle',
-      action: 'Start free',
-      checks: ['Built with the content', 'Role tokens enforced', 'Render checks pass'],
+      action: 'Open the factory',
+      checks: ['Built from the token sheet', 'Catalog and tokens enforced', 'Review gates pass'],
       tone: 'primary',
     },
   ],
   links: [
-    { from: 'agent', to: 'mockup', kind: 'wave', tone: 'ink', state: 'retired' },
-    { from: 'mockup', to: 'live', kind: 'path', tone: 'ink', state: 'retired' },
-    { from: 'agent', to: 'live', kind: 'bypass', tone: 'accent', label: 'writes the page', detail: 'real content · proven by the build' },
+    { from: 'agent', to: 'handoff', kind: 'wave', tone: 'ink', state: 'retired' },
+    { from: 'handoff', to: 'live', kind: 'path', tone: 'ink', state: 'retired' },
+    { from: 'agent', to: 'live', kind: 'bypass', tone: 'accent', label: 'writes the page', detail: 'typed source · proven by the build' },
   ],
 };
 

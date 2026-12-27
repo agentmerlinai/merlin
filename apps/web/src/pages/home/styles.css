@@ -1,4 +1,4 @@
-/* Home hero art: the mark conjures atoms and kit parts into orbit. Geometry
+/* Home hero art: the mark holds the agent harnesses it runs in orbit. Geometry
    and motion read engine tokens; every rule sits under [data-art], the one
    page-owned field for drawn geometry. */
 
@@ -45,7 +45,7 @@
   --orbit-height: 100%;
   /* Horizontal and vertical rims reserve room for the fixed-size chips and
      their wobble; the ellipse fills the rest of the available box. */
-  --orbit-rim-x: clamp(var(--space-12), 8cqw, var(--space-16));
+  --orbit-rim-x: clamp(calc(var(--space-12) + var(--space-2)), 8cqw, var(--space-16));
   --orbit-rim-y: clamp(var(--space-8), 8cqw, var(--space-16));
   --orbit-outer-x: calc(50cqw - var(--orbit-rim-x));
   --orbit-outer-y: calc(50cqh - var(--orbit-rim-y));
@@ -101,7 +101,6 @@
   --sweep-direction: normal;
   --lane-duration: var(--motion-orbit);
   --drift-tempo: 1;
-  --twinkle-tempo: 1;
   --rx: var(--orbit-outer-x);
   --ry: var(--orbit-outer-y);
   --tilt: -16deg;
@@ -162,65 +161,6 @@
   --sweep-direction: reverse;
 }
 
-[data-art] .orbit .orbit__atom {
-  display: grid;
-  place-items: center;
-  min-inline-size: calc(var(--space-24) * 0.42);
-  min-block-size: calc(var(--space-24) * 0.42);
-  padding: var(--space-2);
-}
-
-[data-art] .orbit .orbit__swatch {
-  inline-size: var(--space-5);
-  block-size: var(--space-5);
-  border-radius: var(--radius-full);
-  background: var(--color-primary-fg);
-}
-
-[data-art] .orbit .orbit__atom > * {
-  transform: rotate(calc(var(--wobble-wave) * 14deg)) scale(calc(1 + var(--wobble-wave) * 0.08));
-}
-
-[data-art] .orbit .orbit__sample {
-  font: var(--text-subhead);
-  letter-spacing: var(--text-subhead-tracking);
-  color: var(--text-primary);
-}
-
-[data-art] .orbit .orbit__shape {
-  inline-size: var(--space-6);
-  block-size: var(--space-6);
-  border-radius: var(--radius-lg);
-  border: var(--border-width) solid var(--color-accent-fg);
-  background: var(--color-accent-subtle);
-}
-
-[data-art] .orbit .orbit__bar {
-  inline-size: var(--space-6);
-  block-size: var(--space-1);
-  border-radius: var(--radius-full);
-  background: var(--color-accent-fg);
-}
-
-[data-art] .orbit .orbit__star {
-  inline-size: var(--space-5);
-  block-size: var(--space-5);
-  --wobble-amp: calc(var(--space-2) * 1.5);
-  --wobble-freq: 3;
-  --wobble-bank: 22deg;
-  --orbit-sway: 4deg;
-  fill: var(--color-accent-fg);
-  animation-name: orbit-sweep, orbit-drift, orbit-twinkle;
-  animation-duration:
-    var(--lane-duration),
-    calc(var(--motion-drift) * var(--drift-tempo)),
-    calc(var(--motion-drift) * var(--twinkle-tempo));
-  animation-timing-function: linear, var(--ease-float), var(--ease-exit);
-  animation-iteration-count: infinite, infinite, infinite;
-  animation-delay: calc(var(--lane-duration) * var(--phase, 0)), 0s, 0s;
-  animation-direction: var(--sweep-direction), normal, normal;
-}
-
 [data-art] .orbit .orbit__core-glow,
 [data-art] .orbit .orbit__core {
   --breathe-duration: var(--motion-orbit);
@@ -256,35 +196,15 @@
   block-size: min(calc(var(--space-24) * 1.25), 19.5cqw);
 }
 
-/* The mark breathes as a hat, not a spinner: the hat sways around its brim,
-   the cone and brim stretch out of phase, the M pulses, and the baked stars
-   twinkle on staggered tempos. Every loop starts and ends at the static mark,
-   so reduced motion freezes the authored pose. */
-[data-art] .orbit .orbit__mark :is(
-  .orbit__mark-hat,
-  .orbit__mark-brim,
-  .orbit__mark-cone,
-  .orbit__mark-m,
-  .orbit__mark-ornament
-) {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-[data-art] .orbit .orbit__mark-hat {
-  transform-origin: 50% 96%;
-  animation: mark-hat-sway calc(var(--motion-drift) * 0.6) var(--ease-float) infinite;
-}
-
-[data-art] .orbit .orbit__mark-cone {
-  transform-origin: 50% 100%;
-  animation: mark-cone-breathe calc(var(--motion-drift) * 0.5) var(--ease-float) infinite;
-  animation-delay: calc(var(--motion-drift) * -0.2);
-}
-
-[data-art] .orbit .orbit__mark-brim {
-  animation: mark-brim-rock calc(var(--motion-drift) * 0.65) var(--ease-float) infinite;
-  animation-delay: calc(var(--motion-drift) * -0.35);
+/* The mark rocks as one rigid body: a single rotation around the brim
+   contact point, no per-part scale or translate. The hat, M and ornaments
+   share that group, so geometry stays intact. M and ornaments echo the beat
+   with opacity only. Every loop starts and ends at the static mark, so
+   reduced motion freezes the authored pose. */
+[data-art] .orbit .orbit__mark-rock {
+  transform-box: view-box;
+  transform-origin: 50% 84%;
+  animation: mark-rock calc(var(--motion-drift) * 0.6) var(--ease-float) infinite;
 }
 
 [data-art] .orbit .orbit__mark-m {
@@ -313,911 +233,489 @@
   to { --drift-angle: 360deg; }
 }
 
-@keyframes orbit-twinkle {
-  0% { opacity: 1; animation-timing-function: var(--ease-exit); }
-  45% { opacity: 0.75; animation-timing-function: var(--ease-entrance); }
-  100% { opacity: 1; }
-}
-
 @keyframes orbit-breathe {
   0% { transform: scale(1); animation-timing-function: var(--ease-entrance); }
   38% { transform: scale(1.04); animation-timing-function: var(--ease-standard); }
   100% { transform: scale(1); }
 }
 
-@keyframes mark-hat-sway {
-  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  25% { transform: translateY(-5%) rotate(-2.6deg) scale(1.03, 0.97); }
-  50% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  75% { transform: translateY(-4%) rotate(2.2deg) scale(0.97, 1.03); }
-}
-
-@keyframes mark-cone-breathe {
-  0%, 100% { transform: scale(1, 1) rotate(0deg); }
-  25% { transform: scale(1.02, 0.97) rotate(1.2deg); }
-  50% { transform: scale(0.96, 1.08) rotate(-1.6deg); }
-  75% { transform: scale(1.03, 0.98) rotate(1deg); }
-}
-
-@keyframes mark-brim-rock {
-  0%, 100% { transform: rotate(0deg) scaleX(1); }
-  50% { transform: rotate(2.2deg) scaleX(1.035); }
+@keyframes mark-rock {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2.6deg); }
+  75% { transform: rotate(2.2deg); }
 }
 
 @keyframes mark-m-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  45% { transform: scale(1.12); opacity: 0.5; }
-  70% { transform: scale(1.05); opacity: 0.78; }
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.5; }
+  70% { opacity: 0.78; }
 }
 
 @keyframes mark-ornament-twinkle {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  30% { transform: scale(0.45) rotate(-16deg); opacity: 0.3; animation-timing-function: var(--ease-entrance); }
-  58% { transform: scale(1.3) rotate(12deg); opacity: 1; animation-timing-function: var(--ease-exit); }
-  76% { transform: scale(0.82) rotate(-5deg); opacity: 0.7; }
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.3; animation-timing-function: var(--ease-entrance); }
+  58% { opacity: 1; animation-timing-function: var(--ease-exit); }
+  76% { opacity: 0.7; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-art] .orbit .orbit__orbiter,
   [data-art] .orbit .orbit__core-glow,
   [data-art] .orbit .orbit__core,
-  [data-art] .orbit .orbit__mark :is(
-    .orbit__mark-hat,
-    .orbit__mark-brim,
-    .orbit__mark-cone,
-    .orbit__mark-m,
-    .orbit__mark-ornament
-  ) { animation: none !important; }
+  [data-art] .orbit .orbit__mark-rock,
+  [data-art] .orbit .orbit__mark-m,
+  [data-art] .orbit .orbit__mark-ornament { animation: none !important; }
 }
 
 
-/* ── Live use-case triptych ──────────────────────────────────────────────
-   The homepage proves the promise with working artifacts and supporting art.
-   Cards are surface roles; the page sheet owns composition, preview layout,
-   and the color mapping for the illustration classes. */
-
-/* The layout slot owns the equal tiles; the page sheet only sets their gap. */
-.home-usecases { gap: var(--space-6); }
-
-.home-example {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  min-inline-size: 0;
-  overflow: clip;
-  isolation: isolate;
-}
-
-.home-example > :not(.home-backdrop) { position: relative; }
-
-.home-backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  --art-ink: var(--color-primary-fg);
-  color: var(--art-ink);
-}
-
-.home-example--deck .home-backdrop { --art-ink: var(--color-accent-fg); }
-
-.home-backdrop svg {
-  position: absolute;
-  inset-block-start: calc(var(--space-24) * -0.5);
-  inset-inline-end: calc(var(--space-24) * -0.25);
-  inline-size: min(62%, calc(var(--space-24) * 3.2));
-  block-size: auto;
-  opacity: 0.08;
-}
-
-.home-example__head {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-}
-
-.home-example__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.home-example__beat {
-  font: var(--text-title);
-  letter-spacing: var(--text-title-tracking);
-  color: var(--text-secondary);
-}
-
-.home-example__note,
-.home-example__hint {
-  margin: 0;
-  font: var(--text-note);
-  letter-spacing: var(--text-note-tracking);
-  color: var(--text-secondary);
-}
-
-.home-example__hint {
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-muted);
-}
-
-.home-example__stage {
-  display: grid;
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow: clip;
-}
-
-.home-example__foot {
-  display: flex;
-  align-items: center;
-  min-block-size: var(--space-8);
-  margin-top: auto;
-}
-
-/* ── Live page story ────────────────────────────────────────── */
-/* The section mounts one compiled story illustration; the page owns only
-   placement, and the illustration frame owns the scene. */
-.home-live {
-  display: block;
-  min-inline-size: 0;
-}
-
-/* Illustration color roles. */
-
-.home-art-primary { --art-ink: var(--art-ink-primary); color: var(--art-ink); }
-.home-art-accent { --art-ink: var(--art-ink-accent); color: var(--art-ink); }
-.home-art-tertiary { --art-ink: var(--art-ink-tertiary); color: var(--art-ink); }
-
-/* Deck charts. Marks read the series registry; geometry and separators read
-   the shared graphics tokens. */
-[data-chart] .home-deck__axes { color: var(--text-secondary); }
-
-[data-chart] .home-deck__axis-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--graphics-stroke-hair);
-  vector-effect: non-scaling-stroke;
-}
-
-[data-chart] .home-deck__series-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--graphics-stroke-regular);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-[data-chart] .home-deck__series-dot {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--graphics-stroke-heavy);
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-[data-chart] .home-deck__bar { fill: currentColor; }
-
-[data-chart] .home-deck__slice {
-  fill: currentColor;
-  stroke: var(--chart-separator);
-  stroke-width: var(--graphics-stroke-separator);
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-[data-chart] .home-deck__slice-pattern { stroke: none; }
-
-/* ── Docs preview ─────────────────────────────────────────────── */
-
-.home-docs {
-  display: grid;
-  inline-size: 100%;
-  min-inline-size: 0;
-  container-type: inline-size;
-}
-
-.home-docs__sheet {
-  position: relative;
-  display: grid;
-  gap: var(--space-3);
-  min-inline-size: 0;
-  padding: var(--space-4);
-  overflow: clip;
-  isolation: isolate;
-}
-
-.home-docs__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-block-end: var(--space-2);
-  border-block-end: var(--border-width) solid var(--border-muted);
-}
-
-.home-docs__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1_5);
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-primary);
-  text-transform: uppercase;
-}
-
-.home-docs__brand .icon {
-  inline-size: var(--icon-size-3xl);
-  block-size: var(--icon-size-3xl);
-  color: var(--color-primary-fg);
-}
-
-.home-docs__search {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  color: var(--text-muted);
-}
-
-.home-docs__search .icon {
-  inline-size: var(--icon-size-3xl);
-  block-size: var(--icon-size-3xl);
-}
-
-.home-docs__body {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-/* A narrow sidebar keeps the article area dominant, like a real docs page. */
-.home-docs__nav {
-  display: grid;
-  flex: 0 0 var(--space-20);
-  gap: var(--space-1);
-  align-content: start;
-  min-inline-size: 0;
-  padding-inline-end: var(--space-2);
-  border-inline-end: var(--border-width) solid var(--border-muted);
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-secondary);
-}
-
-.home-docs__nav-item {
-  padding: var(--space-1) var(--space-1_5);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  transition:
-    color var(--motion-fast) var(--ease-standard),
-    background-color var(--motion-fast) var(--ease-standard);
-}
-
-.home-docs__nav-item:hover {
-  background: var(--surface-2);
-  color: var(--text-primary);
-}
-
-.home-docs__nav-item:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-
-.home-docs__nav-item--nested {
-  margin-inline-start: var(--space-2);
-}
-
-.home-docs__nav-item[aria-current='page'] {
-  background: var(--color-primary-subtle);
-  color: var(--color-primary-fg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-docs__nav-item { transition: none; }
-}
-
-.home-docs__pages {
-  display: grid;
-  flex: 1 1 0;
-  min-inline-size: 0;
-}
-
-/* All article pages share one grid cell so the sheet reserves the tallest page
-   and switching never changes the block height. Hidden pages keep their box. */
-.home-docs__page {
-  display: flex;
-  flex-direction: column;
-  grid-area: 1 / 1;
-  gap: var(--space-2);
-  min-inline-size: 0;
-}
-
-.home-docs__page[aria-hidden='true'] { visibility: hidden; }
-
-.home-docs__lead {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-.home-docs__prose {
-  display: grid;
-  flex: 1 1 0;
-  gap: var(--space-2);
-  align-content: start;
-  min-inline-size: 0;
-}
-
-.home-docs__more {
-  display: grid;
-  gap: var(--space-2);
-  min-inline-size: 0;
-}
-
-.home-docs__crumb,
-.home-docs__title,
-.home-docs__copy,
-.home-docs__section,
-.home-docs__line { margin: 0; }
-
-.home-docs__crumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  font: var(--text-meta);
-  letter-spacing: var(--text-meta-tracking);
-  color: var(--text-muted);
-}
-
-.home-docs__crumb-sep {
-  color: var(--text-muted);
-}
-
-.home-docs__title {
-  font: var(--text-subhead);
-  letter-spacing: var(--text-subhead-tracking);
-  color: var(--text-primary);
-}
-
-.home-docs__copy {
-  font: var(--text-note);
-  letter-spacing: var(--text-note-tracking);
-  color: var(--text-secondary);
-}
-
-.home-docs__section {
-  padding-block-start: var(--space-1);
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-primary);
-}
-
-.home-docs__line {
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-muted);
-}
-
-.home-docs__figure {
-  display: grid;
-  flex: 0 0 calc(var(--space-24) * 0.875);
-  align-content: start;
-  justify-items: start;
-  min-inline-size: 0;
-}
-
-/* Every page motif shares one inline centre so switching never shifts the
-   drawing sideways; the abstract frame defaults to start alignment. */
-.home-docs__figure [data-component="Diagram"] > [role="group"] {
-  align-self: center;
-}
-
-.home-docs__figure [data-component="CodeBlock"] {
-  justify-self: center;
-}
-
-@container (max-width: 360px) {
-  .home-docs__body { flex-direction: column; }
-
-  .home-docs__pages { flex: none; }
-
-  .home-docs__lead { flex-direction: column; align-items: stretch; }
-
-  .home-docs__figure { flex: none; }
-
-  .home-docs__nav {
-    display: flex;
-    flex: 0 0 auto;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    padding-block-end: var(--space-2);
-    padding-inline-end: 0;
-    border-inline-end: 0;
-    border-block-end: var(--border-width) solid var(--border-muted);
-  }
-
-  .home-docs__nav-item {
-    padding: var(--space-0_5) var(--space-1_5);
-    /* Meet the 24px pointer-target floor in the compact pose. */
-    min-height: var(--space-6);
-  }
-}
-
-/* ── Deck preview ─────────────────────────────────────────────── */
-
-.home-deck {
-  display: grid;
-  gap: var(--space-2);
-  inline-size: 100%;
-  min-inline-size: 0;
-  container-type: inline-size;
-}
-
-.home-deck__progress {
-  display: flex;
-  gap: var(--space-1_5);
-}
-
-.home-deck__dot {
-  flex: 1 1 0;
-  block-size: var(--space-1);
+/* Unit dots reuse the orbiter transform; only size and road colour are new. */
+[data-art] .orbit .orbit__unit {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--border-muted);
+  --wobble-amp: var(--space-1);
+  --wobble-bank: 0deg;
 }
+[data-art] .orbit .orbit__unit--batch { background: var(--chart-series-2); }
+[data-art] .orbit .orbit__unit--live { background: var(--chart-series-1); }
+[data-art] .orbit .orbit__unit--gated { background: var(--chart-series-3); }
 
-.home-deck__dot--active { background: var(--color-accent-fg); }
-
-/* All slides share one grid cell so the plate always reserves the tallest
-   slide; hidden slides keep their layout box and stay out of the a11y tree.
-   A 16:9 floor keeps the plate landscape; text growth can exceed it. */
-.home-deck__slide {
-  position: relative;
+/* Cost cut: one oversized saving next to two cost bars. The Auto bar keeps
+   the modelled share and leaves the saved share as a separate waiting piece.
+   The reveal plays once on enter; reduced motion and no JS keep the final pose. */
+.cost-cut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+@container (min-width: 480px) {
+  .cost-cut { gap: var(--space-8); }
+}
+.cost-cut__claim {
   display: grid;
-  min-block-size: 56.25cqw;
-  padding: var(--space-4);
-  overflow: clip;
-  isolation: isolate;
-}
-
-.home-deck__panel {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-.home-deck__panel[aria-hidden="true"] { visibility: hidden; }
-
-.home-deck__claim {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-inline-size: 0;
-}
-
-.home-deck__kicker,
-.home-deck__title { margin: 0; }
-
-.home-deck__kicker {
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--color-primary-fg);
-  text-transform: uppercase;
-}
-
-.home-deck__title {
-  font: var(--text-subhead);
-  letter-spacing: var(--text-subhead-tracking);
-  color: var(--text-primary);
-}
-
-.home-deck__chart {
-  flex: 1 1 auto;
-  justify-content: center;
-  inline-size: 100%;
-  min-inline-size: 0;
-}
-
-.home-deck__chart-body {
-  display: flex;
-  min-inline-size: 0;
-}
-
-.home-deck__chart-body--cartesian {
-  align-items: flex-start;
-  gap: var(--space-1);
-}
-
-.home-deck__plot-column {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-inline-size: 0;
-}
-
-.home-deck__axis-y {
-  position: relative;
   flex: 0 0 auto;
-  min-inline-size: var(--space-6);
-  block-size: calc(var(--space-24) * 1.35);
+  gap: var(--space-1);
+  margin: 0;
 }
-
-.home-deck__tick {
-  position: absolute;
-  inset-inline-end: 0;
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-secondary);
+.cost-cut__num {
+  font: var(--text-display);
+  letter-spacing: var(--text-display-tracking);
+  color: var(--color-accent-fg);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transform: translateY(-50%);
 }
-
-.home-deck__tick:first-child { transform: translateY(0); }
-.home-deck__tick:last-child { transform: translateY(-100%); }
-
-.home-deck__plot {
-  display: block;
-  inline-size: 100%;
-  block-size: calc(var(--space-24) * 1.35);
-}
-
-.home-deck__axis-x {
-  display: flex;
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-secondary);
-  text-align: center;
-}
-
-.home-deck__axis-x span {
-  flex: 1 1 0;
-  min-inline-size: 0;
-}
-
-.home-deck__chart-body--pie {
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.home-deck__pie-svg {
-  display: block;
-  inline-size: calc(var(--space-24) * 1.25);
-  block-size: calc(var(--space-24) * 1.25);
-}
-
-.home-deck__controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-/* ── Prototype preview ────────────────────────────────────────── */
-
-.home-prototype {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  isolation: isolate;
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: var(--space-3);
-  overflow: clip;
-  container-type: inline-size;
-}
-
-.home-prototype__screens {
-  display: grid;
-  flex: 1 1 auto;
-  align-items: center;
-  min-inline-size: 0;
-}
-
-/* Both screens share one grid cell so the canvas reserves the tallest screen
-   and the tile never changes height during the flow. */
-.home-prototype__screen {
-  display: grid;
-  grid-area: 1 / 1;
-  min-inline-size: 0;
-}
-
-.home-prototype__screen[aria-hidden='true'] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* The screen is illustration inside the plate, not a surface role: one flat
-   fill and hairline frame, no shadow or role class. */
-.home-prototype__frame {
-  display: grid;
-  gap: var(--space-2);
-  min-inline-size: 0;
-  padding: var(--space-3);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-}
-
-.home-prototype__appbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-block-size: var(--space-8);
-  padding-block-end: var(--space-2);
-  border-block-end: var(--border-width) solid var(--border-muted);
-}
-
-.home-prototype__appname {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1_5);
+.cost-cut__label {
   font: var(--text-label);
   letter-spacing: var(--text-label-tracking);
-  color: var(--text-primary);
+  color: var(--text-secondary);
+}
+.cost-cut__plot { display: grid; flex: 1 1 var(--space-24); gap: var(--space-3); min-inline-size: 0; }
+.cost-cut__track {
+  display: flex;
+  min-inline-size: 0;
+  block-size: var(--space-6);
+}
+.cost-cut__fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  transform-origin: left;
+}
+.cost-cut__fill--live { flex: 1 1 auto; }
+.cost-cut__fill--auto { flex: 0 0 auto; }
+.cost-cut__cut {
+  flex: 0 0 auto;
+  margin-inline-start: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.cost-cut[data-phase='armed'] .cost-cut__fill { transform: scaleX(0); }
+.cost-cut[data-phase='armed'] .cost-cut__cut,
+.cost-cut[data-phase='armed'] .cost-cut__num {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--space-2)));
+}
+.cost-cut[data-phase='shown'] .cost-cut__fill {
+  transition: transform var(--motion-slow) var(--ease-entrance);
+}
+.cost-cut[data-phase='shown'] .cost-cut__cut {
+  transition:
+    opacity var(--motion-base) var(--ease-entrance) var(--motion-fast),
+    transform var(--motion-base) var(--ease-entrance) var(--motion-fast);
+}
+.cost-cut[data-phase='shown'] .cost-cut__num {
+  transition:
+    opacity var(--motion-base) var(--ease-entrance),
+    transform var(--motion-base) var(--ease-entrance);
+}
+/* Legend + note centre on the figure width; scoped to this chart so other
+   Chart legends keep start alignment. */
+.cost-cut-chart [data-art-slot='legend'] ul { justify-content: center; }
+.cost-cut__note {
+  text-align: center;
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+.cost-cut__note a {
+  color: var(--color-accent-fg);
+  text-underline-offset: var(--space-0_5);
 }
 
-.home-prototype__appname .icon {
-  inline-size: var(--icon-size-4xl);
-  block-size: var(--icon-size-4xl);
-  color: var(--text-muted);
-}
-
-.home-prototype__tasks {
+/* Quartermaster sandbox fleet: a dense grid of identical one-agent
+   sandboxes; keys sit outside and reach agents over the wire. Each tile draws
+   two nested walls, outer micro VM and inner Docker container, and wears a
+   gold lock. Sandbox 13 is the compromised cell: same agent, red ink, inner
+   container wall red while the purple micro VM wall holds. Static art, every
+   paint reads a token. */
+.lockers-frame {
   display: grid;
-  gap: var(--space-1);
+  max-inline-size: calc(var(--space-24) * 9.5);
+  margin-inline: auto;
+  min-inline-size: 0;
+  container-type: inline-size;
+  /* One inset owner: the frame pads the art and its copy to one edge. */
+  --art-frame-content-inset: clamp(var(--space-1), 1.6cqw, var(--space-3));
+  --art-frame-column: 100%;
+}
+.lockers-frame > figure { min-inline-size: 0; }
+
+.lockers__note {
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+.lockers__note a {
+  color: var(--color-accent-fg);
+  text-underline-offset: var(--space-0_5);
+}
+
+[data-art] .lockers {
+  --lockers-gap: clamp(var(--space-1_5), 1.2cqw, var(--space-3));
+  --lockers-cell-pad: clamp(var(--space-1_5), 1.3cqw, var(--space-2));
+  --lockers-pod: clamp(var(--space-5), 4.4cqw, var(--space-10));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-3), 2.4cqw, var(--space-5));
+  padding-block: var(--space-2);
+  min-inline-size: 0;
+}
+
+[data-art] .lockers__custody {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+[data-art] .lockers__key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--art-ink-accent);
+}
+[data-art] .lockers__key .icon {
+  width: clamp(var(--space-5), 3cqw, var(--space-6));
+  height: clamp(var(--space-5), 3cqw, var(--space-6));
+}
+[data-art] .lockers__label {
+  flex: none;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--art-ink-contrast);
+}
+[data-art] .lockers__wire {
+  flex: 1;
+  min-inline-size: var(--space-2);
+  block-size: var(--border-width-strong);
+  background: var(--art-ink-accent);
+}
+
+[data-art] .lockers__cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lockers-gap);
+  min-inline-size: 0;
+}
+/* Both walls share one stroke weight; Merlin purple frames the micro VM,
+   inner default nests the container. A border takes an ink, not an
+   illustration token, so the outer wall reads --color-primary-fg. */
+[data-art] .lockers__sandbox {
+  position: relative;
+  display: flex;
+  flex: 0 0 calc((100% - var(--lockers-gap) * 7) / 8);
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  padding: var(--lockers-cell-pad);
+  border: var(--border-width) solid var(--color-primary-fg);
+  border-radius: var(--radius-md);
+}
+/* Inner wall: the container inside the micro VM. */
+[data-art] .lockers__sandbox::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-1_5);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+/* The compromise stays inside the container; the micro VM wall never yields. */
+[data-art] .lockers__sandbox--breach::before {
+  border-color: var(--color-error-fg);
+}
+[data-art] .lockers__lock {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  color: var(--art-ink-accent);
+}
+[data-art] .lockers__lock .icon {
+  /* Art role floor: the duotone fill stays legible at 20px. */
+  width: var(--space-5);
+  height: var(--space-5);
+}
+[data-art] .lockers__agent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--lockers-pod);
+  block-size: var(--lockers-pod);
+  color: var(--art-ink-contrast);
+}
+[data-art] .lockers__agent--breach {
+  inline-size: calc(var(--lockers-pod) * 1.15);
+  block-size: calc(var(--lockers-pod) * 1.15);
+  color: var(--color-error-fg);
+}
+[data-art] .lockers__agent .icon {
+  width: 62%;
+  height: 62%;
+}
+/* Rogue agent: the canonical robot icon in red plus two slanted brows. The
+   icon supplies the exact head, antenna, eyes, mouth and stroke weight. */
+[data-art] .lockers__rogue {
+  position: relative;
+  display: block;
+  inline-size: 62%;
+  block-size: 62%;
+}
+[data-art] .lockers__agent .lockers__rogue .icon {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[data-art] .lockers__rogue-brow {
+  position: absolute;
+  inset-block-start: 34.0278%;
+  inline-size: 18.0556%;
+  block-size: 5.5556%;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(22deg);
+}
+[data-art] .lockers__rogue-brow--left {
+  inset-inline-start: 32.6389%;
+}
+[data-art] .lockers__rogue-brow--right {
+  inset-inline-start: 67.3611%;
+  transform: translate(-50%, -50%) rotate(-22deg);
+}
+
+@container (max-width: 480px) {
+  [data-art] .lockers__custody {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  [data-art] .lockers__wire {
+    flex-basis: var(--space-3);
+  }
+  [data-art] .lockers__sandbox {
+    flex-basis: calc((100% - var(--lockers-gap) * 4) / 5);
+  }
+}
+
+/* Compatibility wall: any harness that speaks to a local endpoint runs
+   unchanged; the tiles show leading harnesses. The story band below carries
+   Docker and traffic monitoring as prominent beats. Each frame repeats the
+   sealed locker's two nested walls as real boxes — purple micro VM outside,
+   default container inside, no fill — so the outer padding IS the gap between
+   walls and the inner padding IS the content clearance. The outer wall reads
+   --color-primary-fg (the ink pair of --art-ink-primary) because a border takes
+   ink, not an illustration token. Codex and Hermes Agent are wordmark tiles (no
+   practical official symbol). */
+.compat-frame {
+  display: grid;
+  gap: var(--figure-gap);
+  max-inline-size: calc(var(--space-24) * 9.5);
+  margin: 0 auto;
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+.compat-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--figure-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-.home-prototype__slot {
-  position: relative;
-  min-inline-size: 0;
+/* Outer wall; its padding is the gap between the two walls. */
+.compat-tile,
+.compat-story {
+  padding: var(--space-1_5);
+  border: var(--border-width) solid var(--color-primary-fg);
+  border-radius: var(--radius-md);
 }
-
-.home-prototype__task {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  inline-size: 100%;
-  min-block-size: var(--space-8);
-  padding: var(--space-1) var(--space-1_5);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font: var(--text-note);
-  letter-spacing: var(--text-note-tracking);
-  color: var(--text-secondary);
-  text-align: start;
-  cursor: pointer;
-  transition:
-    color var(--motion-fast) var(--ease-standard),
-    background-color var(--motion-fast) var(--ease-standard);
-}
-
-.home-prototype__task:hover {
-  background: var(--surface-2);
-  color: var(--text-primary);
-}
-
-.home-prototype__task:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-
-.home-prototype__task--hot {
-  outline: var(--border-width) dashed var(--color-primary-fg);
-  outline-offset: var(--space-0_5);
-}
-
-.home-prototype__task-title {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.home-prototype__task-icon {
-  inline-size: var(--icon-size-4xl);
-  block-size: var(--icon-size-4xl);
-  color: var(--text-muted);
-}
-
-.home-prototype__task--done .home-prototype__task-icon { color: var(--color-success-fg); }
-
-.home-prototype .home-prototype__badge--done {
-  border-color: var(--color-success-fg);
-  background: var(--color-success-subtle);
-  color: var(--color-success-fg);
-}
-
-.home-prototype__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-block-size: var(--space-8);
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--control-radius);
-  background: var(--surface-2);
-  font: var(--text-label);
-  letter-spacing: var(--text-label-tracking);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition:
-    color var(--motion-fast) var(--ease-standard),
-    background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard);
-}
-
-.home-prototype__back .icon {
-  inline-size: var(--icon-size-xl);
-  block-size: var(--icon-size-xl);
-}
-
-.home-prototype__back:hover {
-  border-color: var(--color-primary-fg);
-  background: var(--surface-3);
-  color: var(--color-primary-fg);
-}
-
-.home-prototype__back:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.home-prototype__detail {
+.compat-tile {
   display: grid;
-  gap: var(--space-2);
-  align-content: start;
+  flex: 0 0 calc((100% - var(--figure-gap) * 2) / 3);
   min-inline-size: 0;
+  color: var(--text-primary);
 }
-
-.home-prototype__detail-head {
+/* The open slot is one cell at 3 columns and 2 of 4 columns wide; with the 14
+   harness tiles the 15 tiles fill a full rectangle at both breakpoints: 5x3
+   on compact containers, 4x4 from 480cqw up. */
+/* Inner wall: the container inside the micro VM. Its padding is the only
+   content inset, shared by a tile and the story band. */
+.compat-inner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
   min-inline-size: 0;
+  padding: var(--figure-pad);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-sm);
 }
-
-.home-prototype__detail-title {
-  margin: 0;
-  font: var(--text-label);
-  letter-spacing: var(--text-label-tracking);
-  color: var(--text-primary);
+.compat-tile > .compat-inner {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  block-size: 100%;
 }
-
-.home-prototype__detail-copy {
-  margin: 0;
-  font: var(--text-note);
-  letter-spacing: var(--text-note-tracking);
-  color: var(--text-secondary);
+.compat-tile__mark {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(var(--space-6), 7cqw, var(--space-8));
+  block-size: clamp(var(--space-6), 7cqw, var(--space-8));
 }
-
-.home-prototype__action {
-  position: relative;
-  justify-self: start;
-}
-
-.home-prototype__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1_5);
-  min-block-size: var(--space-8);
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) dashed var(--color-primary-fg);
-  border-radius: var(--control-radius);
-  background: var(--surface-2);
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition:
-    color var(--motion-fast) var(--ease-standard),
-    background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard);
-}
-
-.home-prototype__toggle .icon {
-  inline-size: var(--icon-size-4xl);
-  block-size: var(--icon-size-4xl);
-  color: var(--text-muted);
-}
-
-.home-prototype__toggle:hover {
-  background: var(--surface-3);
-  color: var(--color-primary-fg);
-}
-
-.home-prototype__toggle:hover .icon { color: var(--color-primary-fg); }
-
-.home-prototype__toggle[aria-pressed='true'] {
-  background: var(--color-success-subtle);
-  border-color: var(--color-success-fg);
-  color: var(--color-success-fg);
-}
-
-.home-prototype__toggle[aria-pressed='true'] .icon { color: var(--color-success-fg); }
-
-.home-prototype__toggle[aria-pressed='true']:hover {
-  background: var(--color-success-container);
-  color: var(--on-success-container);
-}
-
-.home-prototype__toggle[aria-pressed='true']:hover .icon { color: var(--on-success-container); }
-
-.home-prototype__toggle:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.home-prototype__cursor {
-  position: absolute;
-  inset-block-end: calc(var(--space-2) * -1);
-  inset-inline-end: calc(var(--space-2) * -1);
-  display: inline-flex;
-  inline-size: var(--icon-size-5xl);
-  block-size: var(--icon-size-5xl);
-  color: var(--color-primary-fg);
-  pointer-events: none;
-  transform-origin: top left;
-  animation: home-prototype-tap var(--motion-base) var(--ease-hand) both;
-}
-
-.home-prototype__cursor .icon {
+.compat-tile__mark svg {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
 }
-
-.home-prototype__cursor::after {
-  content: '';
-  position: absolute;
-  inset-block-start: calc(var(--space-1) * -1);
-  inset-inline-start: calc(var(--space-1) * -1);
-  inline-size: var(--space-6);
-  block-size: var(--space-6);
-  border: var(--border-width-strong) solid var(--color-primary-fg);
-  border-radius: var(--radius-full);
-  opacity: 0;
-  animation: home-prototype-ripple var(--motion-slow) var(--ease-exit) both;
+.compat-tile__name {
+  font: var(--text-label);
+  letter-spacing: var(--text-label-tracking);
+  text-align: center;
+  text-wrap: balance;
+}
+.compat-tile__name--solo {
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+}
+/* The open slot: any other harness plugs into the same sandbox frame; the
+   gold mark borrows the locker's accent ink. */
+.compat-tile--any .compat-tile__mark {
+  color: var(--color-accent-fg);
+}
+/* Story band: the Docker image and traffic monitoring beats sit after the wall
+   in the same nested-wall frame, larger than any caption. */
+.compat-story > .compat-inner {
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: start;
+}
+.compat-story__beat {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+/* Compact rows: the 3-column wall halves row count, so tile metrics shrink to
+   keep each row a band instead of a block. */
+@container (max-width: 479.98px) {
+  .compat-tile { padding: var(--space-1); }
+  .compat-tile > .compat-inner {
+    padding: var(--space-2);
+    gap: var(--space-1);
+  }
+  .compat-tile__mark {
+    inline-size: clamp(var(--space-5), 6cqw, var(--space-6));
+    block-size: clamp(var(--space-5), 6cqw, var(--space-6));
+  }
+  .compat-tile__name--solo { font: var(--text-label); }
+}
+@container (min-width: 480px) {
+  .compat-tile { flex-basis: calc((100% - var(--figure-gap) * 3) / 4); }
+  .compat-tile--any { flex-basis: calc((100% - var(--figure-gap)) / 2); }
+  .compat-story__beat { flex-basis: calc((100% - var(--space-4)) / 2); }
+}
+.compat-story__mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  color: var(--text-primary);
+}
+.compat-story__mark svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.compat-story__mark--accent {
+  color: var(--color-accent-fg);
+}
+.compat-story__copy {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.compat-story__title {
+  margin: 0;
+  font: var(--text-subhead);
+  letter-spacing: var(--text-subhead-tracking);
+  color: var(--text-primary);
+}
+.compat-story__body {
+  margin: 0;
+  font: var(--text-body);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--text-secondary);
 }
 
-@keyframes home-prototype-tap {
-  from { opacity: 0; transform: translate(var(--space-4), var(--space-2)); }
-  to { opacity: 1; transform: translate(0, 0); }
+/* Close band bookend: the hero orbit returns as a still ring around the mark.
+   The aside owns the width; the art scales with its container like the hero. */
+/* The Mount wrapper is the flex item; it shrinks to the aside column and the
+   bookend fills it, capped by the shared orbit-frame measure. */
+.page-header__aside > [data-island] {
+  flex: 0 1 calc(var(--space-24) * 3.5);
+  min-inline-size: 0;
 }
-
-@keyframes home-prototype-ripple {
-  0% { opacity: 0.7; transform: scale(0.4); }
-  100% { opacity: 0; transform: scale(1); }
+.close-mark { inline-size: 100%; }
+/* The bookend has no orbiter chips, so the hero's chip rim is dead air. The
+   emblem is one square canvas with a small vertical rim; the static ring tilt
+   needs that square height so the rotated stroke cannot outgrow the box. */
+.close-mark .orbit-frame {
+  inline-size: min(100%, calc(var(--space-24) * 2));
+  margin-inline: auto;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .home-prototype__task,
-  .home-prototype__back,
-  .home-prototype__toggle { transition: none; }
-
-  .home-prototype__cursor,
-  .home-prototype__cursor::after { animation: none; }
+.close-mark .orbit-frame > figure {
+  block-size: auto;
+  aspect-ratio: 1;
 }
+.close-mark .orbit {
+  --orbit-rim-x: var(--space-2);
+  --orbit-rim-y: var(--space-6);
+}
+.close-mark .orbit__core,
+.close-mark .orbit__core-glow { animation: none; }
+

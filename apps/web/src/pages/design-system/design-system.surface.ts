@@ -231,21 +231,6 @@ export const designSystem = defineNestedSurface({
             children: [],
           },
           {
-            id: 'approach-lab',
-            type: 'Card',
-            props: { title: 'Move a hue.', eyebrow: 'Live lab' },
-            children: [
-              {
-                id: 'approach-lab-copy',
-                type: 'Prose',
-                props: { blocks: [paragraph('Every role, surface, focus ring, and state recomputes. The corner preset also reshapes the rail marker.')] },
-                children: [],
-              },
-              { id: 'approach-lab-island', type: 'Mount', props: { island: 'lab' }, children: [] },
-              { id: 'approach-rail', type: 'Specimen', props: { id: 'reference-rail', frame: 'bare' }, children: [] },
-            ],
-          },
-          {
             id: 'approach-facts',
             type: 'FeatureGroup',
             props: { label: 'Three properties', items: FACTS, columns: 3 },

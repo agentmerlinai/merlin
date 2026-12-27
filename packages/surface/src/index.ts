@@ -1,5 +1,5 @@
 export { Surface, type SurfaceProps, type SurfaceComponents, type SurfaceComponentRender } from '../renderer';
-export { createSurfaceComponents, type BrandView, type SurfaceBindings } from '../components';
+export { createSurfaceComponents, type SurfaceBindings } from '../components';
 export {
   defineNestedSurface,
   defineSurface,

@@ -2,11 +2,11 @@ import { composePage } from '@merlin/docs/compose';
 import { MODEL } from '../../docs/model.ts';
 import { processTopics } from '../../doctrine/process.ts';
 
-/* The development-process hub. The authored argument lives in doctrine topics;
-   this map owns only the page opening, topic order, and CTA. */
+/* Why: the development process is one example workload of the factory, not
+   Merlin itself. Doctrine topics own the argument; this map owns the opening. */
 export const processDoc = composePage({
   id: 'process',
-  primaryAction: '/design-system/',
+  primaryAction: '/batch/',
   frame: 'document',
   model: MODEL,
   topics: processTopics,
@@ -22,9 +22,9 @@ export const processDoc = composePage({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'The process used to build Merlin',
+          eyebrow: 'Example workload · run by the factory',
           title: 'Design by humans. Execution by agents.',
-          lead: 'The process used to build Merlin gives agents three things they need to converge on high-quality code that meets the intended outcome: a written quality standard, a clear task specification, and quantitative checks that humans and agents can both run.',
+          lead: 'This development process is one example workload the Merlin factory can run — not Merlin itself. It gives agents three things they need to converge on high-quality code that meets the intended outcome: a written quality standard, a clear task specification, and quantitative checks that humans and agents can both run.',
         },
         children: [
           {
@@ -40,8 +40,7 @@ export const processDoc = composePage({
             id: 'top-cta',
             type: 'CTAGroup',
             props: {
-              primary: { label: 'See what the process builds', href: '/design-system/' },
-              secondary: { label: 'All documentation', href: '/docs/' },
+              primary: { label: 'See the factory', href: '/batch/' },
             },
             children: [],
           },

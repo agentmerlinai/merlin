@@ -4,7 +4,7 @@
 
 export type SurfaceSectionMeta = { id: string; label: string };
 
-export const SURFACE_THESIS_SECTIONS: SurfaceSectionMeta[] = [
+export const SURFACE_OVERVIEW_SECTIONS: SurfaceSectionMeta[] = [
   { id: 'gap', label: 'The gap' },
   { id: 'idea', label: 'The idea' },
   { id: 'value', label: 'What changes' },
@@ -42,9 +42,3 @@ export const SURFACE_INTEGRATION_SECTIONS: SurfaceSectionMeta[] = [
   { id: 'embed', label: 'Embed a surface' },
 ];
 
-export const SURFACE_MILESTONE_SECTIONS: SurfaceSectionMeta[] = [
-  { id: 'slices', label: 'Slices' },
-  { id: 'demo', label: 'The demo' },
-  { id: 'non-goals', label: 'Non-goals' },
-  { id: 'risks', label: 'Risks' },
-];

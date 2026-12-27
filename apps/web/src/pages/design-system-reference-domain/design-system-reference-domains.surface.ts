@@ -75,8 +75,8 @@ const ELEVATION_ROWS: SurfaceComponentProps['Table']['rows'] = Object.entries(TH
   const rows: SurfaceComponentProps['Table']['rows'][number][] = [
     [code(`--elevation-${level}`), code(spec.shadow), code(spec.shadowDark ?? spec.shadow)],
   ];
-  /* The cast is read from the emitted semantic set, not the ladder: a pack may
-     move a rung through `semantic`, and the table must show what the sheet
+  /* The cast is read from the emitted semantic set, not the ladder: a brand
+     may move a rung through `semantic`, and the table must show what the sheet
      paints. */
   const castKey = `--elevation-${level}-cast`;
   const cast = Object.hasOwn(THEME.semanticLight, castKey) ? THEME.semanticLight[castKey] : undefined;
@@ -138,11 +138,11 @@ const valueSection = (id: string): readonly Entry[] => {
       specimen('radii-specimen', 'reference-radii'),
     ];
   }
-  if (id === 'kits') {
+  if (id === 'icons') {
     return [
-      prose('kits-note', [paragraph(`${String(MERLIN.icons.canonical.length)} canonical glyph names, one drawing per kit. The studio swaps the kit without changing the markup.`)]),
-      specimen('kits-specimen', 'reference-icons'),
-      table('kits-sizes', { label: 'Icon size scale', columns: ['Token', 'Base value'], rows: ICON_SIZE_ROWS, size: 'sm' }),
+      prose('icons-note', [paragraph(`${String(MERLIN.icons.canonical.length)} canonical glyph names, drawn by the bundled Phosphor set; markup names a glyph. The placing layer declares one role scope: \`chrome\` labels controls and diagrams in regular weight, \`art\` paints illustrations and focal plates in duotone. No page or prop names a weight.`)]),
+      specimen('icons-specimen', 'reference-icons'),
+      table('icons-sizes', { label: 'Icon size scale', columns: ['Token', 'Base value'], rows: ICON_SIZE_ROWS, size: 'sm' }),
     ];
   }
   if (id === 'surfaces') {
@@ -162,25 +162,12 @@ const valueSection = (id: string): readonly Entry[] => {
 
 const AXIS_SPEC = MERLIN.axes.config;
 const THEME_AXES = MERLIN.axes.runtime;
-const PACK_LABELS = MERLIN.packs.map((pack) => pack.label).join(', ');
-const KIT_LABELS = MERLIN.iconKits.map((kit) => kit.label).join(', ');
-const DEFAULT_PACK = MERLIN.packs.find((pack) => pack.id === MERLIN.defaultPack) ?? MERLIN.packs[0];
 
 const AXIS_COPY: Record<string, { label: string; values: string; owner: string } | undefined> = {
   theme: {
     label: 'Theme',
     values: 'light, dark',
     owner: 'Auto resolves before paint; ThemeToggle follows the system.',
-  },
-  brand: {
-    label: 'Brand',
-    values: `${PACK_LABELS}. Default: ${DEFAULT_PACK.label}.`,
-    owner: 'Boot and store check the id against the pack registry.',
-  },
-  iconKit: {
-    label: 'Icon kit',
-    values: KIT_LABELS,
-    owner: 'The gate CSS reveals one use element per kit.',
   },
 };
 const axisCopy = (key: string) => {
@@ -222,7 +209,7 @@ const LAYERS = MERLIN.axes.layers;
 const ruleSection = (id: string): readonly Entry[] => {
   if (id === 'axes') {
     return [
-      prose('axes-note', [paragraph('Two layers. Root attributes switch a resolved face. Config axes hold the values a pack, a brand, or a lab control writes.')]),
+      prose('axes-note', [paragraph('Two layers. Root attributes switch a resolved face. Config axes hold the values the theme is built from.')]),
       table('axes-runtime', { label: 'Root attributes', columns: ['Axis', 'Attribute', 'Values and owner'], rows: AXIS_ROWS, size: 'sm' }),
       prose('axes-config-note', [paragraph(`${String(AXIS_SPEC.length)} config axes in ${String(MERLIN.axes.groups.length)} groups. Every one validates on the way in. An unknown key throws; an unsafe value drops.`)]),
       table('axes-config', { label: 'Config axes', columns: ['Axis', 'Values', 'Path and validator'], rows: CONFIG_ROWS, size: 'sm' }),
@@ -233,7 +220,7 @@ const ruleSection = (id: string): readonly Entry[] => {
       prose('precedence-note', [paragraph('Two orders answer two questions. The merge order decides the value. The CSS layer order decides which authored rule wins.')]),
       table('precedence-ladder', { label: 'Override ladder', columns: ['#', 'Level', 'Set by', 'Example'], rows: LADDER_ROWS, size: 'sm' }),
       numbered('precedence-layers', 'CSS layer order', LAYERS),
-      prose('precedence-explain', [paragraph('The order is declared once in axes.ts. Specificity cannot reorder it. Pack and reader values are merged in JavaScript, then written into the generated sheet, so they own no CSS layer. The three authored layers are the seam for hand-authored overrides.')]),
+      prose('precedence-explain', [paragraph('The order is declared once in axes.ts. Specificity cannot reorder it. Reader values are merged in JavaScript, then written into the generated sheet, so they own no CSS layer. The three authored layers are the seam for hand-authored overrides.')]),
     ];
   }
   if (id === 'design-rules') {
@@ -259,10 +246,10 @@ const ruleSection = (id: string): readonly Entry[] => {
       ] as const;
     });
     return [
-      prose('runtime-note', [paragraph('Three moments. One brand writer.')]),
+      prose('runtime-note', [paragraph('Three moments. One theme writer.')]),
       ['runtime-grid', { type: 'Grid', props: { columns: 3 }, children: MERLIN.system.runtime.map((_, index) => `runtime-${String(index)}`) }],
       ...cards.flat(),
-      prose('runtime-share', [paragraph('The lab and the home kit section share this store. They cannot drift.')]),
+      prose('runtime-share', [paragraph('The boot script and ThemeToggle share one stored preference (`merlin-theme`). They cannot drift.')]),
     ] as Entry[];
   }
   if (id === 'guards') {
@@ -333,14 +320,14 @@ const MOTION_ROWS: SurfaceComponentProps['Table']['rows'] = [
 const customizeSection = (id: string): readonly Entry[] => {
   if (id === 'customize') {
     return [
-      prose('customize-note', [paragraph('One axis, three writers. Pick the writer that matches how long the change must last.')]),
+      prose('customize-note', [paragraph('The theme is built from the computed floor. A config override regenerates the sheet.')]),
       table('customize-writers', {
-        label: 'Runtime writers',
+        label: 'Theme writers',
         columns: ['Route', 'Writes', 'Covers'],
         rows: MERLIN.system.writers.map((row) => [row.route, code(row.writes), row.scope]),
         size: 'sm',
       }),
-      prose('customize-apply', [paragraph('All three reach `applyTheme()`. One writer sets the attributes, regenerates the sheet, and persists the brand.')]),
+      prose('customize-apply', [paragraph('Every writer reaches `generateCSS()`. One config regenerates the sheet and the tokens.')]),
     ];
   }
   if (id === 'overrides') {
@@ -376,13 +363,13 @@ const customizeSection = (id: string): readonly Entry[] => {
       ] as const;
     });
     return [
-      prose('recipes-note', [paragraph('One config block per axis family. Pass it to a pack, or import it as brand JSON.')]),
+      prose('recipes-note', [paragraph('One config block per axis family. Import it as brand JSON.')]),
       ...entries,
     ] as Entry[];
   }
   if (id === 'grid') {
     return [
-      prose('grid-note', [paragraph('`layout.ts` emits one utility: a container, a column track, and one span class per column. A child that names no span takes one column. Below the stack rung every child takes the row. A rung in `layout.responsive` redefines `--grid-columns` or `--layout-gutter` from a named breakpoint up, so a pack can step 4 → 8 → 12 columns. Placement spans never carry text width: text fills its slot, and the opt-in `measure` axis emits `--measure-<role>` in `ch` only when a pack sets a role cap on the `data-measure` role of a text part.')]),
+      prose('grid-note', [paragraph('`layout.ts` emits one utility: a container, a column track, and one span class per column. A child that names no span takes one column. Below the stack rung every child takes the row. A rung in `layout.responsive` redefines `--grid-columns` or `--layout-gutter` from a named breakpoint up, so the layout can step 4 → 8 → 12 columns. Placement spans never carry text width: text fills its slot, and the opt-in `measure` axis emits `--measure-<role>` in `ch` only when a brand sets a role cap on the `data-measure` role of a text part.')]),
       specimen('grid-specimen', 'reference-grid'),
       table('grid-layout', { label: 'Resolved layout tokens', columns: ['Token', 'Value'], rows: LAYOUT_ROWS, size: 'sm' }),
       ...(RESPONSIVE_ROWS.length > 0
@@ -447,7 +434,7 @@ const agentSection = (id: string): readonly Entry[] => {
         {
           kind: 'p',
           runs: [
-            'The authored system prose is checked too: every path, command, token, and symbol named in it resolves against the tree, or the build fails. Every other guard, from pack validation to style-output rules, is in the ',
+            'The authored system prose is checked too: every path, command, token, and symbol named in it resolves against the tree, or the build fails. Every other guard, from brand validation to style-output rules, is in the ',
             { link: { href: '/design-system/reference/rules/#guards', text: 'reference' } },
             '.',
           ],

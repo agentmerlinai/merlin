@@ -1,9 +1,10 @@
 import type { SurfaceComponentProps } from '@merlin/surface/catalog';
 import { defineNestedSurface } from '@merlin/surface/source';
 
-/* The thesis surface. It states the shift: an agent writes typed intent, the
-   compiler proves it against one catalog, and a human approves rendered
-   sections. It names no class, no style, and no React node. */
+/* The surface compiler overview. It states the presentation-subsystem shift:
+   an agent writes typed intent, the compiler proves it against one catalog,
+   and a human approves rendered sections. It names no class, no style, and no
+   React node. */
 
 const GAP: SurfaceComponentProps['Prose']['blocks'] = [
   {
@@ -24,7 +25,7 @@ const IDEA: SurfaceComponentProps['Prose']['blocks'] = [
   {
     kind: 'p',
     runs: [
-      'Merlin makes the design system executable. A page is one typed surface: a root, named sections, and catalog components. TypeScript proves the shape, the compiler proves the graph, and the same tree renders live or prerenders static.',
+      'The presentation subsystem makes the design system executable. A page is one typed surface: a root, named sections, and catalog components. TypeScript proves the shape, the compiler proves the graph, and the same tree renders live or prerenders static for the factory website and UI.',
     ],
   },
   {
@@ -47,19 +48,19 @@ const VALUE_COLUMNS: SurfaceComponentProps['Table']['columns'] = ['Requirement',
 
 const VALUE_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Agent-optimized', 'Typed source first; one Zod catalog; a generated chooser; one issue pass'],
-  ['Fully customizable', 'Kit, pack, surface, section, and element rungs; no raw CSS'],
+  ['Fully customizable', 'Kit, brand, surface, section, and element rungs; no raw CSS'],
   ['Static page system', 'Prerendered HTML and CSS; no JavaScript for a static section'],
   ['Controllable UX', 'Archetypes, order, variants, slots, states, motion, actions, content'],
   ['Safe editing', 'TypeScript, catalog, tree, slot, token, page, and evidence law; section approval'],
   ['One artifact, two stops', 'The same component tree embeds live and prerenders static'],
 ];
 
-const SCOPE_COLUMNS: SurfaceComponentProps['Table']['columns'] = ['Milestone', 'Ships', 'Stays out'];
+const SCOPE_COLUMNS: SurfaceComponentProps['Table']['columns'] = ['Area', 'Ships', 'Stays out'];
 
 const SCOPE_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  ['Now', 'Typed surfaces, the token and kit system, guarded edits, static HTML and React', 'Raw CSS, freeform canvas, arbitrary markup'],
-  ['Next', 'Agent authoring loop with rendered-section review and repair', 'A hosted CMS'],
-  ['Later', 'More adapters, more compositions, more content models', 'A second design system'],
+  ['Content', 'Typed surfaces, catalog components, variants, slots, and content', 'Raw CSS, freeform canvas, arbitrary markup'],
+  ['Output', 'Static HTML and CSS; the same tree renders live in a React host', 'A second design system'],
+  ['Editing', 'Guarded edits, rendered-section review, and section repair', 'A hosted CMS'],
 ];
 
 const PROOF: SurfaceComponentProps['RailList']['items'] = [
@@ -67,11 +68,11 @@ const PROOF: SurfaceComponentProps['RailList']['items'] = [
   { title: 'It chooses a table for one plan; the critic names a definition list.' },
   { title: 'The compiler gates pass; the packet shows five sections at two viewports.' },
   { title: 'The reviewer comments on one section; the agent patches that id.' },
-  { title: 'The pack moves the hue and the action; contrast still passes.' },
+  { title: 'The brand moves the hue and the action; contrast still passes.' },
   { title: 'The site deploys static, and the same page mounts live with a callback.' },
 ];
 
-export const thesis = defineNestedSurface({
+export const overview = defineNestedSurface({
   id: 'surface',
   primaryAction: '/surface/architecture/',
   frame: 'document',
@@ -87,9 +88,9 @@ export const thesis = defineNestedSurface({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'Surface compiler · milestone 1',
-          title: 'A page is a typed program in your design system.',
-          lead: 'Agents can write pages. They cannot write yours. Merlin makes the design system executable, so an agent writes intent and the compiler proves it fits.',
+          eyebrow: 'Surface compiler',
+          title: 'A page is a typed surface in the design system.',
+          lead: 'Agents can write pages. They cannot rewrite the system that makes them safe. The presentation subsystem makes the design system executable: an agent writes intent, and the compiler proves it fits the factory website and UI.',
         },
         children: [
           {
@@ -98,7 +99,6 @@ export const thesis = defineNestedSurface({
             props: { gap: 'tight' },
             children: [
               { id: 'badge-static', type: 'Badge', props: { label: 'static by default', variant: 'accent', dot: true }, children: [] },
-              { id: 'badge-milestone', type: 'Badge', props: { label: 'milestone 1', variant: 'primary' }, children: [] },
             ],
           },
           {
@@ -247,7 +247,7 @@ export const thesis = defineNestedSurface({
             id: 'scope-table',
             type: 'Table',
             props: {
-              label: 'Milestone scope',
+              label: 'Compiler scope',
               columns: SCOPE_COLUMNS,
               rows: SCOPE_ROWS,
             },
@@ -261,7 +261,7 @@ export const thesis = defineNestedSurface({
                 {
                   kind: 'p',
                   runs: [
-                    'The compiler is the product boundary. A page arrives as typed intent, the kit supplies every mark, and the agent edits inside the declared design space.',
+                    'The compiler is the presentation boundary. A page arrives as typed intent, the kit supplies every mark, and the agent edits inside the declared design space.',
                   ],
                 },
               ],
@@ -277,7 +277,7 @@ export const thesis = defineNestedSurface({
               props: {
                 level: 2,
                 eyebrow: '04 · The scope',
-                title: 'The smallest product that proves the idea.',
+                title: 'What the compiler owns, and what it excludes.',
               },
               children: [],
             },
@@ -302,12 +302,7 @@ export const thesis = defineNestedSurface({
               blocks: [
                 {
                   kind: 'p',
-                  runs: [
-                    'The measured claims live on the ',
-                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- `String.prototype.link` is a false positive; this is a catalog run key.
-                    { link: { href: '/surface/milestone/', text: 'milestone page' } },
-                    '. Every other statement here is a mechanism, not a benchmark.',
-                  ],
+                  runs: ['Every statement here is a mechanism, not a benchmark. The rendered pages carry their own evidence at build.'],
                 },
               ],
             },
@@ -345,4 +340,4 @@ export const thesis = defineNestedSurface({
   },
 });
 
-export default thesis;
+export default overview;
