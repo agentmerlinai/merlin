@@ -101,7 +101,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'runtime-overview',
     title: 'Merlin runtime — architecture',
     description:
-      'The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. Isolation, freeze and resume, then the diagram, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.',
+      'The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. The diagram first, then isolation, freeze and resume, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.',
     children: [
       {
         id: 'runtime-isolation',

@@ -32,6 +32,12 @@ export const runtimeOverview = defineNestedSurface({
         },
         children: [],
       },
+      {
+        id: 'batch-architecture',
+        type: 'Diagram',
+        props: { id: 'batch-architecture' },
+        children: [],
+      },
       section('isolation', 'Isolation', 'Hypervisor boundary. Host-only secrets.', [
         prose('isolation-prose', [
           paragraph('Each agent has its own VM and kernel; a compromised guest reaches neither the host nor neighbouring guests. The VMM is Firecracker/KVM — the lineage AWS Lambda and Fargate run at scale. The guest holds placeholder credentials only. At egress, the host substitutes the real ones: the host is the trust boundary because it is already the traffic boundary. Inside sits your OCI image, read-only root, writable home.'),
@@ -44,12 +50,6 @@ export const runtimeOverview = defineNestedSurface({
           { kind: 'p', runs: ['What the snapshot holds, what it deliberately excludes, and the resume contract: ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
         ]),
       ], undefined, 'hard-drive'),
-      {
-        id: 'batch-architecture',
-        type: 'Diagram',
-        props: { id: 'batch-architecture' },
-        children: [],
-      },
       section('routing', 'Routing', 'One egress point. The cheaper road, per agent.', [
         prose('routing-prose', [
           paragraph('The guest calls one localhost endpoint and sees no difference. The cost router intercepts at the host and measures each agent separately — cache warmth, context size, tool time — then prices that agent’s own next call. The clearly cheaper permitted road wins; a near-tie stays live. When batch wins, the agent suspends to disk while the call waits and resumes on reply. Routing and credential substitution are the same interception: one traffic-manipulation layer, two policies.'),
