@@ -34,6 +34,7 @@ type DisclosureOptions = {
   onLink?: (link: HTMLAnchorElement, event: MouseEvent) => void;
   onPanelClick?: (event: MouseEvent) => void;
   shouldRestoreFocus?: () => boolean;
+  onStateChange?: (open: boolean) => void;
 };
 
 export function initPopoverDisclosure({
@@ -43,6 +44,7 @@ export function initPopoverDisclosure({
   onLink,
   onPanelClick,
   shouldRestoreFocus,
+  onStateChange,
 }: DisclosureOptions): void {
   let restoreFocus = false;
   let linkLeaving = false;
@@ -56,6 +58,7 @@ export function initPopoverDisclosure({
       panel.removeAttribute('role');
       panel.removeAttribute('aria-modal');
     }
+    onStateChange?.(open);
   };
 
   panel.addEventListener('beforetoggle', (event) => {

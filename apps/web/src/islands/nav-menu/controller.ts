@@ -22,16 +22,19 @@ export function initNavMenu(root: HTMLElement): void {
   const panel = root.querySelector<HTMLElement>('.nav-primary');
   if (!trigger || !panel) return;
 
-  const close = panel.querySelector<HTMLButtonElement>('.nav-panel-close');
+  const firstLink = panel.querySelector<HTMLElement>('.nav-links a');
   let searchLeaving = false;
 
   initPopoverDisclosure({
     trigger,
     panel,
     shouldRestoreFocus: () => !searchLeaving,
+    onStateChange: (open) => {
+      trigger.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    },
     onOpen: () => {
       searchLeaving = false;
-      (close ?? trigger).focus({ preventScroll: true });
+      (firstLink ?? trigger).focus({ preventScroll: true });
     },
     onPanelClick: (event) => {
       if (!(event.target as Element | null)?.closest('.nav-search')) return;

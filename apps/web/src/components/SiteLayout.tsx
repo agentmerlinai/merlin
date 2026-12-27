@@ -11,8 +11,8 @@ import { ThemeToggle } from '../islands/theme-toggle/ThemeToggle';
 
 /* One header on every page: brand, status, and the navigation. Desktop keeps
    the links inline through display:contents; mobile reveals the same markup
-   as one anchored popover, so no control or island is duplicated. The header
-   ends at one edge; no route adds a second chrome row. */
+   as one compact anchored panel, so no control or island is duplicated. The
+   header ends at one edge; no route adds a second chrome row. */
 export function SiteLayout({
   current,
   children,
@@ -31,10 +31,7 @@ export function SiteLayout({
       <header className="nav" data-role="chrome" data-slot="head">
         <div className="wrap nav-inner">
           <div className="nav-brand">
-            <a className="brand" href={siteHref('/')} aria-label="Merlin home">
-              <BrandMark className="brand-mark" />
-              <span>Merlin</span>
-            </a>
+            <Brand />
             <DevelopmentBadge />
           </div>
 
@@ -47,7 +44,8 @@ export function SiteLayout({
               aria-expanded="false"
               aria-label="Menu"
             >
-              <Icon name="list" />
+              <Icon name="list" className="icon nav-toggle-open" />
+              <Icon name="x" className="icon nav-toggle-close" />
             </button>
 
             <div
@@ -57,21 +55,10 @@ export function SiteLayout({
               aria-label="Site menu"
               data-role="transient"
             >
-              <div className="nav-panel-head">
-                <span className="nav-panel-title">Menu</span>
-                <button
-                  className="dialog-close nav-panel-close"
-                  type="button"
-                  popoverTarget="nav-menu"
-                  popoverTargetAction="hide"
-                >
-                  Close
-                </button>
-              </div>
-
               <nav className="nav-links" aria-label="Primary">
                 <a href={siteHref(docs.href)} aria-current={currentAttr}>
-                  Docs
+                  <Icon name="notebook" className="icon nav-row-icon" />
+                  <span>Docs</span>
                 </a>
                 <a className="nav-github" href={repo.url} aria-label="Merlin on GitHub">
                   <Icon name="github" />
@@ -84,7 +71,10 @@ export function SiteLayout({
                   <Search />
                 </div>
                 <div className="nav-theme" data-island="theme">
-                  <span className="nav-row-label">Theme</span>
+                  <div className="nav-theme__head">
+                    <Icon name="paint-brush" className="icon nav-row-icon" />
+                    <span className="nav-row-label" id="nav-theme-label">Theme</span>
+                  </div>
                   <ThemeToggle />
                 </div>
               </div>
@@ -96,5 +86,15 @@ export function SiteLayout({
       <main id="main">{children}</main>
       <SiteFooter />
     </div>
+  );
+}
+
+/* One brand door, shared by every shell surface. */
+function Brand() {
+  return (
+    <a className="brand" href={siteHref('/')} aria-label="Merlin home">
+      <BrandMark className="brand-mark" />
+      <span>Merlin</span>
+    </a>
   );
 }

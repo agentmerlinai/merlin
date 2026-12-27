@@ -154,22 +154,24 @@ test('routes: development status badge stays in the header', async () => {
   }
 });
 
-/* The phone header displaces secondary controls into one anchored menu. The
-   same markup serves desktop inline, so no search or theme island is cloned. */
-test('nav: the mobile menu discloses docs, repo, search, and theme', async () => {
-  for (const [width, height] of [[320, 700], [375, 812], [390, 844], [720, 900]] as const) {
+/* The phone header displaces secondary controls into one compact anchored
+   panel. The same markup serves desktop inline, so no search or theme island
+   is cloned. */
+test('nav: the mobile menu is one compact anchored panel', async () => {
+  for (const [width, height] of [[320, 700], [375, 812], [390, 844], [720, 900], [720, 400]] as const) {
     await setViewport(width, height);
     await navigate('/design-system/');
     const closed = await evaluate<{
-      trigger: number; expanded: string | null; open: boolean; hidden: boolean;
+      trigger: number; label: string | null; expanded: string | null; open: boolean; hidden: boolean;
       secondary: boolean[]; overflow: boolean; badgeLabel: boolean;
     }>(`(() => {
       const trigger = document.querySelector('.nav-menu-toggle');
       const panel = document.querySelector('.nav-primary');
-      const secondary = ['.nav-links a', '.docs-search', '#themeToggle']
+      const secondary = ['.nav-links a', '.docs-search', '.theme-choice button']
         .map((selector) => (document.querySelector(selector)?.getClientRects().length ?? 0) > 0);
       return {
         trigger: trigger?.getBoundingClientRect().height ?? 0,
+        label: trigger?.getAttribute('aria-label') ?? null,
         expanded: trigger?.getAttribute('aria-expanded') ?? null,
         open: panel?.matches(':popover-open') ?? false,
         hidden: panel?.getClientRects().length === 0,
@@ -180,6 +182,7 @@ test('nav: the mobile menu discloses docs, repo, search, and theme', async () =>
     })()`);
     const at = `${width}x${height}`;
     assert.ok(closed.trigger >= 44, `${at}: menu trigger is a touch target (${closed.trigger})`);
+    assert.equal(closed.label, 'Menu', `${at}: trigger names the menu`);
     assert.equal(closed.expanded, 'false', `${at}: trigger starts collapsed`);
     assert.equal(closed.open, false, `${at}: menu starts closed`);
     assert.equal(closed.hidden, true, `${at}: closed menu paints nothing`);
@@ -197,46 +200,111 @@ test('nav: the mobile menu discloses docs, repo, search, and theme', async () =>
       3000, `${at}: expanded state`,
     );
     const opened = await evaluate<{
-      panel: { top: number; bottom: number; left: number; right: number };
-      navBottom: number; viewportWidth: number; viewportHeight: number;
-      rows: Array<{ label: string; h: number }>;
-      close: number; focusInside: boolean; role: string | null; modal: string | null;
+      panel: { top: number; bottom: number; left: number; right: number; width: number; height: number };
+      headerBottom: number; viewportWidth: number; viewportHeight: number;
+      rows: Array<{ label: string; h: number; left: number }>;
+      groupGap: number;
+      triggerLabel: string | null;
+      focusInside: boolean; role: string | null; modal: string | null;
+      duplicateHead: number; panelBrands: number; closeAffordances: number; closeIsTrigger: boolean;
+      theme: {
+        labels: string[]; heights: number[]; pressed: string[]; pref: string | null;
+        cycleShown: boolean; inPanel: boolean;
+      };
     }>(`(() => {
       const panel = document.querySelector('.nav-primary');
       const box = panel.getBoundingClientRect();
+      const headerBox = document.querySelector('header.nav').getBoundingClientRect();
       const row = (selector, label) => {
         const el = document.querySelector(selector);
-        if (!el || !el.getClientRects().length) return { label, h: 0 };
-        return { label, h: Math.round(el.getBoundingClientRect().height) };
+        if (!el || !el.getClientRects().length) return { label, h: 0, left: 0 };
+        const rect = el.getBoundingClientRect();
+        return { label, h: Math.round(rect.height), left: Math.round(rect.left) };
       };
+      const links = document.querySelector('.nav-links').getBoundingClientRect();
+      const actions = document.querySelector('.nav-actions').getBoundingClientRect();
+      const closes = [...document.querySelectorAll('[aria-label="Close menu"]')]
+        .filter((el) => el.getClientRects().length > 0);
+      const trigger = document.querySelector('.nav-menu-toggle');
       return {
-        panel: { top: box.top, bottom: box.bottom, left: box.left, right: box.right },
-        navBottom: document.querySelector('header.nav').getBoundingClientRect().bottom,
+        panel: {
+          top: box.top, bottom: box.bottom, left: box.left, right: box.right,
+          width: Math.round(box.width), height: Math.round(box.height),
+        },
+        headerBottom: headerBox.bottom,
         viewportWidth: innerWidth,
         viewportHeight: innerHeight,
         rows: [
-          row('.nav-links a', 'Docs'),
+          row('.nav-links a:not(.nav-github)', 'Docs'),
           row('.nav-github', 'GitHub'),
-          row('.docs-search', 'Search'),
-          row('#themeToggle', 'Theme'),
+          row('.nav-search [data-component="SearchTrigger"]', 'Search'),
+          row('.nav-theme', 'Theme'),
         ],
-        close: document.querySelector('.nav-panel-close')?.getBoundingClientRect().height ?? 0,
+        groupGap: actions.top - links.bottom,
+        triggerLabel: trigger?.getAttribute('aria-label') ?? null,
         focusInside: panel.contains(document.activeElement),
         role: panel.getAttribute('role'),
         modal: panel.getAttribute('aria-modal'),
+        duplicateHead: document.querySelectorAll('.nav-sheet-head, .nav-panel-close').length,
+        panelBrands: panel.querySelectorAll('.brand').length,
+        closeAffordances: closes.length,
+        closeIsTrigger: closes.length === 1 && closes[0] === trigger,
+        theme: (() => {
+          const options = [...document.querySelectorAll('.theme-choice__option')];
+          return {
+            labels: options.map((el) => (el.textContent ?? '').trim()),
+            heights: options.map((el) => Math.round(el.getBoundingClientRect().height)),
+            pressed: options.filter((el) => el.getAttribute('aria-pressed') === 'true')
+              .map((el) => el.getAttribute('data-theme-option') ?? ''),
+            pref: document.documentElement.dataset.themePref ?? null,
+            cycleShown: (document.querySelector('#themeToggle')?.getClientRects().length ?? 0) > 0,
+            inPanel: options.length > 0 && options.every((el) => panel.contains(el)),
+          };
+        })(),
       };
     })()`);
-    assert.ok(opened.panel.top >= opened.navBottom - 1, `${at}: menu drops below the chrome`);
-    assert.ok(opened.panel.left >= -1 && opened.panel.right <= opened.viewportWidth + 1, `${at}: menu fits the width`);
-    assert.ok(opened.panel.bottom <= opened.viewportHeight + 1, `${at}: menu fits the height`);
+    assert.ok(opened.panel.top > opened.headerBottom, `${at}: panel anchors below the header edge`);
+    assert.ok(opened.panel.left > 0 && opened.panel.right <= opened.viewportWidth - 8,
+      `${at}: panel keeps a side gutter`);
+    assert.ok(opened.panel.bottom < opened.viewportHeight,
+      `${at}: panel stays inside the viewport without filling it`);
+    assert.ok(opened.panel.height < opened.viewportHeight * 0.75,
+      `${at}: panel stays compact (${opened.panel.height}px)`);
+    assert.ok(opened.panel.width < opened.viewportWidth,
+      `${at}: panel does not span the viewport width`);
     assert.deepEqual(opened.rows.map((entry) => entry.label), ['Docs', 'GitHub', 'Search', 'Theme']);
     for (const entry of opened.rows) {
       assert.ok(entry.h >= 44, `${at}: ${entry.label} row is a touch target (${entry.h})`);
     }
-    assert.ok(opened.close >= 44, `${at}: close is a touch target (${opened.close})`);
+    const rowLefts = opened.rows.map((entry) => entry.left);
+    assert.ok(Math.max(...rowLefts) - Math.min(...rowLefts) <= 1,
+      `${at}: rows share one inline alignment (${rowLefts.join(', ')})`);
+    assert.ok(Math.abs(opened.groupGap) <= 1,
+      `${at}: links and utilities form one flow without a dead gap (${opened.groupGap}px)`);
+    assert.equal(opened.triggerLabel, 'Close menu', `${at}: trigger flips to close`);
     assert.equal(opened.focusInside, true, `${at}: focus enters the menu`);
     assert.equal(opened.role, 'dialog', `${at}: open menu names itself as a dialog`);
     assert.equal(opened.modal, 'true', `${at}: open menu is modal`);
+    assert.equal(opened.duplicateHead, 0, `${at}: panel paints no duplicate sheet head`);
+    assert.equal(opened.panelBrands, 0, `${at}: panel does not repeat the brand`);
+    assert.equal(opened.closeAffordances, 1, `${at}: only one close affordance shows`);
+    assert.equal(opened.closeIsTrigger, true, `${at}: the header trigger is the close affordance`);
+    assert.deepEqual(opened.theme.labels, ['System', 'Light', 'Dark'], `${at}: theme names all three modes`);
+    for (const height of opened.theme.heights) {
+      assert.ok(height >= 44, `${at}: each theme option is a touch target (${height})`);
+    }
+    assert.deepEqual(opened.theme.pressed, [opened.theme.pref], `${at}: the current theme is selected once`);
+    assert.equal(opened.theme.cycleShown, false, `${at}: the desktop cycle retires in the panel`);
+    assert.equal(opened.theme.inPanel, true, `${at}: the theme options live inside the panel`);
+    const toolReachable = await evaluate<boolean>(`(() => {
+      const panel = document.querySelector('.nav-primary');
+      const tools = document.querySelector('.nav-actions');
+      tools.scrollIntoView({ block: 'end' });
+      const box = tools.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      return box.top >= panelBox.top - 1 && box.bottom <= panelBox.bottom + 1;
+    })()`);
+    assert.equal(toolReachable, true, `${at}: tools stay reachable on a short viewport`);
 
     await activePage().keyboard.press('Escape');
     await waitFor(
@@ -247,13 +315,24 @@ test('nav: the mobile menu discloses docs, repo, search, and theme', async () =>
       () => evaluate('document.activeElement === document.querySelector(".nav-menu-toggle")'),
       3000, `${at}: focus returns to the trigger`,
     );
-    const expandedAfter = await evaluate<string | null>('document.querySelector(".nav-menu-toggle")?.getAttribute("aria-expanded")');
-    assert.equal(expandedAfter, 'false', `${at}: trigger clears expanded state`);
+    const afterEscape = await evaluate<{ expanded: string | null; label: string | null }>(`({
+      expanded: document.querySelector('.nav-menu-toggle')?.getAttribute('aria-expanded') ?? null,
+      label: document.querySelector('.nav-menu-toggle')?.getAttribute('aria-label') ?? null,
+    })`);
+    assert.equal(afterEscape.expanded, 'false', `${at}: trigger clears expanded state`);
+    assert.equal(afterEscape.label, 'Menu', `${at}: trigger returns to its menu name`);
+
+    await evaluate('document.querySelector(".nav-menu-toggle").click()');
+    await waitFor(() => evaluate('document.querySelector(".nav-primary")?.matches(":popover-open") === true'), 3000, `${at}: menu reopens`);
+    await evaluate('document.querySelector(".nav-menu-toggle").click()');
+    await waitFor(() => evaluate('!document.querySelector(".nav-primary")?.matches(":popover-open")'), 3000, `${at}: trigger closes the menu`);
+    await waitFor(
+      () => evaluate('document.activeElement === document.querySelector(".nav-menu-toggle")'),
+      3000, `${at}: focus remains on the trigger`,
+    );
   }
   assert.deepEqual(errors, []);
 });
-
-
 
 test('nav: mobile menu theme stays open and search hands off cleanly', async () => {
   await setViewport(390, 844);
@@ -267,13 +346,23 @@ test('nav: mobile menu theme stays open and search hands off cleanly', async () 
   };
 
   await openMenu();
-  const themeBefore = await evaluate<string>('document.documentElement.dataset.themePref');
-  await evaluate('document.querySelector("#themeToggle").click()');
-  await waitFor(() => evaluate('document.querySelector(".nav-menu-toggle")?.getAttribute("aria-expanded") === "true"'), 2000, 'theme keeps menu open');
-  const themeAfter = await evaluate<string>('document.documentElement.dataset.themePref');
-  assert.notEqual(themeAfter, themeBefore, 'the theme control changes the preference from the menu');
-  const stillOpen = await evaluate<boolean>('document.querySelector(".nav-primary")?.matches(":popover-open") === true');
-  assert.equal(stillOpen, true, 'the theme control leaves the menu open');
+  const chooseTheme = async (mode: string): Promise<void> => {
+    await evaluate(`document.querySelector('.theme-choice__option[data-theme-option="${mode}"]').click()`);
+    await waitFor(async () => {
+      const state = await evaluate<{ pref: string | null; pressed: string[]; open: boolean }>(`({
+        pref: document.documentElement.dataset.themePref ?? null,
+        pressed: [...document.querySelectorAll('.theme-choice__option[aria-pressed="true"]')]
+          .map((el) => el.getAttribute('data-theme-option')),
+        open: document.querySelector('.nav-primary')?.matches(':popover-open') === true,
+      })`);
+      return state.pref === mode && state.pressed.length === 1 && state.pressed[0] === mode;
+    }, 3000, `${mode} is selected`);
+    const state = await evaluate<boolean>('document.querySelector(".nav-primary")?.matches(":popover-open") === true');
+    assert.equal(state, true, `selecting ${mode} leaves the menu open`);
+  };
+  await chooseTheme('light');
+  await chooseTheme('dark');
+  await chooseTheme('auto');
 
   await evaluate('document.querySelector(".docs-search").click()');
   await waitFor(() => evaluate('document.querySelector(".docs-search-dialog")?.open === true'), 3000, 'search dialog opens');
@@ -316,6 +405,7 @@ test('nav: desktop keeps the inline header and retires the menu trigger', async 
           github: shown('.nav-github'),
           search: shown('.docs-search'),
           theme: shown('#themeToggle'),
+          themeChoice: shown('.theme-choice'),
         },
         labels: [
           document.querySelector('.nav-github .nav-row-label')?.getClientRects().length ?? 0,
@@ -326,7 +416,8 @@ test('nav: desktop keeps the inline header and retires the menu trigger', async 
     })()`);
     const at = `${width}x${height}`;
     assert.equal(desktop.triggerHidden, true, `${at}: menu trigger retires on desktop`);
-    assert.deepEqual(desktop.shown, { docs: true, github: true, search: true, theme: true }, `${at}: inline controls stay visible`);
+    assert.deepEqual(desktop.shown, { docs: true, github: true, search: true, theme: true, themeChoice: false },
+      `${at}: inline controls stay visible`);
     assert.deepEqual(desktop.labels, [false, false], `${at}: desktop controls keep their compact labels`);
     assert.equal(desktop.overflow, false, `${at}: desktop header does not overflow`);
   }

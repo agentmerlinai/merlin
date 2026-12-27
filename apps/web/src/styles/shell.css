@@ -11,9 +11,12 @@ html:not([data-islands="ready"]) .nav-search { visibility: hidden; }
 /* The wrapper and the panel are structural shells, so the desktop row keeps
    the links and actions as direct flex children without a second DOM copy. */
 .nav-menu { display: contents; }
-.nav-menu-toggle { display: none; }
-.nav-row-label { display: none; }
-.nav-panel-head { display: none; }
+.nav-menu-toggle,
+.nav-toggle-close,
+.nav-row-label,
+.nav-row-icon,
+.nav-theme__head,
+.theme-choice { display: none; }
 
 @media (min-width: 721px) {
   .nav-primary { display: contents; }
@@ -22,13 +25,19 @@ html:not([data-islands="ready"]) .nav-search { visibility: hidden; }
 @media (max-width: 720px) {
   .nav-inner { height: var(--nav-h); gap: var(--space-2); }
   .nav-brand { gap: var(--space-2); }
-  .nav-menu-toggle { display: grid; margin-left: auto; }
-  .nav-menu-toggle[aria-expanded="true"] {
-    border-color: var(--color-primary-fg); background-color: var(--color-primary-subtle); color: var(--color-primary-fg);
+  .nav-menu-toggle {
+    display: grid; margin-left: auto;
+    border-color: transparent; background: transparent; color: var(--text-primary);
   }
+  .nav-menu-toggle[aria-expanded="true"] {
+    background: var(--surface-3);
+  }
+  .nav-menu-toggle[aria-expanded="true"] .nav-toggle-open { display: none; }
+  .nav-menu-toggle[aria-expanded="true"] .nav-toggle-close { display: block; }
 
-  /* The panel drops from the header edge, stays narrower than the viewport,
-     and keeps the page dimmed behind it while the platform owns dismissal. */
+  /* The panel is one compact anchored disclosure: it never covers the page
+     edge to edge, and every row flows in one group without a viewport-pinned
+     footer. */
   .nav-primary {
     position: fixed;
     inset: calc(var(--chrome-h) + var(--space-2)) var(--space-3) auto auto;
@@ -40,45 +49,101 @@ html:not([data-islands="ready"]) .nav-search { visibility: hidden; }
     box-shadow: var(--elevation-3);
     overflow-y: auto; overscroll-behavior: contain;
   }
-  .nav-primary:popover-open { display: flex; flex-direction: column; }
+  .nav-primary:popover-open {
+    display: flex; flex-direction: column;
+    animation: nav-panel-in var(--motion-base) var(--ease-entrance);
+  }
   .nav-primary::backdrop { background: color-mix(in oklch, var(--text-primary) 24%, transparent); }
   html:has(.nav-primary:popover-open) { overflow: hidden; }
 
-  .nav-panel-head {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-bottom: var(--border-width) solid var(--border-muted);
-  }
-  .nav-panel-title {
-    font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
-    text-transform: uppercase; color: var(--text-muted);
-  }
-
   .nav-links {
-    flex-direction: column; align-items: stretch; gap: 0;
+    flex: none; flex-direction: column; align-items: stretch; gap: 0;
     margin: 0; padding: var(--space-2);
   }
   .nav-links a {
-    inline-size: 100%; justify-content: flex-start; gap: var(--space-2);
+    inline-size: 100%; min-block-size: var(--touch-target-min);
+    justify-content: flex-start; gap: var(--space-3);
     padding-inline: var(--space-3);
+    font: var(--text-label); letter-spacing: var(--text-label-tracking);
+    color: var(--text-primary);
   }
-  .nav-row-label { display: inline; font: var(--text-label); letter-spacing: var(--text-label-tracking); }
+  .nav-links .icon { width: var(--icon-size-6xl); height: var(--icon-size-6xl); }
+  .nav-row-label, .nav-row-icon { display: block; flex: none; }
 
   .nav-actions {
-    flex-direction: column; align-items: stretch; gap: 0;
-    padding: var(--space-2);
+    flex: none; flex-direction: column; align-items: stretch; gap: 0;
+    margin: 0; padding: var(--space-2);
     border-top: var(--border-width) solid var(--border-muted);
   }
   .nav-search { min-inline-size: 0; }
   .nav-search [data-component="SearchTrigger"] {
-    inline-size: 100%; min-block-size: var(--space-12);
-    justify-content: flex-start; padding-inline: var(--space-3);
+    inline-size: 100%; min-block-size: var(--touch-target-min);
+    justify-content: flex-start; gap: var(--space-3);
+    padding-inline: var(--space-3);
+    font: var(--text-label); letter-spacing: var(--text-label-tracking);
+    color: var(--text-primary);
+  }
+  .nav-search [data-component="SearchTrigger"] [data-slot="icon"] svg {
+    inline-size: var(--icon-size-6xl); block-size: var(--icon-size-6xl);
   }
   .nav-search [data-component="SearchTrigger"] [data-type-part="shortcut"] { display: none; }
-  .nav-theme {
-    align-items: center; justify-content: space-between; gap: var(--space-2);
-    min-block-size: var(--space-12); padding-inline: var(--space-3);
+  .nav-actions .nav-theme {
+    flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: var(--space-2); padding: var(--space-2) var(--space-3);
+  }
+  .nav-theme__head { display: flex; align-items: center; gap: var(--space-3); }
+  .nav-theme__head .icon {
+    inline-size: var(--icon-size-6xl); block-size: var(--icon-size-6xl);
+    color: var(--text-secondary);
+  }
+  .nav-theme .nav-row-label {
+    font: var(--text-label); letter-spacing: var(--text-label-tracking);
+    color: var(--text-primary);
+  }
+  .nav-theme #themeToggle { display: none; }
+  .theme-choice {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-0_5); padding: var(--space-0_5);
+    background: var(--surface-1); border-radius: var(--radius-md);
+  }
+  .theme-choice__option {
+    min-block-size: var(--touch-target-min);
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: var(--space-1); padding-inline: var(--space-1);
+    border: 0; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-secondary);
+    font: var(--text-label); letter-spacing: var(--text-label-tracking);
+    cursor: pointer; touch-action: manipulation;
+    transition: background-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard);
+  }
+  .theme-choice__option svg {
+    inline-size: var(--icon-size-5xl); block-size: var(--icon-size-5xl);
+    flex: none;
+  }
+  .theme-choice__option:hover {
+    background: color-mix(in oklch, var(--text-primary) calc(var(--state-hover) * 100%), var(--surface-1));
+    color: var(--text-primary);
+  }
+  .theme-choice__option[aria-pressed="true"] {
+    background: var(--surface-3); color: var(--text-primary);
+  }
+  .theme-choice__option[aria-pressed="true"]:hover {
+    background: color-mix(in oklch, var(--text-primary) calc(var(--state-hover) * 100%), var(--surface-3));
+  }
+  .theme-choice__option:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
   }
   /* Before hydration the search row has no live trigger; remove the dead slot. */
   html:not([data-islands="ready"]) .nav-search { display: none; }
+}
+
+@keyframes nav-panel-in {
+  from { opacity: 0; translate: 0 calc(var(--space-2) * -1); }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-primary:popover-open { animation: none; }
 }

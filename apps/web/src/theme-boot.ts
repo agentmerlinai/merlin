@@ -7,12 +7,6 @@
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 
-export const THEME_LABELS: Record<ThemePref, string> = {
-  auto: 'Switch to light theme',
-  light: 'Switch to dark theme',
-  dark: 'Switch to auto theme',
-};
-
 export const THEME_ICONS: Record<ThemePref, string> = {
   auto: 'monitor',
   light: 'sun',
@@ -23,6 +17,26 @@ export const THEME_NEXT: Record<ThemePref, ThemePref> = {
   auto: 'light',
   light: 'dark',
   dark: 'auto',
+};
+
+const MODE_LABELS: Record<ThemePref, string> = {
+  auto: 'System',
+  light: 'Light',
+  dark: 'Dark',
+};
+
+/* One ordered vocabulary feeds the segmented panel and the desktop cycle's
+   action labels, so option order, names, and icons cannot drift apart. */
+export const THEME_MODES = (['auto', 'light', 'dark'] as const).map((pref) => ({
+  pref,
+  label: MODE_LABELS[pref],
+  icon: THEME_ICONS[pref],
+}));
+
+export const THEME_LABELS: Record<ThemePref, string> = {
+  auto: `Switch to ${MODE_LABELS[THEME_NEXT.auto].toLowerCase()} theme`,
+  light: `Switch to ${MODE_LABELS[THEME_NEXT.light].toLowerCase()} theme`,
+  dark: `Switch to ${MODE_LABELS[THEME_NEXT.dark].toLowerCase()} theme`,
 };
 
 export function resolveTheme(pref: ThemePref, systemDark: boolean | undefined): 'light' | 'dark' {

@@ -202,7 +202,10 @@ test('render: the docs zone renders one trail and one current leaf', () => {
     const crumbs = trail(route).length >= 2 ? 1 : 0;
     assert.equal((html.match(/<nav class="docs-trail" aria-label="Breadcrumb">/g) || []).length, crumbs,
       `${route}: breadcrumb present only below a root`);
-    assert.ok(html.includes(`href="${href(firstDocument().href)}" aria-current="page">Docs`), `${route}: the Docs door targets the first document and is current`);
+    const docsDoor = html
+      .split(`href="${href(firstDocument().href)}" aria-current="page">`)[1]
+      ?.split('</a>')[0] ?? '';
+    assert.ok(docsDoor.includes('Docs'), `${route}: the Docs door targets the first document and is current`);
   }
   assert.ok(renderRoute('design-system-components-blocks')
     .includes(`href="${href('/design-system/components/blocks/')}" aria-current="page"`));
