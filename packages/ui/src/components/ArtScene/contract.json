@@ -8,9 +8,10 @@
   },
   "behavior": [
     "The scene renders one figure and one named canvas; the canvas box is the scene bounds the art.scene law reads.",
+    "The scene owns one copy column under the canvas; legend, footer, and caption share the canvas content edge through the frame inset.",
     "Every content part carries `data-art-part`; every focal occluder carries `data-art-occluder`. Unmarked descendants are decoration.",
     "A marked part stays inside the scene bounds and does not intersect a marked occluder at rest, under reduced motion, or through its motion.",
-    "A scene never holds an interactive control; controls stay with the page beside or below the figure.",
+    "A scene never holds an interactive control; link copy belongs in the footer slot, outside the named canvas.",
     "Kit components inside the scene keep their own contracts; the scene owns only bounds, occlusion, and its caption.",
     "Scene content comes from kit primitives or compiled illustration blocks; page-owned SVG and CSS art recipes are not allowed.",
     "One scene carries one claim; its caption and derived key name it."

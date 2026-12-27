@@ -29,6 +29,10 @@
   container-type: inline-size;
   overflow-x: auto;
   padding-block-end: var(--art-frame-pad-end, 0);
+  /* One inset owner for the drawing and its copy column. A scene that pads
+     its content sets this on the frame, and the copy below follows the same
+     edge without a second measure. */
+  padding-inline: var(--art-frame-content-inset, 0px);
 }
 
 /* An embedded canvas keeps its scrollport inside a shared frame. The shared
@@ -82,7 +86,7 @@
   gap: var(--figure-caption-gap);
   inline-size: var(--art-frame-column, auto);
   max-inline-size: 100%;
-  padding-inline: var(--art-frame-inset, 0px);
+  padding-inline: max(var(--art-frame-inset, 0px), var(--art-frame-content-inset, 0px));
   margin-inline: auto;
 }
 
@@ -90,7 +94,7 @@
    the bottom edge so legend and caption ink never sit on the outline. */
 .frame .copy {
   padding-block-end: var(--figure-pad);
-  padding-inline: max(var(--art-frame-inset, 0px), var(--figure-pad));
+  padding-inline: max(var(--art-frame-inset, 0px), var(--art-frame-content-inset, 0px), var(--figure-pad));
 }
 
 .caption {

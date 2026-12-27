@@ -4,14 +4,16 @@ import { ArtFrame } from '../../internal/ArtFrame';
 /* The L2 art scene. One figure, one named canvas that owns the scene bounds.
    L3 marks content parts and focal occluders; the art.scene law checks that
    parts stay inside the bounds and clear the occluders. Decoration needs no
-   marker. Controls always live outside the figure. */
+   marker. Controls always live outside the named canvas. */
 export type ArtSceneProps = {
   id?: string | undefined;
   /** One accessible name for the whole scene. */
   label: string;
   caption?: string | undefined;
-  /** Optional key rendered under the canvas, above the caption. */
+  /** Optional key rendered under the canvas, above the footer and caption. */
   legend?: ReactNode;
+  /** Page copy under the canvas, before the caption. Shares the scene content edge. */
+  footer?: ReactNode;
   /** Place the scene at the start of the slot or centre it. */
   align?: 'start' | 'center' | undefined;
   /** Hug the scene; a narrow slot still scrolls it. */
@@ -28,6 +30,7 @@ export function ArtScene({
   label,
   caption,
   legend,
+  footer,
   align = 'start',
   fit = false,
   padded = false,
@@ -43,11 +46,13 @@ export function ArtScene({
       label={label}
       caption={caption}
       legend={legend}
+      footer={footer}
       align={align}
       fit={fit}
       padded={padded}
       framed={framed}
       scene
+      iconRole="art"
       className={className}
     >
       {children}

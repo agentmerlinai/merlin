@@ -3,6 +3,7 @@
    the frame; the drawing and its names stay with the component. */
 
 import type { HTMLAttributes, ReactNode } from 'react';
+import type { IconRoleName } from '@merlin/theme/kits';
 import { ART_SCENE_MARKERS } from '../../contract';
 import styles from './ArtFrame.module.css';
 
@@ -23,6 +24,8 @@ export type ArtFrameProps = HTMLAttributes<HTMLElement> & {
   align?: 'start' | 'center' | undefined;
   /** Mark the canvas as an art scene bound by the art.scene law. */
   scene?: boolean | undefined;
+  /** Icon role the drawing declares for every glyph inside the canvas. */
+  iconRole?: IconRoleName | undefined;
   /** Paint the panel surface and scrollport. False keeps a bare page-art canvas. */
   framed?: boolean | undefined;
   /** Keep the scrollport but let an enclosing shared frame paint the surface. */
@@ -42,6 +45,7 @@ export function ArtFrame({
   fit = false,
   align = 'start',
   scene = false,
+  iconRole,
   framed = true,
   embedded = false,
   className,
@@ -58,12 +62,13 @@ export function ArtFrame({
   const root = [styles['root'], align === 'center' ? styles['center'] : null, className]
     .filter(Boolean).join(' ');
   const sceneAttr = scene ? { [ART_SCENE_MARKERS.scene]: '' } : {};
+  const roleAttr = iconRole ? { 'data-icon-role': iconRole } : {};
   const hasLegend = Boolean(legend);
   const hasFooter = Boolean(footer);
   const hasCaption = Boolean(caption);
   return (
     <figure className={root} data-component={component} {...rest}>
-      <div className={canvas} role={role} aria-label={label} aria-describedby={describedBy} tabIndex={0} {...sceneAttr}>
+      <div className={canvas} role={role} aria-label={label} aria-describedby={describedBy} tabIndex={0} {...sceneAttr} {...roleAttr}>
         {children}
       </div>
       {hasLegend || hasFooter || hasCaption ? (
