@@ -25,7 +25,7 @@ export function SealedLockers() {
         framed={false}
         footer={(
           <p className="lockers__note">
-            <a href={siteHref('/batch/#sealed-room')}>Inside the sandbox →</a>
+            <a href={siteHref('/runtime/isolation/#sealed-room')}>Inside the sandbox →</a>
           </p>
         )}
       >

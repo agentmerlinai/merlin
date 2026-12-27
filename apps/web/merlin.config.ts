@@ -25,7 +25,17 @@ import {
   SURFACE_OVERVIEW_SECTIONS,
   SURFACE_SAFETY_SECTIONS,
 } from './src/pages/surface-meta.ts';
-import { BATCH_SECTIONS } from './src/pages/batch-meta.ts';
+import {
+  RUNTIME_COST_MODEL_SECTIONS,
+  RUNTIME_FREEZE_SECTIONS,
+  RUNTIME_ISOLATION_SECTIONS,
+  RUNTIME_LIFECYCLE_HOOKS_SECTIONS,
+  RUNTIME_TOOLING_SECTIONS,
+  RUNTIME_OVERVIEW_SECTIONS,
+  RUNTIME_QUEUEING_SECTIONS,
+  RUNTIME_ROUTING_SECTIONS,
+  RUNTIME_SPAWNING_SECTIONS,
+} from './src/pages/runtime-meta.ts';
 import {
   PROCESS_DESIGN_SECTIONS,
   PROCESS_EXECUTION_SECTIONS,
@@ -53,7 +63,15 @@ const sections = docsPreset({
     'process-gates': PROCESS_GATES_SECTIONS,
     'process-precommit-review': PROCESS_PRECOMMIT_REVIEW_SECTIONS,
     'process-pr-review': PROCESS_PR_REVIEW_SECTIONS,
-    batch: BATCH_SECTIONS,
+    'runtime-overview': RUNTIME_OVERVIEW_SECTIONS,
+    'runtime-freeze-and-resume': RUNTIME_FREEZE_SECTIONS,
+    'runtime-isolation': RUNTIME_ISOLATION_SECTIONS,
+    'runtime-spawning': RUNTIME_SPAWNING_SECTIONS,
+    'runtime-lifecycle-hooks': RUNTIME_LIFECYCLE_HOOKS_SECTIONS,
+    'runtime-queueing': RUNTIME_QUEUEING_SECTIONS,
+    'runtime-routing': RUNTIME_ROUTING_SECTIONS,
+    'runtime-cost-model': RUNTIME_COST_MODEL_SECTIONS,
+    'runtime-tooling': RUNTIME_TOOLING_SECTIONS,
     diagrams: DIAGRAMS_SECTIONS,
     engine: ENGINE_SECTIONS,
     'engine-contracts': ENGINE_CONTRACTS_SECTIONS,

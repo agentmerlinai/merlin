@@ -310,7 +310,7 @@
       "owner": "workflows",
       "fact": "workflows.precommit",
       "path": "workflows/precommit-review.js",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -423,7 +423,7 @@
       "fact": "workflows.constants.precommit.MAX_ROUNDS",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_ROUNDS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -432,7 +432,7 @@
       "fact": "workflows.constants.precommit.MAX_GROUPS",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_GROUPS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -441,7 +441,7 @@
       "fact": "workflows.constants.precommit.MAX_REVIEW_PASSES",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_REVIEW_PASSES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -450,7 +450,7 @@
       "fact": "workflows.constants.precommit.MAX_SIGNATURE_ATTEMPTS",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_SIGNATURE_ATTEMPTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -459,7 +459,7 @@
       "fact": "workflows.constants.precommit.REVIEW_CONCURRENCY",
       "path": "workflows/precommit-review.js",
       "symbol": "REVIEW_CONCURRENCY",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -468,7 +468,7 @@
       "fact": "workflows.constants.precommit.REVIEW_PASS_RETRIES",
       "path": "workflows/precommit-review.js",
       "symbol": "REVIEW_PASS_RETRIES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -477,7 +477,7 @@
       "fact": "workflows.constants.precommit.PLAN_ATTEMPTS",
       "path": "workflows/precommit-review.js",
       "symbol": "PLAN_ATTEMPTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -486,7 +486,16 @@
       "fact": "workflows.constants.precommit.UNIFY_ATTEMPTS",
       "path": "workflows/precommit-review.js",
       "symbol": "UNIFY_ATTEMPTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-REVIEW_ATTEMPTS-REVIEW_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.REVIEW_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_ATTEMPTS",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -495,7 +504,7 @@
       "fact": "workflows.constants.precommit.MAX_SCOPE_ISSUES",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_SCOPE_ISSUES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -504,7 +513,7 @@
       "fact": "workflows.constants.precommit.AUDIT_STATUSES",
       "path": "workflows/precommit-review.js",
       "symbol": "AUDIT_STATUSES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -513,7 +522,7 @@
       "fact": "workflows.constants.precommit.ESTIMATE_SLACK",
       "path": "workflows/precommit-review.js",
       "symbol": "ESTIMATE_SLACK",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -522,7 +531,7 @@
       "fact": "workflows.constants.precommit.MEASURE_MARK",
       "path": "workflows/precommit-review.js",
       "symbol": "MEASURE_MARK",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -531,7 +540,7 @@
       "fact": "workflows.constants.precommit.SOURCE_SCHEMA",
       "path": "workflows/precommit-review.js",
       "symbol": "SOURCE_SCHEMA",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -540,7 +549,7 @@
       "fact": "workflows.constants.precommit.OUT_OF_SCOPE_SCHEMA",
       "path": "workflows/precommit-review.js",
       "symbol": "OUT_OF_SCOPE_SCHEMA",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -549,7 +558,7 @@
       "fact": "workflows.constants.precommit.DELEGATION_SCHEMA",
       "path": "workflows/precommit-review.js",
       "symbol": "DELEGATION_SCHEMA",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -558,7 +567,7 @@
       "fact": "workflows.constants.precommit.PLAN_INSTRUCTIONS",
       "path": "workflows/precommit-review.js",
       "symbol": "PLAN_INSTRUCTIONS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -567,7 +576,7 @@
       "fact": "workflows.constants.precommit.REVIEW_DIFF_PREFIX",
       "path": "workflows/precommit-review.js",
       "symbol": "REVIEW_DIFF_PREFIX",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -576,7 +585,7 @@
       "fact": "workflows.constants.precommit.LIST_CHECKLISTS",
       "path": "workflows/precommit-review.js",
       "symbol": "LIST_CHECKLISTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -585,7 +594,7 @@
       "fact": "workflows.constants.precommit.CLASSIFY_MODEL",
       "path": "workflows/precommit-review.js",
       "symbol": "CLASSIFY_MODEL",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -594,7 +603,7 @@
       "fact": "workflows.constants.precommit.CLASSIFY_CONTEXT_WINDOW",
       "path": "workflows/precommit-review.js",
       "symbol": "CLASSIFY_CONTEXT_WINDOW",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -603,7 +612,7 @@
       "fact": "workflows.constants.precommit.NEVER_SKIP_GATES",
       "path": "workflows/precommit-review.js",
       "symbol": "NEVER_SKIP_GATES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -612,7 +621,7 @@
       "fact": "workflows.constants.precommit.SKIP_NEEDED_THRESHOLD",
       "path": "workflows/precommit-review.js",
       "symbol": "SKIP_NEEDED_THRESHOLD",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -621,7 +630,7 @@
       "fact": "workflows.constants.precommit.SKIP_CONFIDENCE_THRESHOLD",
       "path": "workflows/precommit-review.js",
       "symbol": "SKIP_CONFIDENCE_THRESHOLD",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -630,7 +639,7 @@
       "fact": "workflows.constants.precommit.SELECTOR_MAX_DIFF_CHARS",
       "path": "workflows/precommit-review.js",
       "symbol": "SELECTOR_MAX_DIFF_CHARS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -639,7 +648,7 @@
       "fact": "workflows.constants.precommit.MAX_ISSUE_VALUE",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_ISSUE_VALUE",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -2298,7 +2307,7 @@
           "--prose-heading-gap": "var(--space-6)",
           "--prose-list-gap": "var(--space-2)",
           "--prose-list-indent": "var(--space-5)",
-          "--prose-code-pad": "var(--space-0_5) var(--space-1_5)",
+          "--inline-code-pad": "var(--space-0_5) var(--space-1_5)",
           "--prose-quote-indent": "var(--space-4)",
           "--prose-link-offset": "var(--space-0_5)",
           "--feature-grid-gap": "var(--space-4)",
@@ -2459,13 +2468,7 @@
           "--layout-rail-min": "calc(var(--space-1) * 64)"
         },
         "measureSemantic": {
-          "--measure-display": "none",
-          "--measure-title": "none",
-          "--measure-heading": "none",
-          "--measure-subhead": "none",
-          "--measure-lede": "68ch",
-          "--measure-prose": "none",
-          "--measure-narrow": "none"
+          "--measure-reading": "60ch"
         },
         "sizing": {
           "base": 4,
@@ -2513,13 +2516,7 @@
           }
         },
         "measure": {
-          "display": "none",
-          "title": "none",
-          "heading": "none",
-          "subhead": "none",
-          "lede": "68ch",
-          "prose": "none",
-          "narrow": "none"
+          "reading": "60ch"
         },
         "scale": {
           "roles": {
@@ -2761,7 +2758,7 @@
             "lede": {
               "scale": "lede",
               "voice": "text",
-              "when": "One sentence that explains the heading, directly below it.",
+              "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
               "avoid": [
                 "A second paragraph",
                 "Body copy"
@@ -3400,18 +3397,12 @@
             "group": "Space and layout",
             "path": "measure",
             "default": {
-              "display": "none",
-              "title": "none",
-              "heading": "none",
-              "subhead": "none",
-              "lede": "none",
-              "prose": "none",
-              "narrow": "none"
+              "reading": "none"
             },
-            "values": "display, title, heading, subhead, lede, prose, narrow; each none or a positive ch, em, or rem length",
+            "values": "reading; each none or a positive ch, em, or rem length",
             "validator": "resolveMeasure",
-            "doc": "Opts a text role into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills its available slot.",
-            "example": "{ \"measure\": { \"prose\": \"62ch\" } }"
+            "doc": "Sets the opt-in reading cap in `ch`, `em`, or `rem`. The role floor is `none`; the default theme sets `reading` to `60ch` for surfaces that opt in.",
+            "example": "{ \"measure\": { \"reading\": \"62ch\" } }"
           },
           {
             "key": "elevation",
@@ -3569,8 +3560,8 @@
             "geometry: one wrap, one grid, and one measure on the frame routes",
             "merlin/composition-law"
           ],
-          "statement": "One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Text fills its slot. A reading cap is opt-in on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.",
-          "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a brand opts into --measure-<role>; a paired field ledger column stays within its column."
+          "statement": "One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Headings, band objects, and page content fill their slot. A surface may opt a lead, prose block, or list into the one `reading` cap on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.",
+          "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; opted-in reading text shares --measure-reading; a paired field ledger column stays within its column."
         },
         "composition.figure-copy": {
           "gate": "law: every figure copy stays in its scene content box",
@@ -3625,8 +3616,8 @@
           "gate": [
             "law: every route holds the type, panel, and chrome law at every viewport"
           ],
-          "statement": "Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and keeps a readable line length; a docked inspector does not hide its explanation behind an inner scroll.",
-          "bound": "A visible inspector body resolves to the note role and measures at least 30ch; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport."
+          "statement": "Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and shares the reading measure; a docked inspector does not hide its explanation behind an inner scroll.",
+          "bound": "A visible inspector body resolves to the reading measure and keeps at least 30ch of line length; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport."
         },
         "chrome.focus": {
           "gate": "law: roles do not overlap an undeclared role",
@@ -4025,7 +4016,7 @@
           "lede": {
             "scale": "lede",
             "voice": "text",
-            "when": "One sentence that explains the heading, directly below it.",
+            "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
             "avoid": [
               "A second paragraph",
               "Body copy"
@@ -4210,7 +4201,7 @@
         "intents": {
           "lead": {
             "style": "lede",
-            "when": "One sentence under a heading.",
+            "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
             "appliesTo": [
               "prose",
               "text"
@@ -5032,7 +5023,7 @@
                 "prose",
                 "surface"
               ],
-              "order": 14
+              "order": 15
             },
             "overlap": "flow"
           },
@@ -5311,7 +5302,7 @@
             ],
             "docs": {
               "tier": "blocks",
-              "order": 12,
+              "order": 13,
               "when": "Present one quantitative comparison or trend with a named series key.",
               "instead": "Use Diagram for topology data the compiler lays out. Use Table for a pure matrix.",
               "a11y": "The figure names the chart; the legend is text and every series has a non-color channel.",
@@ -5670,7 +5661,7 @@
                 "shape",
                 "diagram"
               ],
-              "order": 6
+              "order": 7
             },
             "overlap": "art"
           },
@@ -6357,7 +6348,7 @@
                 },
                 "lead": {
                   "style": "lede",
-                  "when": "One sentence under the heading; the second paragraph is body copy."
+                  "when": "Opening copy under the heading; it may run several lines. It fills its slot unless the surface opts into the reading measure."
                 }
               }
             },
@@ -6416,6 +6407,12 @@
               "type": "string",
               "optional": true,
               "description": ""
+            },
+            {
+              "name": "measure",
+              "type": "MeasureRole",
+              "optional": true,
+              "description": "Opt into the reading cap only where the surface owns a measured column."
             }
           ],
           "variants": {},
@@ -6722,6 +6719,63 @@
           "sheet": "packages/ui/src/components/Illustration/Illustration.module.css"
         },
         {
+          "name": "InlineCode",
+          "contract": {
+            "a11y": {
+              "roles": [
+                "generic"
+              ],
+              "keyboard": [],
+              "nameFrom": "content"
+            },
+            "behavior": [
+              "InlineCode renders one semantic code element with the kit's single literal recipe.",
+              "It carries no interaction, no syntax colour, and no meaning beyond the literal."
+            ],
+            "typography": {
+              "parts": {
+                "code": {
+                  "style": "code",
+                  "when": "One literal: an identifier, command, path, field, or API name."
+                }
+              }
+            },
+            "docs": {
+              "tier": "blocks",
+              "order": 5,
+              "when": "Name one literal inside prose, a table cell, or a label.",
+              "instead": "Use CodeBlock for a block of code or configuration. Keep product names, architecture nouns, and concepts in prose.",
+              "a11y": "A semantic code element. Its text is the content.",
+              "related": [
+                "code-block",
+                "prose"
+              ]
+            },
+            "overlap": "flow"
+          },
+          "props": [],
+          "variants": {},
+          "defaults": {},
+          "required": [],
+          "inherits": [
+            "HTMLAttributes<HTMLElement>"
+          ],
+          "parts": [],
+          "seams": {
+            "public": [
+              "--inline-code-pad",
+              "--radius-sm",
+              "--surface-3",
+              "--text-code",
+              "--text-code-tracking",
+              "--text-primary"
+            ],
+            "private": []
+          },
+          "asChild": false,
+          "sheet": "packages/ui/src/components/InlineCode/InlineCode.module.css"
+        },
+        {
           "name": "Input",
           "contract": {
             "a11y": {
@@ -6973,7 +7027,7 @@
             ],
             "docs": {
               "tier": "blocks",
-              "order": 10,
+              "order": 11,
               "when": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
               "instead": "Use NumberedList for one ordered pass; Rail for a chain of dependent rows; DefinitionList for independent name/value pairs.",
               "a11y": "Nested ul/li, or ol when ordered. Each list may take a label; native nesting carries depth. Interactive tree behavior is layered by the caller.",
@@ -7097,7 +7151,8 @@
               "The native ordered list preserves source order.",
               "The visible index is decorative; assistive technology reads the list order.",
               "The list takes an optional accessible label.",
-              "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art."
+              "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art.",
+              "The block fills its slot unless the surface opts into the reading measure."
             ],
             "typography": {
               "parts": {
@@ -7154,6 +7209,12 @@
               "type": "string",
               "optional": true,
               "description": ""
+            },
+            {
+              "name": "measure",
+              "type": "MeasureRole",
+              "optional": true,
+              "description": "Opt into the reading cap only where the surface owns a measured column."
             }
           ],
           "variants": {},
@@ -7316,7 +7377,8 @@
               "A run is text, an inline code literal, or a link with its own text.",
               "The block grammar contains no HTML and no heading above h3.",
               "Prose owns a block-flow rhythm: adjacent margins collapse and flow-root keeps the edge margins inside.",
-              "The note variant swaps the body voice to the note role; a heading keeps its subhead role."
+              "The note variant swaps the body voice to the note role; a heading keeps its subhead role.",
+              "The block fills its slot unless the surface opts into the reading measure."
             ],
             "typography": {
               "parts": {
@@ -7368,6 +7430,12 @@
               "type": "string",
               "optional": true,
               "description": ""
+            },
+            {
+              "name": "measure",
+              "type": "MeasureRole",
+              "optional": true,
+              "description": "Opt into the reading cap only where the surface owns a measured column."
             }
           ],
           "variants": {
@@ -7388,17 +7456,12 @@
             "public": [
               "--border-width-strong",
               "--color-primary-fg",
-              "--prose-code-pad",
               "--prose-link-offset",
               "--prose-list-gap",
               "--prose-list-indent",
               "--prose-quote-indent",
-              "--radius-sm",
               "--space-stack-lg",
               "--space-stack-md",
-              "--surface-3",
-              "--text-code",
-              "--text-code-tracking",
               "--text-note",
               "--text-note-tracking",
               "--text-primary",
@@ -7615,7 +7678,7 @@
             },
             "docs": {
               "tier": "blocks",
-              "order": 11,
+              "order": 12,
               "when": "Open a search surface from a header utility action.",
               "instead": "Use Input when the reader types directly in the page.",
               "a11y": "Native button. The shortcut hint is decorative. Focus uses the shared ring.",
@@ -7715,7 +7778,7 @@
                 "input",
                 "slider"
               ],
-              "order": 16
+              "order": 17
             },
             "overlap": "flow"
           },
@@ -7792,7 +7855,7 @@
                 "connector",
                 "diagram"
               ],
-              "order": 5
+              "order": 6
             },
             "overlap": "art"
           },
@@ -7950,7 +8013,7 @@
               "when": "Set a numeric value within a bounded range.",
               "a11y": "A labelled native range; the visible value is mirrored in aria-valuetext.",
               "related": [],
-              "order": 15
+              "order": 16
             },
             "overlap": "flow"
           },
@@ -8094,7 +8157,7 @@
             "overlap": "flow",
             "docs": {
               "tier": "blocks",
-              "order": 8,
+              "order": 9,
               "when": "Put content on one named surface: panel, well, plate, or none.",
               "instead": "Use Card when the content needs a header. Use Table when rows compare. Use Disclosure when the content folds.",
               "a11y": "A generic container. The content keeps its own semantics and its own name.",
@@ -8349,7 +8412,7 @@
             },
             "docs": {
               "tier": "blocks",
-              "order": 9,
+              "order": 10,
               "when": "Switch between sibling views of one container, with the strip on any side.",
               "instead": "Use a Disclosure to fold detail in place. Use a link list to move to another page.",
               "a11y": "tablist, tab, and tabpanel. Roving tabindex; arrows follow the strip's axis; Home and End jump. The panel is focusable so a keyboard reader can enter it.",
@@ -8497,7 +8560,7 @@
                 "badge",
                 "table"
               ],
-              "order": 7
+              "order": 8
             },
             "overlap": "flow"
           },
@@ -8577,7 +8640,7 @@
                 "shape",
                 "diagram"
               ],
-              "order": 13
+              "order": 14
             },
             "overlap": "art"
           },
@@ -8730,13 +8793,7 @@
           }
         },
         "measures": {
-          "display": "none",
-          "title": "none",
-          "heading": "none",
-          "subhead": "none",
-          "lede": "68ch",
-          "prose": "none",
-          "narrow": "none"
+          "reading": "60ch"
         }
       },
       "repo": {
@@ -8777,7 +8834,7 @@
           "icons:metrics": "node --import tsx scripts/icon-metrics.ts",
           "test:render": "node --import tsx --test tests/e2e/render.test.ts",
           "observe": "node --import tsx scripts/observe.ts",
-          "test:e2e": "node --import tsx --test --test-concurrency=4 tests/e2e/dev-ssr.test.ts tests/e2e/base-path.test.ts tests/e2e/observe.test.ts tests/e2e/batch-calculator.test.ts",
+          "test:e2e": "node --import tsx --test --test-concurrency=4 tests/e2e/dev-ssr.test.ts tests/e2e/base-path.test.ts tests/e2e/observe.test.ts tests/e2e/runtime-cost-model.test.ts",
           "test:surfaces": "node --import tsx --test tests/unit/surface.test.ts",
           "lint:types": "eslint .",
           "check:guards": "node --import tsx scripts/guards.ts",
@@ -10895,6 +10952,7 @@
           "REVIEW_PASS_RETRIES": 1,
           "PLAN_ATTEMPTS": 2,
           "UNIFY_ATTEMPTS": 2,
+          "REVIEW_ATTEMPTS": 2,
           "MAX_SCOPE_ISSUES": 5,
           "AUDIT_STATUSES": [
             "still-open",
@@ -11145,7 +11203,7 @@
       "sources": {
         "root": "/Users/ofri/.pi/agent",
         "files": {
-          "workflows/precommit-review.js": "4b4f0d0fb72a7edc",
+          "workflows/precommit-review.js": "c38fb00f90c7aaaa",
           "workflows/pr-review-ensemble.js": "a2af49eec033e8ab",
           "workflows/docs/precommit-review.json": "c2ad9b19c21a0599",
           "workflows/docs/pr-review-ensemble.json": "b8813805254343f7",

@@ -325,14 +325,14 @@ test('render: the story previews four tiers and catalogs every component', () =>
   }
 
   const catalog = renderRoute('design-system-components');
-  for (const name of ['Button', 'Badge', 'Input', 'Select', 'Slider', 'CodeBlock', 'Card', 'Table', 'DefinitionList',
+  for (const name of ['Button', 'Badge', 'Input', 'Select', 'Slider', 'CodeBlock', 'InlineCode', 'Card', 'Table', 'DefinitionList',
     'NumberedList', 'Rail', 'Disclosure', 'AgentCard', 'Header', 'Prose', 'Callout', 'FeatureGroup',
     'CTAGroup', 'NestedList', 'SearchTrigger', 'Shape', 'Connector', 'WavyArrow', 'Chart', 'Diagram', 'Illustration', 'Inspector', 'TokenRow', 'Surface', 'Tabs', 'Pager']) {
     assert.match(catalog, new RegExp(`<h3[^>]*>${name}</h3>`), `missing ${name} catalog row`);
   }
-  assert.equal((catalog.match(/class="surface-card-link"/g) || []).length, 32);
+  assert.equal((catalog.match(/class="surface-card-link"/g) || []).length, 33);
 
-  const cardCounts: Array<[string, number]> = [['design-system-components-blocks', 16],
+  const cardCounts: Array<[string, number]> = [['design-system-components-blocks', 17],
     ['design-system-components-structures', 6], ['design-system-components-compositions', 4],
     ['design-system-components-page', 6]];
   for (const [route, count] of cardCounts) {

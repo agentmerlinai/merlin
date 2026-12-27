@@ -131,7 +131,7 @@
       "lede": {
         "scale": "lede",
         "voice": "text",
-        "when": "One sentence that explains the heading, directly below it.",
+        "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
         "avoid": [
           "A second paragraph",
           "Body copy"
@@ -316,7 +316,7 @@
     "intents": {
       "lead": {
         "style": "lede",
-        "when": "One sentence under a heading.",
+        "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
         "appliesTo": [
           "prose",
           "text"
@@ -1216,7 +1216,7 @@
             "prose",
             "surface"
           ],
-          "order": 14
+          "order": 15
         },
         "overlap": "flow"
       },
@@ -1628,7 +1628,7 @@
         ],
         "docs": {
           "tier": "blocks",
-          "order": 12,
+          "order": 13,
           "when": "Present one quantitative comparison or trend with a named series key.",
           "instead": "Use Diagram for topology data the compiler lays out. Use Table for a pure matrix.",
           "a11y": "The figure names the chart; the legend is text and every series has a non-color channel.",
@@ -2026,7 +2026,7 @@
             "shape",
             "diagram"
           ],
-          "order": 6
+          "order": 7
         },
         "overlap": "art"
       },
@@ -3016,7 +3016,7 @@
             },
             "lead": {
               "style": "lede",
-              "when": "One sentence under the heading; the second paragraph is body copy."
+              "when": "Opening copy under the heading; it may run several lines. It fills its slot unless the surface opts into the reading measure."
             }
           }
         },
@@ -3075,6 +3075,12 @@
           "type": "string",
           "optional": true,
           "description": ""
+        },
+        {
+          "name": "measure",
+          "type": "MeasureRole",
+          "optional": true,
+          "description": "Opt into the reading cap only where the surface owns a measured column."
         }
       ],
       "variants": {},
@@ -3198,7 +3204,7 @@
           "size": "1.25rem",
           "leading": "1.55",
           "weight": 400,
-          "when": "One sentence under the heading; the second paragraph is body copy.",
+          "when": "Opening copy under the heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
           "avoid": [
             "A second paragraph",
             "Body copy"
@@ -3495,6 +3501,83 @@
           ],
           "instead": {
             "body copy": "body"
+          }
+        }
+      ]
+    },
+    {
+      "name": "InlineCode",
+      "contract": {
+        "a11y": {
+          "roles": [
+            "generic"
+          ],
+          "keyboard": [],
+          "nameFrom": "content"
+        },
+        "behavior": [
+          "InlineCode renders one semantic code element with the kit's single literal recipe.",
+          "It carries no interaction, no syntax colour, and no meaning beyond the literal."
+        ],
+        "typography": {
+          "parts": {
+            "code": {
+              "style": "code",
+              "when": "One literal: an identifier, command, path, field, or API name."
+            }
+          }
+        },
+        "docs": {
+          "tier": "blocks",
+          "order": 5,
+          "when": "Name one literal inside prose, a table cell, or a label.",
+          "instead": "Use CodeBlock for a block of code or configuration. Keep product names, architecture nouns, and concepts in prose.",
+          "a11y": "A semantic code element. Its text is the content.",
+          "related": [
+            "code-block",
+            "prose"
+          ]
+        },
+        "overlap": "flow"
+      },
+      "props": [],
+      "variants": {},
+      "defaults": {},
+      "required": [],
+      "inherits": [
+        "HTMLAttributes<HTMLElement>"
+      ],
+      "parts": [],
+      "seams": {
+        "public": [
+          "--inline-code-pad",
+          "--radius-sm",
+          "--surface-3",
+          "--text-code",
+          "--text-code-tracking",
+          "--text-primary"
+        ],
+        "private": []
+      },
+      "asChild": false,
+      "sheet": "packages/ui/src/components/InlineCode/InlineCode.module.css",
+      "typeParts": [
+        {
+          "part": "code",
+          "style": "code",
+          "scale": "control",
+          "voice": "code",
+          "family": "Source Code Pro",
+          "size": "0.8125rem",
+          "leading": "1.4",
+          "weight": 600,
+          "when": "One literal: an identifier, command, path, field, or API name.",
+          "avoid": [
+            "Prose that mentions code",
+            "A sentence"
+          ],
+          "instead": {
+            "prose mention": "body"
           }
         }
       ]
@@ -3829,7 +3912,7 @@
         ],
         "docs": {
           "tier": "blocks",
-          "order": 10,
+          "order": 11,
           "when": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
           "instead": "Use NumberedList for one ordered pass; Rail for a chain of dependent rows; DefinitionList for independent name/value pairs.",
           "a11y": "Nested ul/li, or ol when ordered. Each list may take a label; native nesting carries depth. Interactive tree behavior is layered by the caller.",
@@ -3954,7 +4037,8 @@
           "The native ordered list preserves source order.",
           "The visible index is decorative; assistive technology reads the list order.",
           "The list takes an optional accessible label.",
-          "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art."
+          "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art.",
+          "The block fills its slot unless the surface opts into the reading measure."
         ],
         "typography": {
           "parts": {
@@ -4011,6 +4095,12 @@
           "type": "string",
           "optional": true,
           "description": ""
+        },
+        {
+          "name": "measure",
+          "type": "MeasureRole",
+          "optional": true,
+          "description": "Opt into the reading cap only where the surface owns a measured column."
         }
       ],
       "variants": {},
@@ -4250,7 +4340,8 @@
           "A run is text, an inline code literal, or a link with its own text.",
           "The block grammar contains no HTML and no heading above h3.",
           "Prose owns a block-flow rhythm: adjacent margins collapse and flow-root keeps the edge margins inside.",
-          "The note variant swaps the body voice to the note role; a heading keeps its subhead role."
+          "The note variant swaps the body voice to the note role; a heading keeps its subhead role.",
+          "The block fills its slot unless the surface opts into the reading measure."
         ],
         "typography": {
           "parts": {
@@ -4302,6 +4393,12 @@
           "type": "string",
           "optional": true,
           "description": ""
+        },
+        {
+          "name": "measure",
+          "type": "MeasureRole",
+          "optional": true,
+          "description": "Opt into the reading cap only where the surface owns a measured column."
         }
       ],
       "variants": {
@@ -4322,17 +4419,12 @@
         "public": [
           "--border-width-strong",
           "--color-primary-fg",
-          "--prose-code-pad",
           "--prose-link-offset",
           "--prose-list-gap",
           "--prose-list-indent",
           "--prose-quote-indent",
-          "--radius-sm",
           "--space-stack-lg",
           "--space-stack-md",
-          "--surface-3",
-          "--text-code",
-          "--text-code-tracking",
           "--text-note",
           "--text-note-tracking",
           "--text-primary",
@@ -4664,7 +4756,7 @@
         },
         "docs": {
           "tier": "blocks",
-          "order": 11,
+          "order": 12,
           "when": "Open a search surface from a header utility action.",
           "instead": "Use Input when the reader types directly in the page.",
           "a11y": "Native button. The shortcut hint is decorative. Focus uses the shared ring.",
@@ -4820,7 +4912,7 @@
             "input",
             "slider"
           ],
-          "order": 16
+          "order": 17
         },
         "overlap": "flow"
       },
@@ -4936,7 +5028,7 @@
             "connector",
             "diagram"
           ],
-          "order": 5
+          "order": 6
         },
         "overlap": "art"
       },
@@ -5095,7 +5187,7 @@
           "when": "Set a numeric value within a bounded range.",
           "a11y": "A labelled native range; the visible value is mirrored in aria-valuetext.",
           "related": [],
-          "order": 15
+          "order": 16
         },
         "overlap": "flow"
       },
@@ -5277,7 +5369,7 @@
         "overlap": "flow",
         "docs": {
           "tier": "blocks",
-          "order": 8,
+          "order": 9,
           "when": "Put content on one named surface: panel, well, plate, or none.",
           "instead": "Use Card when the content needs a header. Use Table when rows compare. Use Disclosure when the content folds.",
           "a11y": "A generic container. The content keeps its own semantics and its own name.",
@@ -5627,7 +5719,7 @@
         },
         "docs": {
           "tier": "blocks",
-          "order": 9,
+          "order": 10,
           "when": "Switch between sibling views of one container, with the strip on any side.",
           "instead": "Use a Disclosure to fold detail in place. Use a link list to move to another page.",
           "a11y": "tablist, tab, and tabpanel. Roving tabindex; arrows follow the strip's axis; Home and End jump. The panel is focusable so a keyboard reader can enter it.",
@@ -5795,7 +5887,7 @@
             "badge",
             "table"
           ],
-          "order": 7
+          "order": 8
         },
         "overlap": "flow"
       },
@@ -5914,7 +6006,7 @@
             "shape",
             "diagram"
           ],
-          "order": 13
+          "order": 14
         },
         "overlap": "art"
       },

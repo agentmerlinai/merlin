@@ -67,9 +67,6 @@ export const HARDWARE = {
   activeVmMiB: 512,
   suspendedVmKiB: 64,
   snapshotMiB: 128,
-  /* Shared cluster service VM: placeholder profile; each backend measures its own. */
-  clusterVmMiB: 1024,
-  clusterSnapshotMiB: 512,
   liveOverheadSeconds: 5,
   tokensPerSecond: 100,
 } as const;

@@ -14,7 +14,7 @@
   "overlap": "flow",
   "docs": {
     "tier": "blocks",
-    "order": 8,
+    "order": 9,
     "when": "Put content on one named surface: panel, well, plate, or none.",
     "instead": "Use Card when the content needs a header. Use Table when rows compare. Use Disclosure when the content folds.",
     "a11y": "A generic container. The content keeps its own semantics and its own name.",

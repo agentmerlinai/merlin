@@ -2,7 +2,7 @@
 /* L2 composition. These classes own page geometry; content components own
    their internal recipe and fill the slot. The generated `.grid` owns every
    track; frames place slots with semantic role spans from the layout axis.
-   A reading measure is a layout role capped by `--layout-measure-max`. */
+   An opted-in reading cap is a measure on the text part, never a layout role. */
 
 .page-frame {
   /* The seam owns the air above a band line; the band's leading inset owns the

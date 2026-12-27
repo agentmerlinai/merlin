@@ -24,7 +24,7 @@ export function CostCut() {
       ]}
       framed={false}
       className="cost-cut-chart"
-      footer={<p className="cost-cut__note"><a href={siteHref('/batch/#cost-results')}>See the cost model example</a></p>}
+      footer={<p className="cost-cut__note"><a href={siteHref('/runtime/cost-model/#cost-results')}>See the cost model example</a></p>}
     >
       <div ref={figure} className="cost-cut" data-phase={phase}>
         <p className="cost-cut__claim">

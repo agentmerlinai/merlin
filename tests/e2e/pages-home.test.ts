@@ -9,8 +9,8 @@ registerPagesHarness();
    differs between the whole-page server tree and the island client root, and
    React cannot flag a duplicate id collision between roots. Every url(#id)
    or aria-describedby reference must resolve to exactly one element. */
-test('hydration ids: home and batch carry no duplicate or unresolved svg references', async () => {
-  for (const pathName of ['/', '/batch/']) {
+test('hydration ids: home and runtime carry no duplicate or unresolved svg references', async () => {
+  for (const pathName of ['/', '/runtime/']) {
     await navigate(pathName);
     await waitFor(() => evaluate('document.documentElement.dataset.islands === "ready"'), 5000, 'islands');
     const probe = await evaluate<{ duplicates: string[]; unresolved: string[]; refs: number }>(`(() => {
@@ -103,7 +103,7 @@ test('footer: one colophon row with touch-floor exits', async () => {
 test('routes: development status badge stays in the header', async () => {
   for (const [width, height] of [[320, 700], [375, 812], [390, 844], [481, 900], [768, 1024], [1440, 900]] as const) {
     await setViewport(width, height);
-    for (const pathName of ['/', '/surface/', '/design-system/', '/batch/']) {
+    for (const pathName of ['/', '/surface/', '/design-system/', '/runtime/']) {
       await navigate(pathName);
       const read = () => evaluate<{
         name: string; visible: boolean; inHeader: boolean; interactive: boolean;

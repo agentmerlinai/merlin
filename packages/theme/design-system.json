@@ -24,7 +24,7 @@
       "light": 110,
       "dark": 110
     },
-    "components": 32
+    "components": 33
   },
   "axes": [
     {
@@ -317,18 +317,12 @@
       "group": "Space and layout",
       "path": "measure",
       "default": {
-        "display": "none",
-        "title": "none",
-        "heading": "none",
-        "subhead": "none",
-        "lede": "none",
-        "prose": "none",
-        "narrow": "none"
+        "reading": "none"
       },
-      "values": "display, title, heading, subhead, lede, prose, narrow; each none or a positive ch, em, or rem length",
+      "values": "reading; each none or a positive ch, em, or rem length",
       "validator": "resolveMeasure",
-      "doc": "Opts a text role into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills its available slot.",
-      "example": "{ \"measure\": { \"prose\": \"62ch\" } }"
+      "doc": "Sets the opt-in reading cap in `ch`, `em`, or `rem`. The role floor is `none`; the default theme sets `reading` to `60ch` for surfaces that opt in.",
+      "example": "{ \"measure\": { \"reading\": \"62ch\" } }"
     },
     {
       "key": "elevation",
@@ -616,8 +610,8 @@
         "geometry: one wrap, one grid, and one measure on the frame routes",
         "merlin/composition-law"
       ],
-      "statement": "One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Text fills its slot. A reading cap is opt-in on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.",
-      "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a brand opts into --measure-<role>; a paired field ledger column stays within its column."
+      "statement": "One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Headings, band objects, and page content fill their slot. A surface may opt a lead, prose block, or list into the one `reading` cap on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.",
+      "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; opted-in reading text shares --measure-reading; a paired field ledger column stays within its column."
     },
     "composition.figure-copy": {
       "gate": "law: every figure copy stays in its scene content box",
@@ -672,8 +666,8 @@
       "gate": [
         "law: every route holds the type, panel, and chrome law at every viewport"
       ],
-      "statement": "Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and keeps a readable line length; a docked inspector does not hide its explanation behind an inner scroll.",
-      "bound": "A visible inspector body resolves to the note role and measures at least 30ch; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport."
+      "statement": "Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and shares the reading measure; a docked inspector does not hide its explanation behind an inner scroll.",
+      "bound": "A visible inspector body resolves to the reading measure and keeps at least 30ch of line length; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport."
     },
     "chrome.focus": {
       "gate": "law: roles do not overlap an undeclared role",
@@ -959,7 +953,7 @@
       "lede": {
         "scale": "lede",
         "voice": "text",
-        "when": "One sentence that explains the heading, directly below it.",
+        "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
         "avoid": [
           "A second paragraph",
           "Body copy"
@@ -1144,7 +1138,7 @@
     "intents": {
       "lead": {
         "style": "lede",
-        "when": "One sentence under a heading.",
+        "when": "Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.",
         "appliesTo": [
           "prose",
           "text"
@@ -1390,7 +1384,7 @@
       }
     },
     "container": "one .wrap per page",
-    "measure": "an opt-in text-role cap in ch on the element that paints the text; roles default to none",
+    "measure": "one opt-in reading cap in ch on a surface that owns a measured column",
     "pageTracks": "a page sheet defines no grid-template-columns"
   },
   "grid": {
@@ -1407,13 +1401,7 @@
       "xxl": "1024px"
     },
     "measures": {
-      "display": "none",
-      "title": "none",
-      "heading": "none",
-      "subhead": "none",
-      "lede": "68ch",
-      "prose": "none",
-      "narrow": "none"
+      "reading": "60ch"
     }
   }
 }

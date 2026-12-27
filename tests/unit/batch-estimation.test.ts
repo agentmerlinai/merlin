@@ -161,16 +161,9 @@ test('fanout: agents claim individually — no gang constraint; solo default unc
   assert.equal(estimateQueue().familySize, 1);
 });
 
-test('cluster: none (default) leaves every key default output unchanged', () => {
+test('defaults leave every key default output unchanged', () => {
   const result = estimateQueue();
-  assert.equal(ESTIMATION_DEFAULTS.clusterMode, 'none');
-  assert.equal(ESTIMATION_DEFAULTS.clusterVmMiB, 1024);
-  assert.equal(ESTIMATION_DEFAULTS.clusterSnapshotMiB, 512);
-  assert.equal(ESTIMATION_DEFAULTS.clusterLiveShare, 0.3);
-  assert.equal(result.clusterRamGiB, 0);
-  assert.equal(result.clusterCostPer1000, 0);
-  assert.equal(result.costsPer1000!.cluster, 0);
-  // Values recorded before the cluster model existed.
+  // Values recorded before the external-environment model was removed.
   assert.ok(Math.abs(result.expectedCostPer1000! - 66.41796803652967) < 1e-9);
   assert.ok(Math.abs(result.liveExpectedCostPer1000! - 100.892) < 1e-9);
   assert.ok(Math.abs(result.batchExpectedCostPer1000! - 81.17971461187214) < 1e-9);
@@ -179,35 +172,12 @@ test('cluster: none (default) leaves every key default output unchanged', () => 
   assert.ok(Math.abs(result.snapshotCostPerAttemptUsd - 0.0001395357686453577) < 1e-12);
 });
 
-test('cluster: resident raises the peak-RAM screen and screens out a tight machine', () => {
-  const none = estimateQueue();
-  const resident = estimateQueue({ ...ESTIMATION_DEFAULTS, clusterMode: 'resident', machineRamGiB: 1e9 });
-  assert.ok(resident.clusterRamGiB > none.clusterRamGiB);
-  assert.ok(resident.peakRamGiB + resident.clusterRamGiB > none.peakRamGiB + none.clusterRamGiB);
-  // Default machine holds agents alone (25 GiB) but not agents + cluster.
-  const tight = estimateQueue({ ...ESTIMATION_DEFAULTS, clusterMode: 'resident' });
-  assert.equal(tight.fitsMachine, false);
-  assert.equal(tight.feasible, false);
-  assert.match(tight.reason ?? '', /shared cluster/);
-});
-
-test('cluster: idle cost is per run — unchanged as fan-out grows', () => {
-  const base = { mode: 'live' as const, jobsPerHour: 1, clusterMode: 'idle' as const, machineRamGiB: 1000 };
-  const solo = singleTurnCustom(base);
-  const wide = singleTurnCustom({ ...base, fanoutChildren: 3 });
-  assert.ok(solo.clusterCostPer1000 > 0);
-  assert.equal(wide.clusterCostPer1000, solo.clusterCostPer1000);
-  assert.equal(wide.familySize, 4);
-});
-
-test('cluster: breakdown parts sum to expected cost when resident', () => {
-  const result = singleTurnCustom({ mode: 'live', clusterMode: 'resident', machineRamGiB: 1000 });
+test('breakdown parts sum to expected cost', () => {
+  const result = singleTurnCustom({ mode: 'live', machineRamGiB: 1000 });
   assert.equal(result.feasible, true);
-  assert.ok(result.clusterCostPer1000 > 0);
   const parts = result.costsPer1000!;
-  assert.equal(parts.cluster, result.clusterCostPer1000);
   const total = parts.ordinary + parts.cacheRead + parts.cacheWrite + parts.output
-    + parts.storage + parts.fee + parts.snapshot + parts.holding + parts.cluster;
+    + parts.storage + parts.fee + parts.snapshot + parts.holding;
   assert.ok(Math.abs(total - result.expectedCostPer1000!) < 1e-9);
 });
 

@@ -2,7 +2,7 @@ import { COMPONENT_STYLES } from '@merlin/ui/styles/components';
 import { Fragment, createElement, useEffect, type ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { HOME_LOADERS } from '../pages/home/islands/loaders';
-import { BATCH_LOADERS } from '../pages/batch/islands/loaders';
+import { RUNTIME_LOADERS } from '../pages/runtime-islands/loaders';
 import { ThemeToggle } from './theme-toggle/ThemeToggle';
 import { initCodeBlocks } from './code-block/controller';
 
@@ -112,9 +112,9 @@ export async function hydrateIslands(): Promise<void> {
         mount(root, createElement(mod.default));
         continue;
       }
-      /* The calculator is batch-only, so its chunk stays off every other page. */
-      if (name in BATCH_LOADERS) {
-        const mod = await BATCH_LOADERS[name as keyof typeof BATCH_LOADERS]();
+      /* The calculator is runtime-only, so its chunk stays off every other page. */
+      if (name in RUNTIME_LOADERS) {
+        const mod = await RUNTIME_LOADERS[name as keyof typeof RUNTIME_LOADERS]();
         mount(root, createElement(mod.default));
         continue;
       }

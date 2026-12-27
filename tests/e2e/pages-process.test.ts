@@ -56,7 +56,7 @@ test('diagrams: doc-roles paints the wrapped landscape reading in the docs colum
    count as the route; leaving the stage restores the resting drawing. */
 test('diagrams: hovering a route dims unrelated nodes and routes', async () => {
   await setViewport(1440, 900);
-  await navigate('/batch/');
+  await navigate('/runtime/');
   const painted = (figureId: string) => `(() => {
     const figure = document.querySelector('[data-diagram-figure="${figureId}"]');
     return [...figure.querySelectorAll('[data-component="Diagram"]')].find((f) => f.getClientRects().length > 0);

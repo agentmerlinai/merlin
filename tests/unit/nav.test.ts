@@ -85,12 +85,12 @@ test('nav: the docs redirect targets the first root document, whatever it is', (
 
 /* The sidebar speaks two domains. Every root names exactly one, in manifest
    order, and no child page carries a domain of its own. */
-test('nav: roots are grouped into the factory and presentation domains', () => {
+test('nav: roots are grouped into the runtime and presentation domains', () => {
   const roots = navNodes.filter((node) => node.parent === null);
-  assert.deepEqual(navGroups.map((group) => group.label), ['Factory system', 'Presentation system']);
+  assert.deepEqual(navGroups.map((group) => group.label), ['How work runs', 'Presentation system']);
   assert.deepEqual(navGroups.flatMap((group) => group.items.map((item) => item.id)), roots.map((node) => node.id));
   assert.deepEqual(navGroups.map((group) => group.items.map((item) => item.label)), [
-    ['Software factory', 'Development process', 'Engine'],
+    ['Runtime', 'Development process', 'Engine'],
     ['Design system', 'Surface compiler', 'Diagrams'],
   ]);
   for (const node of navNodes) {

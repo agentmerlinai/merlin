@@ -44,7 +44,7 @@ test('law: the art sweep reads the manifest and the viewport matrix', () => {
 
 test('visual: the home and batch hero shots and the home security witness carry baselines', () => {
   const spec = read('tests/visual/site.spec.ts');
-  for (const route of ['/', '/batch/']) {
+  for (const route of ['/', '/runtime/']) {
     assert.ok(routes.some((item) => item.path === route), `${route} is a manifest route`);
     assert.ok(spec.includes(`path: '${route}'`), `${route} has a hero shot`);
   }

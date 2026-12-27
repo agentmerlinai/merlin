@@ -31,7 +31,7 @@
   },
   "docs": {
     "tier": "blocks",
-    "order": 11,
+    "order": 12,
     "when": "Open a search surface from a header utility action.",
     "instead": "Use Input when the reader types directly in the page.",
     "a11y": "Native button. The shortcut hint is decorative. Focus uses the shared ring.",

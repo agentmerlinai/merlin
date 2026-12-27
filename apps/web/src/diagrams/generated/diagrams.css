@@ -7,11 +7,11 @@
 [data-diagram-figure="batch-architecture"] { --diagram-column: 100%; --diagram-copy-inset: 0px; }
 [data-diagram-figure="batch-architecture"] [data-component="Diagram"]:not([data-diagram-reading="0"]) { --art-frame-display: none; }
 
-@container diagram-slot (min-width: 95.94875em) {
+@container diagram-slot (min-width: 89.63em) {
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="0"],
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="2"] { --art-frame-display: none; }
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --art-frame-display: initial; }
-  [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --diagram-column: min(100%, calc(1535.18 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
+  [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="1"] { --diagram-column: min(100%, calc(1434.08 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
 }
 
 @container diagram-slot (min-width: 105.960625em) {
@@ -21,7 +21,7 @@
   [data-diagram-figure="batch-architecture"] [data-component="Diagram"][data-diagram-reading="2"] { --diagram-column: min(100%, calc(1695.37 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
 }
 
-@container diagram (min-width: 111.2em) {
+@container diagram (min-width: 104.88em) {
   [data-diagram-figure="batch-architecture"][data-has-inspector] [data-diagram-body] {
     display: grid;
     grid-template-columns: minmax(0, min(calc(1695.37 * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
@@ -91,6 +91,40 @@
     [data-diagram-figure="batch-isolation"][data-has-inspector][data-inspector-align="bands"] [data-diagram-inspector-note="vm"] { grid-row: 2; }
     [data-diagram-figure="batch-isolation"][data-has-inspector][data-inspector-align="bands"] [data-diagram-inspector-note="host"] { grid-row: 3; }
     [data-diagram-figure="batch-isolation"][data-has-inspector][data-inspector-align="bands"] [data-diagram-inspector-note="provider"] { grid-row: 4; }
+  }
+}
+
+[data-diagram-figure="batch-lifecycle-hooks"] { --diagram-column: 100%; --diagram-copy-inset: 0px; }
+[data-diagram-figure="batch-lifecycle-hooks"] [data-component="Diagram"]:not([data-diagram-reading="0"]) { --art-frame-display: none; }
+
+@container diagram-slot (min-width: 111.14375em) {
+  [data-diagram-figure="batch-lifecycle-hooks"] [data-component="Diagram"][data-diagram-reading="0"] { --art-frame-display: none; }
+  [data-diagram-figure="batch-lifecycle-hooks"] [data-component="Diagram"][data-diagram-reading="1"] { --art-frame-display: initial; }
+  [data-diagram-figure="batch-lifecycle-hooks"] [data-component="Diagram"][data-diagram-reading="1"] { --diagram-column: min(100%, calc(1778.3 * var(--graphics-unit))); --diagram-copy-inset: var(--diagram-band-inset); }
+}
+
+@container diagram (min-width: 126.39em) {
+  [data-diagram-figure="batch-lifecycle-hooks"][data-has-inspector] [data-diagram-body] {
+    display: grid;
+    grid-template-columns: minmax(0, min(calc(1778.3 * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
+    column-gap: 0;
+    align-items: start;
+  }
+  [data-diagram-figure="batch-lifecycle-hooks"][data-has-inspector] [data-diagram-body] > [data-diagram-slot] {
+    grid-column: 1;
+    grid-row: 1;
+    min-inline-size: 0;
+  }
+  [data-diagram-figure="batch-lifecycle-hooks"][data-has-inspector] [data-diagram-body] > [data-diagram-rail] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    border-inline-start: var(--border-width) solid var(--border-muted);
+  }
+  [data-diagram-figure="batch-lifecycle-hooks"][data-has-inspector]:not([data-inspector-align="bands"]) [data-diagram-body] > [data-diagram-rail] > [data-diagram-inspector] {
+    position: sticky;
+    inset-block-start: calc(var(--chrome-h, var(--space-stack-xs)) + var(--space-stack-md));
   }
 }
 

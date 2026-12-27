@@ -15,7 +15,7 @@
   ],
   "docs": {
     "tier": "blocks",
-    "order": 10,
+    "order": 11,
     "when": "Nest links, sections, or outline rows under a parent row when the relation is containment.",
     "instead": "Use NumberedList for one ordered pass; Rail for a chain of dependent rows; DefinitionList for independent name/value pairs.",
     "a11y": "Nested ul/li, or ol when ordered. Each list may take a label; native nesting carries depth. Interactive tree behavior is layered by the caller.",

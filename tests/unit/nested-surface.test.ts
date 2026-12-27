@@ -106,7 +106,7 @@ test('flattened nested surface passes the compiler and the page law', () => {
   const compiled = compileSurface(nested, {
     routes: [
       { id: 'nested-test', path: '/route/', kind: 'surface-overview' },
-      { id: 'batch', path: '/batch/', kind: 'batch' },
+      { id: 'runtime', path: '/runtime/', kind: 'runtime-overview' },
     ],
     diagramIds: [],
   });

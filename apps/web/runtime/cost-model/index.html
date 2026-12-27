@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-page="runtime-cost-model" data-kind="runtime-cost-model">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Which source this document came from. The dev server and the deployed
+       artifact print the same value for the same tree, so a stale page is one
+       glance away. `npm run check:site` compares it with the live site. -->
+  <meta name="merlin-build" content="bec680f*">
+  <title>Merlin runtime — cost model</title>
+  <meta name="description" content="The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://agentmerlin.ai/runtime/cost-model/">
+
+  <link rel="icon" href="/assets/brand/merlin-avatar.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
+
+  <meta property="og:title" content="Merlin runtime — cost model">
+  <meta property="og:description" content="The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.">
+  <meta property="og:image" content="https://agentmerlin.ai/assets/brand/merlin-social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://agentmerlin.ai/runtime/cost-model/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Merlin runtime — cost model">
+  <meta name="twitter:description" content="The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.">
+  <meta name="twitter:image" content="https://agentmerlin.ai/assets/brand/merlin-social-preview.png">
+
+  <!-- Styles before paint. The document owns the cascade in dev and in the
+       artifact, so the first frame never falls back to unstyled markup. -->
+  <link rel="stylesheet" href="/src/styles/base.css">
+
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="78942879-823e-4d53-8b0c-9abf7752e7d0"></script>
+
+  <!-- Theme before paint: the document must never flash the wrong paper.
+       The body is generated from src/theme-boot.ts, the same module the island uses. -->
+  <script>(function(){function resolveTheme(pref, systemDark) {
+	return pref === "auto" ? systemDark ? "dark" : "light" : pref;
+}function bootTheme() {
+	var root = document.documentElement;
+	var pref = "auto";
+	try {
+		pref = localStorage.getItem("merlin-theme") || "auto";
+	} catch {}
+	var dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+	root.setAttribute("data-theme", resolveTheme(pref, dark));
+	root.setAttribute("data-theme-pref", pref);
+}bootTheme();})();</script>
+</head>
+<body>
+  <div data-build="icon-sprite"></div>
+  <div data-build="brand-sprite"></div>
+
+  <!-- Shared paint servers. One dot grid, defined once. -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <pattern id="collab-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" fill="currentColor"></circle>
+      </pattern>
+    </defs>
+  </svg>
+
+  <div id="app"><!--app-html--></div>
+
+  <script type="module" src="/src/pages/client-entry.tsx"></script>
+</body>
+</html>

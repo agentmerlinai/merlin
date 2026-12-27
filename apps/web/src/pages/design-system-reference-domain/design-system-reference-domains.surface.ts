@@ -369,7 +369,7 @@ const customizeSection = (id: string): readonly Entry[] => {
   }
   if (id === 'grid') {
     return [
-      prose('grid-note', [paragraph('`layout.ts` emits one utility: a container, a column track, and one span class per column. A child that names no span takes one column. Below the stack rung every child takes the row. A rung in `layout.responsive` redefines `--grid-columns` or `--layout-gutter` from a named breakpoint up, so the layout can step 4 → 8 → 12 columns. Placement spans never carry text width: text fills its slot, and the opt-in `measure` axis emits `--measure-<role>` in `ch` only when a brand sets a role cap on the `data-measure` role of a text part.')]),
+      prose('grid-note', [paragraph('`layout.ts` emits one utility: a container, a column track, and one span class per column. A child that names no span takes one column. Below the stack rung every child takes the row. A rung in `layout.responsive` redefines `--grid-columns` or `--layout-gutter` from a named breakpoint up, so the layout can step 4 → 8 → 12 columns. Placement spans never carry text width: headings, band objects, and page content fill their slot. The `measure` axis emits `--measure-reading` in `ch`; a surface may opt a lead, prose, or list into the reading cap through `measure: "reading"` and the `data-measure="reading"` utility. A brand or reader may tune the cap or reset it to `none`.')]),
       specimen('grid-specimen', 'reference-grid'),
       table('grid-layout', { label: 'Resolved layout tokens', columns: ['Token', 'Value'], rows: LAYOUT_ROWS, size: 'sm' }),
       ...(RESPONSIVE_ROWS.length > 0

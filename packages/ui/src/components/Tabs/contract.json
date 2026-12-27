@@ -35,7 +35,7 @@
   },
   "docs": {
     "tier": "blocks",
-    "order": 9,
+    "order": 10,
     "when": "Switch between sibling views of one container, with the strip on any side.",
     "instead": "Use a Disclosure to fold detail in place. Use a link list to move to another page.",
     "a11y": "tablist, tab, and tabpanel. Roving tabindex; arrows follow the strip's axis; Home and End jump. The panel is focusable so a keyboard reader can enter it.",

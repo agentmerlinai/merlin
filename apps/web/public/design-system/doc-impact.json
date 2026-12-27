@@ -117,7 +117,7 @@
       "owner": "workflows",
       "fact": "workflows.precommit",
       "path": "workflows/precommit-review.js",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -230,7 +230,7 @@
       "fact": "workflows.constants.precommit.MAX_ROUNDS",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_ROUNDS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -239,7 +239,7 @@
       "fact": "workflows.constants.precommit.MAX_GROUPS",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_GROUPS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -248,7 +248,7 @@
       "fact": "workflows.constants.precommit.MAX_REVIEW_PASSES",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_REVIEW_PASSES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -257,7 +257,7 @@
       "fact": "workflows.constants.precommit.MAX_SIGNATURE_ATTEMPTS",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_SIGNATURE_ATTEMPTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -266,7 +266,7 @@
       "fact": "workflows.constants.precommit.REVIEW_CONCURRENCY",
       "path": "workflows/precommit-review.js",
       "symbol": "REVIEW_CONCURRENCY",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -275,7 +275,7 @@
       "fact": "workflows.constants.precommit.REVIEW_PASS_RETRIES",
       "path": "workflows/precommit-review.js",
       "symbol": "REVIEW_PASS_RETRIES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -284,7 +284,7 @@
       "fact": "workflows.constants.precommit.PLAN_ATTEMPTS",
       "path": "workflows/precommit-review.js",
       "symbol": "PLAN_ATTEMPTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -293,7 +293,16 @@
       "fact": "workflows.constants.precommit.UNIFY_ATTEMPTS",
       "path": "workflows/precommit-review.js",
       "symbol": "UNIFY_ATTEMPTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
+      "provider": "workflows"
+    },
+    {
+      "id": "constants-precommit-REVIEW_ATTEMPTS-REVIEW_ATTEMPTS",
+      "owner": "workflows",
+      "fact": "workflows.constants.precommit.REVIEW_ATTEMPTS",
+      "path": "workflows/precommit-review.js",
+      "symbol": "REVIEW_ATTEMPTS",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -302,7 +311,7 @@
       "fact": "workflows.constants.precommit.MAX_SCOPE_ISSUES",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_SCOPE_ISSUES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -311,7 +320,7 @@
       "fact": "workflows.constants.precommit.AUDIT_STATUSES",
       "path": "workflows/precommit-review.js",
       "symbol": "AUDIT_STATUSES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -320,7 +329,7 @@
       "fact": "workflows.constants.precommit.ESTIMATE_SLACK",
       "path": "workflows/precommit-review.js",
       "symbol": "ESTIMATE_SLACK",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -329,7 +338,7 @@
       "fact": "workflows.constants.precommit.MEASURE_MARK",
       "path": "workflows/precommit-review.js",
       "symbol": "MEASURE_MARK",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -338,7 +347,7 @@
       "fact": "workflows.constants.precommit.SOURCE_SCHEMA",
       "path": "workflows/precommit-review.js",
       "symbol": "SOURCE_SCHEMA",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -347,7 +356,7 @@
       "fact": "workflows.constants.precommit.OUT_OF_SCOPE_SCHEMA",
       "path": "workflows/precommit-review.js",
       "symbol": "OUT_OF_SCOPE_SCHEMA",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -356,7 +365,7 @@
       "fact": "workflows.constants.precommit.DELEGATION_SCHEMA",
       "path": "workflows/precommit-review.js",
       "symbol": "DELEGATION_SCHEMA",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -365,7 +374,7 @@
       "fact": "workflows.constants.precommit.PLAN_INSTRUCTIONS",
       "path": "workflows/precommit-review.js",
       "symbol": "PLAN_INSTRUCTIONS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -374,7 +383,7 @@
       "fact": "workflows.constants.precommit.REVIEW_DIFF_PREFIX",
       "path": "workflows/precommit-review.js",
       "symbol": "REVIEW_DIFF_PREFIX",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -383,7 +392,7 @@
       "fact": "workflows.constants.precommit.LIST_CHECKLISTS",
       "path": "workflows/precommit-review.js",
       "symbol": "LIST_CHECKLISTS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -392,7 +401,7 @@
       "fact": "workflows.constants.precommit.CLASSIFY_MODEL",
       "path": "workflows/precommit-review.js",
       "symbol": "CLASSIFY_MODEL",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -401,7 +410,7 @@
       "fact": "workflows.constants.precommit.CLASSIFY_CONTEXT_WINDOW",
       "path": "workflows/precommit-review.js",
       "symbol": "CLASSIFY_CONTEXT_WINDOW",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -410,7 +419,7 @@
       "fact": "workflows.constants.precommit.NEVER_SKIP_GATES",
       "path": "workflows/precommit-review.js",
       "symbol": "NEVER_SKIP_GATES",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -419,7 +428,7 @@
       "fact": "workflows.constants.precommit.SKIP_NEEDED_THRESHOLD",
       "path": "workflows/precommit-review.js",
       "symbol": "SKIP_NEEDED_THRESHOLD",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -428,7 +437,7 @@
       "fact": "workflows.constants.precommit.SKIP_CONFIDENCE_THRESHOLD",
       "path": "workflows/precommit-review.js",
       "symbol": "SKIP_CONFIDENCE_THRESHOLD",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -437,7 +446,7 @@
       "fact": "workflows.constants.precommit.SELECTOR_MAX_DIFF_CHARS",
       "path": "workflows/precommit-review.js",
       "symbol": "SELECTOR_MAX_DIFF_CHARS",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {
@@ -446,7 +455,7 @@
       "fact": "workflows.constants.precommit.MAX_ISSUE_VALUE",
       "path": "workflows/precommit-review.js",
       "symbol": "MAX_ISSUE_VALUE",
-      "hash": "4b4f0d0fb72a7edc",
+      "hash": "c38fb00f90c7aaaa",
       "provider": "workflows"
     },
     {

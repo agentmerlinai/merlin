@@ -62,7 +62,7 @@ part-level table. For free text, pick an intent.
 | `title` | `title` | display | The page or section title directly under a display, or a page-level h2. | A card title → `subhead` |
 | `heading` | `heading` | display | Introduces a major section or a group of blocks. | The page title → `display` |
 | `subhead` | `subhead` | display | Names a card, a panel, or a small group. | A page or section heading → `heading` |
-| `lede` | `lede` | text | One sentence that explains the heading, directly below it. | A second paragraph → `body` |
+| `lede` | `lede` | text | Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure. | A second paragraph → `body` |
 | `body` | `body` | text | Continuous prose a reader reads in sentences. | A control label → `label` |
 | `prose` | `body` | prose | Long-form article prose: the document's main reading voice. | UI copy inside a control → `body` |
 | `note` | `prose` | text | Dense reference: a table note, a footnote, a secondary line. | An argument → `body` |
@@ -83,7 +83,7 @@ part-level table. For free text, pick an intent.
 - Corners: `radius: "sharp"`, or `radius.control` / `radius.field` rungs.
 - Respace the page: `sizing.base`, `sizing.density`, `sizing.typeDensity`.
 - Rebuild the grid: `layout.columns`, `layout.gridGap`, `layout.stackBelow`, `layout.responsive`.
-- Opt into a reading cap: `measure.prose`, `measure.lede`, `measure.heading` (role values are `none` or a positive ch, em, or rem length).
+- Opt a block into the reading cap: `measure.reading` (`none` or a positive ch, em, or rem length).
 - Move one role: `semantic.light` / `semantic.dark`; one metric: `components`.
 - Match a brand's control: `scale.roles.control`; focus ring and outline
   border component tokens. Verify with `npm run test:pages`.

@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-/* Hero shots: the factory home and the batch estimator surface, at desktop
+/* Hero shots: the runtime home and the runtime map, at desktop
    and phone. The home security section gets one below-fold witness because
    the viewport shot cannot see a figure deep in the page. Every other route
    is covered by the runtime law and unit/render suites; the former 208-route
    pixel matrix is retired. */
 const HERO_ROUTES = [
   { name: 'home', path: '/' },
-  { name: 'batch', path: '/batch/' },
+  { name: 'runtime', path: '/runtime/' },
 ] as const;
 
 for (const { name, path } of HERO_ROUTES) {

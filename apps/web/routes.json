@@ -11,7 +11,7 @@
       "/src/pages/home/styles.css"
     ],
     "title": "Merlin — Keep your stack. Cut the bill. Cage the agent.",
-    "description": "Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the factory website and UI.",
+    "description": "Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the runtime website and UI.",
     "canonical": "https://agentmerlin.ai/"
   },
   {
@@ -24,35 +24,171 @@
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin software factory — batch orchestration",
-    "description": "Merlin is a software factory: a batch orchestrator for agent work. It plans a workload, runs it in batches, and gates the result. Patient work goes down a cheaper, slower path and is picked up when ready; urgent work answers immediately. A simulation explores what that could save.",
-    "canonical": "https://agentmerlin.ai/batch/",
-    "redirect": "/batch/"
+    "title": "Merlin runtime — architecture",
+    "description": "The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. Isolation, freeze and resume, then the diagram, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.",
+    "canonical": "https://agentmerlin.ai/runtime/",
+    "redirect": "/runtime/"
   },
   {
-    "id": "batch",
+    "id": "runtime",
     "nav": {
-      "label": "Software factory",
+      "label": "Runtime",
       "parent": null,
-      "group": "Factory system"
+      "group": "How work runs"
     },
-    "path": "/batch/",
-    "out": "batch/index.html",
-    "kind": "batch",
+    "path": "/runtime/",
+    "out": "runtime/index.html",
+    "kind": "runtime-overview",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin software factory — batch orchestration",
-    "description": "Merlin is a software factory: a batch orchestrator for agent work. It plans a workload, runs it in batches, and gates the result. Patient work goes down a cheaper, slower path and is picked up when ready; urgent work answers immediately. A simulation explores what that could save.",
-    "canonical": "https://agentmerlin.ai/batch/"
+    "title": "Merlin runtime — architecture",
+    "description": "The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. Isolation, freeze and resume, then the diagram, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.",
+    "canonical": "https://agentmerlin.ai/runtime/"
+  },
+  {
+    "id": "runtime-isolation",
+    "nav": {
+      "label": "Isolation",
+      "parent": "runtime"
+    },
+    "path": "/runtime/isolation/",
+    "out": "runtime/isolation/index.html",
+    "kind": "runtime-isolation",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — isolation",
+    "description": "Decision: the hypervisor is the boundary. A shared read-only root, a private writable home, and real credentials that never enter the guest — placeholders by name, swapped at the host.",
+    "canonical": "https://agentmerlin.ai/runtime/isolation/"
+  },
+  {
+    "id": "runtime-freeze-and-resume",
+    "nav": {
+      "label": "Freeze, resume",
+      "parent": "runtime"
+    },
+    "path": "/runtime/freeze-and-resume/",
+    "out": "runtime/freeze-and-resume/index.html",
+    "kind": "runtime-freeze-and-resume",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — freeze and resume",
+    "description": "How freezing an agent’s microVM enables transparent routing, waiting beyond RAM, compatibility, and host-side traffic controls; what a snapshot preserves and where the design has limits.",
+    "canonical": "https://agentmerlin.ai/runtime/freeze-and-resume/"
+  },
+  {
+    "id": "runtime-routing",
+    "nav": {
+      "label": "Routing",
+      "parent": "runtime"
+    },
+    "path": "/runtime/routing/",
+    "out": "runtime/routing/index.html",
+    "kind": "runtime-routing",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — routing",
+    "description": "Decision: each call is trapped at one endpoint, priced per agent, and frozen to disk only when waiting pays — with the cache exception and the break-even formula stated once.",
+    "canonical": "https://agentmerlin.ai/runtime/routing/"
+  },
+  {
+    "id": "runtime-cost-model",
+    "nav": {
+      "label": "Cost model",
+      "parent": "runtime"
+    },
+    "path": "/runtime/cost-model/",
+    "out": "runtime/cost-model/index.html",
+    "kind": "runtime-cost-model",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — cost model",
+    "description": "The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.",
+    "canonical": "https://agentmerlin.ai/runtime/cost-model/"
+  },
+  {
+    "id": "runtime-queueing",
+    "nav": {
+      "label": "Queueing",
+      "parent": "runtime"
+    },
+    "path": "/runtime/queueing/",
+    "out": "runtime/queueing/index.html",
+    "kind": "runtime-queueing",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — queueing",
+    "description": "Decision: idle workers pull turn-jobs from a sharded queue; waiting agents cost disk, not RAM. Pull, shards, triggers, and the two clocks every VM keeps across a freeze.",
+    "canonical": "https://agentmerlin.ai/runtime/queueing/"
+  },
+  {
+    "id": "runtime-tooling",
+    "nav": {
+      "label": "Tooling",
+      "parent": "runtime"
+    },
+    "path": "/runtime/tooling/",
+    "out": "runtime/tooling/index.html",
+    "kind": "runtime-tooling",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — tooling",
+    "description": "Host state in one SQLite database with one writer, the REST API server over it, and CLI and MCP adapters shaped to each harness.",
+    "canonical": "https://agentmerlin.ai/runtime/tooling/"
+  },
+  {
+    "id": "runtime-spawning",
+    "nav": {
+      "label": "Spawning",
+      "parent": "runtime"
+    },
+    "path": "/runtime/spawning/",
+    "out": "runtime/spawning/index.html",
+    "kind": "runtime-spawning",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — spawning",
+    "description": "Decision: built-in spawners run as threads in the parent loop and cannot freeze or bill separately, so the image disables them and every spawn becomes a turn-job in its own VM.",
+    "canonical": "https://agentmerlin.ai/runtime/spawning/"
+  },
+  {
+    "id": "runtime-lifecycle-hooks",
+    "nav": {
+      "label": "Lifecycle hooks",
+      "parent": "runtime"
+    },
+    "path": "/runtime/lifecycle-hooks/",
+    "out": "runtime/lifecycle-hooks/index.html",
+    "kind": "runtime-lifecycle-hooks",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — lifecycle hooks",
+    "description": "Decision: external environments are declared in the profile and driven by lifecycle hooks from the API server — prepare, pause, resume, drain, teardown. Merlin hosts none of them and knows nothing of what runs inside; the owner acts and reports status back.",
+    "canonical": "https://agentmerlin.ai/runtime/lifecycle-hooks/"
   },
   {
     "id": "process",
     "nav": {
       "label": "Development process",
       "parent": null,
-      "group": "Factory system"
+      "group": "How work runs"
     },
     "path": "/process/",
     "out": "process/index.html",
@@ -159,7 +295,7 @@
     "nav": {
       "label": "Engine",
       "parent": null,
-      "group": "Factory system"
+      "group": "How work runs"
     },
     "path": "/engine/",
     "out": "engine/index.html",
@@ -381,6 +517,27 @@
     "title": "CodeBlock — Merlin design system",
     "description": "Show code, configuration, or a literal block.",
     "canonical": "https://agentmerlin.ai/design-system/components/code-block/"
+  },
+  {
+    "id": "design-system-components-inline-code",
+    "nav": {
+      "label": "InlineCode",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/inline-code/",
+    "out": "design-system/components/inline-code/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "inline-code"
+    },
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "InlineCode — Merlin design system",
+    "description": "Name one literal inside prose, a table cell, or a label.",
+    "canonical": "https://agentmerlin.ai/design-system/components/inline-code/"
   },
   {
     "id": "design-system-components-shape",
@@ -1192,7 +1349,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin surface compiler — overview",
-    "description": "Part of the presentation subsystem: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and graph; the build emits static HTML and a typed React surface for the factory website and UI from one component tree.",
+    "description": "Part of the presentation subsystem: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and graph; the build emits static HTML and a typed React surface for the runtime website and UI from one component tree.",
     "canonical": "https://agentmerlin.ai/surface/"
   },
   {

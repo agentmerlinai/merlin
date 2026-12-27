@@ -147,6 +147,12 @@
             "minLength": 1,
             "maxLength": 600
           },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reading"
+            ]
+          },
           "spacing": {
             "type": "string",
             "enum": [
@@ -470,6 +476,12 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 600
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reading"
+            ]
           }
         },
         "required": [
@@ -1130,6 +1142,71 @@
                   {
                     "type": "object",
                     "properties": {
+                      "runs": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4000
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 400
+                                }
+                              },
+                              "required": [
+                                "code"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "link": {
+                                  "type": "object",
+                                  "properties": {
+                                    "href": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 2048
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 400
+                                    }
+                                  },
+                                  "required": [
+                                    "href",
+                                    "text"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "runs"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "link": {
                         "type": "object",
                         "properties": {
@@ -1726,6 +1803,12 @@
             "enum": [
               "prose",
               "note"
+            ]
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reading"
             ]
           }
         },
@@ -3043,6 +3126,12 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 12
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reading"
+            ]
           }
         },
         "required": [
@@ -3471,11 +3560,6 @@
   },
   "surfaces": [
     {
-      "id": "batch",
-      "primaryAction": "/batch/#cost-results",
-      "route": "/batch/"
-    },
-    {
       "id": "design-system-components-agent-card",
       "primaryAction": "/design-system/components/compositions/",
       "route": "/design-system/components/agent-card/"
@@ -3556,14 +3640,9 @@
       "route": "/design-system/components/disclosure/"
     },
     {
-      "id": "design-system-components-shape",
+      "id": "design-system-components-inline-code",
       "primaryAction": "/design-system/components/blocks/",
-      "route": "/design-system/components/shape/"
-    },
-    {
-      "id": "design-system-components-connector",
-      "primaryAction": "/design-system/components/blocks/",
-      "route": "/design-system/components/connector/"
+      "route": "/design-system/components/inline-code/"
     },
     {
       "id": "design-system-components-diagram",
@@ -3576,9 +3655,19 @@
       "route": "/design-system/components/rail/"
     },
     {
+      "id": "design-system-components-shape",
+      "primaryAction": "/design-system/components/blocks/",
+      "route": "/design-system/components/shape/"
+    },
+    {
       "id": "design-system-components-art-scene",
       "primaryAction": "/design-system/components/page/",
       "route": "/design-system/components/art-scene/"
+    },
+    {
+      "id": "design-system-components-connector",
+      "primaryAction": "/design-system/components/blocks/",
+      "route": "/design-system/components/connector/"
     },
     {
       "id": "design-system-components-token-row",
@@ -3586,14 +3675,14 @@
       "route": "/design-system/components/token-row/"
     },
     {
-      "id": "design-system-components-surface",
-      "primaryAction": "/design-system/components/blocks/",
-      "route": "/design-system/components/surface/"
-    },
-    {
       "id": "design-system-components-illustration",
       "primaryAction": "/design-system/components/compositions/",
       "route": "/design-system/components/illustration/"
+    },
+    {
+      "id": "design-system-components-surface",
+      "primaryAction": "/design-system/components/blocks/",
+      "route": "/design-system/components/surface/"
     },
     {
       "id": "design-system-components-tabs",
@@ -3732,7 +3821,7 @@
     },
     {
       "id": "home",
-      "primaryAction": "/batch/",
+      "primaryAction": "/runtime/",
       "route": "/"
     },
     {
@@ -3762,8 +3851,53 @@
     },
     {
       "id": "process",
-      "primaryAction": "/batch/",
+      "primaryAction": "/runtime/",
       "route": "/process/"
+    },
+    {
+      "id": "runtime-cost-model",
+      "primaryAction": "/runtime/tooling/",
+      "route": "/runtime/cost-model/"
+    },
+    {
+      "id": "runtime-freeze-and-resume",
+      "primaryAction": "/runtime/isolation/",
+      "route": "/runtime/freeze-and-resume/"
+    },
+    {
+      "id": "runtime-isolation",
+      "primaryAction": "/runtime/spawning/",
+      "route": "/runtime/isolation/"
+    },
+    {
+      "id": "runtime-lifecycle-hooks",
+      "primaryAction": "/runtime/queueing/",
+      "route": "/runtime/lifecycle-hooks/"
+    },
+    {
+      "id": "runtime",
+      "primaryAction": null,
+      "route": "/runtime/"
+    },
+    {
+      "id": "runtime-queueing",
+      "primaryAction": "/runtime/routing/",
+      "route": "/runtime/queueing/"
+    },
+    {
+      "id": "runtime-routing",
+      "primaryAction": "/runtime/cost-model/",
+      "route": "/runtime/routing/"
+    },
+    {
+      "id": "runtime-spawning",
+      "primaryAction": "/runtime/lifecycle-hooks/",
+      "route": "/runtime/spawning/"
+    },
+    {
+      "id": "runtime-tooling",
+      "primaryAction": "/runtime/",
+      "route": "/runtime/tooling/"
     },
     {
       "id": "surface-architecture",
@@ -3994,6 +4128,12 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 600
+                    },
+                    "measure": {
+                      "type": "string",
+                      "enum": [
+                        "reading"
+                      ]
                     },
                     "spacing": {
                       "type": "string",
@@ -4474,6 +4614,12 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 600
+                    },
+                    "measure": {
+                      "type": "string",
+                      "enum": [
+                        "reading"
+                      ]
                     }
                   },
                   "required": [
@@ -5255,6 +5401,71 @@
                             {
                               "type": "object",
                               "properties": {
+                                "runs": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4000
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 400
+                                          }
+                                        },
+                                        "required": [
+                                          "code"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "link": {
+                                            "type": "object",
+                                            "properties": {
+                                              "href": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 2048
+                                              },
+                                              "text": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 400
+                                              }
+                                            },
+                                            "required": [
+                                              "href",
+                                              "text"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "required": [
+                                          "link"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "runs"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
                                 "link": {
                                   "type": "object",
                                   "properties": {
@@ -5869,6 +6080,12 @@
                       "enum": [
                         "prose",
                         "note"
+                      ]
+                    },
+                    "measure": {
+                      "type": "string",
+                      "enum": [
+                        "reading"
                       ]
                     }
                   },
@@ -7352,6 +7569,12 @@
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 12
+                    },
+                    "measure": {
+                      "type": "string",
+                      "enum": [
+                        "reading"
+                      ]
                     }
                   },
                   "required": [

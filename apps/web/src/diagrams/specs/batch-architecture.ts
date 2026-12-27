@@ -1,9 +1,9 @@
 /* The orchestrator's two planes. Worker hosts pull turn-jobs from a
    sharded commodity queue and materialise agents locally — cached root
    plus home delta by digest, nothing live migrates. The host owns the
-   route, the snapshot, the credentials, and the agent broker; a
-   per-family service VM optionally runs a shared k3s cluster the whole
-   family reaches through the host, brought up by an ensure job;
+   route, the snapshot, the credentials, and the agent broker; the
+   API server fires lifecycle hooks at external environments the
+   profile declares, and knows nothing of what they run;
    the microVM owns one agent loop behind
    a stable localhost proxy that carries placeholders only. The image config
    blocks the harness's built-in spawner and registers profile-named
@@ -19,7 +19,7 @@ const spec: DiagramSpec = {
   kind: 'architecture',
   direction: 'DOWN',
   size: 'md',
-  alt: 'Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is pull, not migration: idle worker hosts claim turn-jobs from a sharded commodity queue (workspace and family are the shard keys), materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: cluster up, root cached, credential minted. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. When a family shares a cluster, a per-family service VM runs k3s beside the agent VMs: agents reach its API only through the host fabric, children inherit the endpoint narrow-only, and the service VM freezes only when no family agent is live; an ensure job brings it up, and a turn-job that needs the cluster is claimable only once it reports ready.',
+  alt: 'Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.',
   caption: 'Read-only root, writable home. The host owns the price, the route, and the freeze.',
   groups: [
     { id: 'vm', title: 'microVM · per-OS driver', meta: 'one agent · isolated', direction: 'RIGHT' },
@@ -28,7 +28,6 @@ const spec: DiagramSpec = {
     { id: 'provider', title: 'Inference APIs', meta: 'OpenAI / Anthropic compatible', direction: 'RIGHT' },
     { id: 'services', title: 'External services', meta: 'hosts you configure', direction: 'RIGHT' },
     { id: 'storage', title: 'Host disk', meta: 'VM state', direction: 'RIGHT' },
-    { id: 'clustervm', title: 'Service VM · per family', meta: 'shared cluster · run-scoped', direction: 'RIGHT' },
   ],
   nodes: [
     { id: 'image', parent: 'vm', title: 'Your Docker image', meta: 'OCI · read-only root', icon: 'puzzle-piece', role: 'agent' },
@@ -45,7 +44,7 @@ const spec: DiagramSpec = {
     { id: 'batch', parent: 'provider', title: 'Batch API', meta: 'queued', icon: 'database', role: 'product' },
     { id: 'extsvc', parent: 'services', title: 'External services', meta: 'configured hosts', icon: 'arrow-u-up-right', role: 'product' },
     { id: 'snapshot', parent: 'storage', title: 'Snapshot store', meta: 'snapshot + home disk', icon: 'hard-drive', role: 'control' },
-    { id: 'cluster', parent: 'clustervm', title: 'k3s cluster', meta: 'shared by the family', icon: 'database', role: 'agent' },
+    { id: 'extenv', parent: 'services', title: 'Hook-driven envs', meta: 'yours · external', icon: 'database', role: 'product' },
   ],
   edges: [
     { from: 'registry', to: 'cache', label: 'pull by digest', channel: 'dashed' },
@@ -65,7 +64,7 @@ const spec: DiagramSpec = {
     { from: 'proxy', to: 'broker', label: 'spawn / wait / cancel' },
     { from: 'broker', to: 'image', label: 'new VM per child', channel: 'dashed' },
     { from: 'broker', to: 'snapshot', label: 'freeze parent', channel: 'dashed' },
-    { from: 'broker', to: 'cluster', label: 'cluster API via host fabric' },
+    { from: 'broker', to: 'extenv', label: 'lifecycle hooks', channel: 'dashed' },
   ],
 };
 

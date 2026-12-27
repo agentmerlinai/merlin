@@ -42,7 +42,15 @@ export const KINDS: Record<string, PageKind> = {
   },
   'process-precommit-review': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css', '/src/pages/process/styles.css'] },
   'process-pr-review': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css', '/src/pages/process/styles.css'] },
-  batch: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-overview': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-freeze-and-resume': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-isolation': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-spawning': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-lifecycle-hooks': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-queueing': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-routing': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-cost-model': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-tooling': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   diagrams: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   engine: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'engine-contracts': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
@@ -65,13 +73,13 @@ export const HOME: Home = {
   kind: 'home',
   title: 'Merlin — Keep your stack. Cut the bill. Cage the agent.',
   description:
-    'Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the factory website and UI.',
+    'Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the runtime website and UI.',
 };
 
 export type DocumentNode = {
   id: string;
-  /* Root documents only: the sidebar domain. Factory documents say how
-     work runs; presentation documents say how the UI is built. */
+  /* Root documents only: the sidebar domain. Runtime documents say how
+     agents run; presentation documents say how the UI is built. */
   group?: string;
   label: string;
   path: string;
@@ -86,18 +94,92 @@ export type DocumentNode = {
 
 const DOCUMENTS: DocumentNode[] = [
   {
-    id: 'batch',
-    group: 'Factory system',
-    label: 'Software factory',
-    path: '/batch/',
-    kind: 'batch',
-    title: 'Merlin software factory — batch orchestration',
+    id: 'runtime',
+    group: 'How work runs',
+    label: 'Runtime',
+    path: '/runtime/',
+    kind: 'runtime-overview',
+    title: 'Merlin runtime — architecture',
     description:
-      'Merlin is a software factory: a batch orchestrator for agent work. It plans a workload, runs it in batches, and gates the result. Patient work goes down a cheaper, slower path and is picked up when ready; urgent work answers immediately. A simulation explores what that could save.',
+      'The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. Isolation, freeze and resume, then the diagram, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.',
+    children: [
+      {
+        id: 'runtime-isolation',
+        label: 'Isolation',
+        path: '/runtime/isolation/',
+        kind: 'runtime-isolation',
+        title: 'Merlin runtime — isolation',
+        description:
+          'Decision: the hypervisor is the boundary. A shared read-only root, a private writable home, and real credentials that never enter the guest — placeholders by name, swapped at the host.',
+      },
+      {
+        id: 'runtime-freeze-and-resume',
+        label: 'Freeze, resume',
+        path: '/runtime/freeze-and-resume/',
+        kind: 'runtime-freeze-and-resume',
+        title: 'Merlin runtime — freeze and resume',
+        description:
+          'How freezing an agent’s microVM enables transparent routing, waiting beyond RAM, compatibility, and host-side traffic controls; what a snapshot preserves and where the design has limits.',
+      },
+      {
+        id: 'runtime-routing',
+        label: 'Routing',
+        path: '/runtime/routing/',
+        kind: 'runtime-routing',
+        title: 'Merlin runtime — routing',
+        description:
+          'Decision: each call is trapped at one endpoint, priced per agent, and frozen to disk only when waiting pays — with the cache exception and the break-even formula stated once.',
+      },
+      {
+        id: 'runtime-cost-model',
+        label: 'Cost model',
+        path: '/runtime/cost-model/',
+        kind: 'runtime-cost-model',
+        title: 'Merlin runtime — cost model',
+        description:
+          'The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.',
+      },
+      {
+        id: 'runtime-queueing',
+        label: 'Queueing',
+        path: '/runtime/queueing/',
+        kind: 'runtime-queueing',
+        title: 'Merlin runtime — queueing',
+        description:
+          'Decision: idle workers pull turn-jobs from a sharded queue; waiting agents cost disk, not RAM. Pull, shards, triggers, and the two clocks every VM keeps across a freeze.',
+      },
+      {
+        id: 'runtime-tooling',
+        label: 'Tooling',
+        path: '/runtime/tooling/',
+        kind: 'runtime-tooling',
+        title: 'Merlin runtime — tooling',
+        description:
+          'Host state in one SQLite database with one writer, the REST API server over it, and CLI and MCP adapters shaped to each harness.',
+      },
+      {
+        id: 'runtime-spawning',
+        label: 'Spawning',
+        path: '/runtime/spawning/',
+        kind: 'runtime-spawning',
+        title: 'Merlin runtime — spawning',
+        description:
+          'Decision: built-in spawners run as threads in the parent loop and cannot freeze or bill separately, so the image disables them and every spawn becomes a turn-job in its own VM.',
+      },
+      {
+        id: 'runtime-lifecycle-hooks',
+        label: 'Lifecycle hooks',
+        path: '/runtime/lifecycle-hooks/',
+        kind: 'runtime-lifecycle-hooks',
+        title: 'Merlin runtime — lifecycle hooks',
+        description:
+          'Decision: external environments are declared in the profile and driven by lifecycle hooks from the API server — prepare, pause, resume, drain, teardown. Merlin hosts none of them and knows nothing of what runs inside; the owner acts and reports status back.',
+      },
+    ],
   },
   {
     id: 'process',
-    group: 'Factory system',
+    group: 'How work runs',
     label: 'Development process',
     path: '/process/',
     kind: 'process',
@@ -154,7 +236,7 @@ const DOCUMENTS: DocumentNode[] = [
   },
   {
     id: 'engine',
-    group: 'Factory system',
+    group: 'How work runs',
     label: 'Engine',
     path: '/engine/',
     kind: 'engine',
@@ -237,7 +319,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'surface-overview',
     title: 'Merlin surface compiler — overview',
     description:
-      'Part of the presentation subsystem: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and graph; the build emits static HTML and a typed React surface for the factory website and UI from one component tree.',
+      'Part of the presentation subsystem: an agent writes one typed surface; TypeScript and a Zod catalog prove the shape and graph; the build emits static HTML and a typed React surface for the runtime website and UI from one component tree.',
     children: [
       {
         id: 'surface-architecture',

@@ -1,5 +1,5 @@
-/* Island isolation contracts: one dead chunk must never block the sibling
-   islands on the same page. Faults are injected at the network layer
+/* Island isolation contracts: one dead chunk must never block the page
+   chrome (search, docs nav) on the same page. Faults are injected at the network layer
    (one aborted script chunk); assertions read only public DOM behaviour:
    the ready flag settles, the failed root is marked inert, and a sibling
    island still answers a real user action. */
@@ -32,25 +32,21 @@ const assertIslandFailed = async (name: string): Promise<void> => {
   );
 };
 
-test('islands: a dead spawn chunk does not block the batch calculator', async () => {
-  await navigateWithAbortedChunk('/batch/', '**/SpawnIllustration-*.js', 'SpawnIllustration-');
-  await assertIslandFailed('batch-spawn-illustration');
-  const target = activePage();
-  const figure = target.locator('.batch-calc-primary-value');
-  const initial = await figure.textContent();
-  await target.locator('[data-island="batch-calculator"] button', { hasText: 'Tests' }).first().click();
-  await waitFor(async () => (await figure.textContent()) !== initial, 5000, 'calculator figure changes');
-  assert.deepEqual(await islandState('batch-calculator'), { state: null, inert: false });
+test('islands: a dead spawn chunk does not block the page chrome', async () => {
+  await navigateWithAbortedChunk('/runtime/spawning/', '**/SpawnIllustration-*.js', 'SpawnIllustration-');
+  await assertIslandFailed('runtime-spawn-illustration');
+  await assertSearchOpens();
   /* Recovery: remove the fault and the same page hydrates clean. */
+  const target = activePage();
   await target.unrouteAll({ behavior: 'wait' }).catch(() => {});
-  await navigate('/batch/');
-  assert.deepEqual(await islandState('batch-spawn-illustration'), { state: null, inert: false });
+  await navigate('/runtime/spawning/');
+  assert.deepEqual(await islandState('runtime-spawn-illustration'), { state: null, inert: false });
   assert.deepEqual(errors, []);
 });
 
 test('islands: a dead calculator chunk does not block the page chrome', async () => {
-  await navigateWithAbortedChunk('/batch/', '**/calculator-*.js', 'calculator-');
-  await assertIslandFailed('batch-calculator');
+  await navigateWithAbortedChunk('/runtime/cost-model/', '**/calculator-*.js', 'calculator-');
+  await assertIslandFailed('runtime-calculator');
   await assertSearchOpens();
 });
 

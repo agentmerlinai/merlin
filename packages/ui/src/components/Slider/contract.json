@@ -38,7 +38,7 @@
     "when": "Set a numeric value within a bounded range.",
     "a11y": "A labelled native range; the visible value is mirrored in aria-valuetext.",
     "related": [],
-    "order": 15
+    "order": 16
   },
   "overlap": "flow"
 }

@@ -33,9 +33,10 @@ after(async () => {
 
 test('base path: the root links carry the prefix', async () => {
   assert.ok(base.endsWith('/merlin-preview'), `requests would miss the prefix: ${base}`);
-  const html = await (await fetch(`${base}/batch/`)).text();
+  const html = await (await fetch(`${base}/runtime/`)).text();
   assert.ok(html.includes('href="/merlin-preview/process/"'), 'a tree link is prefixed');
-  assert.match(html, new RegExp(`href="/merlin-preview${firstDocument().href}" aria-current="page">Docs`), 'the Docs door is prefixed and targets the first document');
+  assert.ok(html.includes(`href="/merlin-preview${firstDocument().href}" aria-current="page"`), 'the Docs door is prefixed and targets the first document');
+  assert.ok(html.includes('><span>Docs</span></a>'), 'the Docs door carries its label');
   assert.ok(html.includes('href="/merlin-preview/"'), 'the brand home link is prefixed');
   /* The retired hub path is a stub: its refresh must stay inside the prefix. */
   const stub = await (await fetch(`${base}/docs/`)).text();
@@ -43,7 +44,7 @@ test('base path: the root links carry the prefix', async () => {
 });
 
 test('base path: styles and the entry script load inside the prefix', async () => {
-  const html = await (await fetch(`${base}/batch/`)).text();
+  const html = await (await fetch(`${base}/runtime/`)).text();
   const head = html.slice(0, html.indexOf('</head>'));
   assert.ok(head.includes('<link rel="stylesheet" href="/merlin-preview/src/styles/base.css">'), 'base styles are prefixed');
   assert.ok(html.includes('src="/merlin-preview/@vite/client"'), 'the dev client entry is prefixed');

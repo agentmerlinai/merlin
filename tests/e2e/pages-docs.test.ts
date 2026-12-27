@@ -69,7 +69,7 @@ test('docs: /docs/ lands on the first tree document', async () => {
   /* navigate() would wait on the stub's own loading document, which the
      refresh replaces mid-wait. Step onto the stub, then poll through the
      navigation until the landed document answers. */
-  await navigate('/batch/');
+  await navigate('/runtime/');
   await evaluate('location.assign("/docs/")').catch(() => undefined);
   const landedPath = await waitFor(async () => {
     try {
@@ -85,7 +85,7 @@ test('docs: /docs/ lands on the first tree document', async () => {
     current: [...document.querySelectorAll('.docs-tree a[aria-current="page"]')].map((a) => a.textContent?.trim()),
     doors: [...document.querySelectorAll('.nav-links a')].map((a) => ({ label: a.textContent.trim() || a.getAttribute('aria-label'), href: a.getAttribute('href') }))
   })`);
-  const roots = ['/batch/', '/process/', '/design-system/', '/surface/', '/diagrams/', '/engine/'];
+  const roots = ['/runtime/', '/process/', '/design-system/', '/surface/', '/diagrams/', '/engine/'];
   assert.ok(roots.includes(landed.path), `/docs/ landed on a root document (${landed.path})`);
   assert.equal(landed.current.length, 1, 'the landing page is a tree document');
   const door = landed.doors.find((entry) => entry.label === 'Docs');
@@ -319,7 +319,7 @@ test('docs: one trail, one current leaf on every document route', async () => {
     if (doc.trail.length > 0) assert.equal(doc.current[0], doc.trail.at(-1), `${pathName}: the tree and the trail agree`);
     assert.notEqual(doc.trail[0], 'Docs', `${pathName}: no hub root above the documents`);
     assert.ok(doc.treeVisible >= 2, `${pathName}: the tree is rendered on a desktop`);
-    assert.deepEqual(doc.groups, ['Factory system', 'Presentation system'], `${pathName}: both domains head the tree`);
+    assert.deepEqual(doc.groups, ['How work runs', 'Presentation system'], `${pathName}: both domains head the tree`);
     assert.equal(doc.domain, 'Presentation system', `${pathName}: the current domain is marked`);
     assert.equal(doc.sticky, 'sticky', `${pathName}: the tree stays while the document scrolls`);
     assert.deepEqual(errors, []);
