@@ -28,7 +28,7 @@ export const LAYOUTS = Object.freeze({
     role: 'The tree, trail, and content split.',
   },
   PageHeader: {
-    slots: ['default'],
+    slots: ['default', 'aside'],
     layer: 'flow',
     spacing: 'gap',
     clearance: 'frame',

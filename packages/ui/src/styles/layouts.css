@@ -50,6 +50,33 @@
    must win without an important flag. */
 .page-header__content { grid-column: 1 / -1; }
 
+/* A close header with an aside pairs the copy with one brand anchor inside
+   the full band. The band stays one content slot; the inner subgrid gives the
+   copy the hero-copy span and the aside the hero-visual span, and the
+   generated stack utility (0,3,0) returns both to one row below md. */
+.page-header--split .page-header__content {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-gap);
+}
+.page-header--split .page-header__copy {
+  grid-column: span var(--layout-span-hero-copy);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+}
+.page-header--split .page-header__aside {
+  grid-column: span var(--layout-span-hero-visual);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--grid-gap);
+  min-width: 0;
+}
+
 .page-header__support {
   display: flex;
   flex-direction: column;
