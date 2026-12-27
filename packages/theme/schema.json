@@ -749,43 +749,7 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "display": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "title": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "heading": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "subhead": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "lede": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "prose": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "narrow": {
+        "reading": {
           "type": [
             "string",
             "null"

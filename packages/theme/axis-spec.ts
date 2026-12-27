@@ -307,8 +307,8 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     default: DEFAULT_AXIS_INPUT.measure,
     values: `${MEASURE_KEYS.join(', ')}; each none or a positive ch, em, or rem length`,
     validator: 'resolveMeasure',
-    doc: 'Opts a text role into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills its available slot.',
-    example: '{ "measure": { "prose": "62ch" } }',
+    doc: 'Sets the opt-in reading cap in `ch`, `em`, or `rem`. The role floor is `none`; the default theme sets `reading` to `60ch` for surfaces that opt in.',
+    example: '{ "measure": { "reading": "62ch" } }',
     jsonSchema: closed(Object.fromEntries(MEASURE_KEYS.map((key) => [key, shapeAt(measureShape, key)]))),
   },
   {

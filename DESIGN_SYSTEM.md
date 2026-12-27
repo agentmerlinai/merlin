@@ -42,7 +42,7 @@ Generated artifacts, never hand-edited:
 | `packages/theme/properties.css` | the primitives layer |
 | `packages/theme/semantic.css` | the semantic layer: light, dark, spacing, components, layout, motion |
 | `packages/theme/layout.css` | `.wrap`, `.grid`, `.grid-span-<n>`, the responsive rungs, the collapse rung |
-| `packages/theme/measure.css` | `[data-measure="<role>"]` opt-in reading-cap utility |
+| `packages/theme/measure.css` | `[data-measure="reading"]` shared reading-cap utility |
 | `packages/theme/schema.json` | the JSON schema for theme input: reader overrides |
 | `packages/ui/kit-manifest.json` | per-component contracts: props, defaults, required, parts, seams |
 | `packages/provider-merlin/model.json` | the namespaced fact model every documentation page renders |
@@ -77,7 +77,7 @@ is the order `axis-spec.ts` lists them in.
 | `radius` | Chooses a corner preset or replaces individual radius steps. A control and a field each pick their own rung. | soft, sharp, round, or a scale object (none, sm, md, lg, xl, full + dot + control/field rungs) | soft | `radiusVars` | `{ "radius": { "control": "full" } }` |
 | `sizing` | Moves the space base, the step list, and both density multipliers. | base, steps, density, typeDensity | the default space scale | `resolveSizing` | `{ "sizing": { "base": 4.5, "density": 0.9 } }` |
 | `layout` | Owns the container, the gutters, the column count, the grid rungs, and the per-breakpoint ladder. It owns placement, not text width. | maxWidth, gutter, gutterCompact, columns, breakpoints, stackBelow, gridGap, responsive | the default layout | `resolveLayout` | `{ "layout": { "columns": 4, "responsive": { "lg": { "columns": 8 } } } }` |
-| `measure` | Opts text roles into a maximum line length in `ch`, `em`, or `rem`. Roles default to `none`, so text fills the available slot. | display, title, heading, subhead, lede, prose, narrow; each none or a positive ch, em, or rem length | all roles `none` | `resolveMeasure` | `{ "measure": { "prose": "62ch" } }` |
+| `measure` | Sets the opt-in reading cap for leads, prose, and lists in `ch`, `em`, or `rem`. Page content, headings, and band objects fill their slot by default. | reading; none or a positive ch, em, or rem length | engine floor `none`; default theme `reading: 60ch` | `resolveMeasure` | `{ "measure": { "reading": "62ch" } }` |
 | `elevation` | The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a brand cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung. | levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair | the default ladder | `resolveElevation` | `{ "elevation": { "levels": { "4": { "shadow": "…", "shadowDark": "…", "surface": "var(--surface-3)" } } } }` |
 | `states` | Interaction opacities. Components composite these over their own container with color-mix. | hover, focus, pressed, selected, disabled, dim; each 0–1 | the default six multipliers | `resolveStates` | `{ "states": { "hover": 0.12 } }` |
 | `semantic` | Replaces a light or dark role value: surfaces, inks, elevations, brand inks. | light and dark maps over 110 declared tokens | {} | `resolveSemanticOverrides` | `{ "semantic": { "dark": { "--surface-1": "…" } } }` |
@@ -259,11 +259,13 @@ rule wins over all layers.
 - `stackBelow` — a breakpoint key, never a length. Below that rung every child
   spans the full row. The media query reads the same breakpoint table the page
   names, so the rung cannot drift from the value.
-- `measure` — opt-in reading caps. Emits `--measure-<role>` values (`none` by
-  default) and a generated `packages/theme/measure.css` utility. A text part
-  declares `data-measure="<role>"`; when a brand sets a role, the utility applies
-  `max-inline-size: min(100%, var(--measure-<role>))`. Text fills its slot by
-  default, and no span carries a text width.
+- `measure` — the opt-in reading cap. Emits `--measure-reading` (the engine
+  floor is `none`; the default theme sets `60ch`, calibrated to 45–75 counted CPL) and a generated
+  `packages/theme/measure.css` utility. A surface opts a `Header` lead, `Prose`,
+  or `NumberedList` into the cap with `measure="reading"`; the utility then applies
+  `max-inline-size: min(100%, var(--measure-reading))`. Page content fills its
+  slot by default; headings and band objects fill their slot, and no span carries
+  a text width.
 - `responsive` — `{ [breakpoint]: { columns?, gutter? } }`. Each rung is a media
   query that redefines `--grid-columns` or `--layout-gutter`, which is the only
   way to express a window-size ladder (4 → 8 → 12 columns) inside one grid
@@ -282,10 +284,11 @@ it does not open a second grid.
   slot is a subgrid that inherits the page tracks, so a span inside it lands on
   a page line.
 - `Section` and `PageHeader` — a band that fills the page grid. The section
-  header, page header, and body all fill the band; reading caps are opt-in on
-  the measure axis. A text-bearing band group, such as paired field ledgers,
-  subdivides the band into measured columns; one record does not stretch across
-  the band.
+  header, page header, and body all fill the band; headings, band objects, and
+  page content keep the full slot. A landing surface may opt its leads into the
+  reading cap on the measure axis. A text-bearing band group, such as paired
+  field ledgers, subdivides the band into measured columns; one record does not
+  stretch across the band.
 - `Wide`, `Stack`, `Grid`, and `Split` — slot-local composition. `Stack` is the
   block-flow primitive; the others are gap layouts. A boxed tile group fills
   the band; paired field ledgers sit in measured columns.

@@ -48,7 +48,7 @@ test('schema: the reset marker validates wherever a resolver takes it', () => {
     palette: { primary: { 500: null } },
     scale: { roles: { display: { size: null, leading: null, fluid: null } } },
     layout: { breakpoints: { md: null }, responsive: { lg: { columns: null } } },
-    measure: { prose: null },
+    measure: { reading: null },
     elevation: { levels: { 1: { shadowDark: null } } },
     semantic: { light: { '--surface-1': null } },
     components: { '--control-pad-md': null },

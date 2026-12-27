@@ -80,10 +80,10 @@ test('layouts: headers fill the band and reading caps are opt-in', () => {
   assert.match(css, /\.page-header__content \{[^}]*grid-column: 1 \/ -1/);
   assert.doesNotMatch(css, /--layout-span-content/, 'headers carry no fixed column span');
   assert.doesNotMatch(css, /data-measure-align/, 'the center-only alignment scaffold stays removed');
-  assert.doesNotMatch(css, /\.page-section__body > \[data-measure="prose"\]/,
-    'prose measure does not depend on DOM depth');
+  assert.doesNotMatch(css, /\.page-section__body > \[data-measure="reading"\]/,
+    'the reading measure does not depend on DOM depth');
   assert.doesNotMatch(css, /max-inline-size: var\(--layout-measure-max\)/);
-  assert.match(measure, /\[data-measure="prose"\][^}]*min\(100%, var\(--measure-prose\)\)/);
+  assert.match(measure, /\[data-measure="reading"\][^}]*min\(100%, var\(--measure-reading\)\)/);
 });
 
 test('layouts: no archetype owns a character measure', () => {

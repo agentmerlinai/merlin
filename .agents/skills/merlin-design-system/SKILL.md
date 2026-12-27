@@ -37,7 +37,9 @@ semantic components motion
 `design-system.json` → `typography` and `design-system/components.json` →
 `typeParts`. `elevation` is the depth ladder, `states` the interaction
 opacities. `layout` owns the container, the column count, and the per-breakpoint
-ladder. `measure` owns opt-in reading caps in `ch`; roles default to `none`.
+ladder. `measure` owns one opt-in `reading` cap in `ch`; the default theme sets
+`60ch` and the engine floor is `none`. Page content fills its slot; a landing
+surface opts its leads into the cap.
 
 ## The three layers
 

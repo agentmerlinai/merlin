@@ -19,6 +19,7 @@ export * from './components/Disclosure/Disclosure';
 export * from './components/NumberedList/NumberedList';
 export * from './components/NestedList/NestedList';
 export * from './components/Header/Header';
+export type { MeasureRole } from './measure';
 export * from './components/Prose/Prose';
 export * from './components/Callout/Callout';
 export * from './components/FeatureGroup/FeatureGroup';

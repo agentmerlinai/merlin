@@ -20,6 +20,8 @@ export type ProseProps = {
      `prose` is the document's reading voice. */
   variant?: 'prose' | 'note';
   className?: string;
+  /* Opt into the reading cap only where the surface owns a measured column. */
+  measure?: MeasureRole;
 };
 
 function Runs({ runs }: { runs: Run[] }) {
@@ -62,13 +64,13 @@ function BlockView({ block }: { block: Block }) {
   );
 }
 
-export function Prose({ blocks, variant = 'prose', className }: ProseProps): ReactNode {
+export function Prose({ blocks, variant = 'prose', className, measure }: ProseProps): ReactNode {
   return (
     <div
       className={[styles['root'], variant === 'note' ? styles['note'] : null, className].filter(Boolean).join(' ')}
       data-component="Prose"
       data-layout="Prose"
-      data-measure={variant === 'note' ? 'note' : 'prose'}
+      {...measureAttrs(measure)}
       data-spacing="collapse"
     >
       {blocks.map((block, index) => <BlockView block={block} key={index} />)}

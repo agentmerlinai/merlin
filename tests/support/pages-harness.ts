@@ -140,6 +140,7 @@ export type GeometryProbe = {
   section: GeometryBox | null; sectionHeader: GeometryBox | null;
   proseChild: GeometryBox | null; proseAvailable: number; band: GeometryBox | null;
   proseMeasure: string; proseMax: string;
+  headerLead: { role: string; max: string; token: string; w: number } | null;
   headerCaps: { role: string; max: string; token: string }[];
   width: number; scrollWidth: number; mainTracks: string | null;
 };
@@ -751,9 +752,11 @@ export const READ_GEOMETRY = `(() => {
   const wraps = [...document.querySelectorAll('main .wrap')];
   const section = document.querySelector('.page-section');
   const active = document.querySelector('.docs-tree a[aria-current="page"]');
-  const proseEl = section?.querySelector('.page-section__body [data-measure="prose"]');
+  const proseEl = section?.querySelector('.page-section__body > [data-component="Prose"]') || section?.querySelector('.page-section__body [data-measure="reading"]');
   const rootStyle = getComputedStyle(document.documentElement);
   const headerContentEl = document.querySelector('.page-header__content') || section?.querySelector('.page-section__header');
+  const leadEl = headerContentEl?.querySelector('[data-type-part="lead"]');
+  const roleOf = (el) => el?.getAttribute('data-measure') ?? '';
   const mainEl = document.querySelector('.document-frame__main');
   return {
     wraps: wraps.length,
@@ -767,12 +770,18 @@ export const READ_GEOMETRY = `(() => {
     sectionHeader: box(section?.querySelector('.page-section__header')),
     proseChild: box(proseEl),
     proseAvailable: proseEl?.parentElement ? proseEl.parentElement.getBoundingClientRect().width : Number.NaN,
-    band: box(section?.querySelector('.page-section__body > *:not(.layout-grid):not([data-measure="prose"])')),
-    proseMeasure: rootStyle.getPropertyValue('--measure-prose').trim(),
+    band: box(section?.querySelector('.page-section__body > *:not(.layout-grid):not([data-measure])')),
+    proseMeasure: rootStyle.getPropertyValue('--measure-reading').trim(),
     proseMax: proseEl ? getComputedStyle(proseEl).maxInlineSize : '',
+    headerLead: leadEl ? {
+      role: roleOf(leadEl),
+      max: getComputedStyle(leadEl).maxInlineSize,
+      token: rootStyle.getPropertyValue('--measure-' + roleOf(leadEl)).trim(),
+      w: leadEl.getBoundingClientRect().width,
+    } : null,
     headerCaps: [...(headerContentEl?.querySelectorAll('[data-measure]') ?? [])]
       .map((el) => {
-        const role = el.getAttribute('data-measure') ?? '';
+        const role = roleOf(el);
         return {
           role,
           max: getComputedStyle(el).maxInlineSize,

@@ -26,10 +26,12 @@ This guide teaches methodology. The shipped engine applies it as follows.
 `--layout-gutter-compact`, `--grid-columns`, `--grid-gap`, and the
 `--breakpoint-*` values.
 
-`measure` owns opt-in reading caps by role: `display`, `title`, `heading`,
-`subhead`, `lede`, `prose`, and `narrow`. Roles default to `none`, so text fills
-its available slot. A theme may set a role in `ch`, `em`, or `rem`; the generated
-`measure.css` utility then caps the text part, never a grid span.
+`measure` owns one opt-in reading cap role, `reading`. The engine floor is
+`none`, so text fills its available slot; the default theme sets `reading` to
+`60ch`, calibrated against counted CPL. A surface opts a lead, prose block, or
+list into the cap with `measure: "reading"`. A brand or reader may set it in `ch`, `em`, or `rem`; the generated
+`measure.css` utility then caps the text part, never a grid span. Page content,
+headings, and band objects fill their slot by default.
 
 ### Generated grid
 
@@ -39,8 +41,9 @@ its available slot. A theme may set a role in `ch`, `em`, or `rem`; the generate
 for specimens, and a collapse at `stackBelow` where every child spans the row.
 `stackBelow` is a breakpoint key, never a length, so the query reads the same
 table the page names. A nested `document-main` container mirrors that rung
-when the slot, not the window, is narrow. Text fills the slot unless a theme
-opts into a `measure` cap that resolves in `ch` after the role font.
+when the slot, not the window, is narrow. Headings, band objects, and page content fill the
+slot; opted-in reading blocks share the `reading` cap that resolves in `ch`
+after the role font.
 
 ### Responsive ladder
 
@@ -554,11 +557,16 @@ This creates a natural visual weight hierarchy driven by Fitts' law (larger = fa
 
 ```
 Optimal line length: 45–75 characters (66 ideal for Latin script)
-Implementation: max-width: 66ch on text containers
-CJK: max-width: 40ch (WCAG SC 1.4.8)
+Implementation: measure.reading = "60ch" (the default theme)
+CJK: about 40 characters (WCAG SC 1.4.8)
 ```
 
-The `ch` unit is relative to the width of the "0" glyph in the current font. This automatically adapts line length to font choice.
+`ch` is relative to the width of the "0" glyph in the current font, not an
+average character width. Calibrate the cap from the "0" glyph and count real
+characters on a rendered line in the actual face. If the counted CPL falls
+outside 45–75, tune `measure.reading`. The cap is one value shared by every opted-in
+block; page content fills its slot unless the surface opts in, and the cap never
+becomes a grid span.
 
 **Color fatigue interaction (from COLOR_GUIDE.md):** High contrast + long lines (>75ch) increases saccade fatigue. If line length exceeds 75ch and cannot be reduced, reduce contrast target from |Lc| 90 to |Lc| 80 for body text.
 
@@ -636,7 +644,7 @@ For every generated spatial system, verify:
 - [ ] Type scale ratio selected and congruent with theme type scale
 - [ ] Font sizes generated, rounded to integers, with grid-snapped line-heights
 - [ ] Layout proportions defined (content:sidebar ratios)
-- [ ] Content containers have max-width set (66ch Latin, 40ch CJK)
+- [ ] Reading cap calibrated to 45–75 counted CPL (default 60ch; CJK about 40 characters)
 
 **Target sizes:**
 - [ ] All interactive elements ≥ 24×24 CSS px (WCAG 2.2 AA minimum)

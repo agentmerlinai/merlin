@@ -142,7 +142,7 @@ export function designSystemJson(theme: Theme, manifest: Manifest): Record<strin
     composition: {
       layouts: LAYOUTS,
       container: 'one .wrap per page',
-      measure: 'an opt-in text-role cap in ch on the element that paints the text; roles default to none',
+      measure: 'one opt-in reading cap in ch on a surface that owns a measured column',
       pageTracks: 'a page sheet defines no grid-template-columns',
     },
     grid: {
@@ -218,7 +218,7 @@ ${styles}
 - Corners: \`radius: "sharp"\`, or \`radius.control\` / \`radius.field\` rungs.
 - Respace the page: \`sizing.base\`, \`sizing.density\`, \`sizing.typeDensity\`.
 - Rebuild the grid: \`layout.columns\`, \`layout.gridGap\`, \`layout.stackBelow\`, \`layout.responsive\`.
-- Opt into a reading cap: \`measure.prose\`, \`measure.lede\`, \`measure.heading\` (role values are \`none\` or a positive ch, em, or rem length).
+- Opt a block into the reading cap: \`measure.reading\` (\`none\` or a positive ch, em, or rem length).
 - Move one role: \`semantic.light\` / \`semantic.dark\`; one metric: \`components\`.
 - Match a brand's control: \`scale.roles.control\`; focus ring and outline
   border component tokens. Verify with \`npm run test:pages\`.

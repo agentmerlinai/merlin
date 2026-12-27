@@ -184,9 +184,10 @@ export const DEFAULT_THEME: ThemeConfig = {
   primaryHue: 280, // wizard archetype — intentional, see COLOR_GUIDE § intentional ownership
   accentHue: 90,
   families: DEFAULT_TYPE,
-  /* Section leads run full band width otherwise; one readable cap keeps the
-     sentence measurable on every route. */
-  measure: { lede: '68ch' },
+  /* Prose, lists, and leads share one readable cap so every reading block
+     stays at a measured line length; headings and band objects fill their
+     slot. */
+  measure: { reading: '60ch' },
 };
 
 /* User density is a unitless multiplier. Component dimensions wrap their base

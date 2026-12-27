@@ -10,7 +10,8 @@
     "The native ordered list preserves source order.",
     "The visible index is decorative; assistive technology reads the list order.",
     "The list takes an optional accessible label.",
-    "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art."
+    "One step may be signed: `mark` replaces that ordinal with the brand mark, so the step the product performs reads as part of the list, not as separate art.",
+    "The block fills its slot unless the surface opts into the reading measure."
   ],
   "typography": {
     "parts": {

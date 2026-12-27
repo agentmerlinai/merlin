@@ -17,6 +17,7 @@ const STEP_STATUSES = ['done', 'active', 'pending'] as const;
 const SURFACES = ['panel', 'well', 'plate'] as const;
 const TITLE_SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 const TITLE_LEVELS = ['h2', 'h3', 'h4'] as const;
+const MEASURE_ROLES = ['reading'] as const;
 
 const text = (max = 240) => z.string().min(1).max(max);
 const code = text(12000);
@@ -144,6 +145,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
       eyebrow: text(120).optional(),
       title: text(240),
       lead: text(600).optional(),
+      measure: z.enum(MEASURE_ROLES).optional(),
       spacing: z.enum(['hero', 'close']).optional(),
     }),
     slots: ['default', 'aside'],
@@ -243,6 +245,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
       icon: iconName.optional(),
       title: text(240),
       lead: text(600).optional(),
+      measure: z.enum(MEASURE_ROLES).optional(),
     }),
     slots: [],
     requiredSlots: [],
@@ -334,6 +337,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
     props: z.strictObject({
       blocks: z.array(block).min(1),
       variant: z.enum(['prose', 'note']).optional(),
+      measure: z.enum(MEASURE_ROLES).optional(),
     }),
     slots: [],
     requiredSlots: [],
@@ -458,6 +462,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
       items: z.array(text(800)).min(1).max(12),
       start: z.number().int().min(0).optional(),
       mark: z.number().int().min(1).max(12).optional(),
+      measure: z.enum(MEASURE_ROLES).optional(),
     }),
     slots: [],
     requiredSlots: [],

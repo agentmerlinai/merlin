@@ -1,7 +1,7 @@
 .root {
   list-style: none;
   padding: 0;
-  /* The root owns the reading face so the role measure resolves in `ch` on
+  /* The root owns the reading face so an opted-in measure resolves in `ch` on
      one axis; item parts keep their own note voice. */
   font: var(--text-prose);
   letter-spacing: var(--text-prose-tracking);

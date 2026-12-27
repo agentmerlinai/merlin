@@ -52,16 +52,17 @@ export const DESIGN_RULES = {
       'A disclosure control belongs to the panel it opens. It sits at the panel\'s first line, on the panel\'s left edge, and the panel follows it immediately. A control in a distant cell is not a disclosure.',
     bound: 'Same left edge; one line between the control and the panel.',
   },
-  /* The page grid owns placement; text fills the slot it is given. A reading
-     cap is opt-in on the measure axis, never a default role width or a grid
-     span, and a page sheet never writes a `ch` width. A boxed tile group fills
-     the band. A text-bearing band group subdivides the band into measured
-     columns; one record never stretches across an unmeasured band. */
+  /* The page grid owns placement; headings, band objects, and page content
+     fill the slot. A surface may opt a reading block into the one reading cap
+     on the measure axis, never a grid span, and a page sheet never writes a
+     `ch` width. A boxed tile group fills the band. A text-bearing band group
+     subdivides the band into measured columns; one record never stretches
+     across an unmeasured band. */
   'composition.frame': {
     gate: ['geometry: one wrap, one grid, and one measure on the frame routes', 'merlin/composition-law'],
     statement:
-      'One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Text fills its slot. A reading cap is opt-in on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.',
-    bound: 'One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a brand opts into --measure-<role>; a paired field ledger column stays within its column.',
+      'One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Headings, band objects, and page content fill their slot. A surface may opt a lead, prose block, or list into the one `reading` cap on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.',
+    bound: 'One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; opted-in reading text shares --measure-reading; a paired field ledger column stays within its column.',
   },
   /* A figure's copy belongs to the figure it explains. One inset owner on
      the frame pads the drawing and the copy column to the same content edge,
@@ -139,16 +140,17 @@ export const DESIGN_RULES = {
       'The union of the slot box and its in-flow, unclipped descendants stays inside the slot box (±1px). Positioned overlays and clipped scrollports are excluded.',
   },
   /* A diagram inspector is a reading rail, not a clipped postcard. The rail
-     gives the note voice enough measure, and a docked panel that fits its
-     viewport keeps the whole explanation visible without a trapped scroll. */
+     gives its note-voice copy the reading measure, and a docked panel that
+     fits its viewport keeps the whole explanation visible without a trapped
+     scroll. */
   'layout.reading-measure': {
     gate: [
       'law: every route holds the type, panel, and chrome law at every viewport',
     ],
     statement:
-      'Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and keeps a readable line length; a docked inspector does not hide its explanation behind an inner scroll.',
+      'Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and shares the reading measure; a docked inspector does not hide its explanation behind an inner scroll.',
     bound:
-      'A visible inspector body resolves to the note role and measures at least 30ch; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport.',
+      'A visible inspector body resolves to the reading measure and keeps at least 30ch of line length; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport.',
   },
   /* A fixed head may pass over the page; it may not pass over the thing the
      reader is operating. The platform reserve is the contract. */

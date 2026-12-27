@@ -44,7 +44,7 @@ test('grid: gutters and gap are tokens', () => {
 test('grid: the layout axis owns placement, not a text measure', () => {
   assert.equal('--layout-measure-max' in layoutVars(resolveLayout()), false);
   assert.throws(() => resolveLayout({ measureMax: '40rem' } as never), /layout: unknown key "measureMax"/);
-  for (const role of ['measure-prose', 'content', 'content-narrow']) {
+  for (const role of ['measure-reading', 'content', 'content-narrow']) {
     assert.equal(LAYOUT_ROLE_KEYS.includes(role), false, `${role}: text width belongs to the measure axis`);
   }
 });

@@ -23,6 +23,21 @@ export const headerShowcase = {
         action={<Badge variant="accent" dot>static</Badge>}
       />
       <Header
+        level={2}
+        icon={<Icon name="notebook" />}
+        eyebrow="Full-width lead"
+        title="Page content fills the band."
+        lead="Opening copy under a heading may run several lines. On a document page the lead fills its slot; the heading, lead, and body share the band edges."
+      />
+      <Header
+        level={2}
+        icon={<Icon name="notebook" />}
+        eyebrow="Measured lead"
+        title="An opted-in lead keeps a readable line."
+        lead="A landing surface may opt into the reading measure, so a long lead wraps at a tuned character count while the heading keeps the full slot."
+        measure="reading"
+      />
+      <Header
         level={3}
         icon={<Icon name="notebook" />}
         eyebrow="Ledger schema"

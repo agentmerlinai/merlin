@@ -1,18 +1,14 @@
-/* Reading caps are opt-in typographic limits, not grid placement. Each role
-   defaults to `none`, so text uses its available slot. A theme or reader may
-   set one role in `ch`, `em`, or `rem`; the cap then follows the face and the
-   fluid size of the element that paints the text. */
+/* One reading cap is an opt-in typographic limit, not grid placement. The
+   `reading` role is available to surfaces that own a measured column; page
+   content, headings, and band objects fill their slot by default. The role
+   floor is `none`, and a theme or reader sets it in `ch`, `em`, or `rem`; the
+   cap then follows the face and the fluid size of the element that paints the
+   text. */
 
 import { assertBlock, assertResetKeys, splitResets, type Resets } from './merge.ts';
 
 export const MEASURE_ROLES = Object.freeze({
-  display: 'none',
-  title: 'none',
-  heading: 'none',
-  subhead: 'none',
-  lede: 'none',
-  prose: 'none',
-  narrow: 'none',
+  reading: 'none',
 });
 
 export type MeasureRole = keyof typeof MEASURE_ROLES;

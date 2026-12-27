@@ -173,19 +173,24 @@ test('geometry: one wrap, one grid, and one measure on the frame routes', async 
         if (!near(g.sectionHeader.l, g.proseChild.l)) {
           failures.push(`${at}: header and prose do not share a left edge`);
         }
-        if (g.proseMeasure === 'none') {
-          if (g.proseMax !== 'none') failures.push(`${at}: default prose carries a cap (${g.proseMax})`);
+        if (g.proseMax === 'none') {
           if (Number.isFinite(g.proseAvailable) && !near(g.proseChild.w, g.proseAvailable)) {
             failures.push(`${at}: prose ${g.proseChild.w.toFixed(1)} does not fill its ${g.proseAvailable.toFixed(1)} slot`);
           }
-          for (const cap of g.headerCaps) {
-            if ((cap.token === 'none' || cap.token === '') && cap.max !== 'none') {
-              failures.push(`${at}: uncapped ${cap.role} carries a cap (${cap.max})`);
-            }
-            if (cap.token !== 'none' && cap.token !== '' && cap.max === 'none') {
-              failures.push(`${at}: ${cap.role} sets ${cap.token} but carries no cap`);
-            }
+        } else if (Number.isFinite(g.proseAvailable) && g.proseChild.w > g.proseAvailable + 1) {
+          failures.push(`${at}: prose ${g.proseChild.w.toFixed(1)} exceeds its ${g.proseAvailable.toFixed(1)} slot`);
+        }
+        for (const cap of g.headerCaps) {
+          if (cap.role !== 'reading') failures.push(`${at}: header text part names undeclared measure role "${cap.role}"`);
+          if ((cap.token === 'none' || cap.token === '') && cap.max !== 'none') {
+            failures.push(`${at}: uncapped ${cap.role} carries a cap (${cap.max})`);
           }
+          if (cap.token !== 'none' && cap.token !== '' && cap.max === 'none') {
+            failures.push(`${at}: ${cap.role} sets ${cap.token} but carries no cap`);
+          }
+        }
+        if (g.headerLead && g.headerLead.role && g.headerLead.role !== 'reading') {
+          failures.push(`${at}: header lead names measure role "${g.headerLead.role}"`);
         }
       }
       if (g.band && g.section) {
@@ -200,28 +205,156 @@ test('geometry: one wrap, one grid, and one measure on the frame routes', async 
 
 
 
-/* A theme may opt into a reading cap. The cap then narrows the text part
-   without changing the header or band placement. */
-test('geometry: a theme can opt into a reading cap', async () => {
+/* Page content fills its slot. Only a surface that opts into the reading
+   measure narrows a lead, prose block, or list. */
+test('geometry: page content fills its slot; only opted-in blocks carry the reading cap', async () => {
   await setViewport(1440, 900);
-  await goto('/process/');
-  await paintConfig({ measure: { prose: '30ch' } });
-  const cap = await evaluate<{ max: string; w: number; parent: number; header: number; section: number }>(`(() => {
-    const prose = document.querySelector('.page-section__body [data-measure="prose"]');
-    const header = document.querySelector('.page-header__content');
-    const section = document.querySelector('.page-section');
+  await goto('/runtime/');
+  await waitForStyles();
+  await waitForFonts();
+  const content = await evaluate<{
+    token: string; lead: { role: string; max: string; w: number; slot: number };
+    prose: { role: string; max: string; w: number; parent: number };
+    heading: { measure: string | null; max: string };
+  }>(`(() => {
+    const lead = document.querySelector('.page-header__content [data-type-part="lead"]');
+    const leadSlot = document.querySelector('.page-header__content');
+    const prose = document.querySelector('.page-section__body [data-component="Prose"]');
+    const heading = document.querySelector('.page-header__content h1');
+    const rootStyle = getComputedStyle(document.documentElement);
     const box = (el) => el.getBoundingClientRect();
     return {
-      max: getComputedStyle(prose).maxInlineSize,
-      w: box(prose).width,
-      parent: box(prose.parentElement).width,
-      header: box(header).width,
-      section: box(section).width,
+      token: rootStyle.getPropertyValue('--measure-reading').trim(),
+      lead: {
+        role: lead?.getAttribute('data-measure') ?? '',
+        max: getComputedStyle(lead).maxInlineSize,
+        w: box(lead).width,
+        slot: box(leadSlot).width,
+      },
+      prose: {
+        role: prose?.getAttribute('data-measure') ?? '',
+        max: getComputedStyle(prose).maxInlineSize,
+        w: box(prose).width,
+        parent: box(prose.parentElement).width,
+      },
+      heading: { measure: heading.getAttribute('data-measure'), max: getComputedStyle(heading).maxInlineSize },
     };
   })()`);
-  assert.notEqual(cap.max, 'none', 'the opt-in cap resolves on the text part');
-  assert.ok(cap.w < cap.parent - 1, `prose ${cap.w.toFixed(1)} stays narrower than its ${cap.parent.toFixed(1)} slot`);
-  assert.ok(Math.abs(cap.header - cap.section) <= 1, 'the header still fills the band under a reading cap');
+  assert.notEqual(content.token, 'none', 'the default theme still declares a concrete reading cap');
+  assert.equal(content.lead.role, '', 'a page header lead opts into no measure role');
+  assert.equal(content.lead.max, 'none', 'a page header lead carries no cap');
+  assert.ok(Math.abs(content.lead.w - content.lead.slot) <= 1, `lead ${content.lead.w.toFixed(1)} fills its ${content.lead.slot.toFixed(1)} slot`);
+  assert.equal(content.prose.role, '', 'page prose opts into no measure role');
+  assert.equal(content.prose.max, 'none', 'page prose carries no cap');
+  assert.ok(Math.abs(content.prose.w - content.prose.parent) <= 1, `prose ${content.prose.w.toFixed(1)} fills its ${content.prose.parent.toFixed(1)} slot`);
+  assert.equal(content.heading.measure, null, 'the heading carries no measure role');
+  assert.equal(content.heading.max, 'none', 'the heading carries no reading cap');
+  await goto('/surface/architecture/');
+  await waitForStyles();
+  const list = await evaluate<{ role: string; max: string; w: number; band: number }>(`(() => {
+    const list = document.querySelector('.page-section__body [data-component="NumberedList"]');
+    const box = (el) => el.getBoundingClientRect();
+    return {
+      role: list?.getAttribute('data-measure') ?? '',
+      max: getComputedStyle(list).maxInlineSize,
+      w: box(list).width,
+      band: box(list.parentElement).width,
+    };
+  })()`);
+  assert.equal(list.role, '', 'NumberedList opts into no measure role');
+  assert.equal(list.max, 'none', 'NumberedList carries no cap');
+  assert.ok(Math.abs(list.w - list.band) <= 1, `NumberedList ${list.w.toFixed(1)} fills its ${list.band.toFixed(1)} band`);
+  await goto('/');
+  await waitForStyles();
+  const home = await evaluate<{ role: string; max: string; w: number; band: number }>(`(() => {
+    const lead = document.querySelector('#batch [data-type-part="lead"]');
+    const band = document.querySelector('#batch .page-section__header');
+    const box = (el) => el.getBoundingClientRect();
+    return {
+      role: lead?.getAttribute('data-measure') ?? '',
+      max: getComputedStyle(lead).maxInlineSize,
+      w: box(lead).width,
+      band: box(band).width,
+    };
+  })()`);
+  assert.equal(home.role, 'reading', 'a homepage section lead opts into the reading role');
+  assert.notEqual(home.max, 'none', 'a homepage section lead carries the reading cap');
+  assert.ok(home.w < home.band - 1, `homepage lead ${home.w.toFixed(1)} stays narrower than its ${home.band.toFixed(1)} band`);
+});
+
+/* The cap is a character promise, not a length in the abstract. Count real
+   characters on the rendered lines of the longest opted-in lead. */
+test('geometry: opted-in homepage leads land inside 45-75 counted CPL at desktop', async () => {
+  await setViewport(1440, 900);
+  await goto('/');
+  await waitForStyles();
+  await waitForFonts();
+  const counts = await evaluate<{ token: string; lead: number[] }>(`(() => {
+    const countLines = (el) => {
+      const lines = new Map();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const text = node.textContent ?? '';
+        for (let i = 0; i < text.length; i++) {
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const rect = range.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) continue;
+          const key = Math.round(rect.top);
+          lines.set(key, (lines.get(key) ?? 0) + 1);
+        }
+      }
+      const ordered = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
+      return ordered.slice(0, -1);
+    };
+    const longest = (els) => [...els].sort((a, b) => (b.textContent ?? '').length - (a.textContent ?? '').length)[0];
+    const lead = longest(document.querySelectorAll('[data-type-part="lead"][data-measure="reading"]'));
+    return {
+      token: getComputedStyle(document.documentElement).getPropertyValue('--measure-reading').trim(),
+      lead: lead ? countLines(lead) : [],
+    };
+  })()`);
+  assert.notEqual(counts.token, 'none', 'the default theme sets a concrete reading cap');
+  assert.ok(counts.lead.length > 0, 'header lead: the desktop sample wraps across full lines');
+  const avg = counts.lead.reduce((sum, n) => sum + n, 0) / counts.lead.length;
+  assert.ok(avg >= 45 && avg <= 75, `header lead: ${avg.toFixed(1)} counted CPL (${counts.lead.join(', ')}) is outside 45-75`);
+});
+
+/* A theme may tune the reading cap. Only opted-in blocks narrow; page content
+   still fills its slot. */
+test('geometry: a theme can tune an opted-in reading cap', async () => {
+  await setViewport(1440, 900);
+  await goto('/');
+  await waitForStyles();
+  await paintConfig({ measure: { reading: '30ch' } });
+  const cap = await evaluate<{ max: string; w: number; parent: number; header: number; band: number }>(`(() => {
+    const lead = document.querySelector('#close [data-type-part="lead"][data-measure="reading"]');
+    const header = document.querySelector('#close .page-header__content');
+    const band = document.querySelector('#close');
+    const box = (el) => el.getBoundingClientRect();
+    return {
+      max: getComputedStyle(lead).maxInlineSize,
+      w: box(lead).width,
+      parent: box(header).width,
+      header: box(header).width,
+      band: box(band).width,
+    };
+  })()`);
+  assert.notEqual(cap.max, 'none', 'the tuned cap resolves on the opted-in lead');
+  assert.ok(cap.w < cap.parent - 1, `lead ${cap.w.toFixed(1)} stays narrower than its ${cap.parent.toFixed(1)} slot`);
+  assert.ok(Math.abs(cap.header - cap.band) <= 1, 'the header still fills the band under a reading cap');
+  await goto('/runtime/');
+  await waitForStyles();
+  await paintConfig({ measure: { reading: '30ch' } });
+  const page = await evaluate<{ max: string; w: number; parent: number }>(`(() => {
+    const prose = document.querySelector('.page-section__body [data-component="Prose"]');
+    const box = (el) => el.getBoundingClientRect();
+    return { max: getComputedStyle(prose).maxInlineSize, w: box(prose).width, parent: box(prose.parentElement).width };
+  })()`);
+  assert.equal(page.max, 'none', 'page content ignores a theme reading cap without an opt-in');
+  assert.ok(Math.abs(page.w - page.parent) <= 1, `page prose ${page.w.toFixed(1)} still fills its ${page.parent.toFixed(1)} slot`);
 });
 
 
@@ -233,7 +366,7 @@ test('geometry: a narrowed band object fails the band law', async () => {
   await goto('/surface/architecture/');
   await waitForStyles();
   const before = await evaluate<GeometryProbe>(READ_GEOMETRY);
-  await evaluate(`document.querySelector('.page-section__body > *:not([data-measure="prose"]):not(.layout-grid)')?.style.setProperty('grid-column', 'span 7')`);
+  await evaluate(`document.querySelector('.page-section__body > *:not([data-measure]):not(.layout-grid)')?.style.setProperty('grid-column', 'span 7')`);
   const after = await evaluate<GeometryProbe>(READ_GEOMETRY);
   assert.ok(before.band && after.band && before.section && after.section);
   assert.ok(Math.abs(before.band.l - before.section.l) <= 1, 'the untouched band fills the section');

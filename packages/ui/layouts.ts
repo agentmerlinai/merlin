@@ -1,8 +1,8 @@
 /* The L2 layout contract. It names the archetypes, their slots, the page
    columns they may occupy, and the rung where they stack. The components
    implement it; a compiler or a json-render catalog reads it. No layout owns a
-   character measure: placement uses column spans, and an opt-in reading cap
-   lives on the text part through the measure axis.
+   character measure: placement uses column spans, and the reading cap lives
+   on the text part through the measure axis.
 
    `layer` is the overlap role of the rendered root; `slotLayers` names the role
    of a slot box. The role table (`@merlin/theme/layers`) owns paint order and

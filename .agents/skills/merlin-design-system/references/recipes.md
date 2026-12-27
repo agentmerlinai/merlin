@@ -75,16 +75,18 @@ values the page reads. `responsive` redefines `--grid-columns` or
 `--layout-gutter` from a named breakpoint up. Placement spans never carry text
 width.
 
-## Opt into a reading cap
+## Tune the reading cap
 
 ```js
-config: { measure: { prose: '62ch', lede: '46ch' } }
+config: { measure: { reading: '60ch' } }
 ```
 
-Roles default to `none`, so text fills its slot. A concrete role emits
-`--measure-<role>` in `ch`; `measure.css` applies the cap on the text part
-through `data-measure`. Tune a role when a brand face changes the character
-count, never with a grid span.
+The default theme sets `reading` to `60ch`; the engine floor is `none`, so
+text fills its slot. Page content never opts in. A landing surface opts a lead,
+prose block, or list into the cap with `measure: "reading"`; a concrete value
+emits `--measure-reading` in `ch` and `measure.css` applies it on that element
+through `data-measure`. Tune it when a brand face changes the character count,
+never with a grid span.
 
 ## Move one role or one metric
 

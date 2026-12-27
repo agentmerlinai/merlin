@@ -136,6 +136,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         {...optional('eyebrow', props.eyebrow)}
         title={props.title}
         {...optional('lead', props.lead)}
+        {...optional('measure', props.measure)}
         {...optional('spacing', props.spacing)}
         aside={slots?.['aside'] ?? null}
       >
@@ -188,6 +189,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         {...(props.icon === undefined ? {} : { icon: <Icon name={props.icon} /> })}
         title={props.title}
         {...optional('lead', props.lead)}
+        {...optional('measure', props.measure)}
       />
     ),
     Badge: ({ props }) => badge(props),
@@ -229,7 +231,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         {...optional('hook', hook)}
       />
     ),
-    Prose: ({ props }) => <Prose blocks={props.blocks} {...optional('variant', props.variant)} />,
+    Prose: ({ props }) => <Prose blocks={props.blocks} {...optional('variant', props.variant)} {...optional('measure', props.measure)} />,
     Callout: ({ props }) => (
       <Callout
         blocks={props.blocks}
@@ -373,6 +375,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         items={props.items}
         {...optional('start', props.start)}
         {...optional('mark', props.mark)}
+        {...optional('measure', props.measure)}
       />
     ),
     DefinitionList: ({ props, hook }) => (

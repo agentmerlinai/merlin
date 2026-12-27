@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
 /* A section owns its band and its page grid. Header and body children fill
-   the band; text caps only when a theme opts a measure role in. */
+   the band; text blocks fill their slot unless a surface opts into a measure
+   role. */
 export function Section({
   id,
   header,

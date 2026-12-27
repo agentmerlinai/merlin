@@ -12,7 +12,8 @@
     "A run is text, an inline code literal, or a link with its own text.",
     "The block grammar contains no HTML and no heading above h3.",
     "Prose owns a block-flow rhythm: adjacent margins collapse and flow-root keeps the edge margins inside.",
-    "The note variant swaps the body voice to the note role; a heading keeps its subhead role."
+    "The note variant swaps the body voice to the note role; a heading keeps its subhead role.",
+    "The block fills its slot unless the surface opts into the reading measure."
   ],
   "typography": {
     "parts": {

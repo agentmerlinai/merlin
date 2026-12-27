@@ -6,8 +6,8 @@ import { DOCUMENTS } from '../../docs/plan.ts';
    batch discount, the quartermaster's lockers, and transparent compatibility
    with the reader's harness and Docker image — then opens and closes on the
    same GitHub-star and docs pair. It names no "Kubernetes" or "orchestrator":
-   the reader gets the shape without the jargon. Detail lives on /batch/; numbers come from the one
-   cost model so the home cannot drift from the batch page. */
+   the reader gets the shape without the jargon. Detail lives on /runtime/; numbers come from the one
+   cost model so the home cannot drift from the cost-model page. */
 
 const header = (
   id: string,
@@ -16,7 +16,7 @@ const header = (
 ): NestedElement => ({
   id,
   type: 'Header',
-  props: { level, ...copy },
+  props: { level, ...copy, measure: 'reading' },
   children: [],
 });
 
@@ -116,6 +116,7 @@ export const home = defineNestedSurface({
           eyebrow: 'Open source',
           title: 'Built in the open.',
           lead: 'Explore the code and the plans behind Merlin. Follow its development, share feedback, and contribute on GitHub.',
+          measure: 'reading',
         },
         children: [
           actions('close-actions'),

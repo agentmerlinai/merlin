@@ -1,9 +1,10 @@
 import { Children, type ReactNode } from 'react';
 import { Header } from '../components/Header/Header';
+import type { MeasureRole } from '../measure';
 
-/* A page or section opens on one reading flow. The header fills its band;
-   text caps only when a theme opts a measure role in. `grid--stack-md` makes
-   the placement full width on a phone. */
+/* A page or section opens on one reading flow. The header fills its band and
+   its lead fills the available slot unless the surface opts into a measure
+   role. `grid--stack-md` makes the placement full width on a phone. */
 export function PageHeader({
   id,
   level = 1,
@@ -11,6 +12,7 @@ export function PageHeader({
   title,
   lead,
   action,
+  measure,
   spacing,
   aside,
   children,
@@ -21,6 +23,7 @@ export function PageHeader({
   title: ReactNode;
   lead?: ReactNode;
   action?: ReactNode;
+  measure?: MeasureRole;
   spacing?: 'hero' | 'close';
   /* A close statement may pair its copy with one brand anchor. */
   aside?: ReactNode;
@@ -29,7 +32,7 @@ export function PageHeader({
   const hasAside = Children.count(aside) > 0;
   const copy = (
     <>
-      <Header level={level} eyebrow={eyebrow} title={title} lead={lead} action={action} />
+      <Header level={level} eyebrow={eyebrow} title={title} lead={lead} action={action} {...(measure === undefined ? {} : { measure })} />
       {/* An empty slot array is a page with no actions. Rendering the
           wrapper would spend one measure gap on a zero-height box. */}
       {Children.count(children) > 0 ? <div className="page-header__support" data-spacing="gap">{children}</div> : null}

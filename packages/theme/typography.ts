@@ -131,7 +131,7 @@ export const TYPE_STYLES = Object.freeze({
   },
   lede: {
     scale: 'lede', voice: 'text',
-    when: 'One sentence that explains the heading, directly below it.',
+    when: 'Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.',
     avoid: ['A second paragraph', 'Body copy'],
     instead: { 'second paragraph': 'body' },
   },
@@ -200,7 +200,7 @@ export const TYPE_STYLES = Object.freeze({
 /* The concrete ink a slot may carry. Intent names the content job; the compiler
    maps it to the one style, so an agent never names a font or a size. */
 export const TYPE_INTENTS = Object.freeze({
-  lead: { style: 'lede', when: 'One sentence under a heading.', appliesTo: ['prose', 'text'] },
+  lead: { style: 'lede', when: 'Opening copy under a heading; it may run several lines. It fills its slot unless the surface opts into the reading measure.', appliesTo: ['prose', 'text'] },
   body: { style: 'body', when: 'Continuous prose read in sentences.', appliesTo: ['prose', 'text'] },
   note: { style: 'note', when: 'Dense reference or a secondary line.', appliesTo: ['prose'] },
   label: { style: 'label', when: 'A short UI label inside a control.', appliesTo: ['text'] },

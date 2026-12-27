@@ -9,7 +9,7 @@
    query that redefines `--grid-columns`.
 
    Structural placement only: a span says where a box sits. Reading length
-   lives in the opt-in `measure` axis on the text part. */
+   lives in the `measure` axis on the text part. */
 
 import { assertBlock, assertResetKeys, splitResets, type Resets } from './merge.ts';
 

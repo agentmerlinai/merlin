@@ -1,7 +1,7 @@
 import type { SurfaceComponentProps } from '@merlin/surface/catalog';
 
 type ProseBlock = SurfaceComponentProps['Prose']['blocks'][number];
-type Runs = Extract<ProseBlock, { kind: 'p' }>['runs'];
+export type Runs = Extract<ProseBlock, { kind: 'p' }>['runs'];
 
 /* Inline code is the one mark the authored copy uses. The surface keeps the
    text whole and this helper turns backtick spans into the catalog's code run,

@@ -1,6 +1,6 @@
 /* Prose is content flow, not a page frame. The caller owns where the block
-   sits and which width it gets; this sheet owns the rhythm inside it. A theme
-   may opt into a reading cap on the measure axis.
+   sits and which width it gets; this sheet owns the rhythm inside it. The root
+   fills its slot unless the caller opts into a measure role.
    The model is block flow: the outer slot owns the gap, the blocks own their
    margins, and adjacent margins collapse to the larger request. `flow-root`
    keeps the first and last margins inside, so they never reach the slot. */
@@ -49,15 +49,6 @@
 
 .li {
   color: var(--_prose-ink, var(--text-secondary));
-}
-
-.code {
-  font: var(--text-code);
-  letter-spacing: var(--text-code-tracking);
-  color: var(--text-primary);
-  background: var(--surface-3);
-  border-radius: var(--radius-sm);
-  padding: var(--prose-code-pad);
 }
 
 .link {

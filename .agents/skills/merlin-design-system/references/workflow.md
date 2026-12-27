@@ -9,7 +9,7 @@
 | change a component | `packages/ui/src/components/<Name>/` | a page sheet |
 | change a page | `apps/web/src/pages/<route>/` | a token value |
 | change the container or grid | `packages/theme/layout.ts` | `.wrap` in a page sheet |
-| opt into a reading cap | `packages/theme/measure.ts` | a span cap or raw `ch` in a component |
+| tune the reading cap | `packages/theme/measure.ts` | a span cap, raw `ch` in a component, or an automatic page cap |
 
 ## What regenerates
 

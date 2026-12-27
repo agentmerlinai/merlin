@@ -410,13 +410,7 @@
   --layout-overlay-max: calc(1400px * 0.5);
   --layout-sheet-max: calc(1400px * 0.4);
   --layout-rail-min: calc(var(--space-1) * 64);
-  --measure-display: none;
-  --measure-title: none;
-  --measure-heading: none;
-  --measure-subhead: none;
-  --measure-lede: 68ch;
-  --measure-prose: none;
-  --measure-narrow: none;
+  --measure-reading: 60ch;
   --control-pad-sm: calc(0.25rem * var(--density, 1)) calc(0.625rem * var(--density, 1));
   --control-pad-md: calc(0.5rem * var(--density, 1)) calc(1rem * var(--density, 1));
   --control-pad-lg: calc(0.75rem * var(--density, 1)) calc(1.5rem * var(--density, 1));

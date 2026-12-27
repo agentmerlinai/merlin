@@ -28,7 +28,7 @@
       },
       "lead": {
         "style": "lede",
-        "when": "One sentence under the heading; the second paragraph is body copy."
+        "when": "Opening copy under the heading; it may run several lines. It fills its slot unless the surface opts into the reading measure."
       }
     }
   },

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styles from './NumberedList.module.css';
+import { measureAttrs, type MeasureRole } from '../../measure';
 
 /* A numbered rule list: one row per statement, a code index in the accent
    colour, and a hairline between rows. The numbers repeat the order, so they
@@ -12,11 +13,13 @@ export type NumberedListProps = {
   start?: number;
   mark?: number;
   className?: string;
+  /* Opt into the reading cap only where the surface owns a measured column. */
+  measure?: MeasureRole;
 };
 
-export function NumberedList({ items, label, start = 1, mark, className }: NumberedListProps) {
+export function NumberedList({ items, label, start = 1, mark, className, measure }: NumberedListProps) {
   return (
-    <ol className={[styles['root'], className].filter(Boolean).join(' ')} aria-label={label} start={start} data-component="NumberedList" data-measure="prose">
+    <ol className={[styles['root'], className].filter(Boolean).join(' ')} aria-label={label} start={start} data-component="NumberedList" {...measureAttrs(measure)}>
       {items.map((item, index) => (
         <li className={styles['item']} key={index}>
           <span className={styles['index']} aria-hidden="true" data-type-part="index">
