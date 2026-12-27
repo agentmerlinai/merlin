@@ -1226,7 +1226,7 @@
           "--prose-heading-gap",
           "--prose-list-gap",
           "--prose-list-indent",
-          "--prose-code-pad",
+          "--inline-code-pad",
           "--prose-quote-indent",
           "--prose-link-offset",
           "--feature-grid-gap",

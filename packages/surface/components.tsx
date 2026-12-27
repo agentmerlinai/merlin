@@ -19,6 +19,7 @@ import {
   Header,
   Hero,
   Icon,
+  InlineCode,
   Inspector as L2Inspector,
   NumberedList,
   PageFrame,
@@ -57,14 +58,15 @@ type Cell = SurfaceComponentProps['Table']['rows'][number][number];
 function cell(cell: Cell, href: (path: string) => string): ReactNode {
   if (typeof cell === 'string') return cell;
   if ('text' in cell) return cell.text;
-  if ('code' in cell) return <code>{cell.code}</code>;
+  if ('code' in cell) return <InlineCode>{cell.code}</InlineCode>;
+  if ('runs' in cell) return inlineRuns(cell.runs, href);
   if ('link' in cell) return <a href={href(cell.link.href)}>{cell.link.text}</a>;
   if ('status' in cell) return badge(cell.status);
   if ('badge' in cell) return badge(cell.badge);
   return (
     <span className="surface-token">
       <span className="surface-token-swatch" style={{ background: `var(${cell.token.swatch})` }} aria-hidden="true" />
-      <code>{cell.token.code}</code>
+      <InlineCode>{cell.token.code}</InlineCode>
     </span>
   );
 }
@@ -78,7 +80,7 @@ type InlineRun = Extract<SurfaceComponentProps['Prose']['blocks'][number], { kin
 
 const inlineRuns = (runs: readonly InlineRun[], href: (path: string) => string): ReactNode =>
   runs.map((run, index) =>
-    typeof run === 'string' ? run : 'code' in run ? <code key={index}>{run.code}</code> : <a key={index} href={href(run.link.href)}>{run.link.text}</a>,
+    typeof run === 'string' ? run : 'code' in run ? <InlineCode key={index}>{run.code}</InlineCode> : <a key={index} href={href(run.link.href)}>{run.link.text}</a>,
   );
 
 /* One badge binding for the standalone component and every nested badge: the

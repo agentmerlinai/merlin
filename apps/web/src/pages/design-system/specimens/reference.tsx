@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AgentCard, Badge, Button, Card, Disclosure, Header, Icon, Prose, RailItem, RailList, Surface } from '@merlin/ui';
+import { AgentCard, Badge, Button, Card, Disclosure, Header, Icon, InlineCode, Prose, RailItem, RailList, Surface } from '@merlin/ui';
 import { MERLIN } from '../../../docs/model.ts';
 
 /* Design-system samples are the one place a page still writes a visual recipe:
@@ -153,7 +153,7 @@ export function SeamCardSpecimen() {
     <div className="ds-row ds-row--cards">
       <Card className="ds-card-demo">
         <Card.Header title="Default pad" titleAs="h4" titleSize="sm" />
-        <p>The root reads <code className="ds-inline-code">--card-pad</code>; the theme declares its default.</p>
+        <p>The root reads <InlineCode>--card-pad</InlineCode>; the theme declares its default.</p>
       </Card>
       <Card className="ds-card-demo ds-seam-card">
         <Card.Header title="Tuned pad" titleAs="h4" titleSize="sm" />

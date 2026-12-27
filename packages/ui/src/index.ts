@@ -5,6 +5,7 @@ export * from './components/Select/Select';
 export * from './components/Slider/Slider';
 export * from './components/SearchTrigger/SearchTrigger';
 export * from './components/CodeBlock/CodeBlock';
+export * from './components/InlineCode/InlineCode';
 export * from './components/AgentCard/AgentCard';
 export * from './components/Rail/Rail';
 export * from './components/Rail/RailList';

@@ -1,0 +1,31 @@
+{
+  "name": "inline-code",
+  "type": "registry:ui",
+  "title": "InlineCode",
+  "description": "Name one literal inside prose, a table cell, or a label.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/InlineCode/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/inline-code/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/InlineCode/InlineCode.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/inline-code/InlineCode.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/InlineCode/InlineCode.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/inline-code/InlineCode.tsx"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "code-block",
+    "prose"
+  ]
+}

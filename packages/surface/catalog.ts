@@ -68,11 +68,12 @@ const step = z.strictObject({
 const level = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 
 /* A table cell is a closed union. The cell cannot carry markup; the kit owns
-   the recipe for text, code, links, status, badge, and a token swatch. */
+   the recipe for text, code, runs, links, status, badge, and a token swatch. */
 export const tableCell = z.union([
   text(600),
   z.strictObject({ text: text(600) }),
   z.strictObject({ code: text(400) }),
+  z.strictObject({ runs: z.array(run).min(1) }),
   z.strictObject({ link: z.strictObject({ href: href(), text: text(400) }) }),
   z.strictObject({ status: badgeSpec }),
   z.strictObject({ badge: badgeSpec }),

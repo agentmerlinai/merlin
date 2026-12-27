@@ -477,7 +477,7 @@
   --prose-heading-gap: var(--space-6);
   --prose-list-gap: var(--space-2);
   --prose-list-indent: var(--space-5);
-  --prose-code-pad: var(--space-0_5) var(--space-1_5);
+  --inline-code-pad: var(--space-0_5) var(--space-1_5);
   --prose-quote-indent: var(--space-4);
   --prose-link-offset: var(--space-0_5);
   --feature-grid-gap: var(--space-4);

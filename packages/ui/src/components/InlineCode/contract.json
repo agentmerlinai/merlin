@@ -1,0 +1,33 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "InlineCode renders one semantic code element with the kit's single literal recipe.",
+    "It carries no interaction, no syntax colour, and no meaning beyond the literal."
+  ],
+  "typography": {
+    "parts": {
+      "code": {
+        "style": "code",
+        "when": "One literal: an identifier, command, path, field, or API name."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "order": 5,
+    "when": "Name one literal inside prose, a table cell, or a label.",
+    "instead": "Use CodeBlock for a block of code or configuration. Keep product names, architecture nouns, and concepts in prose.",
+    "a11y": "A semantic code element. Its text is the content.",
+    "related": [
+      "code-block",
+      "prose"
+    ]
+  },
+  "overlap": "flow"
+}

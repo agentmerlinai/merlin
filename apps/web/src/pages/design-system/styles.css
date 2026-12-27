@@ -71,7 +71,6 @@
 /* A fixed slot proves the container query without resizing the window. */
 .ds-tabs-narrow { inline-size: 25cqi; max-inline-size: 100%; }
 
-.ds-inline-code { font-family: var(--font-code); font-size: var(--font-size-caption); line-height: var(--font-leading-caption); color: var(--text-secondary); }
 
 .ds-grid-demo { margin-top: var(--space-1_5); }
 .ds-grid-cell {

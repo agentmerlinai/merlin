@@ -1,0 +1,10 @@
+/* One literal in flowing text: an identifier, command, path, field, or API
+   name. The quiet well marks copyable text without competing with the prose. */
+.root {
+  font: var(--text-code);
+  letter-spacing: var(--text-code-tracking);
+  color: var(--text-primary);
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  padding: var(--inline-code-pad);
+}

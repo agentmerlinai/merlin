@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { InlineCode } from '../InlineCode/InlineCode';
 import styles from './Prose.module.css';
+import { measureAttrs, type MeasureRole } from '../../measure';
 
 /* Inline runs and blocks are a closed grammar, not HTML. The agent writes the
    same shape it writes everywhere else: data, never markup. A run is text, an
@@ -25,7 +27,7 @@ function Runs({ runs }: { runs: Run[] }) {
     <>
       {runs.map((run, index) => {
         if (typeof run === 'string') return run;
-        if ('code' in run) return <code className={styles['code']} data-type-part="code" key={index}>{run.code}</code>;
+        if ('code' in run) return <InlineCode key={index}>{run.code}</InlineCode>;
         return (
           <a className={styles['link']} href={run.link.href} key={index}>
             {run.link.text}
