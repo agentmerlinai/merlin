@@ -6,7 +6,7 @@
    because a component that reads an absent `--font-size-*` paints at the
    browser default and nothing else notices.
 
-   A pack may add roles beyond the required set (a 15-step Material scale, a
+   A config may add roles beyond the required set (a 15-step Material scale, a
    fluid editorial scale). Extra roles cost nothing; they are emitted and
    readable, and no component depends on them. */
 
@@ -50,12 +50,12 @@ export const UI_ROLES: readonly string[] = Object.freeze(['control', 'field', 'l
 /* Sizes are rem so a reader's browser font size still wins. `tracking` is
    omitted on purpose: it derives from the heading family's category, so a
    serif and a grotesque each get the tracking their optics need without a
-   pack author hand-writing four values per preset. */
+   config author hand-writing four values per preset. */
 export const DEFAULT_SCALE: Readonly<Record<string, ScaleRole>> = Object.freeze({
   display: Object.freeze({ size: '2.4375rem', leading: '1.05', weight: 700, fluid: Object.freeze(['1.875rem', '3rem']) as unknown as [string, string] }),
   title:   Object.freeze({ size: '1.9375rem', leading: '1.15', weight: 600, fluid: Object.freeze(['1.5rem', '2.25rem']) as unknown as [string, string] }),
   heading: Object.freeze({ size: '1.5625rem', leading: '1.25', weight: 600, fluid: Object.freeze(['1.375rem', '1.875rem']) as unknown as [string, string] }),
-  /* A card or block title. Page composition picks the rung; the pack still
+  /* A card or block title. Page composition picks the rung; the config still
      owns the weight, so a brand whose voice is 500 never paints a bold title. */
   subhead: Object.freeze({ size: '1.25rem',   leading: '1.4',  weight: 600 }),
   lede:    Object.freeze({ size: '1.25rem',   leading: '1.55', weight: 400, fluid: Object.freeze(['1.125rem', '1.375rem']) as unknown as [string, string] }),
@@ -153,7 +153,7 @@ export function resolveScale(overrides?: Resets<ScaleConfig>): ResolvedScale {
     if (key !== 'roles' && key !== 'range') throw new Error(`scale: unknown key "${key}"`);
   }
   /* A reset role name is legal whether or not the floor knows it: clearing a
-     role a pack added is how a reader removes it. */
+     role a theme added is how an override removes it. */
   const { concrete: declared, reset: resetRoles } = splitResets(concrete['roles']);
   assertResetKeys('scale', 'role', (name) => ROLE_NAME.test(name), resetRoles);
   const roles: Record<string, unknown> = { ...DEFAULT_SCALE, ...declared };
@@ -206,7 +206,7 @@ export function scaleVars(scale: ResolvedScale, headingCategory = 'sans'): Recor
   return vars;
 }
 
-/* Weights are named by intent, not by number: a pack may set 450 for `medium`
+/* Weights are named by intent, not by number: a config may set 450 for `medium`
    and every component that reads it follows. */
 export const DEFAULT_WEIGHTS: Readonly<Record<WeightName, number>> = Object.freeze({
   regular: 400, medium: 500, semibold: 600, bold: 700,

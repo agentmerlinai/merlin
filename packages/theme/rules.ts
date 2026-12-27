@@ -3,7 +3,7 @@
    `design-system.json` `rules` block, the reference page, and the page tests.
    Every other file names a rule id and never restates it. */
 
-import { ICON_CANVAS, ICON_OPTICAL_KEYLINE } from './kits.ts';
+import { ICON_CANVAS, ICON_OPTICAL_KEYLINE, ICON_ROLES, ICON_ROLE_NAMES } from './kits.ts';
 
 export type SpacingRole = {
   role: string;
@@ -61,7 +61,17 @@ export const DESIGN_RULES = {
     gate: ['geometry: one wrap, one grid, and one measure on the frame routes', 'merlin/composition-law'],
     statement:
       'One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Text fills its slot. A reading cap is opt-in on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.',
-    bound: 'One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a pack opts into --measure-<role>; a paired field ledger column stays within its column.',
+    bound: 'One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a brand opts into --measure-<role>; a paired field ledger column stays within its column.',
+  },
+  /* A figure's copy belongs to the figure it explains. One inset owner on
+     the frame pads the drawing and the copy column to the same content edge,
+     so a sibling note cannot drift off the composition. */
+  'composition.figure-copy': {
+    gate: 'law: every figure copy stays in its scene content box',
+    statement:
+      'Copy attached to a figure stays inside the figure content box. Legend, footer, and caption never outdent past the drawing edge; a copy column that fills the drawing measure starts on the content edge.',
+    bound:
+      'Every visible [data-art-copy] slot stays within its [data-art] content box horizontally (canvas rect + border + computed padding, ±1px) at every route and guarded viewport; a full-measure copy column shares the content edge.',
   },
   /* A fluid role is a bounded curve, not a viewport-sized font or an
      unbounded vw value. The rem term keeps browser zoom and user font size
@@ -84,7 +94,6 @@ export const DESIGN_RULES = {
   'composition.spacing-model': {
     gate: [
       'rhythm: model, clearance, boundary, and the model seam',
-      'law canary: the spacing model gate catches a non-role gap',
       'merlin/spacing-model',
     ],
     statement:
@@ -135,7 +144,6 @@ export const DESIGN_RULES = {
   'layout.reading-measure': {
     gate: [
       'law: every route holds the type, panel, and chrome law at every viewport',
-      'law canary: the reading gate catches a narrow rail or oversized inspector',
     ],
     statement:
       'Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and keeps a readable line length; a docked inspector does not hide its explanation behind an inner scroll.',
@@ -167,7 +175,6 @@ export const DESIGN_RULES = {
     gate: [
       'law: every route holds the type, panel, and chrome law at every viewport',
       'surface: the kit guard throws on a nested painted surface',
-      'law canary: the surface gate catches a nested painted surface',
       'merlin/surface-stack',
     ],
     statement:
@@ -181,7 +188,6 @@ export const DESIGN_RULES = {
   'composition.inset': {
     gate: [
       'law: every route holds the type, panel, and chrome law at every viewport',
-      'law canary: the inset gate catches content touching a painted frame',
     ],
     statement:
       'A painted frame keeps its rendered content clear of its painted perimeter. An edge-sharing child declares `surface="none"`; a seam belongs to the frame.',
@@ -268,7 +274,7 @@ export const DESIGN_RULES = {
   'edge.roles': {
     gate: [
       'weight: a band is a container and a quiet fill clears it',
-      'packs: every pack holds the text and non-text contrast floors',
+      'contrast: the default theme holds the text and non-text contrast floors',
     ],
     statement:
       'A boundary resolves to one edge role: divider (decorative), outline (functional, 3:1), or role edge (the channel carrier). A container reads divider or outline; a node may read a role edge. A decorative edge is legal only when another carrier keeps the boundary visible.',
@@ -309,12 +315,20 @@ export const DESIGN_RULES = {
   'heading.prefix': {
     gate: [
       'law: every route holds the type, panel, and chrome law at every viewport',
-      'law canary: the heading icon gate catches a small or block-centred icon',
     ],
     statement:
       'A decorative icon prefixes the first title line and scales with the title role. Its normalized canvas is sized from cap height, so every kit keeps its optical size and a wrap never drops the icon between lines.',
     bound:
       `Icon box is ${(ICON_OPTICAL_KEYLINE / ICON_CANVAS.activeFraction).toFixed(2)}× the heading cap height; painted glyph height matches its kit metric; glyph centre sits inside the first line box ±1.5px.`,
+  },
+  /* Weight is a rendering role, not a glyph property. The placing layer owns
+     the role; the glyph keeps one art set. */
+  'icon.roles': {
+    gate: 'icons: roles resolve one fill token and one scope rule',
+    statement:
+      'An icon role picks the weight. Chrome glyphs label controls, badges, navigation, and diagram nodes and read regular; art glyphs belong to an illustration, an art scene, or a focal plate and read duotone. A page names a glyph, never a weight: the placing layer declares the role scope and one art set carries the fill layer the role turns on.',
+    bound:
+      `Roles: ${ICON_ROLE_NAMES.join(', ')}. Chrome fill ${ICON_ROLES.chrome.fill}, art fill ${ICON_ROLES.art.fill}; art glyphs render at or above ${ICON_ROLES.art.minSize}px. One fill path per glyph, controlled by --icon-fill-opacity.`,
   },
   /* A state the DOM exposes must exist in paint. A hover rule copied onto
      `[aria-expanded]` is a state the reader cannot see; an attribute with no
@@ -350,20 +364,20 @@ export const DESIGN_RULES = {
   'chart.marks': {
     gate: [
       'chart: the series registry is closed and every series has a non-color channel',
-      'chart: every pack holds chart mark contrast and mode values',
+      'chart: the default theme holds chart mode values',
       'graphics: diagrams, charts, and legends share one geometry and role source',
     ],
     statement:
       'A chart reads one closed series registry. Every series holds 3:1 against the chart surface, and every series carries a pattern, marker, and line channel. Separators use the chart surface token. Chart, diagram, and illustration geometry derive from one graphics source.',
     bound:
-      'Series 1..8 resolve to chart tokens in both modes and every pack; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives.',
+      'Series 1..8 resolve to chart tokens in both modes; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives.',
   },
   'chart.encoding': {
-    gate: 'chart: the home pie uses chart tokens, separator, pattern, and accessible legend',
+    gate: 'chart: the series legend is real text and pattern swatches are decorative',
     statement:
       'A chart never encodes meaning by color alone. Marks carry a pattern or marker, the legend is real text, and the figure names the values it plots.',
     bound:
-      'The home pie paints a pattern overlay on each slice, maps slices through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe.',
+      'Every chart mark carries a pattern overlay, maps through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe.',
   },
   /* Art owns its internal composition, so the page overlap law skips it. That
      exemption is not lawless: every marked content part stays inside the scene

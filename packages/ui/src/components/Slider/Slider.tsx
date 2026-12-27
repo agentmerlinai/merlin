@@ -10,7 +10,7 @@ export type SliderProps = {
   max: number;
   step: number;
   ariaText?: string;
-  /* A brand swatch for a hue dial; the lab's two colour knobs use it. */
+  /* A brand swatch for a hue dial. */
   swatch?: 'primary' | 'accent';
   onChange: (value: number) => void;
   disabled?: boolean;

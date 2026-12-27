@@ -1,47 +1,36 @@
-/* The inline sprite registry. Every kit carries the same canonical names, so a
-   kit switch only changes which symbol the markup paints. Source code names a
-   canonical name (`chat-circle`); sprite ids carry the kit prefix (`ph-`,
-   `lx-`, `px-`). `gh-logo` is a partner mark, not UI chrome, and never swaps. */
-import { ICON_KITS, ICON_KIT_KEYS, ICON_NAMES, MARKS } from '../packages/theme/kits.ts';
+/* The inline sprite registry. The Phosphor art carries the canonical names,
+   and sprite ids carry the one prefix (`ph-`). `gh-logo` is a partner mark,
+   not UI chrome. */
+import { ICON_NAMES, ICON_SPRITE_PREFIX, MARKS } from '../packages/theme/kits.ts';
 import * as phosphor from './icon-kits/phosphor.ts';
-import * as lucide from './icon-kits/lucide.ts';
-import * as pixel from './icon-kits/pixel.ts';
-import * as material from './icon-kits/material-symbols.ts';
 import { ICON_METRICS } from './icon-kits/metrics.ts';
 import { normalizedViewBox } from './icon-kits/viewbox.ts';
 
 export type IconArt = { viewBox: string; icons: Record<string, string> };
 export type SpriteIcon = { viewBox: string; content: string };
 
-const KIT_ART: Record<string, IconArt> = { phosphor, lucide, pixel, 'material-symbols': material };
-if (ICON_KIT_KEYS.join() !== Object.keys(KIT_ART).join()) {
-  throw new Error(`icon kits: registered ${ICON_KIT_KEYS.join(', ')}, built ${Object.keys(KIT_ART).join(', ')}`);
-}
 export const CANONICAL_NAMES: string[] = ICON_NAMES;
 
-/* A missing glyph in any kit is a build error, not an empty box at runtime.
-   The name list is the design system's; the art must match it exactly. */
-for (const [kit, art] of Object.entries(KIT_ART)) {
-  const names = Object.keys(art.icons);
-  if (names.length !== CANONICAL_NAMES.length) {
-    throw new Error(`${kit}: ${names.length} glyphs, expected ${CANONICAL_NAMES.length}`);
-  }
-  for (const name of CANONICAL_NAMES) {
-    if (!(name in art.icons)) throw new Error(`${kit}: missing ${name}`);
-  }
-  for (const name of names) {
-    if (!CANONICAL_NAMES.includes(name)) throw new Error(`${kit}: extra glyph ${name}`);
-  }
+/* A missing glyph is a build error, not an empty box at runtime. The name list
+   is the design system's; the art must match it exactly. */
+const names = Object.keys(phosphor.icons);
+if (names.length !== CANONICAL_NAMES.length) {
+  throw new Error(`phosphor: ${names.length} glyphs, expected ${CANONICAL_NAMES.length}`);
+}
+for (const name of CANONICAL_NAMES) {
+  if (!(name in phosphor.icons)) throw new Error(`phosphor: missing ${name}`);
+}
+for (const name of names) {
+  if (!CANONICAL_NAMES.includes(name)) throw new Error(`phosphor: extra glyph ${name}`);
 }
 
+const keyline = ICON_METRICS['phosphor']?.keyline;
+if (!keyline) throw new Error('icons: no generated metrics for phosphor; run npm run icons:metrics');
+const viewBox = normalizedViewBox(phosphor.viewBox, keyline);
+
 export const icons: Record<string, SpriteIcon> = {};
-for (const [kit, art] of Object.entries(KIT_ART)) {
-  const keyline = ICON_METRICS[kit]?.keyline;
-  if (!keyline) throw new Error(`icon kits: no generated metrics for ${kit}; run npm run icons:metrics`);
-  const viewBox = normalizedViewBox(art.viewBox, keyline);
-  for (const [name, content] of Object.entries(art.icons)) {
-    icons[`${ICON_KITS[kit].sprite}-${name}`] = { viewBox, content };
-  }
+for (const [name, content] of Object.entries(phosphor.icons)) {
+  icons[`${ICON_SPRITE_PREFIX}-${name}`] = { viewBox, content };
 }
 
 export const brandMarks: Record<string, SpriteIcon> = {

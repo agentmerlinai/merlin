@@ -1,19 +1,13 @@
 /* Measure each vendored glyph's painted ink box on its own viewBox. Sprites use
-   these metrics to map every kit to one shared optical canvas; guards compare
+   these metrics to map the art to one shared optical canvas; guards compare
    painted ink, not the CSS box. Run: node --import tsx scripts/icon-metrics.ts */
 import { writeFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { ICON_KIT_KEYS, ICON_NAMES } from '../packages/theme/kits.ts';
+import { ICON_NAMES } from '../packages/theme/kits.ts';
 import * as phosphor from './icon-kits/phosphor.ts';
-import * as lucide from './icon-kits/lucide.ts';
-import * as pixel from './icon-kits/pixel.ts';
-import * as material from './icon-kits/material-symbols.ts';
 import { artFingerprint, parseViewBox, percentileKeyline } from './icon-kits/viewbox.ts';
 import type { GlyphMetric, IconMetrics, InkBox } from './icon-kits/viewbox.ts';
 
-type KitArt = { viewBox: string; icons: Record<string, string> };
-
-const KIT_ART: Record<string, KitArt> = { phosphor, lucide, pixel, 'material-symbols': material };
 const RASTER = 512;
 const INK_ALPHA = 16;
 
@@ -47,23 +41,17 @@ async function measureInk(viewBox: string, content: string): Promise<InkBox> {
 }
 
 export async function measureMetrics(): Promise<IconMetrics> {
-  const metrics: IconMetrics = {};
-  for (const kit of ICON_KIT_KEYS) {
-    const art = KIT_ART[kit];
-    if (!art) throw new Error(`icon metrics: missing art for ${kit}`);
-    const [, , vw, vh] = parseViewBox(art.viewBox);
-    const side = Math.min(vw, vh);
-    const glyphs: Record<string, GlyphMetric> = {};
-    for (const name of ICON_NAMES) {
-      const content = art.icons[name];
-      if (!content) throw new Error(`icon metrics: ${kit} is missing ${name}`);
-      const ink = await measureInk(art.viewBox, content);
-      glyphs[name] = { ink, keyline: +(Math.max(ink.w, ink.h) / side).toFixed(4) };
-    }
-    const keyline = percentileKeyline(Object.values(glyphs).map((g) => g.keyline));
-    metrics[kit] = { side, keyline: +keyline.toFixed(4), glyphs };
+  const [, , vw, vh] = parseViewBox(phosphor.viewBox);
+  const side = Math.min(vw, vh);
+  const glyphs: Record<string, GlyphMetric> = {};
+  for (const name of ICON_NAMES) {
+    const content = phosphor.icons[name];
+    if (!content) throw new Error(`icon metrics: phosphor is missing ${name}`);
+    const ink = await measureInk(phosphor.viewBox, content);
+    glyphs[name] = { ink, keyline: +(Math.max(ink.w, ink.h) / side).toFixed(4) };
   }
-  return metrics;
+  const keyline = percentileKeyline(Object.values(glyphs).map((g) => g.keyline));
+  return { phosphor: { side, keyline: +keyline.toFixed(4), glyphs } };
 }
 
 export const metricsSource = (metrics: IconMetrics): string =>
@@ -72,7 +60,7 @@ export const metricsSource = (metrics: IconMetrics): string =>
     '// Regenerate with `npm run icons:metrics`; do not edit by hand.',
     `import type { IconMetrics } from './viewbox.ts';`,
     '',
-    `export const ICON_ART_FINGERPRINT = '${artFingerprint(KIT_ART)}';`,
+    `export const ICON_ART_FINGERPRINT = '${artFingerprint({ phosphor })}';`,
     `export const ICON_METRICS: IconMetrics = ${JSON.stringify(metrics, null, 2)};`,
     '',
   ].join('\n');
@@ -80,10 +68,5 @@ export const metricsSource = (metrics: IconMetrics): string =>
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop() ?? '')) {
   const metrics = await measureMetrics();
   writeFileSync('scripts/icon-kits/metrics.ts', metricsSource(metrics));
-  console.log(
-    'wrote icon metrics: ' +
-      Object.entries(metrics)
-        .map(([kit, m]) => `${kit} keyline ${m.keyline}`)
-        .join(', ')
-  );
+  console.log(`wrote icon metrics: phosphor keyline ${metrics['phosphor']?.keyline ?? 0}`);
 }

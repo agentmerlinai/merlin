@@ -1,11 +1,15 @@
 @import '@merlin/theme/fonts.css';
 @import '@merlin/theme/properties.css';
 @import '@merlin/theme/semantic.css';
-@import '@merlin/theme/icon-kits.css';
 @import '@merlin/theme/layout.css';
 @import '@merlin/theme/measure.css';
 @import '@merlin/theme/layers.css';
 @import './layouts.css';
+
+/* One icon role scope: the placing layer declares the role and every glyph
+   under it reads that role's fill opacity. Chrome is the root default. */
+[data-icon-role='art'] { --icon-fill-opacity: var(--icon-fill-art); }
+[data-icon-role='chrome'] { --icon-fill-opacity: var(--icon-fill-chrome); }
 
 /* One ring for every keyboard focus. A component may still enhance the
    focused face (a border, a shadow), but the ring itself is a token, so no

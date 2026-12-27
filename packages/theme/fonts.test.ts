@@ -11,13 +11,14 @@ import {
   FONT_VAR_KEYS,
   TYPE_PRESETS,
   allFamilies,
-  familySlope,
   fontVars,
   presetFamilies,
   resolveCode,
   resolveFonts,
 } from './fonts.ts';
 import { TEXT_STYLE_KEYS, TYPE_POSTURES } from './typography.ts';
+import { createHash } from 'node:crypto';
+import { LABEL_FACES, LABEL_FONT_HASH } from './label-metrics.ts';
 import { computeTheme } from './tokens.ts';
 
 type SchemaNode = { enum?: Array<string | null>; properties?: Record<string, SchemaNode> };
@@ -66,19 +67,13 @@ test('fonts: every preset names a known posture', () => {
   }
 });
 
-/* The monaspace preset keeps mono for reading, so its prose face must be the
-   roman member of the family. Monaspace Radon paints oblique glyphs, and an
-   oblique body copy cannot be seen by `font-style`. */
-test('fonts: the Monaspace prose face is roman', () => {
-  assert.equal(TYPE_PRESETS.monaspace.fonts.prose, 'MArgon');
-  assert.equal(familySlope(TYPE_PRESETS.monaspace.fonts.prose), 'roman');
-});
-
-test('fonts: the default preset is Source with its editorial posture', () => {
-  assert.equal(DEFAULT_TYPE.preset, 'source');
-  assert.equal(TYPE_PRESETS.source.posture, 'editorial');
-  assert.deepEqual(resolveFonts(DEFAULT_TYPE), TYPE_PRESETS.source.fonts);
-  assert.deepEqual(resolveCode(DEFAULT_TYPE), TYPE_PRESETS.source.code);
+test('fonts: the default preset resolves registered faces including mono code', () => {
+  const preset = Object.entries(TYPE_PRESETS).find(([key]) => key === DEFAULT_TYPE.preset)?.[1];
+  assert.ok(preset, 'the default preset is registered');
+  assert.deepEqual(resolveFonts(DEFAULT_TYPE), preset.fonts);
+  assert.deepEqual(resolveCode(DEFAULT_TYPE), preset.code);
+  assert.ok(Object.values(preset.code).some((family) => FONT_FAMILIES[family]?.category === 'mono'),
+    'the default code roles include a mono face');
 });
 
 test('fonts: the CSS surface names every composite text style', () => {
@@ -88,24 +83,17 @@ test('fonts: the CSS surface names every composite text style', () => {
   }
 });
 
-test('fonts: a non-Monaspace preset keeps code on one face', () => {
-  for (const key of Object.keys(TYPE_PRESETS).filter((name) => name !== 'monaspace')) {
+test('fonts: a preset keeps code on one face', () => {
+  for (const key of Object.keys(TYPE_PRESETS)) {
     const selection = { preset: key, overrides: {} };
     const code = resolveCode(selection);
     assert.deepEqual(new Set(Object.values(code)), new Set([resolveFonts(selection).code]), key);
   }
 });
 
-test('fonts: overriding the code role collapses the Monaspace mix', () => {
-  const selection = { preset: 'monaspace', overrides: { code: 'Geist Mono' } };
-  assert.deepEqual(new Set(Object.values(resolveCode(selection))), new Set(['Geist Mono']));
-  const bodyOnly = { preset: 'monaspace', overrides: { body: 'Geist' } };
-  assert.deepEqual(resolveCode(bodyOnly), TYPE_PRESETS.monaspace.code);
-});
-
 test('fonts: an unknown family or preset fails loudly', () => {
   assert.throws(() => resolveFonts({ preset: 'nope', overrides: {} }), /Unknown type preset/);
-  assert.throws(() => resolveFonts({ preset: 'geist', overrides: { body: 'Nope' } }), /Unknown font family/);
+  assert.throws(() => resolveFonts({ preset: 'source', overrides: { body: 'Nope' } }), /Unknown font family/);
 });
 
 test('fonts: the CSS layer declares exactly the registered families and files exist', () => {
@@ -161,20 +149,39 @@ test('fonts: generated defaults match the static semantic CSS', () => {
 });
 
 test('theme: a face change reaches the primitives', () => {
-  const theme = computeTheme({ families: { preset: 'geist' } });
-  assert.match(theme.primitives['--font-body'] ?? '', /^'Geist', system-ui/);
-  assert.match(theme.primitives['--font-heading'] ?? '', /^'Geist',/);
+  const theme = computeTheme({ families: { preset: 'source', overrides: { heading: 'Source Sans 3' } } });
+  assert.match(theme.primitives['--font-body'] ?? '', /^'Source Sans 3',/);
+  assert.match(theme.primitives['--font-heading'] ?? '', /^'Source Sans 3',/);
   assert.doesNotMatch(theme.primitives['--font-body'] ?? '', /, monospace$/, 'the body is not the mono preset');
-  assert.match(theme.primitives['--font-code-keyword'] ?? '', /^'Geist Mono',/);
+  assert.match(theme.primitives['--font-code-keyword'] ?? '', /^'Source Code Pro',/);
   assert.equal(theme.primitives['--font-tracking-display'], '-0.03em', 'a sans heading keeps its tight tracking');
 });
 
 test('theme: a serif heading loosens display tracking', () => {
-  const theme = computeTheme({ families: { preset: 'plex' } });
-  assert.match(theme.primitives['--font-heading'] ?? '', /^'IBM Plex Serif',/);
+  const theme = computeTheme({ families: { preset: 'source' } });
+  assert.match(theme.primitives['--font-heading'] ?? '', /^'Source Serif 4',/);
   const serif = parseFloat(theme.primitives['--font-tracking-display'] ?? '');
-  const sans = parseFloat(computeTheme({ families: { preset: 'geist' } }).primitives['--font-tracking-display'] ?? '');
+  const sans = parseFloat(computeTheme({ families: { preset: 'source', overrides: { heading: 'Source Sans 3' } } }).primitives['--font-tracking-display'] ?? '');
   assert.ok(serif > sans, `the serif is looser (${serif} vs ${sans})`);
   assert.equal(theme.primitives['--font-tracking-heading'], theme.primitives['--font-tracking-display'],
     'display, title, and heading share the heading optics');
+});
+
+/* The generated label table is a cache of the vendored fonts; the hash is
+   the guard against silent drift (merged from label-metrics.test.ts). */
+test('label metrics: the table matches the vendored fonts', () => {
+  const fontHash = (): string => {
+    const names = fs.readdirSync(path.join(root, 'fonts'))
+      .filter((name) => name.endsWith('.woff2') && !name.includes('Italic'))
+      .sort();
+    const digest = createHash('sha256');
+    for (const name of names) {
+      digest.update(name);
+      digest.update(fs.readFileSync(path.join(root, 'fonts', name)));
+    }
+    return digest.digest('hex');
+  };
+  assert.equal(LABEL_FONT_HASH, fontHash(), 'run `npm run label:metrics`');
+  assert.ok(LABEL_FACES.length > 0, 'at least one face is measured');
+  assert.ok(LABEL_FACES.some((face) => face.face === 'Source Sans 3'), 'the default body face is present');
 });

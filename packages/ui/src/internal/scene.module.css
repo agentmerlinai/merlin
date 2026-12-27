@@ -1,6 +1,6 @@
 /* Shared scene primitives: one tile, one contour, one key. Diagram,
    Illustration, and Motif read the same kit paints and metrics, so a figure
-   stays in family across every drawing and pack. */
+   stays in family across every drawing and theme. */
 
 .link {
   display: block;
@@ -52,7 +52,7 @@
   border-color: var(--node-ink, var(--text-primary));
 }
 
-/* The channel is the second carrier. A pack may resolve two roles to one
+/* The channel is the second carrier. A theme may resolve two roles to one
    colour, so the dash or dot must read on its own. */
 .card.dashed {
   border-style: dashed;

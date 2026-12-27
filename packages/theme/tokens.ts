@@ -10,11 +10,11 @@ import { resolveSemanticHues, SEMANTIC_FIELDS } from './semantic-fields.ts';
 import type { HueValidation } from './semantic-fields.ts';
 import { DEFAULT_TYPE, fontVars, FONT_FAMILIES, TYPE_PRESETS, resolveFonts, resolveCode } from './fonts.ts';
 import type { FontRole, CodeRole, FontFamily, FontCategory, TypePresetKey, TypeSelection, TypePreset } from './fonts.ts';
-import { DEFAULT_RADIUS_STYLE, radiusVars, radiusParts, RADIUS_PARTS, ICON_CANVAS, ICON_OPTICAL_KEYLINE } from './kits.ts';
+import { DEFAULT_RADIUS_STYLE, radiusVars, radiusParts, RADIUS_PARTS, ICON_CANVAS, ICON_OPTICAL_KEYLINE, ICON_ROLES, ICON_ROLE_NAMES } from './kits.ts';
 
 export type MotionDurationKey = 'instant' | 'fast' | 'base' | 'slow' | 'drift' | 'orbit';
 export type MotionEasingKey = 'standard' | 'entrance' | 'exit';
-import type { IconKit, RadiusKey, RadiusPart, RadiusScale, RadiusStyle } from './kits.ts';
+import type { RadiusKey, RadiusPart, RadiusScale, RadiusStyle } from './kits.ts';
 import { THEME_LAYERS } from './axes.ts';
 import { SPACE_BASE, SPACE_STEPS, resolveSizing, spaceVars } from './sizing.ts';
 import type { ResolvedSizing } from './sizing.ts';
@@ -56,7 +56,7 @@ export type ColourRole = 'primary' | 'accent' | 'tertiary' | 'error' | 'warning'
 export type ActionRole = 'accent' | 'primary';
 export type HueRole = 'neutral' | 'tertiary' | 'error' | 'warning' | 'success';
 
-/* A pack, a stored record, or a caller may clear one nested value instead of
+/* A config or a caller may clear one nested value instead of
    dropping its block: `null` on a leaf is the reset marker, and `merge.ts`
    owns the type that states it. A resolved config never holds a null, so only
    the input types carry it. */
@@ -81,7 +81,6 @@ export type ThemeConfig = {
   families?: TypeSelection;
   weights?: Partial<Record<WeightName, number>>;
   scale?: ScaleConfig;
-  iconKit?: IconKit;
   radius?: RadiusStyle | RadiusScale;
   sizing?: Partial<ResolvedSizing>;
   layout?: Partial<ResolvedLayout>;
@@ -185,6 +184,9 @@ export const DEFAULT_THEME: ThemeConfig = {
   primaryHue: 280, // wizard archetype — intentional, see COLOR_GUIDE § intentional ownership
   accentHue: 90,
   families: DEFAULT_TYPE,
+  /* Section leads run full band width otherwise; one readable cap keeps the
+     sentence measurable on every route. */
+  measure: { lede: '68ch' },
 };
 
 /* User density is a unitless multiplier. Component dimensions wrap their base
@@ -222,8 +224,8 @@ function chromaReference(role: string): number {
   return value;
 }
 
-/* A null leaf is the reset marker this package owns (`merge.ts`): a pack may
-   spend `chroma.accent` and the reader may clear it back to the floor without
+/* A null leaf is the reset marker this package owns (`merge.ts`): a config may
+   set `chroma.accent` and a later layer may clear it back to the floor without
    dropping the whole block. The resolver sees the same marker, so the two
    cannot disagree, and a reset on an unknown role is still a typo. */
 export function resolveChroma(overrides: Resets<ThemeConfig['chroma']> = {}): Record<ColourRole | 'neutral', number> {
@@ -286,7 +288,7 @@ function buildPalettes(ROLES: Record<string, RoleConfig>, lightBg: string, darkB
     scale.label = cfg.label;
 
     /* The fill keeps the solved lightness and takes the role's chroma. The
-       reference chroma maps to 1, so a default pack is unchanged and
+       reference chroma maps to 1, so the default config is unchanged and
        `chroma: 0` really is achromatic. */
     const chromaFactor = cfg.peakChromaFraction / chromaReference(role);
     const optLight = computeOptimalShade(cfg.hue, lightBg, cfg.forceWhiteText, chromaFactor);
@@ -371,8 +373,8 @@ function resolveSemanticDark(role: string, palettes: Record<string, PaletteScale
 }
 
 /* The action family is a rename of the chosen role's family. It is resolved
-   last, so a pack that pins the role's ink or tint carries it through. The
-   page reads one name; the pack changes one axis. */
+   last, so a config that pins the role's ink or tint carries it through. The
+   page reads one name; the config changes one axis. */
 function actionRoles(semantic: Record<string, string>, role: string): Record<string, string> {
   const read = (prefix: string, suffix: string) => semantic[`${prefix}${role}${suffix}`];
   const family = {
@@ -423,7 +425,7 @@ function brandInkRoles(
 /* Code inks sit on --surface-3, one step deeper than the page/surface pair.
    The -fg family is calibrated for --surface-1 and --surface-2, so it would
    fall under AA on the muted well. Keep one semantic family for each surface:
-   each syntax role reads one pack-aware colour family at the same step. */
+   each syntax role reads one config-aware colour family at the same step. */
 function codeInkRoles(primitives: Record<string, string>, step: number): Record<string, string> {
   return {
     '--code-keyword':  primitive(primitives, `--color-tertiary-${step}`),
@@ -463,7 +465,7 @@ export const PALETTE_STEPS: string[] = [...SHADE_NAMES.map(String), 'cta', 'cta-
    decorative third ramp. */
 export const ROLE_HUE_KEYS: HueRole[] = ['neutral', 'tertiary', 'error', 'warning', 'success'];
 
-/* Explicit palette overrides are values, not derived data. A pack or a reader
+/* Explicit palette overrides are values, not derived data. A theme or a reader
    may replace one step; everything else keeps the computed ramp. Values stay
    inert strings here: contrast is reported elsewhere, never used to reject. */
 export function assertColorValue(role: string, step: string, value: unknown): void {
@@ -510,7 +512,7 @@ function resolveHues(
 ): { hues: Record<string, number>; climate: number; brandAngle: number; diagnostics: HueValidation } {
   const resolved = resolveSemanticHues(primaryHue, accentHue);
   /* Tertiary is decorative, not a signal: it sits 60° off the brand climate so
-     it never reads as a status colour. A pack may pin it like any role. */
+     it never reads as a status colour. A theme may pin it like any role. */
   const hues: Record<string, number> = {
     ...resolved.hues,
     neutral: primaryHue,
@@ -566,7 +568,7 @@ function componentSemantic(
        token so a brand can pin a hairline. A fill variant spends zero. */
     '--control-border-width': 'var(--border-width)',
     /* A text field and a button are different shapes in a shape-scale system
-       (M3: field 4, button full). Separate names keep one pack from squaring
+       (M3: field 4, button full). Separate names keep one theme from squaring
        the field to give the button its stadium. Each reads its own rung. */
     '--field-radius': `var(--radius-${parts.field})`,
     '--focus-ring-width': density('3px'),
@@ -596,7 +598,7 @@ function componentSemantic(
     '--slider-track': density('0.375rem'),
     '--slider-thumb': density('1.125rem'),
     /* Field touch floor and search trigger touch floor. The floor does not
-       follow density: a pack may compact a desktop control, not a finger. */
+       follow density: a theme may compact a desktop control, not a finger. */
     '--field-touch-min': '44px',
     '--search-trigger-touch-min': '44px',
     /* One pointer floor for chrome and shell targets. Density may compact a
@@ -621,7 +623,7 @@ function componentSemantic(
     '--callout-pad': 'var(--space-4)',
     '--callout-gap': 'var(--space-2)',
     /* A kit sheet names its rhythm; it never reads a space rung. Pages and the
-       definitions below own the scale, so a pack retunes one slot and every
+       definitions below own the scale, so a theme retunes one slot and every
        reader follows. */
     '--card-pad': 'var(--space-4)',
     '--card-gap': 'var(--space-3)',
@@ -670,7 +672,7 @@ function componentSemantic(
     '--feature-plate-radius': 'var(--radius-lg)',
     '--cta-gap': 'var(--space-3)',
     /* The reading-order pager is a band of doors. One slot owns its seam,
-       pads, and arrow travel, so a pack or density moves them together. */
+       pads, and arrow travel, so a theme or density moves them together. */
     '--pager-gap': 'var(--space-3)',
     '--pager-seam': 'var(--space-seam-lg)',
     '--pager-pad-block': 'var(--space-3)',
@@ -747,6 +749,9 @@ function componentSemantic(
     '--table-stack-cell-pad-block': 'var(--space-1)',
     '--table-col-min': density('6rem'),
     '--table-col-lead': density('8.25rem'),
+    /* Icon roles resolve one fill opacity; the default is the chrome role. */
+    ...Object.fromEntries(ICON_ROLE_NAMES.map((role) => [`--icon-fill-${role}`, ICON_ROLES[role].fill])),
+    '--icon-fill-opacity': 'var(--icon-fill-chrome)',
     '--icon-size-2xs': density('7px'),
     '--icon-size-xs': density('8px'),
     '--icon-size-sm': density('9px'),
@@ -928,7 +933,7 @@ function motionVars(motion: ResolvedMotion): Record<string, string> {
 
 /* Muted is text, not decoration: it holds AA on the lightest surface it may
    sit on. The ink is interpolated between the two ramp steps that bracket the
-   floor instead of pinning a step, so a pack's chroma cannot drop muted text
+   floor instead of pinning a step, so a theme's chroma cannot drop muted text
    under 4.5:1 without the contrast report catching it. */
 function solvedInk(scale: PaletteScale, surfaceHex: string, fromName: number, toName: number, min = 4.6): string {
   const from = scale.find((step) => step.name === fromName);
@@ -967,7 +972,7 @@ function presetPosture(preset: TypePresetKey | null | undefined): TypePosture {
 }
 
 /* A quiet tile is seen against two surfaces: the band it sits in and the frame
-   behind the drawing. The base fill is the role's calm tint. When a pack
+   behind the drawing. The base fill is the role's calm tint. When a theme
    collapses that tint onto a surface, one lightness step re-separates it
    without changing the role hue. The tile moves; the band never does. */
 const QUIET_SURFACES = ['--surface-1'] as const;
@@ -1009,7 +1014,7 @@ const separateFromSurfaces = (base: string, surfaces: readonly string[]): string
    keyline. Two role families meet in one panel — the field marks the product's
    moment, the violet rim ties it to the brand and separates it from the
    accent-edged automation tiles. The key declares the brand mark, so the gold
-   is not read as a tone. A pack may pin any of the three; a pinned value
+   is not read as a tone. A theme may pin any of the three; a pinned value
    wins. Values, not aliases: `@property` cannot take a `var()` initial value,
    and the contrast report resolves every promised pair to a colour. */
 function deckRoles(semantic: Record<string, string>): void {
@@ -1056,16 +1061,16 @@ function artTokens(semantic: Record<string, string>): Record<string, string> {
   ];
   for (const [token, ink, tint] of washes) {
     /* A palette override may carry a non-tone placeholder; omit the wash then
-       instead of inventing a colour. Real packs and themes always resolve. */
+       instead of inventing a colour. Real themes always resolve. */
     const value = mixOklab(read(ink), read('--surface-2'), tint);
     if (value !== null) tokens[token] = value;
   }
   return tokens;
 }
 
-/* Chart semantics derive from the solved pack roles, never from raw hues.
+/* Chart semantics derive from the solved theme roles, never from raw hues.
    The ordered sequence stays fixed; non-color channels in the chart registry
-   carry the distinction when a pack collapses two roles to one tone. */
+   carry the distinction when a theme collapses two roles to one tone. */
 function chartTokens(semantic: Record<string, string>): Record<string, string> {
   const read = (name: string): string => {
     const value = semantic[name];
@@ -1163,7 +1168,7 @@ export function computeTheme({
     '--border-muted':   primitive(primitives, '--color-neutral-300'),
     '--border-strong':  primitive(primitives, '--color-neutral-600'),
     '--focus-ring':     primitive(primitives, '--color-primary-600'),
-    /* Art roles name the atmosphere a surface draws behind its flow. A pack
+    /* Art roles name the atmosphere a surface draws behind its flow. A theme
        moves the hues; the art follows without a page-owned colour recipe. */
     '--art-glow':        'var(--color-primary-500)',
     '--art-glow-accent': 'var(--color-accent-500)',
@@ -1220,7 +1225,7 @@ export function computeTheme({
   Object.assign(semanticLight, actionRoles(semanticLight, action));
   Object.assign(semanticDark, actionRoles(semanticDark, action));
 
-  /* A pack that pins muted keeps its value; the contrast report then judges
+  /* A theme that pins muted keeps its value; the contrast report then judges
      it. Otherwise the engine solves it against the worse reading surface —
      the darkest light or the lightest dark, whichever is nearest the ink. */
   const mutedBase = (surfaces: string[], up: boolean) => surfaces.reduce((worst, hex) => {
@@ -1238,7 +1243,7 @@ export function computeTheme({
     semanticDark['--text-muted'] = solvedInk(palette(palettes, 'neutral'), surface, 400, 200);
   }
 
-  /* Chart tokens resolve after every pack/reader semantic override so a pack
+  /* Chart tokens resolve after every theme/reader semantic override so a theme
      re-hue carries into charts without a second palette. */
   Object.assign(semanticLight, artTokens(semanticLight));
   Object.assign(semanticDark, artTokens(semanticDark));
@@ -1273,10 +1278,10 @@ export function computeTheme({
 
   /* A quiet role fill must be seen against the surfaces it composes on, not
      only against the other role. The container is the calm tint when the two
-     roles separate (Merlin). When a pack spends one hue on both roles (Claude,
-     ChatGPT) or derives one from the other (Material), the container is the
-     loud highlight, so the subtle is the base. Either base is then separated
-     from the band and frame; a pack may still pin a quiet token explicitly. */
+     roles separate. When a theme spends one hue on both roles or derives one
+     from the other, the container is the loud highlight, so the subtle is the
+     base. Either base is then separated
+     from the band and frame; a theme may still pin a quiet token explicitly. */
   const containersApart = (semantic: Record<string, string>): boolean => {
     const primary = semantic['--color-primary-container'];
     const accent = semantic['--color-accent-container'];
@@ -1310,7 +1315,7 @@ export function computeTheme({
   deckRoles(semanticDark);
 
   /* The cast is derived from the emitted shadow, not declared beside it. Doing
-     it after every merge means a pack's `semantic` override of `--elevation-n`
+     it after every merge means a theme's `semantic` override of `--elevation-n`
      moves the cast with it. An unexpressible rung drops the token, so a sheet
      falls back to no filter instead of a stale cast. */
   const attachCasts = (semantic: Record<string, string>): void => {
@@ -1392,7 +1397,7 @@ export const CONTRAST_PAIRS: Array<{ fg: string; bg: string; min?: number; ink?:
     { fg: `--on-${role}`, bg: `--color-${role}` },
     { fg: `--on-${role}-container`, bg: `--color-${role}-container` },
     /* A tinted container may draw its boundary in the role ink: the diagram
-       card does, and its dashed border is the only non-hue carrier when a pack
+       card does, and its dashed border is the only non-hue carrier when a theme
        collapses two tones. WCAG 2.2 SC 1.4.11 wants that edge at 3:1. The page
        ink on a tint is still the wrong member for text. */
     { fg: `--color-${role}-fg`, bg: `--color-${role}-container`, min: 3, ink: false },
@@ -1408,17 +1413,17 @@ export const CONTRAST_PAIRS: Array<{ fg: string; bg: string; min?: number; ink?:
   ]),
   /* A quiet diagram tile wears the role's quiet fill with the container's
      paired ink. The quiet fill is either that container or the subtle; both
-     hold the pair, and a pack may pin either end. */
+     hold the pair, and a theme may pin either end. */
   { fg: '--on-primary-container', bg: '--color-primary-quiet' },
   { fg: '--on-accent-container', bg: '--color-accent-quiet' },
   /* Illustration inks paint marks on a surface. `--brand-body` is the one
-     pack-wide surface pair that holds 3:1 (the contour, shadow, accent, and
-     emboss are flat mark geometry whose hue packs vary; `--art-*` glows alias
+     theme-wide surface pair that holds 3:1 (the contour, shadow, accent, and
+     emboss are flat mark geometry whose hues vary; `--art-*` glows alias
      CSS vars and the report ignores non-hex values). Every visible art mark
      still owes 3:1 against its painted backdrop under `art.scene`. */
   { fg: '--brand-body', bg: '--surface-2', min: 3, ink: false },
   /* Chart marks hold the 3:1 non-text floor against the chart surface. The
-     ordered series list is the one categorical palette; a pack may re-hue it. */
+     ordered series list is the one categorical palette; a theme may re-hue it. */
   ...Array.from({ length: 8 }, (_, index) => ({
     fg: `--chart-series-${String(index + 1)}`,
     bg: '--surface-2',
@@ -1450,8 +1455,8 @@ export function contrastReport({
 // sync-check test cannot drift apart.
 export const CSS_HEADER = '/* Generated by @merlin/provider-merlin — do not edit manually */\n\n';
 
-export function generateCSS(themeConfig?: ThemeInput, includeLayout = true): string {
-  const { primitives, semanticLight, semanticDark, spacingSemantic, componentSemantic: components, layoutSemantic, measureSemantic, layout } = computeTheme(themeConfig);
+export function themeCss(theme: Theme, includeLayout = true): string {
+  const { primitives, semanticLight, semanticDark, spacingSemantic, componentSemantic: components, layoutSemantic, measureSemantic, layout } = theme;
 
   const order = `@layer ${THEME_LAYERS.join(', ')};\n\n`;
   const rootLines = ['@layer tokens.primitives {', ':root {'];
@@ -1472,6 +1477,10 @@ export function generateCSS(themeConfig?: ThemeInput, includeLayout = true): str
   return order + rootLines.join('\n') + '\n' + semanticLines.join('\n') + '\n' + placeholders + '\n' + (includeLayout ? layoutCss(layout, true) : '');
 }
 
+export function generateCSS(themeConfig?: ThemeInput, includeLayout = true): string {
+  return themeCss(computeTheme(themeConfig), includeLayout);
+}
+
 /* The sheet node is the one output surface. `applyTheme` computes then writes,
    so a config that cannot resolve leaves the painted sheet untouched;
    `paintThemeSheet` takes a sheet a caller already resolved, which is what lets
@@ -1489,6 +1498,5 @@ export function paintThemeSheet(css: string): string {
   }
   el.textContent = css;
   document.documentElement.setAttribute('data-merlin-layout', '');
-  document.getElementById('merlin-brand-boot')?.remove();
   return css;
 }

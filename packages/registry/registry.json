@@ -7,7 +7,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Merlin theme",
-      "description": "Semantic tokens, surfaces, layout, layers, fonts, and icon kits.",
+      "description": "Semantic tokens, surfaces, layout, layers, and fonts.",
       "files": [
         {
           "path": "packages/theme/semantic.css",
@@ -43,11 +43,6 @@
           "path": "packages/theme/fonts.css",
           "type": "registry:file",
           "target": "styles/merlin/fonts.css"
-        },
-        {
-          "path": "packages/theme/icon-kits.css",
-          "type": "registry:file",
-          "target": "styles/merlin/icon-kits.css"
         }
       ],
       "dependencies": [],

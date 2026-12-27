@@ -40,7 +40,7 @@ export const DEFAULT_ELEVATION: Readonly<{ levels: Readonly<Record<string, Reado
   }),
 });
 
-/* Components read these two; a pack that omits one fails at definition time. */
+/* Components read these two; a theme that omits one fails at definition time. */
 export const REQUIRED_LEVELS = Object.freeze(['1', '2'] as const);
 
 const LEVEL_NAME = /^[1-9]$/;
@@ -71,7 +71,7 @@ export function resolveElevation(overrides?: Resets<ElevationConfig>): ResolvedE
     assertResetKeys(`elevation.levels.${name}`, 'field', FIELD_KEYS, fields.reset);
     /* A stated light shadow must state its dark pair. The floor's dark shadow
        describes the floor's light shadow; inheriting it would silently swap a
-       pack's cast for the engine's when the mode changes. */
+       theme's cast for the engine's when the mode changes. */
     if ('shadow' in fields.concrete && !('shadowDark' in fields.concrete)) {
       throw new Error(`elevation.levels.${name}: a stated shadow needs its dark pair (shadowDark)`);
     }

@@ -147,6 +147,7 @@ function Frame({ geometry, reading, scope, caption, footer, nodeContent, classNa
       align={abstract ? 'start' : 'center'}
       framed={!abstract}
       embedded={embedded}
+      iconRole="chrome"
       data-diagram-reading={String(reading)}
       fit
     >

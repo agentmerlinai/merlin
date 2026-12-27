@@ -3,7 +3,7 @@ import styles from './Header.module.css';
 
 /* A page or section opens with one heading and its lead. The level is the
    reader's outline, not a size knob: the stylesheet maps each level to one
-   type role, so a pack that retunes the scale moves the outline with it. */
+   type role, so a theme that retunes the scale moves the outline with it. */
 const LEVELS = { 1: styles['level1'], 2: styles['level2'], 3: styles['level3'] } as const;
 const MEASURES = { 1: 'display', 2: 'heading', 3: 'subhead' } as const;
 

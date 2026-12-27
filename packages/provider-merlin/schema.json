@@ -7,8 +7,6 @@
     "theme",
     "axes",
     "rules",
-    "packs",
-    "iconKits",
     "radius",
     "components",
     "grid",
@@ -33,28 +31,6 @@
     },
     "rules": {
       "type": "object"
-    },
-    "packs": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "config"
-        ]
-      }
-    },
-    "iconKits": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "sprite"
-        ]
-      }
     },
     "radius": {
       "type": "object",
@@ -133,13 +109,40 @@
     "icons": {
       "type": "object",
       "required": [
-        "canonical"
+        "canonical",
+        "roles"
       ],
       "properties": {
         "canonical": {
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "roles": {
+          "type": "object",
+          "required": [
+            "chrome",
+            "art"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "fill",
+              "minSize",
+              "when"
+            ],
+            "properties": {
+              "fill": {
+                "type": "string"
+              },
+              "minSize": {
+                "type": "number"
+              },
+              "when": {
+                "type": "string"
+              }
+            }
           }
         }
       }

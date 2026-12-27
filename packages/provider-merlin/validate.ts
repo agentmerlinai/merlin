@@ -29,15 +29,12 @@ export function merlinFactsProblems(facts: Partial<MerlinFacts>): string[] {
     for (const value of duplicates(values)) problems.push(`${label} repeats "${value}"`);
   };
   add('component', (facts.components ?? []).map((entry) => entry.name));
-  add('pack', (facts.packs ?? []).map((entry) => entry.id));
-  add('icon kit', (facts.iconKits ?? []).map((entry) => entry.id));
   add('axis', (facts.axes?.config ?? []).map((entry) => entry.key));
 
   const canonical = facts.icons?.canonical ?? [];
   const families = new Set((facts.fonts?.families ?? []).map((family) => family.id));
   const presetFamilies = (facts.fonts?.presets ?? []).flatMap((preset) => Object.values(preset.fonts));
   if (canonical.length === 0) problems.push('icons: the canonical list is empty');
-  if ((facts.iconKits ?? []).length === 0) problems.push('icon kits: the registry is empty');
   for (const id of presetFamilies) {
     if (!families.has(id)) problems.push(`font preset names unknown family "${id}"`);
   }

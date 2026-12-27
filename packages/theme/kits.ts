@@ -1,14 +1,11 @@
-/* Icon kits and corner styles are brand choices, but their vocabulary lives
-   here so the studio, token generator, boot script, and sprite share one
-   source. `sprite` is the id prefix the build writes; source markup never
-   names a kit. */
+/* Corner styles are brand choices. Icon art is the bundled Phosphor set; the
+   vocabulary lives here so the token generator and sprite share one source.
+   `ICON_SPRITE_PREFIX` is the id prefix the build writes; source markup never
+   names it. */
 
-export type IconKit = 'phosphor' | 'lucide' | 'pixel' | 'material-symbols' | (string & {});
 export type RadiusStyle = 'soft' | 'sharp' | 'round';
 export type RadiusKey = 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 export type RadiusPart = 'control' | 'field';
-
-export type IconKitInfo = { label: string; sprite: string; shapeRendering?: string };
 
 export type RadiusStyleInfo = {
   label: string;
@@ -25,28 +22,11 @@ export type RadiusScale = {
   field?: RadiusKey;
 };
 
-export type IconKitRegistration = {
-  key?: string;
-  label?: string;
-  sprite?: string;
-  shapeRendering?: string;
-};
+export const ICON_SPRITE_PREFIX = 'ph';
 
-export const ICON_KITS: Record<IconKit, IconKitInfo> = {
-  phosphor: { label: 'Phosphor', sprite: 'ph' },
-  lucide: { label: 'Lucide', sprite: 'lx' },
-  pixel: { label: 'Pixelarticons', sprite: 'px', shapeRendering: 'crispEdges' },
-  'material-symbols': { label: 'Material Symbols', sprite: 'ms' },
-};
-
-export const ICON_KIT_KEYS: IconKit[] = Object.keys(ICON_KITS);
-export const DEFAULT_ICON_KIT: IconKit = 'phosphor';
-export const isIconKit = (value: unknown): value is IconKit =>
-  typeof value === 'string' && value in ICON_KITS;
-
-/* One optical canvas for every kit. Packs draw on different grids and padding;
-   generated sprites rescale each kit so its largest keyline glyph fills the
-   same active area. Consumers size one box and get one apparent size. */
+/* One optical canvas for the icon set. Generated sprites rescale the art so its
+   largest keyline glyph fills the same active area. Consumers size one box
+   and get one apparent size. */
 export const ICON_CANVAS = Object.freeze({
   grid: 24,
   safe: 2,
@@ -59,9 +39,9 @@ export const ICON_CANVAS = Object.freeze({
    reading as a small ornament. */
 export const ICON_OPTICAL_KEYLINE = 1.25;
 
-/* The canonical glyph vocabulary. Source names one of these, never a kit
-   symbol. Every kit must carry every name; the build asserts the match, so
-   this list stays the design system's contract rather than the art's. */
+/* The canonical glyph vocabulary. Source names one of these, never a sprite
+   symbol. The build asserts the art matches this list exactly, so the list
+   stays the design system's contract rather than the art's. */
 export const ICON_NAMES: string[] = [
   'chat-circle',
   'sun',
@@ -80,12 +60,14 @@ export const ICON_NAMES: string[] = [
   'text-b',
   'text-italic',
   'text-underline',
+  'list',
   'list-numbers',
   'frame-corners',
   'robot',
   'hard-drive',
   'shield-check',
   'arrows-horizontal',
+  'tree-structure',
   'cursor',
   'user',
   'device-tablet',
@@ -93,6 +75,7 @@ export const ICON_NAMES: string[] = [
   'cpu',
   'plug',
   'key',
+  'lock',
   'arrow-clockwise',
   'scroll',
   'database',
@@ -115,59 +98,35 @@ export const ICON_NAMES: string[] = [
   'magnifying-glass',
 ];
 
-/* Fixed partner marks sit outside the kit pool: one sprite symbol and one
-   viewBox across every kit, so a kit switch never touches them. */
+/* Weight is a rendering role, not a glyph property. The layer that places the
+   icon declares the role; one art set carries the fill layer and the role turns
+   it on (`--icon-fill-opacity`). A page names a glyph, never a weight. */
+export type IconRoleName = 'chrome' | 'art';
+export type IconRole = {
+  fill: string;
+  minSize: number;
+  when: string;
+};
+export const ICON_ROLES: Readonly<Record<IconRoleName, IconRole>> = Object.freeze({
+  chrome: {
+    fill: '0',
+    minSize: 14,
+    when: 'The glyph labels a control, badge, navigation item, datum, or diagram node.',
+  },
+  art: {
+    fill: '0.2',
+    minSize: 20,
+    when: 'The glyph is part of a drawing: an illustration, an art scene, or a focal plate.',
+  },
+});
+export const ICON_ROLE_NAMES: IconRoleName[] = Object.keys(ICON_ROLES) as IconRoleName[];
+
+/* Fixed partner marks sit outside the icon sprite: one symbol and one viewBox. */
 export const MARKS = {
   github: { symbol: 'gh-logo', viewBox: '0 0 98 96' },
 } as const;
 export type MarkName = keyof typeof MARKS;
 export const MARK_NAMES: MarkName[] = Object.keys(MARKS) as MarkName[];
-
-/* A kit is a registry entry, not a component branch. The sprite prefix is the
-   only build-time contract; the gate selector is derived from the same key, so
-   a fourth kit never edits a component or a hand-written CSS list. */
-export function registerIconKit({
-  key,
-  label,
-  sprite,
-  shapeRendering,
-}: IconKitRegistration = {}): IconKit {
-  if (typeof key !== 'string' || !/^[a-z][a-z0-9-]{1,23}$/.test(key)) {
-    throw new Error(`icon kit key: invalid "${String(key)}"`);
-  }
-  if (typeof label !== 'string' || label.trim() === '') throw new Error(`icon kit ${key}: label required`);
-  if (typeof sprite !== 'string' || !/^[a-z][a-z0-9]{0,3}$/.test(sprite)) {
-    throw new Error(`icon kit ${key}: sprite prefix must be 1-4 lowercase letters`);
-  }
-  if (key in ICON_KITS) throw new Error(`icon kit ${key}: already registered`);
-  if (Object.values(ICON_KITS).some((kit) => kit.sprite === sprite)) {
-    throw new Error(`icon kit ${key}: sprite prefix "${sprite}" is taken`);
-  }
-  ICON_KITS[key] = { label, sprite, ...(shapeRendering ? { shapeRendering } : {}) };
-  ICON_KIT_KEYS.push(key);
-  return key;
-}
-
-export function iconKitGateCss(): string {
-  const selector = (key: string) => `:root[data-icon-kit="${key}"] .icon > use[data-kit="${key}"]`;
-  const visible = ICON_KIT_KEYS.map(selector);
-  visible.push(`:root:not([data-icon-kit]) .icon > use[data-kit="${DEFAULT_ICON_KIT}"]`);
-  const lines = [
-    '/* Generated from packages/theme/kits.ts — do not edit manually */',
-    '',
-    '/* A kit switch is a paint change: one <use> per kit is present, the root',
-    '   attribute reveals exactly one. */',
-    '.icon > use[data-kit] { display: none; }',
-    `${visible.join(',\n')} { display: inline; }`,
-  ];
-  for (const key of ICON_KIT_KEYS) {
-    const kit = ICON_KITS[key];
-    if (kit?.shapeRendering) {
-      lines.push(`${selector(key)} { shape-rendering: ${kit.shapeRendering}; }`);
-    }
-  }
-  return lines.join('\n') + '\n';
-}
 
 export const RADIUS_KEYS: RadiusKey[] = ['none', 'sm', 'md', 'lg', 'xl', 'full'];
 /* The marker shape is not a scale step: at 6 px every component radius
@@ -262,7 +221,7 @@ export function radiusVars(style: string | RadiusScale = DEFAULT_RADIUS_STYLE): 
   };
 }
 
-/* A part names a rung; the engine writes the var. A pack can re-shape a
+/* A part names a rung; the engine writes the var. A theme can re-shape a
    control without spending a raw length, so the scale stays one source. */
 export const RADIUS_PARTS: Readonly<Record<RadiusPart, RadiusKey>> = Object.freeze({ control: 'md', field: 'md' });
 export const RADIUS_PART_KEYS: RadiusPart[] = Object.keys(RADIUS_PARTS) as RadiusPart[];

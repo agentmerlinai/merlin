@@ -87,23 +87,6 @@ function dependencyProblems(): string[] {
   });
 }
 
-/* The retired model abstraction was a product boundary, not a package. A
-   reference in copy, a spec path, or a package name would invite it back. */
-const RETIRED: Array<readonly [string, RegExp]> = [
-  ['Provider-Abstraction', /Provider-Abstraction/],
-  ['provider-abstraction', /provider-abstraction/],
-  ['@merlin/ai', /@merlin\/ai/],
-  ['model abstraction', /model abstraction/i],
-];
-
-function retiredThesisProblems(): string[] {
-  return rootFiles.flatMap((path) => {
-    if (rel(path) === 'scripts/guards.ts') return [];
-    const body = readFileSync(path, 'utf8');
-    return RETIRED.filter(([, pattern]) => pattern.test(body)).map(([name]) => `${rel(path)}: ${name} is retired`);
-  });
-}
-
 /* The three layers have one direction. Tokens stay framework-free, the kit
    never imports the app, and a page never reads the token registry. */
 function layerProblems(): string[] {
@@ -235,7 +218,6 @@ const GUARDS: Array<readonly [string, () => string[]]> = [
   ['no package depends on @json-render', dependencyProblems],
   ['the surface layer is TypeScript', surfaceModuleProblems],
   ['authored source is TypeScript', typedSourceProblems],
-  ['the retired model abstraction stays retired', retiredThesisProblems],
   ['the three layers point one way', layerProblems],
   ['system packages never import the site', packageCouplingProblems],
   ['system packages never name the site', packagePathProblems],

@@ -7,7 +7,6 @@
   "exports": {
     ".": "./tokens.ts",
     "./tokens": "./tokens.ts",
-    "./brand": "./brand.ts",
     "./kits": "./kits.ts",
     "./fonts": "./fonts.ts",
     "./typography": "./typography.ts",
@@ -41,14 +40,10 @@
     "./label-metrics": "./label-metrics.ts",
     "./scale": "./scale.ts",
     "./layers.css": "./layers.css",
-    "./runtime-fonts": "./runtime-fonts.ts",
-    "./icon-kits.css": "./icon-kits.css",
-    "./pack": "./pack.ts",
-    "./packs": "./packs/index.ts",
     "./dtcg": "./dtcg.ts"
   },
   "scripts": {
-    "test": "node --import tsx --test tokens.test.ts semantic-fields.test.ts fonts.test.ts brand.test.ts label-metrics.test.ts measure.test.ts",
+    "test": "node --import tsx --test tokens.test.ts semantic-fields.test.ts fonts.test.ts measure.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {

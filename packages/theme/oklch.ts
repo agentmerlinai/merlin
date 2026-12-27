@@ -57,7 +57,7 @@ export function oklchStr(L: number, C: number, H: number): string {
 }
 
 /* OKLab coordinates of a resolved token value. Two forms reach a sheet: a
-   six-digit hex (every ramp step) and an `oklch()` string (a pack that pins a
+   six-digit hex (every ramp step) and an `oklch()` string (a theme that pins a
    value). Anything else is not a tone this solver can read, so the caller
    must report it instead of guessing. Alpha is ignored: it composites at
    paint, and the pairs this module measures are opaque by contract. */

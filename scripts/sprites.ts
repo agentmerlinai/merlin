@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ICON_KITS, MARKS } from '../packages/theme/kits.ts';
+import { ICON_SPRITE_PREFIX, MARKS } from '../packages/theme/kits.ts';
 import { brandCssVar, brandInnerArt, tintBrandArt } from './brand-ink.ts';
 import { icons } from './icons.ts';
 
@@ -58,11 +58,9 @@ export function renderBrand(): string {
   ].join('\n');
 }
 
-/* Documents reference a kit-prefixed sprite symbol. Derive the prefixes from
-   the registry, so a fourth kit joins the guard with no second list. */
-const SPRITE_PREFIXES = Object.values(ICON_KITS).map((kit) => kit.sprite);
+/* Documents reference sprite symbols by their one registry prefix or a mark id. */
 const MARK_SYMBOLS = Object.values(MARKS).map((mark) => mark.symbol).join('|');
-export const ICON_REF = new RegExp(`#((?:${SPRITE_PREFIXES.join('|')})-[a-z0-9-]+|${MARK_SYMBOLS})`, 'g');
+export const ICON_REF = new RegExp(`#(${ICON_SPRITE_PREFIX}-[a-z0-9-]+|${MARK_SYMBOLS})`, 'g');
 
 /* Inlay the whole sprite and the brand art. `label` names the document in
    errors (a built file path, or a route's out path in dev). The document's ids

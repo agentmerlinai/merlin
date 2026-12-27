@@ -115,15 +115,9 @@ export const ART_SCENE_MARKERS = Object.freeze({
 export const CONTROL_CONTRACT_ROLES: readonly string[] = Object.freeze(['button', 'textbox', 'slider', 'combobox']);
 
 /* A page composes a kit component; it may not reopen a recipe the kit retired. */
-/* The running head is shell chrome: the site's chrome sheet owns its
-   recipe, so a page sheet may not style any part of it. */
 export const RETIRED_PAGE_SELECTORS: readonly string[] = Object.freeze([
   'btn', 'story-chip', 'ds-chip', 'arch-check-toggle', 'arch-check-mark',
   'docs-search', 'docs-search-input',
-  'pager', 'pager-trigger', 'pager-chip', 'pager-zone', 'pager-sep', 'pager-now',
-  'pager-trigger-num', 'pager-contents', 'pager-row', 'pager-row-num',
-  'pager-spine', 'pager-spine-slot', 'pager-spine-fill', 'pager-live',
-  'story-bar', 'story-bar-inner',
 ]);
 
 const SECTION_KEY = /^[a-z][a-z0-9-]*$/;

@@ -77,7 +77,7 @@ function componentItem(component: ManifestEntry): RegistryItem {
 }
 
 const themeFiles = [
-  'semantic.css', 'properties.css', 'surfaces.css', 'layout.css', 'measure.css', 'layers.css', 'fonts.css', 'icon-kits.css',
+  'semantic.css', 'properties.css', 'surfaces.css', 'layout.css', 'measure.css', 'layers.css', 'fonts.css',
 ].map((name) => ({
   path: `packages/theme/${name}`,
   type: 'registry:file',
@@ -89,7 +89,7 @@ const items: RegistryItem[] = [
     name: 'theme',
     type: 'registry:theme',
     title: 'Merlin theme',
-    description: 'Semantic tokens, surfaces, layout, layers, fonts, and icon kits.',
+    description: 'Semantic tokens, surfaces, layout, layers, and fonts.',
     files: themeFiles,
     dependencies: [],
     registryDependencies: [],

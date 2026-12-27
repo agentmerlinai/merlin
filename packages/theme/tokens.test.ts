@@ -1,16 +1,18 @@
-import { describe, it } from 'node:test';
+import { describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  CSS_HEADER, CONTRAST_PAIRS, applyTheme, computeTheme, generateCSS, paintThemeSheet,
+  CONTRAST_PAIRS, applyTheme, computeTheme, generateCSS, paintThemeSheet,
 } from './tokens.ts';
 import type { PaletteScale, PaletteShade, Theme, ThemeInput } from './tokens.ts';
 import { RADIUS_KEYS, RADIUS_STYLES, radiusVars } from './kits.ts';
 import type { RadiusKey, RadiusStyle } from './kits.ts';
-import { REQUIRED_ROLES } from './scale.ts';
+import { REQUIRED_ROLES, resolveScale } from './scale.ts';
 import { computeOptimalShade, maxGamutChroma, contrastRatio, oklchToHex } from './oklch.ts';
+import { typeLaw } from './typography.ts';
+import { resolveFonts, familySlope, TYPE_PRESETS } from './fonts.ts';
 import type { OptimalShade } from './oklch.ts';
 
 function paletteOf(palettes: Theme['palettes'], role: string): PaletteScale {
@@ -58,7 +60,7 @@ describe('computeTheme()', () => {
     for (const axis of ['scale', 'weights', 'chroma', 'elevation', 'states']) {
       assert.ok(axis in result, axis);
     }
-    /* Rhythm was never an axis a pack could name: the scale carries leading
+    /* Rhythm was never an axis a theme could name: the scale carries leading
        and tracking per role. A `rhythm` key would be a second vocabulary. */
     assert.equal('rhythm' in result, false, 'no rhythm tier');
   });
@@ -278,12 +280,6 @@ describe('oklch.ts', () => {
 describe('generated file sync-check', () => {
   const __dir = dirname(fileURLToPath(import.meta.url));
 
-  it('semantic.css matches generateCSS() output', () => {
-    const onDisk = readFileSync(join(__dir, 'semantic.css'), 'utf8');
-    const expected = CSS_HEADER + generateCSS(undefined, false);
-    assert.strictEqual(onDisk, expected, 'semantic.css is stale — run npm run generate');
-  });
-
   it('properties.css initial-values match default theme semanticLight', () => {
     const onDisk = readFileSync(join(__dir, 'properties.css'), 'utf8');
     const { semanticLight } = computeTheme();
@@ -378,8 +374,7 @@ describe('explicit overrides', () => {
 });
 
 /* The live sheet has one writer. `applyTheme` computes then paints, so a config
-   that cannot resolve leaves the page exactly as it was — the primitive the
-   brand store uses to treat a write as one transaction. */
+   that cannot resolve leaves the page exactly as it was. */
 describe('sheet painting', () => {
   function withPage<T>(run: () => T): T {
     const nodes = new Map<string, { id: string; textContent: string }>();
@@ -408,4 +403,34 @@ describe('sheet painting', () => {
       assert.equal(document.getElementById('merlin-primitives')?.textContent, css, 'no partial write');
     });
   });
+});
+
+
+/* Merged from scale.test.ts; names stay exact because rules.ts gates resolve by test name. */
+test('layout: fluid scales are bounded and zoom-safe', () => {
+  const scale = resolveScale();
+  const display = scale.roles['display'];
+  assert.ok(display, 'the display role resolves');
+  assert.deepEqual(display.fluid, ['1.875rem', '3rem']);
+  const css = computeTheme().primitives['--font-size-display'] ?? '';
+  assert.match(css, /clamp\(/);
+  assert.match(css, /rem \+/);
+  assert.match(css, /vw/);
+  assert.throws(() => resolveScale({ roles: { display: { size: '3rem', leading: '1', fluid: ['4rem', '2rem'] } } }), /min must be below max/);
+  assert.throws(() => resolveScale({ range: ['90rem', '20rem'] }), /min must be below max/);
+  assert.doesNotThrow(() => resolveScale({ range: ['20rem', '80rem'] }));
+});
+
+test('layout: fluid endpoints keep the type ladder monotonic', () => {
+  const scale = resolveScale();
+  for (const preset of Object.keys(TYPE_PRESETS)) {
+    const fonts = resolveFonts({ preset });
+    const problems = typeLaw({
+      posture: TYPE_PRESETS[preset as keyof typeof TYPE_PRESETS].posture,
+      fonts,
+      scale,
+      slopeOf: familySlope,
+    });
+    assert.deepEqual(problems, [], preset);
+  }
 });

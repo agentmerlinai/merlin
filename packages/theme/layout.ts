@@ -38,7 +38,7 @@ export type ResolvedLayout = {
 };
 
 /* Semantic layout roles. Shares are relative to the 12-column reference grid;
-   `roleSpans` resolves them to integer column spans for the active pack and
+   `roleSpans` resolves them to integer column spans for the active theme and
    rung. Paired roles are allocated together so their sum always fills the
    row. */
 const REFERENCE_COLUMNS = 12;
@@ -72,7 +72,7 @@ export const DEFAULT_LAYOUT: Readonly<ResolvedLayout> = Object.freeze({
   maxWidth: '1400px',
   gutter: '48px',
   gutterCompact: '32px',
-  /* Mobile-first: 4 columns on a phone, 8 at md, 12 at lg. Packs may override
+  /* Mobile-first: 4 columns on a phone, 8 at md, 12 at lg. Themes may override
      the ladder; this floor keeps the zero-config theme responsive. */
   columns: 4,
   breakpoints: Object.freeze({
@@ -120,8 +120,8 @@ function pickColumns(value: unknown, fallback: number): number {
   return typeof value === 'number' ? value : fallback;
 }
 
-/* Packs and callers declare layout in code, so an unknown key or a hostile
-   value fails at build time instead of leaking into a custom property name. A
+/* Callers declare layout in code, so an unknown key or a hostile value fails
+   at build time instead of leaking into a custom property name. A
    null leaf is the reset marker (`merge.ts`): it clears one rung or one field
    back to the floor, and the key must still be one layout knows. */
 export function resolveLayout(overrides: Resets<LayoutConfig> = {}): ResolvedLayout {

@@ -16,7 +16,7 @@
   --_ring: 0;
 
   /* Size and leading travel as one token, so the control's height cannot
-     follow an ancestor's leading. A pack owns both numbers. */
+     follow an ancestor's leading. A theme owns both numbers. */
   font: var(--text-control);
   letter-spacing: var(--text-control-tracking);
   border-radius: var(--control-radius);
@@ -64,7 +64,7 @@
 }
 
 /* Variants */
-/* One brand fill: the pack decides which role it is. Outline, ghost, and
+/* One brand fill: the theme decides which role it is. Outline, ghost, and
    danger carry the other intents. */
 .action {
   --_bg: var(--color-action);

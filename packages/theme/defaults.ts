@@ -1,6 +1,6 @@
 /* The one axis-input floor. Every consumer that needs "the default config"
-   reads this map: pack resolution, the axis contract, the schema tests, and the
-   generated agent docs. A value here must be a valid input to `computeTheme`.
+   reads this map: brand resolution, the axis contract, the schema tests, and
+   the generated agent docs. A value here must be a valid input to `computeTheme`.
 
    `motion` carries the resolved durations and curves, not the engine's
    `instant` list: `instant` is contract, not brand input. `families` carries a
@@ -10,7 +10,7 @@ import { DEFAULT_THEME, DEFAULT_CHROMA, DEFAULT_MOTION } from './tokens.ts';
 import type { MotionDurationKey, MotionEasingKey, ThemeConfig } from './tokens.ts';
 import { DEFAULT_TYPE } from './fonts.ts';
 import type { TypeSelection } from './fonts.ts';
-import { DEFAULT_ICON_KIT, DEFAULT_RADIUS_STYLE } from './kits.ts';
+import { DEFAULT_RADIUS_STYLE } from './kits.ts';
 import { DEFAULT_SIZING } from './sizing.ts';
 import { DEFAULT_LAYOUT } from './layout.ts';
 import { DEFAULT_MEASURE } from './measure.ts';
@@ -32,7 +32,6 @@ export type DefaultAxisInput = {
   families: TypeSelection;
   weights: Record<string, number>;
   scale: { roles: Record<string, unknown>; range?: [string, string] };
-  iconKit: string;
   radius: string | Record<string, unknown>;
   sizing: Record<string, unknown>;
   layout: Record<string, unknown>;
@@ -59,7 +58,6 @@ export const DEFAULT_AXIS_INPUT = Object.freeze({
   families: DEFAULT_TYPE,
   weights: DEFAULT_WEIGHTS,
   scale: Object.freeze({ roles: DEFAULT_SCALE, range: DEFAULT_FLUID_RANGE }),
-  iconKit: DEFAULT_ICON_KIT,
   radius: DEFAULT_RADIUS_STYLE,
   sizing: DEFAULT_SIZING,
   layout: DEFAULT_LAYOUT,

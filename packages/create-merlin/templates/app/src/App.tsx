@@ -14,7 +14,7 @@ export default function App() {
       <Card>
         <Card.Header title="Next" eyebrow="Start here" />
         <Prose>
-          <p>Add a page, compose a surface, or point the app at your own brand pack.</p>
+          <p>Add a page, compose a surface, or point the app at your own theme config.</p>
         </Prose>
         <Button>Continue</Button>
       </Card>

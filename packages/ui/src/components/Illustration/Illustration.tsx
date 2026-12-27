@@ -92,7 +92,7 @@ function PageChecks({ checks }: { checks: readonly string[] }): ReactNode {
   return (
     <span className={styles['pageChecks']} data-art-checks data-art-detail="proof">
       {checks.map((check) => (
-        <span key={check} className={styles['pageCheck']}>
+        <span key={check} className={styles['pageCheck']} data-icon-role="chrome">
           <Icon name="check-circle" />
           <span data-art-text>{check}</span>
         </span>

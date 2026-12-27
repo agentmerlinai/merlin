@@ -1,5 +1,5 @@
 /* Reading caps are opt-in typographic limits, not grid placement. Each role
-   defaults to `none`, so text uses its available slot. A pack or reader may
+   defaults to `none`, so text uses its available slot. A theme or reader may
    set one role in `ch`, `em`, or `rem`; the cap then follows the face and the
    fluid size of the element that paints the text. */
 
@@ -32,7 +32,7 @@ function assertMeasure(key: string, value: unknown): string {
   return value;
 }
 
-/* A null leaf resets one role to the computed floor (`merge.ts`), so a pack or
+/* A null leaf resets one role to the computed floor (`merge.ts`), so a theme or
    reader clears only the cap it meant to unpin. */
 export function resolveMeasure(overrides: Resets<MeasureConfig> = {}): ResolvedMeasure {
   assertBlock('measure', overrides);
@@ -55,7 +55,7 @@ export function measureVars(measure: ResolvedMeasure): Record<string, string> {
    selector is zero-specificity: a component can still position its own box,
    but it does not restate the cap. A `none` token makes the declaration
    invalid at computed-value time, so the property stays at its `none` initial
-   value until a pack sets a concrete role. */
+   value until a theme sets a concrete role. */
 export function measureCss(measure: ResolvedMeasure = resolveMeasure()): string {
   const rules = Object.keys(measure)
     .map((role) => `  :where([data-measure="${role}"]) { max-inline-size: min(100%, var(--measure-${role})); }`)

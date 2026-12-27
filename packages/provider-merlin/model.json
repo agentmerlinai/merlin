@@ -28,18 +28,6 @@
       ]
     },
     {
-      "path": "packages/theme/icon-kits.css",
-      "producer": "@merlin/theme/artifacts",
-      "inputs": [
-        "packages/theme/tokens.ts",
-        "packages/theme/kits.ts",
-        "packages/theme/layout.ts",
-        "packages/theme/measure.ts",
-        "packages/theme/layers.ts",
-        "packages/theme/schema.ts"
-      ]
-    },
-    {
       "path": "packages/theme/layout.css",
       "producer": "@merlin/theme/artifacts",
       "inputs": [
@@ -2422,6 +2410,9 @@
           "--table-stack-cell-pad-block": "var(--space-1)",
           "--table-col-min": "calc(6rem * var(--density, 1))",
           "--table-col-lead": "calc(8.25rem * var(--density, 1))",
+          "--icon-fill-chrome": "0",
+          "--icon-fill-art": "0.2",
+          "--icon-fill-opacity": "var(--icon-fill-chrome)",
           "--icon-size-2xs": "calc(7px * var(--density, 1))",
           "--icon-size-xs": "calc(8px * var(--density, 1))",
           "--icon-size-sm": "calc(9px * var(--density, 1))",
@@ -2472,7 +2463,7 @@
           "--measure-title": "none",
           "--measure-heading": "none",
           "--measure-subhead": "none",
-          "--measure-lede": "none",
+          "--measure-lede": "68ch",
           "--measure-prose": "none",
           "--measure-narrow": "none"
         },
@@ -2526,7 +2517,7 @@
           "title": "none",
           "heading": "none",
           "subhead": "none",
-          "lede": "none",
+          "lede": "68ch",
           "prose": "none",
           "narrow": "none"
         },
@@ -3126,7 +3117,7 @@
             "path": "primaryHue",
             "default": 280,
             "values": "0–360, an OKLCH hue angle",
-            "validator": "assertHue",
+            "validator": "axisChoice",
             "doc": "Builds the primary ramp and re-solves its CTA fill and text.",
             "example": "{ \"primaryHue\": 210 }"
           },
@@ -3137,7 +3128,7 @@
             "path": "accentHue",
             "default": 90,
             "values": "0–360, an OKLCH hue angle",
-            "validator": "assertHue",
+            "validator": "axisChoice",
             "doc": "Builds the accent ramp; the climate also shifts the semantic hues.",
             "example": "{ \"accentHue\": 25 }"
           },
@@ -3148,7 +3139,7 @@
             "path": "roleHues",
             "default": {},
             "values": "neutral, tertiary, error, warning, success; each 0–360",
-            "validator": "assertRoleHues",
+            "validator": "readRoleHues",
             "doc": "Pins one role hue; the rest keep the solved climate.",
             "example": "{ \"roleHues\": { \"tertiary\": 340 } }"
           },
@@ -3178,7 +3169,7 @@
             "path": "palette",
             "default": {},
             "values": "primary, accent, tertiary, error, warning, success, neutral; steps 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, cta, cta-light, cta-dark",
-            "validator": "assertPalette",
+            "validator": "readPalette",
             "doc": "Replaces single ramp steps. Contrast is reported, never used to reject.",
             "example": "{ \"palette\": { \"primary\": { \"500\": \"…\" } } }"
           },
@@ -3189,7 +3180,7 @@
             "path": "action",
             "default": "accent",
             "values": "accent, primary",
-            "validator": "assertActionDeclaration",
+            "validator": "axisChoice",
             "doc": "Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action.",
             "example": "{ \"action\": \"primary\" }"
           },
@@ -3201,10 +3192,10 @@
             "default": {
               "preset": "source"
             },
-            "values": "presets monaspace, geist, plex, source, hyperlegible, roboto; per-role families 18 bundled, or any face a pack registers",
+            "values": "presets source; per-role families 3 bundled",
             "validator": "resolveFonts / resolveCode",
-            "doc": "Selects a preset, then optionally one family per role. A pack may register its own faces.",
-            "example": "{ \"families\": { \"preset\": \"plex\" } }"
+            "doc": "Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`.",
+            "example": "{ \"families\": { \"preset\": \"source\" } }"
           },
           {
             "key": "weights",
@@ -3328,17 +3319,6 @@
             "example": "{ \"scale\": { \"range\": [\"20rem\", \"90rem\"], \"roles\": { \"display\": { \"size\": \"3rem\", \"leading\": \"1\", \"fluid\": [\"2rem\", \"3rem\"] } } } }"
           },
           {
-            "key": "iconKit",
-            "label": "Icon kit",
-            "group": "Type and shape",
-            "path": "iconKit",
-            "default": "phosphor",
-            "values": "phosphor, lucide, pixel, material-symbols",
-            "validator": "isIconKit",
-            "doc": "Reveals one sprite per kit; markup names a registry id, never a kit.",
-            "example": "{ \"iconKit\": \"lucide\" }"
-          },
-          {
             "key": "radius",
             "label": "Corners",
             "group": "Type and shape",
@@ -3456,7 +3436,7 @@
             },
             "values": "levels 1–9; required 1, 2; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair",
             "validator": "resolveElevation",
-            "doc": "The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a pack cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung.",
+            "doc": "The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a brand cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung.",
             "example": "{ \"elevation\": { \"levels\": { \"4\": { \"shadow\": \"…\", \"shadowDark\": \"…\", \"surface\": \"var(--surface-3)\" } } } }"
           },
           {
@@ -3494,7 +3474,7 @@
             "group": "Tokens",
             "path": "components",
             "default": {},
-            "values": "186 declared component tokens",
+            "values": "189 declared component tokens",
             "validator": "resolveComponentOverrides",
             "doc": "Retunes one shared control metric for every component that reads it.",
             "example": "{ \"components\": { \"--control-pad-md\": \"…\" } }"
@@ -3534,9 +3514,7 @@
           "Tokens"
         ],
         "runtime": {
-          "theme": "data-theme",
-          "brand": "data-brand",
-          "iconKit": "data-icon-kit"
+          "theme": "data-theme"
         },
         "layers": [
           "tokens.primitives",
@@ -3592,7 +3570,12 @@
             "merlin/composition-law"
           ],
           "statement": "One page grid owns the tracks. A frame places slots by column span; a nested frame inherits tracks by subgrid and never opens a second column grid. Text fills its slot. A reading cap is opt-in on the measure axis in `ch`, applied on the element that paints the text; no span carries a text width. A component fills its slot; band objects fill the section. A text-bearing band group subdivides the band into measured columns; one record never stretches across an unmeasured band.",
-          "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a pack opts into --measure-<role>; a paired field ledger column stays within its column."
+          "bound": "One .wrap; gap is --grid-gap; no grid-template-columns in a page sheet or layout role; nested frame tracks are subgrid; text fills its slot unless a brand opts into --measure-<role>; a paired field ledger column stays within its column."
+        },
+        "composition.figure-copy": {
+          "gate": "law: every figure copy stays in its scene content box",
+          "statement": "Copy attached to a figure stays inside the figure content box. Legend, footer, and caption never outdent past the drawing edge; a copy column that fills the drawing measure starts on the content edge.",
+          "bound": "Every visible [data-art-copy] slot stays within its [data-art] content box horizontally (canvas rect + border + computed padding, ±1px) at every route and guarded viewport; a full-measure copy column shares the content edge."
         },
         "layout.fluid": {
           "gate": "layout: fluid scales are bounded and zoom-safe",
@@ -3607,7 +3590,6 @@
         "composition.spacing-model": {
           "gate": [
             "rhythm: model, clearance, boundary, and the model seam",
-            "law canary: the spacing model gate catches a non-role gap",
             "merlin/spacing-model"
           ],
           "statement": "A layout declares gap or collapse. Gap spaces items with gap; items carry no block margins. Collapse spaces items with block margins that collapse; flow-root contains them and it declares no gap.",
@@ -3641,8 +3623,7 @@
         },
         "layout.reading-measure": {
           "gate": [
-            "law: every route holds the type, panel, and chrome law at every viewport",
-            "law canary: the reading gate catches a narrow rail or oversized inspector"
+            "law: every route holds the type, panel, and chrome law at every viewport"
           ],
           "statement": "Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and keeps a readable line length; a docked inspector does not hide its explanation behind an inner scroll.",
           "bound": "A visible inspector body resolves to the note role and measures at least 30ch; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport."
@@ -3661,7 +3642,6 @@
           "gate": [
             "law: every route holds the type, panel, and chrome law at every viewport",
             "surface: the kit guard throws on a nested painted surface",
-            "law canary: the surface gate catches a nested painted surface",
             "merlin/surface-stack"
           ],
           "statement": "A visual unit paints at most two surfaces. The card is the outer frame; the content inside it is the only inner frame. Hierarchy below that comes from fill step, type, and space — never a new border, radius, or shadow.",
@@ -3669,8 +3649,7 @@
         },
         "composition.inset": {
           "gate": [
-            "law: every route holds the type, panel, and chrome law at every viewport",
-            "law canary: the inset gate catches content touching a painted frame"
+            "law: every route holds the type, panel, and chrome law at every viewport"
           ],
           "statement": "A painted frame keeps its rendered content clear of its painted perimeter. An edge-sharing child declares `surface=\"none\"`; a seam belongs to the frame.",
           "bound": "Visible text and media clear every painted border and outline edge (>0px, ±1px tolerance) inside any frame on every route and guarded viewport."
@@ -3720,7 +3699,7 @@
         "edge.roles": {
           "gate": [
             "weight: a band is a container and a quiet fill clears it",
-            "packs: every pack holds the text and non-text contrast floors"
+            "contrast: the default theme holds the text and non-text contrast floors"
           ],
           "statement": "A boundary resolves to one edge role: divider (decorative), outline (functional, 3:1), or role edge (the channel carrier). A container reads divider or outline; a node may read a role edge. A decorative edge is legal only when another carrier keeps the boundary visible.",
           "bound": "A functional edge holds 3:1 against its own fill. A container edge never resolves to a role fill or role edge."
@@ -3745,11 +3724,15 @@
         },
         "heading.prefix": {
           "gate": [
-            "law: every route holds the type, panel, and chrome law at every viewport",
-            "law canary: the heading icon gate catches a small or block-centred icon"
+            "law: every route holds the type, panel, and chrome law at every viewport"
           ],
           "statement": "A decorative icon prefixes the first title line and scales with the title role. Its normalized canvas is sized from cap height, so every kit keeps its optical size and a wrap never drops the icon between lines.",
           "bound": "Icon box is 1.50× the heading cap height; painted glyph height matches its kit metric; glyph centre sits inside the first line box ±1.5px."
+        },
+        "icon.roles": {
+          "gate": "icons: roles resolve one fill token and one scope rule",
+          "statement": "An icon role picks the weight. Chrome glyphs label controls, badges, navigation, and diagram nodes and read regular; art glyphs belong to an illustration, an art scene, or a focal plate and read duotone. A page names a glyph, never a weight: the placing layer declares the role scope and one art set carries the fill layer the role turns on.",
+          "bound": "Roles: chrome, art. Chrome fill 0, art fill 0.2; art glyphs render at or above 20px. One fill path per glyph, controlled by --icon-fill-opacity."
         },
         "state.surface": {
           "gate": "law: every exposed state paints a distinct surface",
@@ -3772,16 +3755,16 @@
         "chart.marks": {
           "gate": [
             "chart: the series registry is closed and every series has a non-color channel",
-            "chart: every pack holds chart mark contrast and mode values",
+            "chart: the default theme holds chart mode values",
             "graphics: diagrams, charts, and legends share one geometry and role source"
           ],
           "statement": "A chart reads one closed series registry. Every series holds 3:1 against the chart surface, and every series carries a pattern, marker, and line channel. Separators use the chart surface token. Chart, diagram, and illustration geometry derive from one graphics source.",
-          "bound": "Series 1..8 resolve to chart tokens in both modes and every pack; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives."
+          "bound": "Series 1..8 resolve to chart tokens in both modes; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives."
         },
         "chart.encoding": {
-          "gate": "chart: the home pie uses chart tokens, separator, pattern, and accessible legend",
+          "gate": "chart: the series legend is real text and pattern swatches are decorative",
           "statement": "A chart never encodes meaning by color alone. Marks carry a pattern or marker, the legend is real text, and the figure names the values it plots.",
-          "bound": "The home pie paints a pattern overlay on each slice, maps slices through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe."
+          "bound": "Every chart mark carries a pattern overlay, maps through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe."
         },
         "art.scene": {
           "gate": "law: every art scene keeps its parts inside and clear",
@@ -3799,978 +3782,6 @@
           "bound": "elementFromPoint at the surface centre and edge midpoints returns the control or a descendant, in rest and open states, at every guarded viewport. Tests drive real pointer input."
         }
       },
-      "packs": [
-        {
-          "id": "merlin",
-          "label": "Merlin",
-          "config": {}
-        },
-        {
-          "id": "blueprint",
-          "label": "Blueprint",
-          "config": {
-            "primaryHue": 210,
-            "accentHue": 25,
-            "roleHues": {
-              "neutral": 210,
-              "success": 155
-            },
-            "palette": {
-              "primary": {
-                "500": "#2f5d8a"
-              },
-              "accent": {
-                "600": "#b45309"
-              }
-            },
-            "families": {
-              "preset": "plex",
-              "overrides": {
-                "heading": "Newsreader"
-              }
-            },
-            "iconKit": "lucide",
-            "radius": "sharp",
-            "sizing": {
-              "base": 4.5
-            },
-            "scale": {
-              "roles": {
-                "display": {
-                  "size": "2.75rem",
-                  "leading": "1",
-                  "weight": 700,
-                  "fluid": [
-                    "2rem",
-                    "3rem"
-                  ]
-                },
-                "body": {
-                  "size": "1rem",
-                  "leading": "1.65",
-                  "weight": 400,
-                  "fluid": [
-                    "0.9375rem",
-                    "1.0625rem"
-                  ]
-                }
-              }
-            },
-            "elevation": {
-              "levels": {
-                "3": {
-                  "shadow": "0 6px 24px oklch(0 0 0 / .12)",
-                  "shadowDark": "0 6px 24px oklch(0 0 0 / .45)"
-                }
-              }
-            },
-            "states": {
-              "hover": 0.1
-            },
-            "layout": {
-              "maxWidth": "1280px",
-              "gutter": "40px",
-              "gutterCompact": "28px",
-              "columns": 4,
-              "breakpoints": {
-                "lg": "900px"
-              },
-              "responsive": {
-                "lg": {
-                  "columns": 8
-                }
-              }
-            }
-          }
-        },
-        {
-          "id": "material-3",
-          "label": "Material 3",
-          "config": {
-            "palette": {
-              "primary": {
-                "50": "#F6EDFF",
-                "100": "#EADDFF",
-                "200": "#D0BCFF",
-                "300": "#B69DF8",
-                "400": "#9A82DB",
-                "500": "#7F67BE",
-                "600": "#6750A4",
-                "700": "#4F378B",
-                "800": "#381E72",
-                "900": "#21005D",
-                "950": "#000000",
-                "cta-light": "#6750A4",
-                "cta-dark": "#D0BCFF"
-              },
-              "accent": {
-                "50": "#F6EDFF",
-                "100": "#E8DEF8",
-                "200": "#CCC2DC",
-                "300": "#B0A7C0",
-                "400": "#958DA5",
-                "500": "#7A7289",
-                "600": "#625B71",
-                "700": "#4A4458",
-                "800": "#332D41",
-                "900": "#1D192B",
-                "950": "#000000",
-                "cta-light": "#625B71",
-                "cta-dark": "#CCC2DC"
-              },
-              "tertiary": {
-                "50": "#FFECF1",
-                "100": "#FFD8E4",
-                "200": "#EFB8C8",
-                "300": "#D29DAC",
-                "400": "#B58392",
-                "500": "#986977",
-                "600": "#7D5260",
-                "700": "#633B48",
-                "800": "#492532",
-                "900": "#31111D",
-                "950": "#000000",
-                "cta-light": "#7D5260",
-                "cta-dark": "#EFB8C8"
-              },
-              "error": {
-                "50": "#FCEEEE",
-                "100": "#F9DEDC",
-                "200": "#F2B8B5",
-                "300": "#EC928E",
-                "400": "#E46962",
-                "500": "#DC362E",
-                "600": "#B3261E",
-                "700": "#8C1D18",
-                "800": "#601410",
-                "900": "#410E0B",
-                "950": "#000000",
-                "cta-light": "#B3261E",
-                "cta-dark": "#F2B8B5"
-              },
-              "success": {
-                "50": "#E7F6E7",
-                "100": "#D1EDD1",
-                "200": "#A2DAA3",
-                "300": "#77C57A",
-                "400": "#5BA85F",
-                "500": "#3F8D44",
-                "600": "#26742E",
-                "700": "#075B17",
-                "800": "#02400D",
-                "900": "#002904",
-                "950": "#000000",
-                "cta-light": "#26742E",
-                "cta-dark": "#A2DAA3"
-              },
-              "warning": {
-                "50": "#FDEFDF",
-                "100": "#F9DFC2",
-                "200": "#F1BE84",
-                "300": "#E39F48",
-                "400": "#C68326",
-                "500": "#A56B11",
-                "600": "#87560B",
-                "700": "#684105",
-                "800": "#4A2D01",
-                "900": "#301A00",
-                "950": "#000000",
-                "cta-light": "#87560B",
-                "cta-dark": "#F1BE84"
-              },
-              "neutral": {
-                "50": "#F5EEFA",
-                "100": "#E7E0EC",
-                "200": "#CAC4D0",
-                "300": "#AEA9B4",
-                "400": "#938F99",
-                "500": "#79747E",
-                "600": "#605D66",
-                "700": "#49454F",
-                "800": "#322F37",
-                "900": "#1D1A22",
-                "950": "#000000",
-                "cta-light": "#49454F",
-                "cta-dark": "#CAC4D0"
-              }
-            },
-            "families": {
-              "preset": "roboto"
-            },
-            "iconKit": "material-symbols",
-            "weights": {
-              "regular": 400,
-              "medium": 500,
-              "semibold": 500,
-              "bold": 700
-            },
-            "scale": {
-              "roles": {
-                "display": {
-                  "size": "3.5625rem",
-                  "leading": "1.123",
-                  "tracking": "-0.015625rem",
-                  "weight": 400,
-                  "fluid": [
-                    "2.5rem",
-                    "3.5625rem"
-                  ]
-                },
-                "title": {
-                  "size": "1.75rem",
-                  "leading": "1.286",
-                  "tracking": "0",
-                  "weight": 400,
-                  "fluid": [
-                    "1.5rem",
-                    "1.75rem"
-                  ]
-                },
-                "heading": {
-                  "size": "1.5rem",
-                  "leading": "1.333",
-                  "tracking": "0",
-                  "weight": 400,
-                  "fluid": [
-                    "1.35rem",
-                    "1.5rem"
-                  ]
-                },
-                "lede": {
-                  "size": "1.375rem",
-                  "leading": "1.273",
-                  "tracking": "0",
-                  "weight": 400,
-                  "fluid": [
-                    "1.2rem",
-                    "1.375rem"
-                  ]
-                },
-                "body": {
-                  "size": "1rem",
-                  "leading": "1.5",
-                  "tracking": "0.03125rem",
-                  "weight": 400,
-                  "fluid": [
-                    "0.9375rem",
-                    "1rem"
-                  ]
-                },
-                "control": {
-                  "size": "0.875rem",
-                  "leading": "1.429",
-                  "tracking": "0.00625rem",
-                  "weight": 500
-                },
-                "label": {
-                  "size": "0.75rem",
-                  "leading": "1.333",
-                  "tracking": "0.03125rem",
-                  "weight": 500
-                },
-                "caption": {
-                  "size": "0.75rem",
-                  "leading": "1.333",
-                  "tracking": "0.025rem",
-                  "weight": 400
-                },
-                "meta": {
-                  "size": "0.6875rem",
-                  "leading": "1.455",
-                  "tracking": "0.03125rem",
-                  "weight": 500
-                }
-              }
-            },
-            "radius": {
-              "scale": {
-                "none": "0",
-                "sm": "4px",
-                "md": "8px",
-                "lg": "12px",
-                "xl": "16px",
-                "full": "9999px"
-              },
-              "control": "full",
-              "field": "sm"
-            },
-            "components": {
-              "--control-pad-md": "0.625rem 1.5rem",
-              "--control-pad-sm": "0.375rem 1rem",
-              "--control-pad-lg": "0.875rem 1.5rem",
-              "--control-gap": "0.5rem"
-            },
-            "elevation": {
-              "levels": {
-                "1": {
-                  "shadow": "0 1px 2px oklch(0 0 0 / .3), 0 1px 3px 1px oklch(0 0 0 / .15)",
-                  "shadowDark": "0 1px 2px oklch(0 0 0 / .3), 0 1px 3px 1px oklch(0 0 0 / .15)",
-                  "surface": "var(--surface-2)"
-                },
-                "2": {
-                  "shadow": "0 1px 2px oklch(0 0 0 / .3), 0 2px 6px 2px oklch(0 0 0 / .15)",
-                  "shadowDark": "0 1px 2px oklch(0 0 0 / .3), 0 2px 6px 2px oklch(0 0 0 / .15)",
-                  "surface": "var(--surface-3)"
-                },
-                "3": {
-                  "shadow": "0 1px 3px oklch(0 0 0 / .3), 0 4px 8px 3px oklch(0 0 0 / .15)",
-                  "shadowDark": "0 1px 3px oklch(0 0 0 / .3), 0 4px 8px 3px oklch(0 0 0 / .15)",
-                  "surface": "var(--surface-4)"
-                },
-                "4": {
-                  "shadow": "0 2px 3px oklch(0 0 0 / .3), 0 6px 10px 4px oklch(0 0 0 / .15)",
-                  "shadowDark": "0 2px 3px oklch(0 0 0 / .3), 0 6px 10px 4px oklch(0 0 0 / .15)",
-                  "surface": "var(--surface-5)"
-                },
-                "5": {
-                  "shadow": "0 4px 4px oklch(0 0 0 / .3), 0 8px 12px 6px oklch(0 0 0 / .15)",
-                  "shadowDark": "0 4px 4px oklch(0 0 0 / .3), 0 8px 12px 6px oklch(0 0 0 / .15)",
-                  "surface": "var(--surface-5)"
-                }
-              }
-            },
-            "motion": {
-              "durations": {
-                "instant": "100ms",
-                "fast": "200ms",
-                "base": "300ms",
-                "slow": "500ms"
-              }
-            },
-            "semantic": {
-              "light": {
-                "--surface-1": "#FEF7FF",
-                "--surface-2": "#F7F2FA",
-                "--surface-3": "#F3EDF7",
-                "--surface-4": "#ECE6F0",
-                "--surface-5": "#E6E0E9",
-                "--text-primary": "#1D1B20",
-                "--text-secondary": "#49454F",
-                "--text-muted": "#605D66",
-                "--border-muted": "#CAC4D0",
-                "--border-default": "#79747E",
-                "--border-strong": "#49454F",
-                "--bg-inverse": "#322F35",
-                "--text-inverse": "#F5EFF7",
-                "--scrim": "oklch(0 0 0 / .32)",
-                "--on-primary-container": "#21005D",
-                "--on-accent-container": "#1D192B",
-                "--on-tertiary-container": "#31111D",
-                "--on-error-container": "#410E0B",
-                "--on-success-container": "#002904",
-                "--on-warning-container": "#301A00",
-                "--brand-outline": "#21005D"
-              },
-              "dark": {
-                "--surface-1": "#141218",
-                "--surface-2": "#1D1B20",
-                "--surface-3": "#211F26",
-                "--surface-4": "#2B2930",
-                "--surface-5": "#36343B",
-                "--text-primary": "#E6E0E9",
-                "--text-secondary": "#CAC4D0",
-                "--text-muted": "#938F99",
-                "--border-muted": "#49454F",
-                "--border-default": "#938F99",
-                "--border-strong": "#CAC4D0",
-                "--bg-inverse": "#E6E0E9",
-                "--text-inverse": "#322F35",
-                "--on-primary": "#381E72",
-                "--on-accent": "#332D41",
-                "--on-tertiary": "#492532",
-                "--on-error": "#601410",
-                "--on-success": "#002904",
-                "--on-warning": "#301A00",
-                "--color-primary-fg": "#D0BCFF",
-                "--color-accent-fg": "#CCC2DC",
-                "--color-tertiary-fg": "#EFB8C8",
-                "--color-error-fg": "#F2B8B5",
-                "--color-success-fg": "#A2DAA3",
-                "--color-warning-fg": "#F1BE84",
-                "--color-primary-container": "#4F378B",
-                "--color-accent-container": "#4A4458",
-                "--color-tertiary-container": "#633B48",
-                "--color-error-container": "#8C1D18",
-                "--color-success-container": "#075B17",
-                "--color-warning-container": "#684105",
-                "--color-primary-subtle": "#4F378B",
-                "--color-accent-subtle": "#4A4458",
-                "--color-tertiary-subtle": "#633B48",
-                "--color-error-subtle": "#8C1D18",
-                "--color-success-subtle": "#075B17",
-                "--color-warning-subtle": "#684105",
-                "--surface-tint": "#D0BCFF",
-                "--focus-ring": "#D0BCFF",
-                "--brand-outline": "#21005D"
-              }
-            }
-          }
-        },
-        {
-          "id": "claude",
-          "label": "Claude",
-          "config": {
-            "primaryHue": 39,
-            "accentHue": 39,
-            "roleHues": {
-              "neutral": 97,
-              "tertiary": 288,
-              "success": 172,
-              "error": 25
-            },
-            "chroma": {
-              "primary": 0.55,
-              "accent": 0.55,
-              "tertiary": 0.18,
-              "success": 0.1,
-              "error": 0.45,
-              "warning": 0.3,
-              "neutral": 0.008
-            },
-            "palette": {
-              "primary": {
-                "500": "#d97757",
-                "cta-light": "#141413",
-                "cta-dark": "#faf9f5"
-              },
-              "accent": {
-                "cta": "#d97757"
-              }
-            },
-            "action": "primary",
-            "families": {
-              "preset": "geist",
-              "overrides": {
-                "heading": "Newsreader",
-                "caption": "Geist"
-              }
-            },
-            "weights": {
-              "semibold": 500
-            },
-            "scale": {
-              "roles": {
-                "display": {
-                  "size": "3.5rem",
-                  "fluid": [
-                    "2.625rem",
-                    "4.5rem"
-                  ],
-                  "leading": "1.1",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "title": {
-                  "size": "2.25rem",
-                  "fluid": [
-                    "1.875rem",
-                    "2.75rem"
-                  ],
-                  "leading": "1.2",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "heading": {
-                  "size": "2rem",
-                  "fluid": [
-                    "1.75rem",
-                    "2.25rem"
-                  ],
-                  "leading": "1.3",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "lede": {
-                  "size": "1.4rem",
-                  "fluid": [
-                    "1.375rem",
-                    "1.5rem"
-                  ],
-                  "leading": "1.6",
-                  "weight": 400,
-                  "tracking": "0"
-                },
-                "subhead": {
-                  "size": "1.5rem",
-                  "leading": "1.4",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "body": {
-                  "size": "0.9375rem",
-                  "leading": "1.6",
-                  "weight": 400,
-                  "tracking": "0",
-                  "fluid": [
-                    "0.9375rem",
-                    "1rem"
-                  ]
-                },
-                "control": {
-                  "size": "0.9375rem",
-                  "leading": "1",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "label": {
-                  "size": "0.75rem",
-                  "leading": "1.6",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "caption": {
-                  "size": "0.75rem",
-                  "leading": "1.6",
-                  "weight": 500,
-                  "tracking": "0"
-                },
-                "meta": {
-                  "size": "0.625rem",
-                  "leading": "1.6",
-                  "weight": 500,
-                  "tracking": "0"
-                }
-              }
-            },
-            "radius": {
-              "scale": {
-                "sm": "6px",
-                "md": "8px",
-                "lg": "12px",
-                "xl": "24px",
-                "full": "9999px"
-              },
-              "dot": "50%"
-            },
-            "sizing": {
-              "base": 4,
-              "steps": [
-                0,
-                0.5,
-                1,
-                1.5,
-                2,
-                3,
-                4,
-                5,
-                6,
-                8,
-                10,
-                12,
-                16,
-                20,
-                24,
-                32,
-                48
-              ]
-            },
-            "layout": {
-              "maxWidth": "1440px",
-              "gutter": "64px",
-              "gutterCompact": "32px"
-            },
-            "elevation": {
-              "levels": {
-                "1": {
-                  "shadow": "0 2px 8px rgb(0 0 0 / .04)",
-                  "shadowDark": "0 2px 8px rgb(0 0 0 / .24)"
-                },
-                "2": {
-                  "shadow": "0 4px 20px rgb(0 0 0 / .04)",
-                  "shadowDark": "0 4px 20px rgb(0 0 0 / .28)"
-                },
-                "3": {
-                  "shadow": "0 4px 16px rgb(0 0 0 / .10)",
-                  "shadowDark": "0 4px 16px rgb(0 0 0 / .40)"
-                }
-              }
-            },
-            "semantic": {
-              "light": {
-                "--surface-1": "#faf9f5",
-                "--surface-2": "#ffffff",
-                "--surface-3": "#f0eee6",
-                "--text-primary": "#141413",
-                "--text-secondary": "#5e5d59",
-                "--color-primary-fg": "#5e5d59",
-                "--color-primary-subtle": "#f0eee6",
-                "--on-primary": "#faf9f5",
-                "--border-muted": "#e8e6dc",
-                "--border-default": "#8f8d84",
-                "--border-strong": "#6b6a64"
-              },
-              "dark": {
-                "--surface-1": "#141413",
-                "--surface-2": "#262624",
-                "--surface-3": "#30302e",
-                "--text-primary": "#faf9f5",
-                "--color-primary-fg": "#b7b7b6",
-                "--color-primary-subtle": "#30302e",
-                "--on-primary": "#141413",
-                "--border-muted": "#4d4c48",
-                "--border-default": "#7a7873"
-              }
-            }
-          }
-        },
-        {
-          "id": "chatgpt",
-          "label": "ChatGPT",
-          "config": {
-            "roleHues": {
-              "neutral": 0
-            },
-            "chroma": {
-              "neutral": 0,
-              "primary": 0,
-              "accent": 0,
-              "tertiary": 0
-            },
-            "palette": {
-              "primary": {
-                "cta-light": "#0d0d0d",
-                "cta-dark": "#ededed"
-              },
-              "neutral": {
-                "50": "#ffffff",
-                "100": "#f9f9f9",
-                "200": "#ececec",
-                "300": "#d9d9d9",
-                "400": "#b4b4b4",
-                "500": "#8f8f8f",
-                "600": "#6e6e6e",
-                "700": "#4f4f4f",
-                "800": "#333333",
-                "900": "#1f1f1f",
-                "950": "#0d0d0d"
-              }
-            },
-            "action": "primary",
-            "families": {
-              "preset": "geist"
-            },
-            "scale": {
-              "roles": {
-                "body": {
-                  "size": "1rem",
-                  "leading": "1.6",
-                  "weight": 400,
-                  "fluid": [
-                    "0.9375rem",
-                    "1rem"
-                  ]
-                },
-                "control": {
-                  "size": "0.9375rem",
-                  "leading": "1.4",
-                  "weight": 500
-                }
-              }
-            },
-            "radius": {
-              "scale": {
-                "sm": "4px",
-                "md": "8px",
-                "lg": "12px",
-                "xl": "16px",
-                "full": "9999px"
-              },
-              "dot": "50%",
-              "control": "full"
-            },
-            "sizing": {
-              "base": 4.5
-            },
-            "components": {
-              "--control-pad-md": "0.625rem 1rem"
-            },
-            "elevation": {
-              "levels": {
-                "1": {
-                  "shadow": "0 1px 2px oklch(0 0 0 / .04)",
-                  "shadowDark": "0 1px 2px oklch(0 0 0 / .20)"
-                },
-                "2": {
-                  "shadow": "0 2px 6px oklch(0 0 0 / .05)",
-                  "shadowDark": "0 2px 6px oklch(0 0 0 / .25)"
-                },
-                "3": {
-                  "shadow": "0 4px 12px oklch(0 0 0 / .05)",
-                  "shadowDark": "0 4px 12px oklch(0 0 0 / .20)"
-                }
-              }
-            },
-            "states": {
-              "hover": 0.05,
-              "pressed": 0.1
-            },
-            "layout": {
-              "maxWidth": "1320px"
-            },
-            "semantic": {
-              "light": {
-                "--surface-2": "#f9f9f9"
-              }
-            }
-          }
-        },
-        {
-          "id": "paper",
-          "label": "Paper",
-          "config": {
-            "primaryHue": 70,
-            "accentHue": 255,
-            "chroma": {
-              "primary": 0.5,
-              "accent": 0.45,
-              "neutral": 0.02
-            },
-            "roleHues": {
-              "tertiary": 320
-            },
-            "families": {
-              "preset": "hyperlegible"
-            },
-            "sizing": {
-              "base": 4.5,
-              "density": 1.06
-            },
-            "scale": {
-              "roles": {
-                "display": {
-                  "size": "2.5rem",
-                  "leading": "1.05",
-                  "weight": 600,
-                  "fluid": [
-                    "1.875rem",
-                    "2.75rem"
-                  ]
-                },
-                "title": {
-                  "size": "1.875rem",
-                  "leading": "1.15",
-                  "weight": 600,
-                  "fluid": [
-                    "1.5rem",
-                    "2rem"
-                  ]
-                },
-                "heading": {
-                  "size": "1.5rem",
-                  "leading": "1.3",
-                  "weight": 600,
-                  "fluid": [
-                    "1.35rem",
-                    "1.625rem"
-                  ]
-                },
-                "lede": {
-                  "size": "1.25rem",
-                  "leading": "1.65",
-                  "weight": 400,
-                  "fluid": [
-                    "1.125rem",
-                    "1.375rem"
-                  ]
-                },
-                "body": {
-                  "size": "1.0625rem",
-                  "leading": "1.75",
-                  "weight": 400,
-                  "fluid": [
-                    "1rem",
-                    "1.125rem"
-                  ]
-                },
-                "control": {
-                  "size": "0.875rem",
-                  "leading": "1.5",
-                  "weight": 500
-                },
-                "label": {
-                  "size": "0.8125rem",
-                  "leading": "1.5",
-                  "weight": 500
-                },
-                "meta": {
-                  "size": "0.6875rem",
-                  "leading": "1.4",
-                  "weight": 500
-                }
-              }
-            },
-            "layout": {
-              "maxWidth": "1080px",
-              "gutter": "40px",
-              "gutterCompact": "24px"
-            }
-          }
-        },
-        {
-          "id": "madder",
-          "label": "Madder",
-          "config": {
-            "primaryHue": 330,
-            "accentHue": 175,
-            "chroma": {
-              "primary": 0.55,
-              "accent": 0.5,
-              "neutral": 0.03
-            },
-            "families": {
-              "preset": "monaspace"
-            },
-            "weights": {
-              "regular": 400,
-              "medium": 450,
-              "semibold": 650,
-              "bold": 750
-            },
-            "scale": {
-              "roles": {
-                "display": {
-                  "size": "2.25rem",
-                  "leading": "1.1",
-                  "weight": 650,
-                  "fluid": [
-                    "1.75rem",
-                    "2.5rem"
-                  ]
-                },
-                "title": {
-                  "size": "1.75rem",
-                  "leading": "1.2",
-                  "weight": 650,
-                  "fluid": [
-                    "1.45rem",
-                    "1.9rem"
-                  ]
-                },
-                "heading": {
-                  "size": "1.5rem",
-                  "leading": "1.25",
-                  "weight": 650,
-                  "fluid": [
-                    "1.35rem",
-                    "1.65rem"
-                  ]
-                },
-                "body": {
-                  "size": "0.9375rem",
-                  "leading": "1.55",
-                  "weight": 400,
-                  "fluid": [
-                    "0.875rem",
-                    "1rem"
-                  ]
-                }
-              }
-            },
-            "iconKit": "pixel",
-            "radius": "sharp",
-            "sizing": {
-              "base": 3.5,
-              "density": 0.92
-            },
-            "layout": {
-              "columns": 6,
-              "maxWidth": "1120px"
-            },
-            "elevation": {
-              "levels": {
-                "1": {
-                  "shadow": "none",
-                  "shadowDark": "0 0 0 1px oklch(0 0 0 / .3)"
-                },
-                "2": {
-                  "shadow": "0 0 0 1px oklch(0 0 0 / .12)",
-                  "shadowDark": "0 0 0 1px oklch(0 0 0 / .3)"
-                },
-                "3": {
-                  "shadow": "0 0 0 1px oklch(0 0 0 / .2), 0 2px 6px oklch(0 0 0 / .08)",
-                  "shadowDark": "0 0 0 1px oklch(0 0 0 / .35), 0 2px 6px oklch(0 0 0 / .15)"
-                }
-              }
-            },
-            "states": {
-              "hover": 0.12
-            }
-          }
-        },
-        {
-          "id": "field",
-          "label": "Field",
-          "config": {
-            "primaryHue": 145,
-            "accentHue": 45,
-            "chroma": {
-              "primary": 0.5,
-              "accent": 0.8,
-              "neutral": 0.03
-            },
-            "roleHues": {
-              "tertiary": 320
-            },
-            "families": {
-              "preset": "source"
-            },
-            "iconKit": "material-symbols",
-            "weights": {
-              "semibold": 650
-            },
-            "scale": {
-              "roles": {
-                "display": {
-                  "size": "3.5rem",
-                  "leading": "1",
-                  "tracking": "-0.03em",
-                  "weight": 700,
-                  "fluid": [
-                    "2.25rem",
-                    "4.5rem"
-                  ]
-                },
-                "title": {
-                  "size": "2rem",
-                  "leading": "1.15",
-                  "weight": 650,
-                  "fluid": [
-                    "1.5rem",
-                    "2.5rem"
-                  ]
-                },
-                "body": {
-                  "size": "1rem",
-                  "leading": "1.65",
-                  "weight": 400,
-                  "fluid": [
-                    "0.9375rem",
-                    "1.0625rem"
-                  ]
-                }
-              }
-            },
-            "radius": "round",
-            "sizing": {
-              "base": 5,
-              "density": 1.06
-            },
-            "layout": {
-              "maxWidth": "1400px",
-              "columns": 4,
-              "breakpoints": {
-                "md": "720px"
-              },
-              "responsive": {
-                "md": {
-                  "columns": 8
-                }
-              }
-            }
-          }
-        }
-      ],
-      "defaultPack": "merlin",
       "icons": {
         "canonical": [
           "chat-circle",
@@ -4790,12 +3801,14 @@
           "text-b",
           "text-italic",
           "text-underline",
+          "list",
           "list-numbers",
           "frame-corners",
           "robot",
           "hard-drive",
           "shield-check",
           "arrows-horizontal",
+          "tree-structure",
           "cursor",
           "user",
           "device-tablet",
@@ -4803,6 +3816,7 @@
           "cpu",
           "plug",
           "key",
+          "lock",
           "arrow-clockwise",
           "scroll",
           "database",
@@ -4823,87 +3837,22 @@
           "git-fork",
           "house",
           "magnifying-glass"
-        ]
+        ],
+        "roles": {
+          "chrome": {
+            "fill": "0",
+            "minSize": 14,
+            "when": "The glyph labels a control, badge, navigation item, datum, or diagram node."
+          },
+          "art": {
+            "fill": "0.2",
+            "minSize": 20,
+            "when": "The glyph is part of a drawing: an illustration, an art scene, or a focal plate."
+          }
+        }
       },
       "fonts": {
         "families": [
-          {
-            "id": "MNeon",
-            "label": "Monaspace Neon",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "MXenon",
-            "label": "Monaspace Xenon",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "MArgon",
-            "label": "Monaspace Argon",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "MKrypton",
-            "label": "Monaspace Krypton",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "MRadon",
-            "label": "Monaspace Radon",
-            "category": "mono",
-            "slope": "oblique",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Geist",
-            "label": "Geist",
-            "category": "sans",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Geist Mono",
-            "label": "Geist Mono",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Newsreader",
-            "label": "Newsreader",
-            "category": "serif",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "IBM Plex Sans",
-            "label": "IBM Plex Sans",
-            "category": "sans",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "IBM Plex Serif",
-            "label": "IBM Plex Serif",
-            "category": "serif",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "IBM Plex Mono",
-            "label": "IBM Plex Mono",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
           {
             "id": "Source Sans 3",
             "label": "Source Sans 3",
@@ -4921,34 +3870,6 @@
           {
             "id": "Source Code Pro",
             "label": "Source Code Pro",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Atkinson Hyperlegible Next",
-            "label": "Atkinson Hyperlegible Next",
-            "category": "sans",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Atkinson Hyperlegible Mono",
-            "label": "Atkinson Hyperlegible Mono",
-            "category": "mono",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Roboto",
-            "label": "Roboto",
-            "category": "sans",
-            "slope": "roman",
-            "license": "OFL-1.1"
-          },
-          {
-            "id": "Roboto Mono",
-            "label": "Roboto Mono",
             "category": "mono",
             "slope": "roman",
             "license": "OFL-1.1"
@@ -5336,72 +4257,6 @@
         },
         "presets": [
           {
-            "id": "monaspace",
-            "label": "Mono­space",
-            "note": "Technical",
-            "posture": "technical",
-            "fonts": {
-              "body": "MNeon",
-              "heading": "MXenon",
-              "caption": "MArgon",
-              "code": "MNeon",
-              "agent": "MKrypton",
-              "prose": "MArgon"
-            },
-            "code": {
-              "keyword": "MKrypton",
-              "string": "MArgon",
-              "fn": "MXenon",
-              "comment": "MRadon",
-              "type": "MNeon",
-              "constant": "MArgon"
-            }
-          },
-          {
-            "id": "geist",
-            "label": "Geist",
-            "note": "Product",
-            "posture": "editorial",
-            "fonts": {
-              "body": "Geist",
-              "heading": "Geist",
-              "caption": "Geist Mono",
-              "code": "Geist Mono",
-              "agent": "Geist Mono",
-              "prose": "Newsreader"
-            },
-            "code": {
-              "keyword": "Geist Mono",
-              "string": "Geist Mono",
-              "fn": "Geist Mono",
-              "comment": "Geist Mono",
-              "type": "Geist Mono",
-              "constant": "Geist Mono"
-            }
-          },
-          {
-            "id": "plex",
-            "label": "Plex",
-            "note": "Engineered",
-            "posture": "editorial",
-            "fonts": {
-              "body": "IBM Plex Sans",
-              "heading": "IBM Plex Serif",
-              "caption": "IBM Plex Mono",
-              "code": "IBM Plex Mono",
-              "agent": "IBM Plex Mono",
-              "prose": "IBM Plex Serif"
-            },
-            "code": {
-              "keyword": "IBM Plex Mono",
-              "string": "IBM Plex Mono",
-              "fn": "IBM Plex Mono",
-              "comment": "IBM Plex Mono",
-              "type": "IBM Plex Mono",
-              "constant": "IBM Plex Mono"
-            }
-          },
-          {
             "id": "source",
             "label": "Source",
             "note": "Editorial",
@@ -5422,76 +4277,9 @@
               "type": "Source Code Pro",
               "constant": "Source Code Pro"
             }
-          },
-          {
-            "id": "hyperlegible",
-            "label": "Hyper­legible",
-            "note": "Accessible",
-            "posture": "editorial",
-            "fonts": {
-              "body": "Atkinson Hyperlegible Next",
-              "heading": "Atkinson Hyperlegible Next",
-              "caption": "Atkinson Hyperlegible Mono",
-              "code": "Atkinson Hyperlegible Mono",
-              "agent": "Atkinson Hyperlegible Mono",
-              "prose": "Newsreader"
-            },
-            "code": {
-              "keyword": "Atkinson Hyperlegible Mono",
-              "string": "Atkinson Hyperlegible Mono",
-              "fn": "Atkinson Hyperlegible Mono",
-              "comment": "Atkinson Hyperlegible Mono",
-              "type": "Atkinson Hyperlegible Mono",
-              "constant": "Atkinson Hyperlegible Mono"
-            }
-          },
-          {
-            "id": "roboto",
-            "label": "Roboto",
-            "note": "Material",
-            "posture": "plain",
-            "fonts": {
-              "body": "Roboto",
-              "heading": "Roboto",
-              "caption": "Roboto",
-              "code": "Roboto Mono",
-              "agent": "Roboto Mono",
-              "prose": "Roboto"
-            },
-            "code": {
-              "keyword": "Roboto Mono",
-              "string": "Roboto Mono",
-              "fn": "Roboto Mono",
-              "comment": "Roboto Mono",
-              "type": "Roboto Mono",
-              "constant": "Roboto Mono"
-            }
           }
         ]
       },
-      "iconKits": [
-        {
-          "label": "Phosphor",
-          "sprite": "ph",
-          "id": "phosphor"
-        },
-        {
-          "label": "Lucide",
-          "sprite": "lx",
-          "id": "lucide"
-        },
-        {
-          "label": "Pixelarticons",
-          "sprite": "px",
-          "shapeRendering": "crispEdges",
-          "id": "pixel"
-        },
-        {
-          "label": "Material Symbols",
-          "sprite": "ms",
-          "id": "material-symbols"
-        }
-      ],
       "radius": {
         "keys": [
           "none",
@@ -5768,9 +4556,10 @@
             },
             "behavior": [
               "The scene renders one figure and one named canvas; the canvas box is the scene bounds the art.scene law reads.",
+              "The scene owns one copy column under the canvas; legend, footer, and caption share the canvas content edge through the frame inset.",
               "Every content part carries `data-art-part`; every focal occluder carries `data-art-occluder`. Unmarked descendants are decoration.",
               "A marked part stays inside the scene bounds and does not intersect a marked occluder at rest, under reduced motion, or through its motion.",
-              "A scene never holds an interactive control; controls stay with the page beside or below the figure.",
+              "A scene never holds an interactive control; link copy belongs in the footer slot, outside the named canvas.",
               "Kit components inside the scene keep their own contracts; the scene owns only bounds, occlusion, and its caption.",
               "Scene content comes from kit primitives or compiled illustration blocks; page-owned SVG and CSS art recipes are not allowed.",
               "One scene carries one claim; its caption and derived key name it."
@@ -5820,7 +4609,13 @@
               "name": "legend",
               "type": "ReactNode",
               "optional": true,
-              "description": "Optional key rendered under the canvas, above the caption."
+              "description": "Optional key rendered under the canvas, above the footer and caption."
+            },
+            {
+              "name": "footer",
+              "type": "ReactNode",
+              "optional": true,
+              "description": "Page copy under the canvas, before the caption. Shares the scene content edge."
             },
             {
               "name": "align",
@@ -6009,7 +4804,7 @@
               "asChild moves the recipe onto one child element, such as a link."
             ],
             "variants": {
-              "action": "The brand action fill. The pack chooses the source role; a page never names a hue.",
+              "action": "The brand action fill. The action axis chooses the source role; a page never names a hue.",
               "outline": "A secondary action with a boundary.",
               "ghost": "A tertiary action with no fill or boundary.",
               "danger": "A destructive action."
@@ -8134,7 +6929,6 @@
               "--layout-sheet-max",
               "--motion-base",
               "--node-ink",
-              "--pager-target",
               "--panel-border",
               "--panel-fill",
               "--radius-lg",
@@ -8174,7 +6968,7 @@
               "Nesting derives from list structure; every child group advances by one indent step.",
               "The row owns the inline inset; the nested group owns the depth step, so no row recipe adds a second indent.",
               "A guide is an optional border on the child group. It aligns to the guide inset and never changes the row text column.",
-              "Indent, row padding, group gap, guide width, and guide inset are component tokens; packs and density move them together.",
+              "Indent, row padding, group gap, guide width, and guide inset are component tokens; the theme and density move them together.",
               "An optional label names the list; the list paints no color, type, or state of its own."
             ],
             "docs": {
@@ -9213,7 +8007,7 @@
               "name": "swatch",
               "type": "'primary' | 'accent'",
               "optional": true,
-              "description": "A brand swatch for a hue dial; the lab's two colour knobs use it."
+              "description": "A brand swatch for a hue dial."
             },
             {
               "name": "onChange",
@@ -9940,7 +8734,7 @@
           "title": "none",
           "heading": "none",
           "subhead": "none",
-          "lede": "none",
+          "lede": "68ch",
           "prose": "none",
           "narrow": "none"
         }
@@ -9958,16 +8752,15 @@
           "build": "npm run typecheck && npm run build:artifact && npm test && npm run test:render",
           "test": "node --import tsx --test \"packages/theme/*.test.ts\" \"tests/unit/*.test.ts\"",
           "test:pages": "node --import tsx --test --test-concurrency=4 tests/e2e/pages-*.test.ts",
-          "test:overlap": "node --import tsx --test --test-name-pattern \"overlap|stored brand\" tests/e2e/pages-law.test.ts tests/e2e/pages-law-canary.test.ts",
-          "test:edge": "node --import tsx --test --test-name-pattern \"one physical edge|boundary gate\" tests/e2e/pages-law.test.ts tests/e2e/pages-law-canary.test.ts",
-          "test:pages:dev": "MERLIN_PAGES_TARGET=dev node --import tsx --test --test-concurrency=4 tests/e2e/pages-*.test.ts",
+          "test:overlap": "node --import tsx --test --test-name-pattern \"overlap\" tests/e2e/pages-law.test.ts",
+          "test:edge": "node --import tsx --test --test-name-pattern \"one physical edge|boundary gate\" tests/e2e/pages-law.test.ts",
           "test:visual": "playwright test",
           "test:visual:update": "playwright test --update-snapshots",
           "check": "node --import tsx scripts/check.ts",
           "check:ui": "node --import tsx scripts/check-ui.ts",
           "verify": "npm run lint && npm run build && npm run test:pages && npm run test:visual",
           "test:dev": "node --import tsx --test tests/e2e/dev-ssr.test.ts",
-          "test:all": "npm test && npm run test:e2e && npm run test:pages:dev",
+          "test:all": "npm test && npm run test:render && npm run test:pages && npm run test:e2e",
           "typecheck": "npm run typecheck -w @merlin/web && npm run typecheck -w @merlin/ui && npm run typecheck -w @merlin/surface && npm run typecheck -w @merlin/theme && npm run typecheck -w @merlin/contracts && npm run typecheck -w @merlin/engine && npm run typecheck -w @merlin/docs && npm run typecheck -w @merlin/provider-ts && npm run typecheck -w @merlin/provider-merlin && npm run typecheck -w @merlin/provider-workflows && npm run typecheck -w @merlin/site && npm run typecheck -w @merlin/preset-docs && npm run typecheck -w create-merlin && tsc --noEmit -p tsconfig.tools.json",
           "docs:affected": "node --import tsx tools/docs.ts affected",
           "docs:gate": "node --import tsx tools/docs.ts gate",
@@ -9983,9 +8776,8 @@
           "build:sprites": "node --import tsx scripts/postbuild.ts",
           "icons:metrics": "node --import tsx scripts/icon-metrics.ts",
           "test:render": "node --import tsx --test tests/e2e/render.test.ts",
-          "report:tokens": "node --import tsx scripts/token-report.ts",
           "observe": "node --import tsx scripts/observe.ts",
-          "test:e2e": "node --import tsx --test --test-concurrency=4 tests/e2e/pages-a11y.test.ts tests/e2e/pages-design-system.test.ts tests/e2e/pages-docs.test.ts tests/e2e/pages-geometry.test.ts tests/e2e/pages-home.test.ts tests/e2e/pages-law.test.ts tests/e2e/pages-law-canary.test.ts tests/e2e/pages-law-interactive-1440.test.ts tests/e2e/pages-law-interactive-390.test.ts tests/e2e/pages-law-state-1440.test.ts tests/e2e/pages-law-state-390.test.ts tests/e2e/pages-process.test.ts tests/e2e/pages-static.test.ts tests/e2e/pages-theme.test.ts tests/e2e/render.test.ts tests/e2e/dev-manifest.test.ts tests/e2e/dev-ssr.test.ts tests/e2e/base-path.test.ts tests/e2e/observe.test.ts tests/e2e/batch-calculator.test.ts",
+          "test:e2e": "node --import tsx --test --test-concurrency=4 tests/e2e/dev-ssr.test.ts tests/e2e/base-path.test.ts tests/e2e/observe.test.ts tests/e2e/batch-calculator.test.ts",
           "test:surfaces": "node --import tsx --test tests/unit/surface.test.ts",
           "lint:types": "eslint .",
           "check:guards": "node --import tsx scripts/guards.ts",
@@ -10006,16 +8798,10 @@
             "why": "The zero-config default. It always exists."
           },
           {
-            "level": "Pack",
-            "setBy": "defineThemePack() config",
-            "example": "hue 210, Plex",
-            "why": "A named climate. Every axis validates when the pack is defined."
-          },
-          {
-            "level": "User",
-            "setBy": "stored brand, lab controls",
-            "example": "reader hue, kit, corner",
-            "why": "The reader choice. It sanitizes per block and persists."
+            "level": "Config override",
+            "setBy": "computeTheme() / generateCSS input",
+            "example": "reader hue, corner",
+            "why": "An explicit config value. It sanitizes per block."
           },
           {
             "level": "Component token",
@@ -10038,28 +8824,16 @@
         ],
         "seams": [
           {
-            "need": "New brand climate",
-            "seam": "defineThemePack({ id, label, config })",
-            "where": "packages/theme/packs/<id>.ts + registry row",
-            "guard": "Every axis delegates to its resolver; the pack is frozen."
-          },
-          {
-            "need": "Tune a pack",
-            "seam": "Config axes: primaryHue, accentHue, roleHues, chroma, palette, action, families, weights, scale, iconKit, radius, sizing, layout, measure, elevation, states, semantic, components, motion",
-            "where": "The same pack file",
-            "guard": "Unknown axis throws. null resets to the computed floor."
-          },
-          {
-            "need": "Reader choice",
-            "seam": "BrandState + store selectors",
-            "where": "brand.ts, theme-lab/store.ts",
-            "guard": "Stored values sanitize per block; one writer applies them."
+            "need": "Tune a theme",
+            "seam": "Config axes: primaryHue, accentHue, roleHues, chroma, palette, action, families, weights, scale, radius, sizing, layout, measure, elevation, states, semantic, components, motion",
+            "where": "defaults.ts, the generated sheet",
+            "guard": "Each axis sanitizes per block. null resets to the computed floor."
           },
           {
             "need": "One token, whole region",
-            "seam": "applyOverrides(root, { '--card-pad': '…' })",
-            "where": "@merlin/theme/pack",
-            "guard": "Property and value are checked; unsafe declarations drop.",
+            "seam": "components: { '--card-pad': '…' }",
+            "where": "defaults.ts, the generated sheet",
+            "guard": "Only declared component tokens pass; unsafe values drop.",
             "scope": "token"
           },
           {
@@ -10070,21 +8844,15 @@
             "scope": "token"
           },
           {
-            "need": "New icon set",
-            "seam": "registerIconKit({ key, label, sprite }) + sprite",
-            "where": "kits.ts, the sprite build",
-            "guard": "Key and sprite prefix must be unique."
-          },
-          {
             "need": "New typeface",
             "seam": "Preset + family entry",
             "where": "fonts.ts, the font files",
-            "guard": "Family regex, https or same-origin, load() fallback, licence."
+            "guard": "Family regex, and every preset names a registered family."
           },
           {
             "need": "New scale, layout, or measure",
             "seam": "sizing / layout / measure block",
-            "where": "Pack config or brand",
+            "where": "defaults.ts, the generated sheet",
             "guard": "Steps must grow; layout and measure lengths reject unsafe values."
           },
           {
@@ -10103,29 +8871,29 @@
         "runtime": [
           {
             "title": "Before paint",
-            "body": "The inline boot script, generated from theme-boot.ts, restores the theme preference and the allowlisted font and corner declarations. It sets the pack and kit attributes. The first frame already has the reader’s shape."
+            "body": "The inline boot script, generated from theme-boot.ts, restores the light/dark preference. It sets the theme attribute. The first frame already has the reader’s shape."
           },
           {
             "title": "On hydration",
-            "body": "ThemeToggle calls hydrateStore() once. The store clears the inline copy, validates and migrates the stored brand, then calls applyTheme() to regenerate the sheet."
+            "body": "ThemeToggle reads the stored preference and listens for system colour-scheme changes."
           },
           {
             "title": "On change",
-            "body": "Every control writes through the store: setHues, selectPreset, selectIconKit, selectRadius, selectPack, resetTheme. One writer sets the attributes, applies the sheet, persists the brand, and emits merlin:theme-change when the faces change."
+            "body": "ThemeToggle writes the preference back to localStorage (merlin-theme) and updates the data-theme attribute."
           }
         ],
         "rails": [
           [
-            "Definition time",
-            "defineThemePack runs every axis through its owner validator. An unknown axis throws."
+            "Input validation",
+            "Each axis resolver validates its input; a malformed value throws."
           ],
           [
-            "Stored input",
-            "readBrand sanitizes per block. A broken block drops whole; the page keeps the default."
+            "Config input",
+            "Config values sanitize per block. A broken block drops whole; the engine keeps the computed floor."
           ],
           [
             "Generated files",
-            "Sync tests compare semantic.css, layout.css, measure.css, icon-kits.css, and schema.json to the registries."
+            "Sync tests compare semantic.css, layout.css, measure.css, and schema.json to the registries."
           ],
           [
             "Style output",
@@ -10133,7 +8901,7 @@
           ],
           [
             "Explicit values",
-            "applyOverrides drops unknown properties and values that could escape a declaration. Contrast overrides are reported, never rejected."
+            "Explicit overrides drop unknown properties and values that could escape a declaration. Contrast overrides are reported, never rejected."
           ],
           [
             "Portability",
@@ -10143,21 +8911,17 @@
         "limits": [
           {
             "lead": "No per-token editor.",
-            "body": "Semantic and component overrides have no picker. The lab reads and writes them as brand JSON; applyOverrides() is the seam behind it."
-          },
-          {
-            "lead": "No pack authoring in the lab.",
-            "body": "The lab picks a pack and moves its axes. A new pack is a file plus one registry row."
+            "body": "Semantic and component overrides have no picker. They are set in the engine defaults and generated into the sheet."
           },
           {
             "lead": "Breakpoints are build-time.",
-            "body": "A media query cannot read a custom property. The lab moves the breakpoint values and the responsive rungs, but the grid collapse and every rung follow them after npm run generate."
+            "body": "A media query cannot read a custom property. Breakpoint values and the responsive rungs are build-time; the grid collapse and every rung follow them after npm run generate."
           }
         ],
         "flow": [
           {
             "title": "Registries",
-            "body": "Fonts, icon kits, scales, corners, and packs. Two hues are the only required brand decision."
+            "body": "Fonts, scales, and corners. The computed floor is the one default theme."
           },
           {
             "title": "Engine",
@@ -10174,19 +8938,9 @@
         ],
         "writers": [
           {
-            "route": "Lab control",
-            "writes": "store.setAxis / selectPack",
-            "scope": "Hues, chroma, families, scale, weights, icon kit, corners, pack, density, layout, measure, elevation, states."
-          },
-          {
-            "route": "Brand JSON",
-            "writes": "importBrand / exportBrand",
+            "route": "Build-time config",
+            "writes": "computeTheme / generateCSS input",
             "scope": "Every axis, including semantic and component tokens."
-          },
-          {
-            "route": "Pack file",
-            "writes": "defineThemePack({ id, label, config })",
-            "scope": "Every axis at build time; a reader override still wins."
           }
         ],
         "guarantees": [
@@ -10210,7 +8964,7 @@
           },
           {
             "path": "apps/web/public/design-system.json",
-            "why": "Axes, rules, packs, and the paths to the value files."
+            "why": "Axes, rules, and the paths to the value files."
           },
           {
             "path": "DESIGN_SYSTEM.md",
@@ -10223,10 +8977,10 @@
           "A surface is a role: `.surface-panel`, `.surface-well`, `.surface-plate` (`packages/theme/surfaces.css`). Tint it by overriding `--panel-fill` / `--panel-border`; never fork the recipe. A surface owns its perimeter; a child that shares the edge paints no second one; depth is elevation. A contour that cannot wear a box-shadow reads `--elevation-<n>-cast`, the derived `drop-shadow` form of the same rung.",
           "Compose `@merlin/ui`, never re-implement it. `<Button asChild>` covers links. No page opens a second table, card, badge, or button recipe.",
           "Tokens over literals in `packages/`; a page sheet owns layout only. Type is a composite: a box reads one style and nothing else: `font: var(--text-<style>); letter-spacing: var(--text-<style>-tracking)`. Never name a font, size, weight, or leading.",
-          "Every foreground mark uses an ink token: text, icons, SVG fill/stroke, borders, and swatches use `--text-*`, `--on-*` on its paired fill or container, `--color-<role>-fg`, or illustration tokens (`--brand-*`, `--art-*`). Fill tokens (`--color-<role>`) only fill fields behind `--on-<role>` and are never marks: they keep their light value in dark mode. A local --art-ink alias resolves to an ink or illustration token, never a fill.",
+          "A foreground mark uses an ink token: text, icons, SVG fill/stroke, borders, and swatches use `--text-*`, `--on-*` on its paired fill or container, `--color-<role>-fg`, or illustration tokens (`--brand-*`, `--art-*`). Fill tokens (`--color-<role>`) fill fields behind `--on-<role>`, keep their light value in dark mode, and are never marks. A local --art-ink alias resolves to an ink token, never a fill.",
           "`!important` is reserved for stopping motion and pinning a measured pose.",
           "One owner per selector. A page may not add to `--chrome-h` / `--nav-h`.",
-          "Icons are canonical names (`chat-circle`); markup never names a kit.",
+          "Icons are canonical names; the placing layer scopes chrome or art, never a sprite id.",
           "Add a contract and a showcase; `npm run generate` adds the page, count, and index."
         ],
         "commands": [
@@ -10244,7 +8998,7 @@
           },
           {
             "command": "npm run test:pages",
-            "what": "the runtime law: every route, six viewports."
+            "what": "the runtime law: every route, three viewports."
           },
           {
             "command": "npm run test:overlap",
@@ -10252,7 +9006,7 @@
           },
           {
             "command": "npm run test:all",
-            "what": "every gate: unit, render, dev, pages, hero, Safari motion, and deck."
+            "what": "unit, render, pages, and e2e."
           },
           {
             "command": "npm run preview",
@@ -10274,11 +9028,11 @@
         "stance": [
           {
             "lead": "Overrides report; the floor is gated.",
-            "body": "`contrastReport` names a risky pair and never rejects an explicit override, even below AA. The computed floor and every pack are gated at WCAG AA (4.5:1 text, 3:1 marks and lines), and the ink rule is enforced."
+            "body": "`contrastReport` names a risky pair and never rejects an explicit override, even below AA. The computed floor is gated at WCAG AA (4.5:1 text, 3:1 marks and lines), and the ink rule is enforced."
           },
           {
             "lead": "No MCP server, no write CLI.",
-            "body": "An agent edits the source and reloads. The only diagnostics are npm run report:tokens and this reference."
+            "body": "An agent edits the source and reloads. This reference is the diagnostic."
           }
         ],
         "samples": {

@@ -1,4 +1,4 @@
-/* The space scale. A pack may replace the base or the whole step list; a
+/* The space scale. A config may replace the base or the whole step list; a
    reader may scale density. Type sizes are not here: `scale.ts` owns them.
 
    Validation is deliberate. A broken scale must fail at build time, not paint
@@ -37,7 +37,7 @@ export const SIZING_KEYS: string[] = Object.keys(DEFAULT_SIZING);
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
-/* Unknown input is a code error: a pack or caller that invents a scale field
+/* Unknown input is a code error: a config or caller that invents a scale field
    must fail at build time, not paint a half-sized page. */
 function assertKnownKeys(overrides: Record<string, unknown>): void {
   for (const key of Object.keys(overrides)) {

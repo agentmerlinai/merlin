@@ -1,19 +1,17 @@
-/* Independent theme axes and the CSS layer order. A reader can change one axis
-   without touching another; the layers give every override source a fixed rank
-   so no selector-specificity accident decides precedence. */
+/* Independent theme axes and the CSS layer order. The one runtime axis is the
+   colour scheme; the layers give every override source a fixed rank so no
+   selector-specificity accident decides precedence. */
 
-export type ThemeAxis = 'theme' | 'brand' | 'iconKit';
+export type ThemeAxis = 'theme';
 
 export const THEME_AXES = Object.freeze({
   theme: 'data-theme',
-  brand: 'data-brand',
-  iconKit: 'data-icon-kit',
 } satisfies Record<ThemeAxis, string>);
 
-/* Computed tokens are the floor. Component sheets consume them. Pack and user
-   layers are the only writers allowed above the computed floor. */
-/* Pack and reader values are merged in JavaScript before the sheet is written,
-   so they own no CSS layer. The three authored layers are the whole cascade. */
+/* Computed tokens are the floor. Component sheets consume them. Reader and
+   instance layers are the only writers allowed above the computed floor. */
+/* Reader values are merged in JavaScript before the sheet is written, so they
+   own no CSS layer. The three authored layers are the whole cascade. */
 export const THEME_LAYERS: readonly string[] = Object.freeze([
   'tokens.primitives',
   'tokens.semantic',

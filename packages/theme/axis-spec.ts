@@ -2,7 +2,7 @@
    the reference page, and the docs gate read this list, so an axis cannot be
    described in one place and accepted in another.
 
-   The runtime validators live in `pack.ts` and its owning registry; the
+   The runtime validators live in the owning resolver and `defaults.ts`; the
    `validator` field names the function that enforces the row. The default is
    always a valid input: `defaults.ts` is the one floor. */
 
@@ -13,7 +13,7 @@ import {
 import { DEFAULT_AXIS_INPUT } from './defaults.ts';
 import { DENSITY_RANGE } from './axes.ts';
 import { FONT_FAMILIES, FONT_ROLES, TYPE_PRESETS } from './fonts.ts';
-import { ICON_KIT_KEYS, RADIUS_KEYS, RADIUS_STYLES } from './kits.ts';
+import { RADIUS_KEYS, RADIUS_STYLES } from './kits.ts';
 import { SIZING_KEYS } from './sizing.ts';
 import { BREAKPOINT_LENGTH, LAYOUT_KEYS } from './layout.ts';
 import { MEASURE_KEYS } from './measure.ts';
@@ -63,7 +63,7 @@ const familyMap = (roles: readonly string[]): Record<string, JsonSchema> => Obje
 const sizingShape: Record<string, JsonSchema> = {
   base: reset({ type: 'number', exclusiveMinimum: 0 }),
   steps: reset({ type: 'array', items: { type: 'number', minimum: 0 } }),
-  /* The range is the axis' own, so a pack that clears density and a pack that
+  /* The range is the axis' own, so a brand that clears density and a brand that
      states it read the same bounds (`axes.ts`). */
   density: reset({ type: 'number', minimum: DENSITY_RANGE[0], maximum: DENSITY_RANGE[1] }),
   typeDensity: reset({ type: 'number', minimum: DENSITY_RANGE[0], maximum: DENSITY_RANGE[1] }),
@@ -129,7 +129,7 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     path: 'primaryHue',
     default: DEFAULT_AXIS_INPUT.primaryHue,
     values: '0–360, an OKLCH hue angle',
-    validator: 'assertHue',
+    validator: 'axisChoice',
     doc: 'Builds the primary ramp and re-solves its CTA fill and text.',
     example: '{ "primaryHue": 210 }',
     jsonSchema: hue,
@@ -141,7 +141,7 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     path: 'accentHue',
     default: DEFAULT_AXIS_INPUT.accentHue,
     values: '0–360, an OKLCH hue angle',
-    validator: 'assertHue',
+    validator: 'axisChoice',
     doc: 'Builds the accent ramp; the climate also shifts the semantic hues.',
     example: '{ "accentHue": 25 }',
     jsonSchema: hue,
@@ -153,7 +153,7 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     path: 'roleHues',
     default: {},
     values: `${ROLE_HUE_KEYS.join(', ')}; each 0–360`,
-    validator: 'assertRoleHues',
+    validator: 'readRoleHues',
     doc: 'Pins one role hue; the rest keep the solved climate.',
     example: '{ "roleHues": { "tertiary": 340 } }',
     jsonSchema: {
@@ -185,7 +185,7 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     path: 'palette',
     default: {},
     values: `${PALETTE_ROLES.join(', ')}; steps ${PALETTE_STEPS.join(', ')}`,
-    validator: 'assertPalette',
+    validator: 'readPalette',
     doc: 'Replaces single ramp steps. Contrast is reported, never used to reject.',
     example: '{ "palette": { "primary": { "500": "…" } } }',
     jsonSchema: {
@@ -205,7 +205,7 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     path: 'action',
     default: DEFAULT_AXIS_INPUT.action,
     values: 'accent, primary',
-    validator: 'assertActionDeclaration',
+    validator: 'axisChoice',
     doc: 'Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action.',
     example: '{ "action": "primary" }',
     jsonSchema: reset({ enum: ['accent', 'primary'] }),
@@ -216,10 +216,10 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     group: 'Type and shape',
     path: 'families',
     default: DEFAULT_AXIS_INPUT.families,
-    values: `presets ${Object.keys(TYPE_PRESETS).join(', ')}; per-role families ${families.length} bundled, or any face a pack registers`,
+    values: `presets ${Object.keys(TYPE_PRESETS).join(', ')}; per-role families ${families.length} bundled`,
     validator: 'resolveFonts / resolveCode',
-    doc: 'Selects a preset, then optionally one family per role. A pack may register its own faces.',
-    example: '{ "families": { "preset": "plex" } }',
+    doc: 'Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`.',
+    example: '{ "families": { "preset": "source" } }',
     jsonSchema: closed({
       preset: reset({ enum: Object.keys(TYPE_PRESETS) }),
       overrides: closed(familyMap(FONT_ROLES)),
@@ -252,18 +252,6 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     doc: 'The whole type scale. A fluid role interpolates between two endpoints across the viewport range with a rem term; extras are free.',
     example: '{ "scale": { "range": ["20rem", "90rem"], "roles": { "display": { "size": "3rem", "leading": "1", "fluid": ["2rem", "3rem"] } } } }',
     jsonSchema: { type: 'object', additionalProperties: false, properties: scaleShape },
-  },
-  {
-    key: 'iconKit',
-    label: 'Icon kit',
-    group: 'Type and shape',
-    path: 'iconKit',
-    default: 'phosphor',
-    values: ICON_KIT_KEYS.join(', '),
-    validator: 'isIconKit',
-    doc: 'Reveals one sprite per kit; markup names a registry id, never a kit.',
-    example: '{ "iconKit": "lucide" }',
-    jsonSchema: reset({ enum: [...ICON_KIT_KEYS] }),
   },
   {
     key: 'radius',
@@ -331,7 +319,7 @@ const AXIS_SHAPES: AxisSpecEntry[] = [
     default: DEFAULT_AXIS_INPUT.elevation,
     values: `levels 1–9; required ${REQUIRED_LEVELS.join(', ')}; each { shadow, shadowDark, surface?, surfaceDark? }; a stated shadow needs its dark pair`,
     validator: 'resolveElevation',
-    doc: 'The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a pack cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung.',
+    doc: 'The depth ladder. A level may also lift its container to a named surface, which is tonal elevation. A stated shadow and its dark pair are one declaration, so a brand cannot inherit the engine cast by accident. A shadow with an outer layer also emits `--elevation-<n>-cast`, the derived SVG filter form of the same rung.',
     example: '{ "elevation": { "levels": { "4": { "shadow": "…", "shadowDark": "…", "surface": "var(--surface-3)" } } } }',
     jsonSchema: closed({
       levels: reset({
@@ -433,11 +421,10 @@ export function axisSpec(key: string): AxisSpecEntry {
   return axis;
 }
 
-/* Engine inputs that are not pack axes still belong in the schema: a caller
-   may pass them to computeTheme, but a pack may not pin a resolved face. */
+/* Engine inputs that are not axes still belong in the schema: a caller may
+   pass them to computeTheme, but an axis resolver owns every value. */
 export const ENGINE_INPUTS: Readonly<Record<string, Record<string, unknown>>> = Object.freeze({
   name: { type: 'string' },
-  pack: { type: 'string', description: 'Named pack; its axes sit under the reader overrides' },
 });
 
 /* The generated documents publish the axis contract, not the runtime schema:

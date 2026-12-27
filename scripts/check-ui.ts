@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import type { Page } from 'playwright';
 import { createServer as createViteServer } from 'vite';
-import { ICON_KIT_KEYS } from '../packages/theme/kits.ts';
 import { PREFIX_ICON_PROBE, prefixIconFailures } from '../tests/support/prefix-icon.ts';
 import type { PrefixIconSample } from '../tests/support/prefix-icon.ts';
 import { ART_SCENE_PROBE, formatArtViolation } from '../tests/support/art.ts';
@@ -58,13 +57,8 @@ async function probeRoute(page: Page, baseUrl: string, route: Route): Promise<st
     failures.push(...illustrations.map((found) => formatIllustrationViolation(found, context)));
     const artScenes = await page.evaluate<ArtViolation[]>(ART_SCENE_PROBE);
     failures.push(...artScenes.map((found) => formatArtViolation(found, context)));
-    for (const kit of ICON_KIT_KEYS) {
-      await page.evaluate((value) => { document.documentElement.dataset.iconKit = value; }, kit);
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
-      const samples = await page.evaluate<PrefixIconSample[]>(PREFIX_ICON_PROBE);
-      const kitContext = { page: route.id, viewport: `${viewport.width}x${viewport.height} ${kit}` };
-      failures.push(...prefixIconFailures(samples, kitContext));
-    }
+    const samples = await page.evaluate<PrefixIconSample[]>(PREFIX_ICON_PROBE);
+    failures.push(...prefixIconFailures(samples, { page: route.id, viewport: `${viewport.width}x${viewport.height}` }));
   }
   return failures;
 }

@@ -1,6 +1,6 @@
 # Extracts per-character advance widths from every vendored Roman face at the
 # meta weight. The diagram label box must hold the widest registered body face,
-# because the brand studio can swap the body font at runtime. FontTools owns
+# because a theme config can select any registered body face. FontTools owns
 # the shaping facts; the TypeScript generator owns the module and its hash.
 
 import json

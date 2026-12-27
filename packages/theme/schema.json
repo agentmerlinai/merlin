@@ -8,20 +8,6 @@
     "name": {
       "type": "string"
     },
-    "pack": {
-      "type": "string",
-      "description": "Named pack; its axes sit under the reader overrides",
-      "enum": [
-        "merlin",
-        "blueprint",
-        "material-3",
-        "claude",
-        "chatgpt",
-        "paper",
-        "madder",
-        "field"
-      ]
-    },
     "primaryHue": {
       "type": [
         "number",
@@ -387,12 +373,7 @@
       "properties": {
         "preset": {
           "enum": [
-            "monaspace",
-            "geist",
-            "plex",
             "source",
-            "hyperlegible",
-            "roboto",
             null
           ]
         },
@@ -402,21 +383,6 @@
           "properties": {
             "body": {
               "enum": [
-                "Atkinson Hyperlegible Mono",
-                "Atkinson Hyperlegible Next",
-                "Geist",
-                "Geist Mono",
-                "IBM Plex Mono",
-                "IBM Plex Sans",
-                "IBM Plex Serif",
-                "MArgon",
-                "MKrypton",
-                "MNeon",
-                "MRadon",
-                "MXenon",
-                "Newsreader",
-                "Roboto",
-                "Roboto Mono",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -425,21 +391,6 @@
             },
             "heading": {
               "enum": [
-                "Atkinson Hyperlegible Mono",
-                "Atkinson Hyperlegible Next",
-                "Geist",
-                "Geist Mono",
-                "IBM Plex Mono",
-                "IBM Plex Sans",
-                "IBM Plex Serif",
-                "MArgon",
-                "MKrypton",
-                "MNeon",
-                "MRadon",
-                "MXenon",
-                "Newsreader",
-                "Roboto",
-                "Roboto Mono",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -448,21 +399,6 @@
             },
             "caption": {
               "enum": [
-                "Atkinson Hyperlegible Mono",
-                "Atkinson Hyperlegible Next",
-                "Geist",
-                "Geist Mono",
-                "IBM Plex Mono",
-                "IBM Plex Sans",
-                "IBM Plex Serif",
-                "MArgon",
-                "MKrypton",
-                "MNeon",
-                "MRadon",
-                "MXenon",
-                "Newsreader",
-                "Roboto",
-                "Roboto Mono",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -471,21 +407,6 @@
             },
             "code": {
               "enum": [
-                "Atkinson Hyperlegible Mono",
-                "Atkinson Hyperlegible Next",
-                "Geist",
-                "Geist Mono",
-                "IBM Plex Mono",
-                "IBM Plex Sans",
-                "IBM Plex Serif",
-                "MArgon",
-                "MKrypton",
-                "MNeon",
-                "MRadon",
-                "MXenon",
-                "Newsreader",
-                "Roboto",
-                "Roboto Mono",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -494,21 +415,6 @@
             },
             "agent": {
               "enum": [
-                "Atkinson Hyperlegible Mono",
-                "Atkinson Hyperlegible Next",
-                "Geist",
-                "Geist Mono",
-                "IBM Plex Mono",
-                "IBM Plex Sans",
-                "IBM Plex Serif",
-                "MArgon",
-                "MKrypton",
-                "MNeon",
-                "MRadon",
-                "MXenon",
-                "Newsreader",
-                "Roboto",
-                "Roboto Mono",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -517,21 +423,6 @@
             },
             "prose": {
               "enum": [
-                "Atkinson Hyperlegible Mono",
-                "Atkinson Hyperlegible Next",
-                "Geist",
-                "Geist Mono",
-                "IBM Plex Mono",
-                "IBM Plex Sans",
-                "IBM Plex Serif",
-                "MArgon",
-                "MKrypton",
-                "MNeon",
-                "MRadon",
-                "MXenon",
-                "Newsreader",
-                "Roboto",
-                "Roboto Mono",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -660,15 +551,6 @@
           "maxItems": 2
         }
       }
-    },
-    "iconKit": {
-      "enum": [
-        "phosphor",
-        "lucide",
-        "pixel",
-        "material-symbols",
-        null
-      ]
     },
     "radius": {
       "anyOf": [
@@ -1456,6 +1338,9 @@
           "--table-stack-cell-pad-block",
           "--table-col-min",
           "--table-col-lead",
+          "--icon-fill-chrome",
+          "--icon-fill-art",
+          "--icon-fill-opacity",
           "--icon-size-2xs",
           "--icon-size-xs",
           "--icon-size-sm",

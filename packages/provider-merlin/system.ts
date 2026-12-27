@@ -7,7 +7,7 @@ import { AXIS_KEYS } from '@merlin/theme/axis-spec';
 
 export const SYSTEM = {
   /* The merge order decides the value; the CSS layer order decides which
-     authored rule wins. The story shows the first five rungs. */
+     authored rule wins. The ladder is the whole set. */
   precedence: [
     {
       level: 'Computed floor',
@@ -16,16 +16,10 @@ export const SYSTEM = {
       why: 'The zero-config default. It always exists.',
     },
     {
-      level: 'Pack',
-      setBy: 'defineThemePack() config',
-      example: 'hue 210, Plex',
-      why: 'A named climate. Every axis validates when the pack is defined.',
-    },
-    {
-      level: 'User',
-      setBy: 'stored brand, lab controls',
-      example: 'reader hue, kit, corner',
-      why: 'The reader choice. It sanitizes per block and persists.',
+      level: 'Config override',
+      setBy: 'computeTheme() / generateCSS input',
+      example: 'reader hue, corner',
+      why: 'An explicit config value. It sanitizes per block.',
     },
     {
       level: 'Component token',
@@ -51,28 +45,16 @@ export const SYSTEM = {
      makes it safe. A `token` row retunes one declared custom property. */
   seams: [
     {
-      need: 'New brand climate',
-      seam: 'defineThemePack({ id, label, config })',
-      where: 'packages/theme/packs/<id>.ts + registry row',
-      guard: 'Every axis delegates to its resolver; the pack is frozen.',
-    },
-    {
-      need: 'Tune a pack',
+      need: 'Tune a theme',
       seam: `Config axes: ${AXIS_KEYS.join(', ')}`,
-      where: 'The same pack file',
-      guard: 'Unknown axis throws. null resets to the computed floor.',
-    },
-    {
-      need: 'Reader choice',
-      seam: 'BrandState + store selectors',
-      where: 'brand.ts, theme-lab/store.ts',
-      guard: 'Stored values sanitize per block; one writer applies them.',
+      where: 'defaults.ts, the generated sheet',
+      guard: 'Each axis sanitizes per block. null resets to the computed floor.',
     },
     {
       need: 'One token, whole region',
-      seam: "applyOverrides(root, { '--card-pad': '…' })",
-      where: '@merlin/theme/pack',
-      guard: 'Property and value are checked; unsafe declarations drop.',
+      seam: "components: { '--card-pad': '…' }",
+      where: 'defaults.ts, the generated sheet',
+      guard: 'Only declared component tokens pass; unsafe values drop.',
       scope: 'token',
     },
     {
@@ -83,21 +65,15 @@ export const SYSTEM = {
       scope: 'token',
     },
     {
-      need: 'New icon set',
-      seam: 'registerIconKit({ key, label, sprite }) + sprite',
-      where: 'kits.ts, the sprite build',
-      guard: 'Key and sprite prefix must be unique.',
-    },
-    {
       need: 'New typeface',
       seam: 'Preset + family entry',
       where: 'fonts.ts, the font files',
-      guard: 'Family regex, https or same-origin, load() fallback, licence.',
+      guard: 'Family regex, and every preset names a registered family.',
     },
     {
       need: 'New scale, layout, or measure',
       seam: 'sizing / layout / measure block',
-      where: 'Pack config or brand',
+      where: 'defaults.ts, the generated sheet',
       guard: 'Steps must grow; layout and measure lengths reject unsafe values.',
     },
     {
@@ -117,46 +93,42 @@ export const SYSTEM = {
   runtime: [
     {
       title: 'Before paint',
-      body: 'The inline boot script, generated from theme-boot.ts, restores the theme preference and the allowlisted font and corner declarations. It sets the pack and kit attributes. The first frame already has the reader’s shape.',
+      body: 'The inline boot script, generated from theme-boot.ts, restores the light/dark preference. It sets the theme attribute. The first frame already has the reader’s shape.',
     },
     {
       title: 'On hydration',
-      body: 'ThemeToggle calls hydrateStore() once. The store clears the inline copy, validates and migrates the stored brand, then calls applyTheme() to regenerate the sheet.',
+      body: 'ThemeToggle reads the stored preference and listens for system colour-scheme changes.',
     },
     {
       title: 'On change',
-      body: 'Every control writes through the store: setHues, selectPreset, selectIconKit, selectRadius, selectPack, resetTheme. One writer sets the attributes, applies the sheet, persists the brand, and emits merlin:theme-change when the faces change.',
+      body: 'ThemeToggle writes the preference back to localStorage (merlin-theme) and updates the data-theme attribute.',
     },
   ],
 
   rails: [
-    ['Definition time', 'defineThemePack runs every axis through its owner validator. An unknown axis throws.'],
-    ['Stored input', 'readBrand sanitizes per block. A broken block drops whole; the page keeps the default.'],
-    ['Generated files', 'Sync tests compare semantic.css, layout.css, measure.css, icon-kits.css, and schema.json to the registries.'],
+    ['Input validation', 'Each axis resolver validates its input; a malformed value throws.'],
+    ['Config input', 'Config values sanitize per block. A broken block drops whole; the engine keeps the computed floor.'],
+    ['Generated files', 'Sync tests compare semantic.css, layout.css, measure.css, and schema.json to the registries.'],
     ['Style output', 'Contract tests forbid raw colour or px in the UI library, and !important in system CSS.'],
-    ['Explicit values', 'applyOverrides drops unknown properties and values that could escape a declaration. Contrast overrides are reported, never rejected.'],
+    ['Explicit values', 'Explicit overrides drop unknown properties and values that could escape a declaration. Contrast overrides are reported, never rejected.'],
     ['Portability', 'fromDtcg throws on a missing alias or a cycle.'],
   ],
 
   limits: [
     {
       lead: 'No per-token editor.',
-      body: 'Semantic and component overrides have no picker. The lab reads and writes them as brand JSON; applyOverrides() is the seam behind it.',
-    },
-    {
-      lead: 'No pack authoring in the lab.',
-      body: 'The lab picks a pack and moves its axes. A new pack is a file plus one registry row.',
+      body: 'Semantic and component overrides have no picker. They are set in the engine defaults and generated into the sheet.',
     },
     {
       lead: 'Breakpoints are build-time.',
-      body: 'A media query cannot read a custom property. The lab moves the breakpoint values and the responsive rungs, but the grid collapse and every rung follow them after npm run generate.',
+      body: 'A media query cannot read a custom property. Breakpoint values and the responsive rungs are build-time; the grid collapse and every rung follow them after npm run generate.',
     },
   ],
 
   flow: [
     {
       title: 'Registries',
-      body: 'Fonts, icon kits, scales, corners, and packs. Two hues are the only required brand decision.',
+      body: 'Fonts, scales, and corners. The computed floor is the one default theme.',
     },
     {
       title: 'Engine',
@@ -174,19 +146,9 @@ export const SYSTEM = {
 
   writers: [
     {
-      route: 'Lab control',
-      writes: 'store.setAxis / selectPack',
-      scope: 'Hues, chroma, families, scale, weights, icon kit, corners, pack, density, layout, measure, elevation, states.',
-    },
-    {
-      route: 'Brand JSON',
-      writes: 'importBrand / exportBrand',
+      route: 'Build-time config',
+      writes: 'computeTheme / generateCSS input',
       scope: 'Every axis, including semantic and component tokens.',
-    },
-    {
-      route: 'Pack file',
-      writes: 'defineThemePack({ id, label, config })',
-      scope: 'Every axis at build time; a reader override still wins.',
     },
   ],
 
@@ -217,10 +179,10 @@ export const SYSTEM = {
     'A surface is a role: `.surface-panel`, `.surface-well`, `.surface-plate` (`packages/theme/surfaces.css`). Tint it by overriding `--panel-fill` / `--panel-border`; never fork the recipe. A surface owns its perimeter; a child that shares the edge paints no second one; depth is elevation. A contour that cannot wear a box-shadow reads `--elevation-<n>-cast`, the derived `drop-shadow` form of the same rung.',
     'Compose `@merlin/ui`, never re-implement it. `<Button asChild>` covers links. No page opens a second table, card, badge, or button recipe.',
     'Tokens over literals in `packages/`; a page sheet owns layout only. Type is a composite: a box reads one style and nothing else: `font: var(--text-<style>); letter-spacing: var(--text-<style>-tracking)`. Never name a font, size, weight, or leading.',
-    'Every foreground mark uses an ink token: text, icons, SVG fill/stroke, borders, and swatches use `--text-*`, `--on-*` on its paired fill or container, `--color-<role>-fg`, or illustration tokens (`--brand-*`, `--art-*`). Fill tokens (`--color-<role>`) only fill fields behind `--on-<role>` and are never marks: they keep their light value in dark mode. A local --art-ink alias resolves to an ink or illustration token, never a fill.',
+    'A foreground mark uses an ink token: text, icons, SVG fill/stroke, borders, and swatches use `--text-*`, `--on-*` on its paired fill or container, `--color-<role>-fg`, or illustration tokens (`--brand-*`, `--art-*`). Fill tokens (`--color-<role>`) fill fields behind `--on-<role>`, keep their light value in dark mode, and are never marks. A local --art-ink alias resolves to an ink token, never a fill.',
     '`!important` is reserved for stopping motion and pinning a measured pose.',
     'One owner per selector. A page may not add to `--chrome-h` / `--nav-h`.',
-    'Icons are canonical names (`chat-circle`); markup never names a kit.',
+    'Icons are canonical names; the placing layer scopes chrome or art, never a sprite id.',
     'Add a contract and a showcase; `npm run generate` adds the page, count, and index.',
   ],
 
@@ -228,9 +190,9 @@ export const SYSTEM = {
     { command: 'npm run generate', what: 'rewrite every artifact.' },
     { command: 'npm run dev', what: 'the site at :5173.' },
     { command: 'npm run build', what: 'generate, prerender, typecheck, unit tests, render tests.' },
-    { command: 'npm run test:pages', what: 'the runtime law: every route, six viewports.' },
+    { command: 'npm run test:pages', what: 'the runtime law: every route, three viewports.' },
     { command: 'npm run test:overlap', what: 'the painted overlap law alone.' },
-    { command: 'npm run test:all', what: 'every gate: unit, render, dev, pages, hero, Safari motion, and deck.' },
+    { command: 'npm run test:all', what: 'unit, render, pages, and e2e.' },
     { command: 'npm run preview', what: 'serve the built site for a visual check with agent-browser.' },
     { command: 'npm run docs:affected', what: 'list changed facts and the doctrine topics that need review.' },
     { command: 'npm run docs:gate', what: 'fail when an affected doctrine topic did not change.' },
@@ -240,11 +202,11 @@ export const SYSTEM = {
   stance: [
     {
       lead: 'Overrides report; the floor is gated.',
-      body: '`contrastReport` names a risky pair and never rejects an explicit override, even below AA. The computed floor and every pack are gated at WCAG AA (4.5:1 text, 3:1 marks and lines), and the ink rule is enforced.',
+      body: '`contrastReport` names a risky pair and never rejects an explicit override, even below AA. The computed floor is gated at WCAG AA (4.5:1 text, 3:1 marks and lines), and the ink rule is enforced.',
     },
     {
       lead: 'No MCP server, no write CLI.',
-      body: 'An agent edits the source and reloads. The only diagnostics are npm run report:tokens and this reference.',
+      body: 'An agent edits the source and reloads. This reference is the diagnostic.',
     },
   ],
 

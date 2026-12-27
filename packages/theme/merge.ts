@@ -1,5 +1,5 @@
 /* Override merge with provenance. Layers arrive from least to most specific:
-   computed defaults, pack, user, instance. Arrays replace; a null leaf resets
+   computed defaults, theme, user, instance. Arrays replace; a null leaf resets
    to the computed default; an unknown leaf is the validator's job, not ours.
 
    `null` is the reset marker, and this file owns what it means. A resolver
@@ -146,7 +146,7 @@ function leaves(value: unknown, prefix = ''): Array<[string, unknown]> {
 
 /* `layers` is [{ source, config }]. The first layer is the computed floor;
    every later layer is a partial override. `resets` lists the leaves a layer
-   cleared, with the layer that cleared them, so a reader can tell "the pack
+   cleared, with the layer that cleared them, so a reader can tell "the theme
    never stated this" from "the reader unpinned it". */
 export function mergeLayers<C>(layers: MergeLayer<C>[]): Merged<C> {
   const defined = layers.filter((layer): layer is MergeLayer<C> => isPlain(layer.config));

@@ -125,7 +125,7 @@
 [data-detail-close] {
   display: none;
   align-items: center; justify-content: center;
-  min-inline-size: var(--pager-target, var(--touch-target-min)); min-block-size: var(--pager-target, var(--touch-target-min));
+  min-inline-size: var(--touch-target-min); min-block-size: var(--touch-target-min);
   margin-inline-start: auto; padding: 0 var(--space-stack-sm);
   border: var(--border-width) solid var(--border-muted); border-radius: var(--radius-md);
   background: var(--surface-2); color: var(--text-primary);

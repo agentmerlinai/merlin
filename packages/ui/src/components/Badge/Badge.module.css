@@ -4,7 +4,7 @@
   font: var(--text-caption);
   letter-spacing: var(--text-caption-tracking);
   padding: var(--badge-pad);
-  /* Half the line-plus-air, clamped to the pack's full rung; the pad clears it. */
+  /* Half the line-plus-air, clamped to the theme's full rung; the pad clears it. */
   border-radius: var(--badge-radius);
   /* A variant that owns a hairline sets the ring; every other variant spends 0. */
   border: var(--_ring, 0) solid var(--border-muted);

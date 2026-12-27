@@ -7,9 +7,10 @@
   --illustration-grid: calc(4 * var(--graphics-unit));
   --illustration-link-lane: minmax(calc(72 * var(--graphics-unit)), 0.6fr);
   --illustration-icon-hero: calc(22 * var(--graphics-unit));
-  --illustration-icon-support: calc(18 * var(--graphics-unit));
-  --illustration-icon-artifact: calc(16 * var(--graphics-unit));
-  --illustration-icon-accent: calc(16 * var(--graphics-unit));
+  /* Art glyphs stay at or above the duotone floor (ICON_ROLES.art.minSize). */
+  --illustration-icon-support: calc(20 * var(--graphics-unit));
+  --illustration-icon-artifact: calc(20 * var(--graphics-unit));
+  --illustration-icon-accent: calc(20 * var(--graphics-unit));
   --illustration-medallion-hero: calc(30 * var(--graphics-unit));
   --illustration-medallion-support: calc(24 * var(--graphics-unit));
   --illustration-column: auto;

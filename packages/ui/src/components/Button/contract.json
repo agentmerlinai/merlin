@@ -16,7 +16,7 @@
     "asChild moves the recipe onto one child element, such as a link."
   ],
   "variants": {
-    "action": "The brand action fill. The pack chooses the source role; a page never names a hue.",
+    "action": "The brand action fill. The action axis chooses the source role; a page never names a hue.",
     "outline": "A secondary action with a boundary.",
     "ghost": "A tertiary action with no fill or boundary.",
     "danger": "A destructive action."

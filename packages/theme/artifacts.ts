@@ -3,9 +3,8 @@
    Keeping the writers out means a test or the dev server can build artifacts
    without touching the tree. */
 
-import { CSS_HEADER, computeTheme, generateCSS } from './tokens.ts';
+import { CSS_HEADER, computeTheme, themeCss } from './tokens.ts';
 import type { Theme } from './tokens.ts';
-import { iconKitGateCss } from './kits.ts';
 import { layoutCss } from './layout.ts';
 import { measureCss } from './measure.ts';
 import { layersCss } from './layers.ts';
@@ -30,9 +29,8 @@ function propertiesCss(theme: Theme): string {
    without a second table. */
 export function themeArtifacts(theme: Theme = computeTheme()): Map<string, string> {
   return new Map([
-    ['semantic.css', `${CSS_HEADER}${generateCSS(undefined, false)}`],
+    ['semantic.css', `${CSS_HEADER}${themeCss(theme, false)}`],
     ['properties.css', propertiesCss(theme)],
-    ['icon-kits.css', iconKitGateCss()],
     ['layout.css', layoutCss()],
     ['measure.css', measureCss()],
     ['layers.css', `${CSS_HEADER}${layersCss()}`],

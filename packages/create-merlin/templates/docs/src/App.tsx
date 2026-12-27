@@ -36,7 +36,7 @@ export default function App() {
         <Card>
           <Card.Header title="Next" eyebrow="Extend" />
           <Prose>
-            <p>Add a brand pack, a new page, or a surface compiler step.</p>
+            <p>Change a theme axis, add a new page, or add a surface compiler step.</p>
           </Prose>
         </Card>
       </main>

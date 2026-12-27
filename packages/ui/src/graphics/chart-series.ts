@@ -2,7 +2,7 @@ import type { GraphicsRoleConfig } from './roles.ts';
 
 /* Ordered categorical series. The sequence is fixed: a chart never reorders or
    invents a series. Every entry carries a non-color channel so meaning survives
-   a pack that collapses hues, greyscale print, and color-vision deficiency. */
+   a theme that collapses hues, greyscale print, and color-vision deficiency. */
 export type ChartPatternName =
   | 'diagonal'
   | 'diagonal-reverse'

@@ -1,6 +1,6 @@
 /* One semantic role vocabulary for every diagram surface: a node tile, a key
    chip, and an inspector panel resolve the same fill, edge, and paired ink.
-   The channel stays a separate class so a pack that collapses two hues to one
+   The channel stays a separate class so a theme that collapses two hues to one
    colour cannot erase the role. */
 .neutral {
   --panel-fill: var(--surface-2);

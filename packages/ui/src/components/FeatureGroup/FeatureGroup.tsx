@@ -37,7 +37,7 @@ export function FeatureGroup({ label, items, columns = 3, presentation = 'plain'
         <li className={styles['item']} key={item.title}>
           <h3 className={styles['title']} data-type-part="title">
             {item.icon
-              ? <span className={ruled ? styles['plate'] : styles['icon']} aria-hidden="true">{item.icon}</span>
+              ? <span className={ruled ? styles['plate'] : styles['icon']} aria-hidden="true" {...(ruled ? { 'data-icon-role': 'art' } : {})}>{item.icon}</span>
               : null}
             {item.title}
           </h3>

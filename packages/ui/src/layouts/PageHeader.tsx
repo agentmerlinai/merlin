@@ -2,7 +2,7 @@ import { Children, type ReactNode } from 'react';
 import { Header } from '../components/Header/Header';
 
 /* A page or section opens on one reading flow. The header fills its band;
-   text caps only when a pack opts a measure role in. `grid--stack-md` makes
+   text caps only when a theme opts a measure role in. `grid--stack-md` makes
    the placement full width on a phone. */
 export function PageHeader({
   id,

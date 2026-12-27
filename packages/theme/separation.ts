@@ -1,15 +1,15 @@
 /* Role separation. Contrast asks whether a reader can see the ink; separation
    asks whether a reader can tell two roles apart. Both are properties of a
-   pair, not of a value, so both are declared once and checked per pack and
+   pair, not of a value, so both are declared once and checked per theme and
    per mode.
 
    The engine solves six roles, but only one pair carries meaning without a
    text label: primary and accent. The diagram kit paints a node's fill with
    the role container and its border with the role ink, so those two families
-   are the pair a drawing can mistake for one another. A pack may legitimately
+   are the pair a drawing can mistake for one another. A theme may legitimately
    be one hue (Claude, ChatGPT); this report names that collapse instead of
    banning it. The drawing itself never relies on the pair: a diagram role also
-   carries a channel (solid or dashed), so meaning survives every pack.
+   carries a channel (solid or dashed), so meaning survives every theme.
 
    The floor is perceptual distance in OKLab, the space the engine solves in.
    A just-noticeable difference is about 0.01; 0.02 is the point where a reader
@@ -21,7 +21,7 @@ export const MIN_DISTINCTION = 0.02;
 
 /* The pairs the kit composes as one meaning axis, plus the compositions the
    diagram paints: a tile's fill against the band and the frame it sits on.
-   Adding a pair here is a promise every pack must keep or declare. */
+   Adding a pair here is a promise every theme must keep or declare. */
 export const SEPARATION_PAIRS: ReadonlyArray<{ a: string; b: string; min: number }> = Object.freeze([
   { a: '--color-primary-container', b: '--color-accent-container', min: MIN_DISTINCTION },
   { a: '--color-primary-fg', b: '--color-accent-fg', min: MIN_DISTINCTION },
@@ -58,8 +58,8 @@ export type SeparationShortfall = {
 export type SeparationUnmeasured = { theme: string; a: string; b: string; value: string };
 
 export type ThemeSeparation = {
-  /* The report's own reading. The gates apply the named pack exceptions, the
-     same way `pack-contrast` does; `ok` alone is not the gate. */
+  /* The report's own reading. The gates apply the named theme exceptions, the
+     same way the contrast gate does; `ok` alone is not the gate. */
   ok: boolean;
   readings: SeparationReading[];
   shortfalls: SeparationShortfall[];

@@ -10,7 +10,7 @@
     "Nesting derives from list structure; every child group advances by one indent step.",
     "The row owns the inline inset; the nested group owns the depth step, so no row recipe adds a second indent.",
     "A guide is an optional border on the child group. It aligns to the guide inset and never changes the row text column.",
-    "Indent, row padding, group gap, guide width, and guide inset are component tokens; packs and density move them together.",
+    "Indent, row padding, group gap, guide width, and guide inset are component tokens; the theme and density move them together.",
     "An optional label names the list; the list paints no color, type, or state of its own."
   ],
   "docs": {

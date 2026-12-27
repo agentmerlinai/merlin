@@ -5,8 +5,6 @@
 import { AXIS_SPEC, publicAxis } from '@merlin/theme/axis-spec';
 import { DENSITY_RANGE, THEME_AXES } from '@merlin/theme/axes';
 import { toDtcg, toDtcgDark } from '@merlin/theme/dtcg';
-import { ICON_KITS, ICON_KIT_KEYS } from '@merlin/theme/kits';
-import { PACK_KEYS, THEME_PACKS } from '@merlin/theme/packs';
 import { DESIGN_RULES } from '@merlin/theme/rules';
 import { TYPE_INTENTS, TYPE_VOICES } from '@merlin/theme/typography';
 import { TOKEN_CONTRACT, tokenUsage } from '@merlin/theme/roles';
@@ -128,7 +126,6 @@ export function designSystemJson(theme: Theme, manifest: Manifest): Record<strin
       primitives: Object.keys(theme.primitives).length,
       semantic: { light: Object.keys(theme.semanticLight).length, dark: Object.keys(theme.semanticDark).length },
       components: manifest.components.length,
-      packs: PACK_KEYS.length,
     },
     axes: AXES,
     attributes: THEME_AXES,
@@ -141,16 +138,6 @@ export function designSystemJson(theme: Theme, manifest: Manifest): Record<strin
     tokenContract: tokenContractTable(),
     rules: DESIGN_RULES,
     typography: typeTable(theme),
-    packs: PACK_KEYS.map((id) => {
-      const pack = THEME_PACKS[id];
-      if (!pack) throw new Error(`provider-merlin: unknown pack "${id}"`);
-      return { id, label: pack.label, config: pack.config };
-    }),
-    iconKits: ICON_KIT_KEYS.map((id) => {
-      const kit = ICON_KITS[id];
-      if (!kit) throw new Error(`provider-merlin: unknown icon kit "${id}"`);
-      return { id, label: kit.label };
-    }),
     layers: LAYER_ROLES,
     composition: {
       layouts: LAYOUTS,
@@ -180,14 +167,15 @@ export function llmsTxt(theme: Theme) {
     .join('\n');
   return `# Merlin design system
 
-> A design system for agents to edit: every value has one owner; the JSON
-> contract and the pages are generated. Read \`design-system.json\`.
+> The presentation-layer contract for the Merlin software factory: every
+> value has one owner; the JSON contract and the pages are generated. Read
+> \`design-system.json\`.
 
 Base: https://agentmerlin.ai/
 
 ## Contract
 
-- [design-system.json](/design-system.json): axes, rules, packs, layers, grid, counts, file paths, token contracts.
+- [design-system.json](/design-system.json): axes, rules, layers, grid, counts, file paths, token contracts.
 - Layers: \`design-system.json\` → \`layers\`. A box names a role; it never names a z-index.
 - [tokens.json](/design-system/tokens.json): resolved values by group.
 - [components.json](/design-system/components.json): props, defaults, parts, seams.
@@ -223,7 +211,7 @@ ${styles}
 
 ## Recipes
 
-- Re-hue the brand: \`{ "primaryHue": 210, "accentHue": 25 }\` in a pack.
+- Re-hue the theme: \`{ "primaryHue": 210, "accentHue": 25 }\` in the config.
 - Retune one ramp step: \`palette.primary.500\`.
 - Change a face: \`families.preset\` or \`families.overrides.heading\`.
 - Point the action at ink: \`action: "primary"\` + the primary CTA pinned to the ink.

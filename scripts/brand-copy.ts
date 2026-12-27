@@ -4,7 +4,7 @@
 
 export const BRAND_COPY = {
   title: 'Merlin',
-  tagline: 'Your design system, made executable.',
+  tagline: 'Keep your stack. Cut the bill. Cage the agent.',
 } as const;
 
 /* Weight is a brand decision: the wordmark is MXenon bold, taglines regular. */

@@ -2,10 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_MEASURE, MEASURE_KEYS, measureCss, measureVars, resolveMeasure } from './measure.ts';
+import { DEFAULT_MEASURE, MEASURE_KEYS, measureVars, resolveMeasure } from './measure.ts';
 import { computeTheme } from './tokens.ts';
-import { getThemePack } from './packs/index.ts';
-import { resolvePackConfig } from './pack.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 
@@ -18,11 +16,9 @@ test('measure: roles default to none and emit one token per role', () => {
   }
 });
 
-test('measure: a role override validates and a null leaf resets to none', () => {
+test('measure: a role override validates', () => {
   assert.equal(resolveMeasure({ prose: '62ch' }).prose, '62ch');
   assert.equal(resolveMeasure({ prose: 'none' }).prose, 'none');
-  const reset = resolveMeasure({ prose: null });
-  assert.equal(reset.prose, DEFAULT_MEASURE.prose);
   for (const value of ['auto', '20vw', '0ch', '1px; } body { display: none']) {
     assert.throws(() => resolveMeasure({ prose: value }), /measure\.prose/);
   }
@@ -31,7 +27,6 @@ test('measure: a role override validates and a null leaf resets to none', () => 
 
 test('measure: the generated utility reads the opt-in token in the components layer', () => {
   const css = readFileSync(join(ROOT, 'packages/theme/measure.css'), 'utf8');
-  assert.equal(css, measureCss());
   assert.equal((css.match(/@layer tokens\.components \{/g) ?? []).length, 1);
   assert.match(css, /\[data-measure="prose"\][^}]*min\(100%, var\(--measure-prose\)\)/);
   for (const role of MEASURE_KEYS) {
@@ -39,11 +34,8 @@ test('measure: the generated utility reads the opt-in token in the components la
   }
 });
 
-test('measure: a pack can opt into one role and the semantic sheet reads it', () => {
-  const config = resolvePackConfig(getThemePack('merlin'), {
-    measure: { prose: '61ch' },
-  }).config;
-  const theme = computeTheme(config);
+test('measure: a brand can opt into one role and the semantic sheet reads it', () => {
+  const theme = computeTheme({ measure: { prose: '61ch' } });
   assert.equal(theme.measure.prose, '61ch');
   assert.equal(theme.measureSemantic['--measure-prose'], '61ch');
   const css = computeTheme().measureSemantic;

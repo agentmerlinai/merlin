@@ -8,14 +8,12 @@ import { AXIS_GROUPS, AXIS_SPEC, publicAxis } from '@merlin/theme/axis-spec';
 import { DENSITY_RANGE, THEME_AXES, THEME_LAYERS } from '@merlin/theme/axes';
 import {
   DEFAULT_RADIUS_STYLE,
-  ICON_KITS,
-  ICON_KIT_KEYS,
   ICON_NAMES,
+  ICON_ROLES,
   RADIUS_KEYS,
   RADIUS_STYLES,
   RADIUS_STYLE_KEYS,
 } from '@merlin/theme/kits';
-import { DEFAULT_PACK, PACK_KEYS, THEME_PACKS } from '@merlin/theme/packs';
 import { CODE_ROLES, FONT_CATEGORIES, FONT_FAMILIES, FONT_ROLES, TYPE_PRESETS, familySlope } from '@merlin/theme/fonts';
 import { TYPE_INTENTS, TYPE_VOICES } from '@merlin/theme/typography';
 import { DESIGN_RULES } from '@merlin/theme/rules';
@@ -49,13 +47,7 @@ export function buildMerlinFacts({
       density: DENSITY_RANGE,
     },
     rules: DESIGN_RULES,
-    packs: PACK_KEYS.map((id) => {
-      const pack = THEME_PACKS[id];
-      if (!pack) throw new Error(`provider-merlin: unknown pack "${id}"`);
-      return { id, label: pack.label, config: pack.config };
-    }),
-    defaultPack: DEFAULT_PACK,
-    icons: { canonical: ICON_NAMES },
+    icons: { canonical: ICON_NAMES, roles: ICON_ROLES },
     fonts: {
       families: Object.entries(FONT_FAMILIES).map(([id, family]) => ({
         id,
@@ -80,11 +72,6 @@ export function buildMerlinFacts({
         code: preset.code,
       })),
     },
-    iconKits: ICON_KIT_KEYS.map((id) => {
-      const kit = ICON_KITS[id];
-      if (!kit) throw new Error(`provider-merlin: unknown icon kit "${id}"`);
-      return { ...kit, id };
-    }),
     radius: {
       keys: RADIUS_KEYS,
       styles: RADIUS_STYLES,

@@ -1,6 +1,6 @@
-/* Shared icon-canvas math. Vendored packs draw on different grids; sprites map
-   each kit's keyline to the one canvas so a CSS box reads at one optical size
-   across packs. Pure functions: safe for the build and the dev server. */
+/* Shared icon-canvas math. Sprites map the art's keyline to the one canvas so
+   a CSS box reads at one optical size. Pure functions: safe for the build and
+   the dev server. */
 import { createHash } from 'node:crypto';
 import { ICON_CANVAS } from '../../packages/theme/kits.ts';
 
@@ -9,9 +9,9 @@ export type GlyphMetric = { ink: InkBox; keyline: number };
 export type KitMetric = { side: number; keyline: number; glyphs: Record<string, GlyphMetric> };
 export type IconMetrics = Record<string, KitMetric>;
 
-/* Outliers that bleed past a kit's keyline (for example a full-bleed slash)
-   must not shrink every glyph. The 90th percentile is the kit's working
-   keyline: the box the set's largest intended glyphs fill. */
+/* Outliers that bleed past the keyline (for example a full-bleed slash) must
+   not shrink every glyph. The 90th percentile is the working keyline: the box
+   the set's largest intended glyphs fill. */
 export const KEYLINE_PERCENTILE = 0.9;
 
 /* One fingerprint ties a generated metrics file to the art it measured; a
@@ -34,9 +34,9 @@ export function percentileKeyline(values: number[]): number {
   return sorted[index] ?? 0;
 }
 
-export function normalizedViewBox(viewBox: string, kitKeyline: number): string {
+export function normalizedViewBox(viewBox: string, keyline: number): string {
   const [x, y, w, h] = parseViewBox(viewBox);
-  const factor = kitKeyline / ICON_CANVAS.activeFraction;
+  const factor = keyline / ICON_CANVAS.activeFraction;
   const nw = w * factor;
   const nh = h * factor;
   return [x + (w - nw) / 2, y + (h - nh) / 2, nw, nh].map((n) => +n.toFixed(4)).join(' ');

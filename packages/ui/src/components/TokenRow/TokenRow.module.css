@@ -1,4 +1,4 @@
-/* The row is a compact rail. Every length is a component token so a pack can
+/* The row is a compact rail. Every length is a component token so a theme can
    retune the rail without a page rule. */
 .root {
   display: flex;
