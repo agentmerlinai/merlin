@@ -366,6 +366,38 @@ export async function navigate(
 
 
 
+/* Fault injection for island isolation: abort exactly one lazy chunk
+   (script requests only, everything else passes through) registered before
+   navigation, prove that request actually failed, then settle on the
+   global ready flag. A sibling island must stay live despite the fault. */
+export async function navigateWithAbortedChunk(pathName: string, glob: string, urlFragment: string): Promise<void> {
+  const target = activePage();
+  errors = [];
+  await clearStorage();
+  await target.route(glob, async (route) => {
+    if (route.request().resourceType() !== 'script') {
+      await route.fallback();
+      return;
+    }
+    await route.abort('failed');
+  });
+  const failed = target.waitForEvent('requestfailed', {
+    predicate: (request) => request.url().includes(urlFragment) && request.resourceType() === 'script',
+    timeout: 10000,
+  });
+  await target.goto(baseUrl + pathName, { waitUntil: 'load' });
+  await failed;
+  await waitFor(() => evaluate('document.readyState === "complete"'), 10000, 'document ready');
+  await waitForStyles();
+  await waitFor(
+    () => evaluate('document.documentElement.dataset.islands === "ready"'),
+    10000,
+    `${pathName} islands ready`,
+  );
+}
+
+
+
 /* Pin the viewport and stop motion, so the measured boxes are the worked
    frame at every size. The scheme is pinned too: the OS choice must not
    repaint the tokens these assertions read. `theme` is the system choice a
