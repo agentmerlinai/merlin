@@ -7,6 +7,1083 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
+      "width": 614.39,
+      "height": 2367.66
+    },
+    "groups": [
+      {
+        "id": "vm",
+        "title": "microVM · per-OS driver",
+        "meta": "one agent · isolated",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 88,
+        "y": 58,
+        "width": 368.39,
+        "height": 697.66
+      },
+      {
+        "id": "external",
+        "title": "External registry",
+        "meta": "cloud service · yours",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 88,
+        "y": 795.66,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "host",
+        "title": "Executor host",
+        "meta": "portable core · per-OS driver",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 88,
+        "y": 991.66,
+        "width": 216,
+        "height": 480
+      },
+      {
+        "id": "provider",
+        "title": "Inference APIs",
+        "meta": "OpenAI / Anthropic compatible",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 88,
+        "y": 1541.66,
+        "width": 216,
+        "height": 264
+      },
+      {
+        "id": "services",
+        "title": "External services",
+        "meta": "hosts you configure",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 88,
+        "y": 1847.66,
+        "width": 216,
+        "height": 264
+      },
+      {
+        "id": "storage",
+        "title": "Host disk",
+        "meta": "VM state",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 88,
+        "y": 2153.66,
+        "width": 216,
+        "height": 156
+      }
+    ],
+    "nodes": [
+      {
+        "id": "image",
+        "parent": "vm",
+        "title": "Your Docker image",
+        "meta": "OCI · read-only root",
+        "icon": "puzzle-piece",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 148.52,
+        "y": 86,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "agent",
+        "parent": "vm",
+        "title": "Agent loop",
+        "meta": "Pi · FreeHand · CLI",
+        "icon": "robot",
+        "size": "md",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 117.85,
+        "y": 194,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "native",
+        "parent": "vm",
+        "title": "Built-in spawner",
+        "meta": "blocked in image",
+        "icon": "x",
+        "size": "md",
+        "shape": "card",
+        "role": "neutral",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 256.39,
+        "y": 302,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "tools",
+        "parent": "vm",
+        "title": "Proxy tools",
+        "meta": "MCP · profile names",
+        "icon": "wrench",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 241.06,
+        "y": 464.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "proxy",
+        "parent": "vm",
+        "title": "Localhost proxy",
+        "meta": "endpoint · control",
+        "icon": "plug",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 225.72,
+        "y": 627.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "registry",
+        "parent": "external",
+        "title": "Your registry",
+        "meta": "any OCI registry",
+        "icon": "download-simple",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 823.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "cache",
+        "parent": "host",
+        "title": "Image cache",
+        "meta": "pinned by digest",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1019.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "router",
+        "parent": "host",
+        "title": "Cost router",
+        "meta": "trap · price · choose",
+        "icon": "arrows-horizontal",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1127.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "credentials",
+        "parent": "host",
+        "title": "Credential proxy",
+        "meta": "host-only secrets",
+        "icon": "key",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1235.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "broker",
+        "parent": "host",
+        "title": "Agent broker",
+        "meta": "spawn · wait · cancel",
+        "icon": "git-fork",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1343.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "live",
+        "parent": "provider",
+        "title": "Live API",
+        "meta": "immediate",
+        "icon": "lightning",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1569.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "batch",
+        "parent": "provider",
+        "title": "Batch API",
+        "meta": "queued",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1677.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "extsvc",
+        "parent": "services",
+        "title": "External services",
+        "meta": "configured hosts",
+        "icon": "arrow-u-up-right",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1875.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "snapshot",
+        "parent": "storage",
+        "title": "Snapshot store",
+        "meta": "snapshot + home disk",
+        "icon": "hard-drive",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 2181.66,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "extenv",
+        "parent": "services",
+        "title": "Hook-driven envs",
+        "meta": "yours · external",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 104,
+        "y": 1983.66,
+        "width": 184,
+        "height": 68
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "registry",
+        "to": "cache",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            857.66
+          ],
+          [
+            542.39,
+            857.66
+          ],
+          [
+            542.39,
+            1485.66
+          ],
+          [
+            16,
+            1485.66
+          ],
+          [
+            16,
+            1053.66
+          ],
+          [
+            104,
+            1053.66
+          ]
+        ],
+        "label": "pull",
+        "labelBox": {
+          "x": 409.2,
+          "y": 859.66,
+          "width": 27.54,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-1",
+        "from": "cache",
+        "to": "image",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1053.66
+          ],
+          [
+            472.39,
+            1053.66
+          ],
+          [
+            472.39,
+            30
+          ],
+          [
+            16,
+            30
+          ],
+          [
+            16,
+            120
+          ],
+          [
+            148.52,
+            120
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "image",
+        "to": "agent",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            194.52,
+            154
+          ],
+          [
+            194.52,
+            164
+          ],
+          [
+            179.18,
+            164
+          ],
+          [
+            179.18,
+            194
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "image",
+        "to": "native",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            286.52,
+            154
+          ],
+          [
+            286.52,
+            164
+          ],
+          [
+            379.06,
+            164
+          ],
+          [
+            379.06,
+            302
+          ]
+        ],
+        "label": "config",
+        "labelBox": {
+          "x": 382.06,
+          "y": 220.59,
+          "width": 41.06,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-4",
+        "from": "native",
+        "to": "tools",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            317.72,
+            370
+          ],
+          [
+            317.72,
+            380
+          ],
+          [
+            333.06,
+            380
+          ],
+          [
+            333.06,
+            464.83
+          ]
+        ],
+        "label": "replaced",
+        "labelBox": {
+          "x": 276.49,
+          "y": 410,
+          "width": 54.57,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-5",
+        "from": "agent",
+        "to": "tools",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            209.85,
+            262
+          ],
+          [
+            209.85,
+            434.83
+          ],
+          [
+            287.06,
+            434.83
+          ],
+          [
+            287.06,
+            464.83
+          ]
+        ],
+        "label": "tool",
+        "labelBox": {
+          "x": 212.85,
+          "y": 328.59,
+          "width": 27.54,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-6",
+        "from": "tools",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            302.39,
+            532.83
+          ],
+          [
+            302.39,
+            542.83
+          ],
+          [
+            317.72,
+            542.83
+          ],
+          [
+            317.72,
+            627.66
+          ]
+        ],
+        "label": "control",
+        "labelBox": {
+          "x": 267.91,
+          "y": 572.83,
+          "width": 47.81,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-7",
+        "from": "agent",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            163.85,
+            262
+          ],
+          [
+            163.85,
+            272
+          ],
+          [
+            180.85,
+            272
+          ],
+          [
+            180.85,
+            597.66
+          ],
+          [
+            271.72,
+            597.66
+          ],
+          [
+            271.72,
+            627.66
+          ]
+        ],
+        "label": "placeholder",
+        "labelBox": {
+          "x": 104,
+          "y": 410,
+          "width": 74.85,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-8",
+        "from": "proxy",
+        "to": "router",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            409.72,
+            659.66
+          ],
+          [
+            500.39,
+            659.66
+          ],
+          [
+            500.39,
+            1499.66
+          ],
+          [
+            30,
+            1499.66
+          ],
+          [
+            30,
+            1161.66
+          ],
+          [
+            104,
+            1161.66
+          ]
+        ],
+        "label": "compatible"
+      },
+      {
+        "id": "edge-9",
+        "from": "proxy",
+        "to": "credentials",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            409.72,
+            675.66
+          ],
+          [
+            514.39,
+            675.66
+          ],
+          [
+            514.39,
+            1513.66
+          ],
+          [
+            44,
+            1513.66
+          ],
+          [
+            44,
+            1269.66
+          ],
+          [
+            104,
+            1269.66
+          ]
+        ],
+        "label": "substitution"
+      },
+      {
+        "id": "edge-10",
+        "from": "credentials",
+        "to": "extsvc",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1269.66
+          ],
+          [
+            584.39,
+            1269.66
+          ],
+          [
+            584.39,
+            2125.66
+          ],
+          [
+            16,
+            2125.66
+          ],
+          [
+            16,
+            1909.66
+          ],
+          [
+            104,
+            1909.66
+          ]
+        ],
+        "label": "real",
+        "labelBox": {
+          "x": 430.2,
+          "y": 1271.66,
+          "width": 27.54,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-11",
+        "from": "router",
+        "to": "live",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1161.66
+          ],
+          [
+            472.39,
+            1161.66
+          ],
+          [
+            472.39,
+            1819.66
+          ],
+          [
+            16,
+            1819.66
+          ],
+          [
+            16,
+            1603.66
+          ],
+          [
+            104,
+            1603.66
+          ]
+        ],
+        "label": "live",
+        "labelBox": {
+          "x": 374.2,
+          "y": 1144.83,
+          "width": 27.54,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-12",
+        "from": "router",
+        "to": "batch",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1177.66
+          ],
+          [
+            556.39,
+            1177.66
+          ],
+          [
+            556.39,
+            1833.66
+          ],
+          [
+            30,
+            1833.66
+          ],
+          [
+            30,
+            1711.66
+          ],
+          [
+            104,
+            1711.66
+          ]
+        ],
+        "label": "batch",
+        "labelBox": {
+          "x": 520.09,
+          "y": 1629.86,
+          "width": 34.3,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-13",
+        "from": "router",
+        "to": "snapshot",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1193.66
+          ],
+          [
+            570.39,
+            1193.66
+          ],
+          [
+            570.39,
+            2323.66
+          ],
+          [
+            16,
+            2323.66
+          ],
+          [
+            16,
+            2215.66
+          ],
+          [
+            104,
+            2215.66
+          ]
+        ],
+        "label": "suspend",
+        "labelBox": {
+          "x": 413.2,
+          "y": 1195.66,
+          "width": 47.81,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-14",
+        "from": "proxy",
+        "to": "broker",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            409.72,
+            691.66
+          ],
+          [
+            528.39,
+            691.66
+          ],
+          [
+            528.39,
+            1527.66
+          ],
+          [
+            58,
+            1527.66
+          ],
+          [
+            58,
+            1377.66
+          ],
+          [
+            104,
+            1377.66
+          ]
+        ],
+        "label": "spawn",
+        "labelBox": {
+          "x": 530.39,
+          "y": 810.06,
+          "width": 34.3,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-15",
+        "from": "broker",
+        "to": "image",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1375.66
+          ],
+          [
+            486.39,
+            1375.66
+          ],
+          [
+            486.39,
+            44
+          ],
+          [
+            30,
+            44
+          ],
+          [
+            30,
+            136
+          ],
+          [
+            148.52,
+            136
+          ]
+        ],
+        "label": "new",
+        "labelBox": {
+          "x": 384.2,
+          "y": 1358.83,
+          "width": 21.1,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-16",
+        "from": "broker",
+        "to": "snapshot",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1391.66
+          ],
+          [
+            486.39,
+            1391.66
+          ],
+          [
+            486.39,
+            2337.66
+          ],
+          [
+            30,
+            2337.66
+          ],
+          [
+            30,
+            2231.66
+          ],
+          [
+            104,
+            2231.66
+          ]
+        ],
+        "label": "freeze",
+        "labelBox": {
+          "x": 488.39,
+          "y": 1857.66,
+          "width": 41.06,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-17",
+        "from": "broker",
+        "to": "extenv",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            288,
+            1407.66
+          ],
+          [
+            598.39,
+            1407.66
+          ],
+          [
+            598.39,
+            2139.66
+          ],
+          [
+            30,
+            2139.66
+          ],
+          [
+            30,
+            2017.66
+          ],
+          [
+            104,
+            2017.66
+          ]
+        ],
+        "label": "lifecycle",
+        "labelBox": {
+          "x": 361.32,
+          "y": 1409.66,
+          "width": 61.33,
+          "height": 14.83
+        }
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
+      "caption": "Read-only root, writable home. The host owns the price, the route, and the freeze.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "agent",
+          "channel": "dashed",
+          "emphasis": "strong",
+          "label": "Agent work"
+        },
+        {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
+          "mark": "role",
+          "role": "product",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Product system"
+        }
+      ],
+      "structure": [
+        "microVM · per-OS driver: one agent · isolated",
+        "External registry: cloud service · yours",
+        "Executor host: portable core · per-OS driver",
+        "Inference APIs: OpenAI / Anthropic compatible",
+        "External services: hosts you configure",
+        "Host disk: VM state",
+        "Agent work — Your Docker image: OCI · read-only root",
+        "Agent work — Agent loop: Pi · FreeHand · CLI",
+        "Built-in spawner: blocked in image",
+        "Deterministic control plane — Proxy tools: MCP · profile names",
+        "Deterministic control plane — Localhost proxy: endpoint · control",
+        "Deterministic control plane — Your registry: any OCI registry",
+        "Deterministic control plane — Image cache: pinned by digest",
+        "Deterministic control plane — Cost router: trap · price · choose",
+        "Deterministic control plane — Credential proxy: host-only secrets",
+        "Deterministic control plane — Agent broker: spawn · wait · cancel",
+        "Product system — Live API: immediate",
+        "Product system — Batch API: queued",
+        "Product system — External services: configured hosts",
+        "Deterministic control plane — Snapshot store: snapshot + home disk",
+        "Product system — Hook-driven envs: yours · external",
+        "Your registry → Image cache (pull by digest) — Provisional transfer",
+        "Image cache → Your Docker image",
+        "Your Docker image → Agent loop",
+        "Your Docker image → Built-in spawner (config: spawner off) — Provisional transfer",
+        "Built-in spawner → Proxy tools (replaced by) — Provisional transfer",
+        "Agent loop → Proxy tools (tool call)",
+        "Proxy tools → Localhost proxy (control call)",
+        "Agent loop → Localhost proxy (placeholder credential)",
+        "Localhost proxy → Cost router (compatible call)",
+        "Localhost proxy → Credential proxy (substitution)",
+        "Credential proxy → External services (real credential)",
+        "Cost router → Live API (live)",
+        "Cost router → Batch API (batch)",
+        "Cost router → Snapshot store (suspend) — Provisional transfer",
+        "Localhost proxy → Agent broker (spawn / wait / cancel)",
+        "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
+        "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
+        "Agent broker → Hook-driven envs (lifecycle hooks) — Provisional transfer"
+      ]
+    }
+  },
+  {
+    "id": "batch-architecture",
+    "kind": "architecture",
+    "direction": "DOWN",
+    "bounds": {
       "width": 947.77,
       "height": 1570.15
     },
@@ -1088,2264 +2165,6 @@ export const readings: DiagramDrawing['readings'] = [
         "labelBox": {
           "x": 229,
           "y": 1255.32,
-          "width": 101.88,
-          "height": 14.83
-        }
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
-      "caption": "Read-only root, writable home. The host owns the price, the route, and the freeze.",
-      "legend": [
-        {
-          "mark": "role",
-          "role": "agent",
-          "channel": "dashed",
-          "emphasis": "strong",
-          "label": "Agent work"
-        },
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
-        {
-          "mark": "role",
-          "role": "product",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Product system"
-        }
-      ],
-      "structure": [
-        "microVM · per-OS driver: one agent · isolated",
-        "External registry: cloud service · yours",
-        "Executor host: portable core · per-OS driver",
-        "Inference APIs: OpenAI / Anthropic compatible",
-        "External services: hosts you configure",
-        "Host disk: VM state",
-        "Agent work — Your Docker image: OCI · read-only root",
-        "Agent work — Agent loop: Pi · FreeHand · CLI",
-        "Built-in spawner: blocked in image",
-        "Deterministic control plane — Proxy tools: MCP · profile names",
-        "Deterministic control plane — Localhost proxy: endpoint · control",
-        "Deterministic control plane — Your registry: any OCI registry",
-        "Deterministic control plane — Image cache: pinned by digest",
-        "Deterministic control plane — Cost router: trap · price · choose",
-        "Deterministic control plane — Credential proxy: host-only secrets",
-        "Deterministic control plane — Agent broker: spawn · wait · cancel",
-        "Product system — Live API: immediate",
-        "Product system — Batch API: queued",
-        "Product system — External services: configured hosts",
-        "Deterministic control plane — Snapshot store: snapshot + home disk",
-        "Product system — Hook-driven envs: yours · external",
-        "Your registry → Image cache (pull by digest) — Provisional transfer",
-        "Image cache → Your Docker image",
-        "Your Docker image → Agent loop",
-        "Your Docker image → Built-in spawner (config: spawner off) — Provisional transfer",
-        "Built-in spawner → Proxy tools (replaced by) — Provisional transfer",
-        "Agent loop → Proxy tools (tool call)",
-        "Proxy tools → Localhost proxy (control call)",
-        "Agent loop → Localhost proxy (placeholder credential)",
-        "Localhost proxy → Cost router (compatible call)",
-        "Localhost proxy → Credential proxy (substitution)",
-        "Credential proxy → External services (real credential)",
-        "Cost router → Live API (live)",
-        "Cost router → Batch API (batch)",
-        "Cost router → Snapshot store (suspend) — Provisional transfer",
-        "Localhost proxy → Agent broker (spawn / wait / cancel)",
-        "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
-        "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
-        "Agent broker → Hook-driven envs (lifecycle hooks) — Provisional transfer"
-      ]
-    }
-  },
-  {
-    "id": "batch-architecture",
-    "kind": "architecture",
-    "direction": "RIGHT",
-    "bounds": {
-      "width": 1434.08,
-      "height": 904.49
-    },
-    "groups": [
-      {
-        "id": "vm",
-        "title": "microVM · per-OS driver",
-        "meta": "one agent · isolated",
-        "direction": "DOWN",
-        "depth": 0,
-        "x": 26,
-        "y": 216,
-        "width": 545.77,
-        "height": 644.49
-      },
-      {
-        "id": "external",
-        "title": "External registry",
-        "meta": "cloud service · yours",
-        "direction": "DOWN",
-        "depth": 0,
-        "x": 355.77,
-        "y": 44,
-        "width": 216,
-        "height": 156
-      },
-      {
-        "id": "host",
-        "title": "Executor host",
-        "meta": "portable core · per-OS driver",
-        "direction": "DOWN",
-        "depth": 0,
-        "x": 804.2,
-        "y": 242.25,
-        "width": 216,
-        "height": 420
-      },
-      {
-        "id": "provider",
-        "title": "Inference APIs",
-        "meta": "OpenAI / Anthropic compatible",
-        "direction": "DOWN",
-        "depth": 0,
-        "x": 1202.08,
-        "y": 114.25,
-        "width": 216,
-        "height": 244
-      },
-      {
-        "id": "services",
-        "title": "External services",
-        "meta": "hosts you configure",
-        "direction": "DOWN",
-        "depth": 0,
-        "x": 1202.08,
-        "y": 546.25,
-        "width": 216,
-        "height": 244
-      },
-      {
-        "id": "storage",
-        "title": "Host disk",
-        "meta": "VM state",
-        "direction": "DOWN",
-        "depth": 0,
-        "x": 1202.08,
-        "y": 374.25,
-        "width": 216,
-        "height": 156
-      }
-    ],
-    "nodes": [
-      {
-        "id": "image",
-        "parent": "vm",
-        "title": "Your Docker image",
-        "meta": "OCI · read-only root",
-        "icon": "puzzle-piece",
-        "size": "md",
-        "shape": "card",
-        "role": "agent",
-        "channel": "dashed",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 162.52,
-        "y": 244,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "agent",
-        "parent": "vm",
-        "title": "Agent loop",
-        "meta": "Pi · FreeHand · CLI",
-        "icon": "robot",
-        "size": "md",
-        "shape": "card",
-        "role": "agent",
-        "channel": "dashed",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 131.86,
-        "y": 406.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "native",
-        "parent": "vm",
-        "title": "Built-in spawner",
-        "meta": "blocked in image",
-        "icon": "x",
-        "size": "md",
-        "shape": "card",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 331.86,
-        "y": 406.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "tools",
-        "parent": "vm",
-        "title": "Proxy tools",
-        "meta": "MCP · profile names",
-        "icon": "wrench",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 224.19,
-        "y": 569.66,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "proxy",
-        "parent": "vm",
-        "title": "Localhost proxy",
-        "meta": "endpoint · control",
-        "icon": "plug",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 131.86,
-        "y": 732.49,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "registry",
-        "parent": "external",
-        "title": "Your registry",
-        "meta": "any OCI registry",
-        "icon": "download-simple",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 371.77,
-        "y": 72,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "cache",
-        "parent": "host",
-        "title": "Image cache",
-        "meta": "pinned by digest",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 820.2,
-        "y": 270.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "router",
-        "parent": "host",
-        "title": "Cost router",
-        "meta": "trap · price · choose",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 820.2,
-        "y": 358.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "credentials",
-        "parent": "host",
-        "title": "Credential proxy",
-        "meta": "host-only secrets",
-        "icon": "key",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 820.2,
-        "y": 446.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "broker",
-        "parent": "host",
-        "title": "Agent broker",
-        "meta": "spawn · wait · cancel",
-        "icon": "git-fork",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 820.2,
-        "y": 534.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "live",
-        "parent": "provider",
-        "title": "Live API",
-        "meta": "immediate",
-        "icon": "lightning",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1218.08,
-        "y": 142.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "batch",
-        "parent": "provider",
-        "title": "Batch API",
-        "meta": "queued",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1218.08,
-        "y": 230.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "extsvc",
-        "parent": "services",
-        "title": "External services",
-        "meta": "configured hosts",
-        "icon": "arrow-u-up-right",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1218.08,
-        "y": 574.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "snapshot",
-        "parent": "storage",
-        "title": "Snapshot store",
-        "meta": "snapshot + home disk",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1218.08,
-        "y": 402.25,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "extenv",
-        "parent": "services",
-        "title": "Hook-driven envs",
-        "meta": "yours · external",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1218.08,
-        "y": 662.25,
-        "width": 184,
-        "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "registry",
-        "to": "cache",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            555.77,
-            106
-          ],
-          [
-            581.77,
-            106
-          ],
-          [
-            581.77,
-            391.67
-          ],
-          [
-            784.2,
-            391.67
-          ],
-          [
-            784.2,
-            304.25
-          ],
-          [
-            820.2,
-            304.25
-          ]
-        ],
-        "label": "pull by digest",
-        "labelBox": {
-          "x": 645.42,
-          "y": 394.67,
-          "width": 95.12,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-1",
-        "from": "cache",
-        "to": "image",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            304.25
-          ],
-          [
-            1030.2,
-            304.25
-          ],
-          [
-            1030.2,
-            214.25
-          ],
-          [
-            774.2,
-            214.25
-          ],
-          [
-            774.2,
-            362.67
-          ],
-          [
-            591.77,
-            362.67
-          ],
-          [
-            591.77,
-            16
-          ],
-          [
-            16,
-            16
-          ],
-          [
-            16,
-            278
-          ],
-          [
-            162.52,
-            278
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "image",
-        "to": "agent",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            223.86,
-            312
-          ],
-          [
-            223.86,
-            406.83
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "image",
-        "to": "native",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            285.19,
-            312
-          ],
-          [
-            285.19,
-            322
-          ],
-          [
-            423.86,
-            322
-          ],
-          [
-            423.86,
-            406.83
-          ]
-        ],
-        "label": "config: spawner off",
-        "labelBox": {
-          "x": 426.86,
-          "y": 352,
-          "width": 128.91,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-4",
-        "from": "native",
-        "to": "tools",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            423.86,
-            474.83
-          ],
-          [
-            423.86,
-            539.66
-          ],
-          [
-            346.85,
-            539.66
-          ],
-          [
-            346.85,
-            569.66
-          ]
-        ],
-        "label": "replaced by",
-        "labelBox": {
-          "x": 347.01,
-          "y": 514.83,
-          "width": 74.85,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-5",
-        "from": "agent",
-        "to": "tools",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            254.52,
-            474.83
-          ],
-          [
-            254.52,
-            484.83
-          ],
-          [
-            285.52,
-            484.83
-          ],
-          [
-            285.52,
-            569.66
-          ]
-        ],
-        "label": "tool call",
-        "labelBox": {
-          "x": 222.19,
-          "y": 514.83,
-          "width": 61.33,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-6",
-        "from": "tools",
-        "to": "proxy",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            316.19,
-            637.66
-          ],
-          [
-            316.19,
-            702.49
-          ],
-          [
-            254.52,
-            702.49
-          ],
-          [
-            254.52,
-            732.49
-          ]
-        ],
-        "label": "control call",
-        "labelBox": {
-          "x": 319.19,
-          "y": 677.66,
-          "width": 81.61,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-7",
-        "from": "agent",
-        "to": "proxy",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            193.19,
-            474.83
-          ],
-          [
-            193.19,
-            732.49
-          ]
-        ],
-        "label": "placeholder credential",
-        "labelBox": {
-          "x": 42,
-          "y": 596.24,
-          "width": 149.19,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-8",
-        "from": "proxy",
-        "to": "router",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            315.86,
-            764.49
-          ],
-          [
-            581.77,
-            764.49
-          ],
-          [
-            581.77,
-            424.5
-          ],
-          [
-            794.2,
-            424.5
-          ],
-          [
-            794.2,
-            392.25
-          ],
-          [
-            820.2,
-            392.25
-          ]
-        ],
-        "label": "compatible call",
-        "labelBox": {
-          "x": 642.04,
-          "y": 427.5,
-          "width": 101.88,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-9",
-        "from": "proxy",
-        "to": "credentials",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            315.86,
-            780.49
-          ],
-          [
-            591.77,
-            780.49
-          ],
-          [
-            591.77,
-            457.33
-          ],
-          [
-            774.2,
-            457.33
-          ],
-          [
-            774.2,
-            480.25
-          ],
-          [
-            820.2,
-            480.25
-          ]
-        ],
-        "label": "substitution",
-        "labelBox": {
-          "x": 652.18,
-          "y": 460.33,
-          "width": 81.61,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-10",
-        "from": "credentials",
-        "to": "extsvc",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            480.25
-          ],
-          [
-            1040.2,
-            480.25
-          ],
-          [
-            1040.2,
-            509.9
-          ],
-          [
-            1182.08,
-            509.9
-          ],
-          [
-            1182.08,
-            608.25
-          ],
-          [
-            1218.08,
-            608.25
-          ]
-        ],
-        "label": "real credential",
-        "labelBox": {
-          "x": 1060.2,
-          "y": 492.07,
-          "width": 101.88,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-11",
-        "from": "router",
-        "to": "live",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            392.25
-          ],
-          [
-            1030.2,
-            392.25
-          ],
-          [
-            1030.2,
-            378.59
-          ],
-          [
-            1172.08,
-            378.59
-          ],
-          [
-            1172.08,
-            176.25
-          ],
-          [
-            1218.08,
-            176.25
-          ]
-        ],
-        "label": "live",
-        "labelBox": {
-          "x": 1097.37,
-          "y": 360.76,
-          "width": 27.54,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-12",
-        "from": "router",
-        "to": "batch",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            408.25
-          ],
-          [
-            1040.2,
-            408.25
-          ],
-          [
-            1040.2,
-            393.59
-          ],
-          [
-            1182.08,
-            393.59
-          ],
-          [
-            1182.08,
-            264.25
-          ],
-          [
-            1218.08,
-            264.25
-          ]
-        ],
-        "label": "batch",
-        "labelBox": {
-          "x": 1093.99,
-          "y": 396.59,
-          "width": 34.3,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-13",
-        "from": "router",
-        "to": "snapshot",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            424.25
-          ],
-          [
-            1030.2,
-            424.25
-          ],
-          [
-            1030.2,
-            444.24
-          ],
-          [
-            1172.08,
-            444.24
-          ],
-          [
-            1172.08,
-            436.25
-          ],
-          [
-            1218.08,
-            436.25
-          ]
-        ],
-        "label": "suspend",
-        "labelBox": {
-          "x": 1087.24,
-          "y": 426.42,
-          "width": 47.81,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-14",
-        "from": "proxy",
-        "to": "broker",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            315.86,
-            796.49
-          ],
-          [
-            601.77,
-            796.49
-          ],
-          [
-            601.77,
-            490.16
-          ],
-          [
-            784.2,
-            490.16
-          ],
-          [
-            784.2,
-            568.25
-          ],
-          [
-            820.2,
-            568.25
-          ]
-        ],
-        "label": "spawn / wait / cancel",
-        "labelBox": {
-          "x": 621.77,
-          "y": 493.16,
-          "width": 142.43,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-15",
-        "from": "broker",
-        "to": "image",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            566.25
-          ],
-          [
-            1040.2,
-            566.25
-          ],
-          [
-            1040.2,
-            690.25
-          ],
-          [
-            774.2,
-            690.25
-          ],
-          [
-            774.2,
-            522.99
-          ],
-          [
-            611.77,
-            522.99
-          ],
-          [
-            611.77,
-            888.49
-          ],
-          [
-            16,
-            888.49
-          ],
-          [
-            16,
-            294
-          ],
-          [
-            162.52,
-            294
-          ]
-        ],
-        "label": "new VM per child",
-        "labelBox": {
-          "x": 638.67,
-          "y": 525.99,
-          "width": 108.64,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-16",
-        "from": "broker",
-        "to": "snapshot",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            582.25
-          ],
-          [
-            1030.2,
-            582.25
-          ],
-          [
-            1030.2,
-            459.24
-          ],
-          [
-            1172.08,
-            459.24
-          ],
-          [
-            1172.08,
-            452.25
-          ],
-          [
-            1218.08,
-            452.25
-          ]
-        ],
-        "label": "freeze parent",
-        "labelBox": {
-          "x": 1066.96,
-          "y": 462.24,
-          "width": 88.36,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-17",
-        "from": "broker",
-        "to": "extenv",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            1004.2,
-            598.25
-          ],
-          [
-            1050.2,
-            598.25
-          ],
-          [
-            1050.2,
-            524.91
-          ],
-          [
-            1172.08,
-            524.91
-          ],
-          [
-            1172.08,
-            696.25
-          ],
-          [
-            1218.08,
-            696.25
-          ]
-        ],
-        "label": "lifecycle hooks",
-        "labelBox": {
-          "x": 1060.2,
-          "y": 527.91,
-          "width": 101.88,
-          "height": 14.83
-        }
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
-      "caption": "Read-only root, writable home. The host owns the price, the route, and the freeze.",
-      "legend": [
-        {
-          "mark": "role",
-          "role": "agent",
-          "channel": "dashed",
-          "emphasis": "strong",
-          "label": "Agent work"
-        },
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
-        {
-          "mark": "role",
-          "role": "product",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Product system"
-        }
-      ],
-      "structure": [
-        "microVM · per-OS driver: one agent · isolated",
-        "External registry: cloud service · yours",
-        "Executor host: portable core · per-OS driver",
-        "Inference APIs: OpenAI / Anthropic compatible",
-        "External services: hosts you configure",
-        "Host disk: VM state",
-        "Agent work — Your Docker image: OCI · read-only root",
-        "Agent work — Agent loop: Pi · FreeHand · CLI",
-        "Built-in spawner: blocked in image",
-        "Deterministic control plane — Proxy tools: MCP · profile names",
-        "Deterministic control plane — Localhost proxy: endpoint · control",
-        "Deterministic control plane — Your registry: any OCI registry",
-        "Deterministic control plane — Image cache: pinned by digest",
-        "Deterministic control plane — Cost router: trap · price · choose",
-        "Deterministic control plane — Credential proxy: host-only secrets",
-        "Deterministic control plane — Agent broker: spawn · wait · cancel",
-        "Product system — Live API: immediate",
-        "Product system — Batch API: queued",
-        "Product system — External services: configured hosts",
-        "Deterministic control plane — Snapshot store: snapshot + home disk",
-        "Product system — Hook-driven envs: yours · external",
-        "Your registry → Image cache (pull by digest) — Provisional transfer",
-        "Image cache → Your Docker image",
-        "Your Docker image → Agent loop",
-        "Your Docker image → Built-in spawner (config: spawner off) — Provisional transfer",
-        "Built-in spawner → Proxy tools (replaced by) — Provisional transfer",
-        "Agent loop → Proxy tools (tool call)",
-        "Proxy tools → Localhost proxy (control call)",
-        "Agent loop → Localhost proxy (placeholder credential)",
-        "Localhost proxy → Cost router (compatible call)",
-        "Localhost proxy → Credential proxy (substitution)",
-        "Credential proxy → External services (real credential)",
-        "Cost router → Live API (live)",
-        "Cost router → Batch API (batch)",
-        "Cost router → Snapshot store (suspend) — Provisional transfer",
-        "Localhost proxy → Agent broker (spawn / wait / cancel)",
-        "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
-        "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
-        "Agent broker → Hook-driven envs (lifecycle hooks) — Provisional transfer"
-      ]
-    }
-  },
-  {
-    "id": "batch-architecture",
-    "kind": "architecture",
-    "direction": "DOWN",
-    "bounds": {
-      "width": 1695.37,
-      "height": 1175.66
-    },
-    "groups": [
-      {
-        "id": "vm",
-        "title": "microVM · per-OS driver",
-        "meta": "one agent · isolated",
-        "direction": "RIGHT",
-        "depth": 0,
-        "x": 58,
-        "y": 16,
-        "width": 1293.37,
-        "height": 240
-      },
-      {
-        "id": "external",
-        "title": "External registry",
-        "meta": "cloud service · yours",
-        "direction": "RIGHT",
-        "depth": 0,
-        "x": 1435.37,
-        "y": 58,
-        "width": 216,
-        "height": 156
-      },
-      {
-        "id": "host",
-        "title": "Executor host",
-        "meta": "portable core · per-OS driver",
-        "direction": "RIGHT",
-        "depth": 0,
-        "x": 711.69,
-        "y": 390.83,
-        "width": 216,
-        "height": 420
-      },
-      {
-        "id": "provider",
-        "title": "Inference APIs",
-        "meta": "OpenAI / Anthropic compatible",
-        "direction": "RIGHT",
-        "depth": 0,
-        "x": 1046.69,
-        "y": 915.66,
-        "width": 216,
-        "height": 244
-      },
-      {
-        "id": "services",
-        "title": "External services",
-        "meta": "hosts you configure",
-        "direction": "RIGHT",
-        "depth": 0,
-        "x": 474.68,
-        "y": 915.66,
-        "width": 216,
-        "height": 244
-      },
-      {
-        "id": "storage",
-        "title": "Host disk",
-        "meta": "VM state",
-        "direction": "RIGHT",
-        "depth": 0,
-        "x": 760.69,
-        "y": 959.66,
-        "width": 216,
-        "height": 156
-      }
-    ],
-    "nodes": [
-      {
-        "id": "image",
-        "parent": "vm",
-        "title": "Your Docker image",
-        "meta": "OCI · read-only root",
-        "icon": "puzzle-piece",
-        "size": "md",
-        "shape": "card",
-        "role": "agent",
-        "channel": "dashed",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 74,
-        "y": 55.33,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "agent",
-        "parent": "vm",
-        "title": "Agent loop",
-        "meta": "Pi · FreeHand · CLI",
-        "icon": "robot",
-        "size": "md",
-        "shape": "card",
-        "role": "agent",
-        "channel": "dashed",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 466.91,
-        "y": 44,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "native",
-        "parent": "vm",
-        "title": "Built-in spawner",
-        "meta": "blocked in image",
-        "icon": "x",
-        "size": "md",
-        "shape": "card",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 466.91,
-        "y": 128,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "tools",
-        "parent": "vm",
-        "title": "Proxy tools",
-        "meta": "MCP · profile names",
-        "icon": "wrench",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 805.76,
-        "y": 83.67,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "proxy",
-        "parent": "vm",
-        "title": "Localhost proxy",
-        "meta": "endpoint · control",
-        "icon": "plug",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1151.37,
-        "y": 44,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "registry",
-        "parent": "external",
-        "title": "Your registry",
-        "meta": "any OCI registry",
-        "icon": "download-simple",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1451.37,
-        "y": 86,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "cache",
-        "parent": "host",
-        "title": "Image cache",
-        "meta": "pinned by digest",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 727.69,
-        "y": 418.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "router",
-        "parent": "host",
-        "title": "Cost router",
-        "meta": "trap · price · choose",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 727.69,
-        "y": 506.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "credentials",
-        "parent": "host",
-        "title": "Credential proxy",
-        "meta": "host-only secrets",
-        "icon": "key",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 727.69,
-        "y": 594.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "broker",
-        "parent": "host",
-        "title": "Agent broker",
-        "meta": "spawn · wait · cancel",
-        "icon": "git-fork",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 727.69,
-        "y": 682.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "live",
-        "parent": "provider",
-        "title": "Live API",
-        "meta": "immediate",
-        "icon": "lightning",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1062.69,
-        "y": 943.66,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "batch",
-        "parent": "provider",
-        "title": "Batch API",
-        "meta": "queued",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 1062.69,
-        "y": 1031.66,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "extsvc",
-        "parent": "services",
-        "title": "External services",
-        "meta": "configured hosts",
-        "icon": "arrow-u-up-right",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 490.68,
-        "y": 943.66,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "snapshot",
-        "parent": "storage",
-        "title": "Snapshot store",
-        "meta": "snapshot + home disk",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 776.69,
-        "y": 987.66,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "extenv",
-        "parent": "services",
-        "title": "Hook-driven envs",
-        "meta": "yours · external",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 1,
-        "x": 490.68,
-        "y": 1031.66,
-        "width": 184,
-        "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "registry",
-        "to": "cache",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            1635.37,
-            120
-          ],
-          [
-            1679.37,
-            120
-          ],
-          [
-            1679.37,
-            296
-          ],
-          [
-            1161.53,
-            296
-          ],
-          [
-            1161.53,
-            370.83
-          ],
-          [
-            683.69,
-            370.83
-          ],
-          [
-            683.69,
-            452.83
-          ],
-          [
-            727.69,
-            452.83
-          ]
-        ],
-        "label": "pull by digest",
-        "labelBox": {
-          "x": 1064.41,
-          "y": 306,
-          "width": 95.12,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-1",
-        "from": "cache",
-        "to": "image",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            452.83
-          ],
-          [
-            955.69,
-            452.83
-          ],
-          [
-            955.69,
-            380.83
-          ],
-          [
-            532.85,
-            380.83
-          ],
-          [
-            532.85,
-            276
-          ],
-          [
-            16,
-            276
-          ],
-          [
-            16,
-            89.33
-          ],
-          [
-            74,
-            89.33
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "image",
-        "to": "agent",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            258,
-            78
-          ],
-          [
-            466.91,
-            78
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "image",
-        "to": "native",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            258,
-            100.67
-          ],
-          [
-            268,
-            100.67
-          ],
-          [
-            268,
-            162
-          ],
-          [
-            466.91,
-            162
-          ]
-        ],
-        "label": "config: spawner off",
-        "labelBox": {
-          "x": 298,
-          "y": 165,
-          "width": 128.91,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-4",
-        "from": "native",
-        "to": "tools",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            650.91,
-            162
-          ],
-          [
-            775.76,
-            162
-          ],
-          [
-            775.76,
-            129
-          ],
-          [
-            805.76,
-            129
-          ]
-        ],
-        "label": "replaced by",
-        "labelBox": {
-          "x": 690.91,
-          "y": 165,
-          "width": 74.85,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-5",
-        "from": "agent",
-        "to": "tools",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            650.91,
-            89.33
-          ],
-          [
-            660.91,
-            89.33
-          ],
-          [
-            660.91,
-            106.33
-          ],
-          [
-            805.76,
-            106.33
-          ]
-        ],
-        "label": "tool call",
-        "labelBox": {
-          "x": 697.67,
-          "y": 109.33,
-          "width": 61.33,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-6",
-        "from": "tools",
-        "to": "proxy",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            989.76,
-            117.67
-          ],
-          [
-            1121.37,
-            117.67
-          ],
-          [
-            1121.37,
-            89.33
-          ],
-          [
-            1151.37,
-            89.33
-          ]
-        ],
-        "label": "control call",
-        "labelBox": {
-          "x": 1029.76,
-          "y": 120.67,
-          "width": 81.61,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-7",
-        "from": "agent",
-        "to": "proxy",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            650.91,
-            66.67
-          ],
-          [
-            1151.37,
-            66.67
-          ]
-        ],
-        "label": "placeholder credential",
-        "labelBox": {
-          "x": 823.17,
-          "y": 48.84,
-          "width": 149.19,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-8",
-        "from": "proxy",
-        "to": "router",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1335.37,
-            78
-          ],
-          [
-            1407.37,
-            78
-          ],
-          [
-            1407.37,
-            286
-          ],
-          [
-            1049.41,
-            286
-          ],
-          [
-            1049.41,
-            360.83
-          ],
-          [
-            669.69,
-            360.83
-          ],
-          [
-            669.69,
-            540.83
-          ],
-          [
-            727.69,
-            540.83
-          ]
-        ],
-        "label": "compatible call",
-        "labelBox": {
-          "x": 945.53,
-          "y": 306,
-          "width": 101.88,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-9",
-        "from": "proxy",
-        "to": "credentials",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1335.37,
-            94
-          ],
-          [
-            1393.37,
-            94
-          ],
-          [
-            1393.37,
-            276
-          ],
-          [
-            930.53,
-            276
-          ],
-          [
-            930.53,
-            350.83
-          ],
-          [
-            655.69,
-            350.83
-          ],
-          [
-            655.69,
-            628.83
-          ],
-          [
-            727.69,
-            628.83
-          ]
-        ],
-        "label": "substitution",
-        "labelBox": {
-          "x": 846.92,
-          "y": 306,
-          "width": 81.61,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-10",
-        "from": "credentials",
-        "to": "extsvc",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            628.83
-          ],
-          [
-            1011.69,
-            628.83
-          ],
-          [
-            1011.69,
-            840.83
-          ],
-          [
-            930.92,
-            840.83
-          ],
-          [
-            930.92,
-            895.66
-          ],
-          [
-            446.68,
-            895.66
-          ],
-          [
-            446.68,
-            977.66
-          ],
-          [
-            490.68,
-            977.66
-          ]
-        ],
-        "label": "real credential",
-        "labelBox": {
-          "x": 827.04,
-          "y": 860.83,
-          "width": 101.88,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-11",
-        "from": "router",
-        "to": "live",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            540.83
-          ],
-          [
-            1053.69,
-            540.83
-          ],
-          [
-            1053.69,
-            820.83
-          ],
-          [
-            1062.03,
-            820.83
-          ],
-          [
-            1062.03,
-            895.66
-          ],
-          [
-            1018.69,
-            895.66
-          ],
-          [
-            1018.69,
-            977.66
-          ],
-          [
-            1062.69,
-            977.66
-          ]
-        ],
-        "label": "live",
-        "labelBox": {
-          "x": 1065.03,
-          "y": 860.83,
-          "width": 27.54,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-12",
-        "from": "router",
-        "to": "batch",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            556.83
-          ],
-          [
-            1039.69,
-            556.83
-          ],
-          [
-            1039.69,
-            820.83
-          ],
-          [
-            1047.03,
-            820.83
-          ],
-          [
-            1047.03,
-            885.66
-          ],
-          [
-            1004.69,
-            885.66
-          ],
-          [
-            1004.69,
-            1065.66
-          ],
-          [
-            1062.69,
-            1065.66
-          ]
-        ],
-        "label": "batch",
-        "labelBox": {
-          "x": 1010.73,
-          "y": 860.83,
-          "width": 34.3,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-13",
-        "from": "router",
-        "to": "snapshot",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            572.83
-          ],
-          [
-            1025.69,
-            572.83
-          ],
-          [
-            1025.69,
-            850.83
-          ],
-          [
-            995.73,
-            850.83
-          ],
-          [
-            995.73,
-            905.66
-          ],
-          [
-            732.69,
-            905.66
-          ],
-          [
-            732.69,
-            1021.66
-          ],
-          [
-            776.69,
-            1021.66
-          ]
-        ],
-        "label": "suspend",
-        "labelBox": {
-          "x": 945.92,
-          "y": 860.83,
-          "width": 47.81,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-14",
-        "from": "proxy",
-        "to": "broker",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            1335.37,
-            110
-          ],
-          [
-            1379.37,
-            110
-          ],
-          [
-            1379.37,
-            266
-          ],
-          [
-            831.92,
-            266
-          ],
-          [
-            831.92,
-            340.83
-          ],
-          [
-            641.68,
-            340.83
-          ],
-          [
-            641.68,
-            716.83
-          ],
-          [
-            727.69,
-            716.83
-          ]
-        ],
-        "label": "spawn / wait / cancel",
-        "labelBox": {
-          "x": 687.48,
-          "y": 306,
-          "width": 142.43,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-15",
-        "from": "broker",
-        "to": "image",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            714.83
-          ],
-          [
-            969.69,
-            714.83
-          ],
-          [
-            969.69,
-            330.83
-          ],
-          [
-            672.49,
-            330.83
-          ],
-          [
-            672.49,
-            266
-          ],
-          [
-            30,
-            266
-          ],
-          [
-            30,
-            105.33
-          ],
-          [
-            74,
-            105.33
-          ]
-        ],
-        "label": "new VM per child",
-        "labelBox": {
-          "x": 561.85,
-          "y": 306,
-          "width": 108.64,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-16",
-        "from": "broker",
-        "to": "snapshot",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            730.83
-          ],
-          [
-            997.69,
-            730.83
-          ],
-          [
-            997.69,
-            830.83
-          ],
-          [
-            812.04,
-            830.83
-          ],
-          [
-            812.04,
-            885.66
-          ],
-          [
-            718.69,
-            885.66
-          ],
-          [
-            718.69,
-            1037.66
-          ],
-          [
-            776.69,
-            1037.66
-          ]
-        ],
-        "label": "freeze parent",
-        "labelBox": {
-          "x": 721.68,
-          "y": 860.83,
-          "width": 88.36,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-17",
-        "from": "broker",
-        "to": "extenv",
-        "arrow": "end",
-        "channel": "dashed",
-        "tone": "neutral",
-        "points": [
-          [
-            911.69,
-            746.83
-          ],
-          [
-            983.69,
-            746.83
-          ],
-          [
-            983.69,
-            820.83
-          ],
-          [
-            706.68,
-            820.83
-          ],
-          [
-            706.68,
-            885.66
-          ],
-          [
-            432.68,
-            885.66
-          ],
-          [
-            432.68,
-            1065.66
-          ],
-          [
-            490.68,
-            1065.66
-          ]
-        ],
-        "label": "lifecycle hooks",
-        "labelBox": {
-          "x": 602.8,
-          "y": 860.83,
           "width": 101.88,
           "height": 14.83
         }

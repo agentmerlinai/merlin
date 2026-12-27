@@ -69,7 +69,14 @@ export const DIAGRAM = Object.freeze({
   /* A wrapped reading folds a linear flow into rows without changing node
      boxes or the type scale. ELK's aspect-ratio target chooses the row count;
      a wide target keeps two rows for six md cards. */
-  reading: Object.freeze({ wrapAspects: Object.freeze([3, 1.6]) }),
+  /* Slot laws, derived from the layout axis: supported viewports start at
+     768px; the smallest slot there is the document-main span at the lg
+     breakpoint (wrap 812px, span 10/12 ≈ 637px at one unit ≈ 1px), so a
+     narrowest reading over ~630u cannot fit a supported slot and must be
+     recompiled narrower. Below 768px the diagram scrollport is exempt.
+     The widest slot is the 1400px layout max; at the 17px font cap one unit
+     is 1.0625px, so any reading over ~1317u can never paint in any slot. */
+  reading: Object.freeze({ wrapAspects: Object.freeze([3, 1.6]), fitWidthU: 630, reachableWidthU: 1317 }),
   /* Abstract presentation is a styling layer, not a layout rung: it scales the
      compiled drawing uniformly and drops the tile text and cast. The factor is
      small enough for a motif inside dense previews, while the drawing keeps its
@@ -93,7 +100,7 @@ export const DIAGRAM = Object.freeze({
   pad: { node: number; gap: number };
   loop: { offset: number; height: number };
   key: { gap: number; item: number; markWidth: number; markHeight: number };
-  reading: { wrapAspects: readonly number[] };
+  reading: { wrapAspects: readonly number[]; fitWidthU: number; reachableWidthU: number };
   presentation: { abstract: { scale: number } };
 });
 

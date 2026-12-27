@@ -771,9 +771,11 @@ function structureOf(spec: DiagramSpec): string[] {
     const spoken = prefix ? `${prefix} — ${base}` : base;
     return node.stop ? `${spoken} — ${node.stop}` : spoken;
   });
-  const edges = spec.edges.map((edge) => {
+  /* Layout-only ties never speak; an abbreviated narrow label speaks full. */
+  const edges = spec.edges.filter((edge) => !edge.layoutOnly).map((edge) => {
     const relation = `${labelOf(spec, edge.from)} → ${labelOf(spec, edge.to)}`;
-    const named = edge.label === undefined ? relation : `${relation} (${edge.label})`;
+    const spoken = edge.spoken ?? edge.label;
+    const named = spoken === undefined ? relation : `${relation} (${spoken})`;
     const channel = edge.channel;
     return channel === undefined || channel === 'solid'
       ? named
@@ -973,8 +975,43 @@ const reading = (spec: DiagramSpec, axes: 'all' | 'horizontal'): DiagramSpec => 
   };
 };
 
-type ReadingLayout = 'straight' | 'wrapped';
+type ReadingLayout = 'straight' | 'wrapped' | 'narrow';
 type ReadingSpec = { spec: DiagramSpec; layout: ReadingLayout; authored: boolean; aspect?: number };
+
+/* A narrow reading abbreviates every condition to its first word: the full
+   wording stays in `spoken`, so the text equivalent never loses meaning. */
+const shortLabel = (label: string | undefined): string | undefined =>
+  label === undefined ? undefined : label.split(':')[0]?.split(' / ')[0]?.trim().split(' ')[0];
+
+const chainEdges = (spec: DiagramSpec): DiagramEdgeSpec[] => {
+  const parents: (string | undefined)[] = [undefined, ...(spec.groups ?? []).map((group) => group.id)];
+  return parents.flatMap((parent) => {
+    const peers = spec.nodes.filter((node) => node.parent === parent);
+    return peers.slice(1).map((node, index) => ({ from: peers[index]?.id ?? '', to: node.id, layoutOnly: true }) as DiagramEdgeSpec);
+  });
+};
+
+/* The narrow candidate: groups serialize downward, peers chain in authored
+   order, conditions abbreviate. The root stacks by hand (see stackRoot), so
+   no root direction reaches ELK. */
+function narrowSpec(spec: DiagramSpec): DiagramSpec {
+  return {
+    ...spec,
+    direction: 'DOWN',
+    groups: (spec.groups ?? []).map((group) => ({ ...group, direction: 'DOWN' as const })),
+    edges: [
+      ...spec.edges.map((edge) => {
+        const label = shortLabel(edge.label);
+        return {
+          ...edge,
+          ...(edge.label === undefined ? {} : { spoken: edge.spoken ?? edge.label }),
+          ...(label === undefined ? {} : { label }),
+        };
+      }),
+      ...chainEdges(spec),
+    ],
+  };
+}
 
 const readingKey = (spec: DiagramSpec): string =>
   `${spec.direction ?? 'RIGHT'}|${(spec.groups ?? []).map((group) => group.direction ?? 'DOWN').join(',')}`;
@@ -1001,6 +1038,10 @@ function candidateSpecs(spec: DiagramSpec): ReadingSpec[] {
       for (const aspect of DIAGRAM.reading.wrapAspects) add(base, 'wrapped', false, aspect);
     }
   }
+  /* Last on purpose: layoutDrawing lays the narrow candidate only when no
+     cheaper reading already fits the smallest supported slot, so diagrams
+     that fit keep their exact existing reading set. */
+  add(narrowSpec(spec), 'narrow', false);
   return [...candidates.values()];
 }
 
@@ -1425,11 +1466,224 @@ async function runElkLayout(spec: DiagramSpec, graph: ElkNode): Promise<ElkNode>
   }
 }
 
+/* Narrow root: ELK packs independent bands side by side in a downward
+   layering, so a narrow reading stacks bands by hand in authored order and
+   routes crossings through perimeter lanes. The result is a fake ELK
+   container, so the shared accumulation below stays the one composition
+   path. Lanes are coloured by vertical span: two wires share a lane only
+   when their vertical runs never overlap, so no segment is ever shared. */
+const STACK_PITCH = DIAGRAM.gap.edgeEdge + DIAGRAM.connector.clearance;
+const STACK_GAP = DIAGRAM.gap.layer;
+
+type StackChild = { id: string; width: number; height: number; ports: readonly PortGeometry[] };
+type StackEnd = { child: number; side: string; local: [number, number] };
+type StackSpan = { id: string; start: number; end: number };
+
+function laneColoring(spans: readonly StackSpan[]): Map<string, number> {
+  const lanes: number[] = [];
+  const assigned = new Map<string, number>();
+  for (const span of [...spans].sort((a, b) => a.start - b.start || a.end - b.end)) {
+    let lane = lanes.findIndex((end) => end <= span.start);
+    if (lane < 0) { lane = lanes.length; lanes.push(span.end); } else lanes[lane] = span.end;
+    assigned.set(span.id, lane);
+  }
+  return assigned;
+}
+
+function stackChildList(
+  spec: DiagramSpec,
+  directGroups: readonly DiagramGroupSpec[],
+  directNodes: readonly DiagramNodeSpec[],
+  childLayouts: ReadonlyMap<string, ScopeLayout>,
+): StackChild[] {
+  return [
+    ...directGroups.map((group) => {
+      const layout = childLayouts.get(group.id);
+      if (!layout) throw new Error(`diagram ${spec.id}: missing layout for group "${group.id}"`);
+      return { id: group.id, width: layout.width, height: layout.height, ports: layout.ports };
+    }),
+    ...directNodes.map((node) => ({ id: node.id, ...nodeBox(spec, node), ports: [] as PortGeometry[] })),
+  ];
+}
+
+type StackGapPlan = { top: Map<number, number>; heights: Map<number, number>; childY: number[]; totalHeight: number };
+
+/* Gap -1 sits above the first child, gap i below child i. Every turn or
+   bottom-exit horizontal owns one pitch slot inside its gap. */
+function stackGapPlan(
+  children: readonly StackChild[],
+  turnOf: ReadonlyMap<string, { gap: number; order: number }>,
+  exitOf: ReadonlyMap<string, { gap: number; order: number }>,
+): StackGapPlan {
+  const counts = new Map<number, number>();
+  for (const entry of [...turnOf.values(), ...exitOf.values()]) counts.set(entry.gap, (counts.get(entry.gap) ?? 0) + 1);
+  const heightOf = (gap: number): number => {
+    const count = counts.get(gap) ?? 0;
+    return gap === -1 ? (count > 0 ? (count + 1) * STACK_PITCH : 0) : Math.max(STACK_GAP, (count + 1) * STACK_PITCH);
+  };
+  const heights = new Map<number, number>();
+  for (let gap = -1; gap < children.length; gap += 1) heights.set(gap, heightOf(gap));
+  const top = new Map<number, number>();
+  const childY: number[] = [];
+  let cursor = DIAGRAM.root.pad + (heights.get(-1) ?? 0);
+  top.set(-1, DIAGRAM.root.pad);
+  children.forEach((child, index) => {
+    childY.push(cursor);
+    top.set(index, cursor + child.height);
+    cursor += child.height + (heights.get(index) ?? 0);
+  });
+  return { top, heights, childY, totalHeight: cursor + DIAGRAM.root.pad };
+}
+
+function stackRootContainer(
+  spec: DiagramSpec,
+  plans: ScopePlans,
+  directGroups: readonly DiagramGroupSpec[],
+  directNodes: readonly DiagramNodeSpec[],
+  childLayouts: ReadonlyMap<string, ScopeLayout>,
+): ElkNode {
+  const children = stackChildList(spec, directGroups, directNodes, childLayouts);
+  const indexOf = new Map(children.map((child, index) => [child.id, index]));
+  const crossings = plansAt(plans.crossing, null);
+  const locals = plansAt(plans.locals, null).filter((plan) => plan.edge.from !== plan.edge.to);
+  const parentOf = (nodeId: string): string | undefined => spec.nodes.find((node) => node.id === nodeId)?.parent;
+  const rawEnd = (port: PortDemand | undefined, directId: string | undefined, end: 'source' | 'target'): StackEnd => {
+    const key = port ? parentOf(port.innerNode) : directId;
+    const index = key === undefined ? undefined : indexOf.get(key);
+    if (index === undefined) throw new Error(`diagram ${spec.id}: narrow stack lost a route end`);
+    const child = children[index]!;
+    if (!port) return { child: index, side: end === 'source' ? 'right' : 'left', local: end === 'source' ? [child.width, child.height / 2] : [0, child.height / 2] };
+    const placed = child.ports.find((candidate) => candidate.id === port.id);
+    if (!placed) throw new Error(`diagram ${spec.id}: narrow stack lost boundary port "${port.id}"`);
+    return { child: index, side: placed.side, local: [placed.x, placed.y] };
+  };
+  type Planned = { id: string; src: StackEnd; tgt: StackEnd | undefined; turnGap: number; turnOrder: number; exitOrder: number; local: boolean };
+  const counters = new Map<number, number>();
+  const nextOrder = (gap: number): number => { const order = counters.get(gap) ?? 0; counters.set(gap, order + 1); return order; };
+  const planned: Planned[] = [];
+  for (const plan of crossings) {
+    const src = rawEnd(plan.sourcePort, plan.sourceDirect, 'source');
+    const tgt = rawEnd(plan.targetPort, plan.targetDirect, 'target');
+    const turnGap = tgt.side === 'top' ? tgt.child - 1 : tgt.child > src.child ? tgt.child : tgt.child - 1;
+    const item: Planned = { id: plan.id, src, tgt, turnGap, turnOrder: nextOrder(turnGap), exitOrder: src.side === 'bottom' ? nextOrder(src.child) : -1, local: false };
+    planned.push(item);
+  }
+  for (const plan of locals) {
+    const srcIdx = indexOf.get(plan.edge.from); const tgtIdx = indexOf.get(plan.edge.to);
+    if (srcIdx === undefined || tgtIdx === undefined) throw new Error(`diagram ${spec.id}: narrow stack lost a local route end`);
+    planned.push({ id: plan.id, src: { child: srcIdx, side: 'right', local: [children[srcIdx]!.width, children[srcIdx]!.height / 2] }, tgt: { child: tgtIdx, side: 'right', local: [children[tgtIdx]!.width, children[tgtIdx]!.height / 2] }, turnGap: -1, turnOrder: -1, exitOrder: -1, local: true });
+  }
+  const turnOf = new Map(planned.filter((p) => !p.local).map((p) => [p.id, { gap: p.turnGap, order: p.turnOrder }]));
+  const exitOf = new Map(planned.filter((p) => p.src.side === 'bottom').map((p) => [p.id, { gap: p.src.child, order: p.exitOrder }]));
+  const gaps = stackGapPlan(children, turnOf, exitOf);
+  const yTurnOf = (item: Planned): number => (gaps.top.get(item.turnGap) ?? 0) + (item.turnOrder + 1) * STACK_PITCH;
+  const exitYOf = (item: Planned): number => (gaps.top.get(item.src.child) ?? 0) + (item.exitOrder + 1) * STACK_PITCH;
+  const globalY = (end: StackEnd): number => gaps.childY[end.child]! + end.local[1];
+  const rightSpans: StackSpan[] = [];
+  const leftSpans: StackSpan[] = [];
+  for (const item of planned) {
+    const sy = globalY(item.src);
+    const ty = item.tgt ? globalY(item.tgt) : sy;
+    const turnY = item.local ? ty : yTurnOf(item);
+    const rightYs = [item.src.side === 'bottom' ? exitYOf(item) : sy, turnY];
+    if (item.tgt?.side === 'right') rightYs.push(ty);
+    if (item.src.side === 'right' || item.src.side === 'bottom' || item.local || item.tgt?.side === 'right') {
+      rightSpans.push({ id: item.id, start: Math.min(...rightYs), end: Math.max(...rightYs) });
+    }
+    const leftYs = [turnY];
+    if (item.src.side === 'left') leftYs.push(sy);
+    if (item.tgt?.side === 'left') leftYs.push(ty);
+    if (item.src.side === 'left' || item.tgt?.side === 'left') {
+      leftSpans.push({ id: item.id, start: Math.min(...leftYs), end: Math.max(...leftYs) });
+    }
+  }
+  const rightLane = laneColoring(rightSpans);
+  const leftLane = laneColoring(leftSpans);
+  const rightCount = rightLane.size ? Math.max(...rightLane.values()) + 1 : 0;
+  const leftCount = leftLane.size ? Math.max(...leftLane.values()) + 1 : 0;
+  const maxWidth = Math.max(0, ...children.map((child) => child.width));
+  const x0 = DIAGRAM.root.pad + (leftCount > 0 ? DIAGRAM.root.pad + leftCount * STACK_PITCH : 0);
+  const laneRX = (item: Planned): number => x0 + maxWidth + DIAGRAM.root.pad + (rightLane.get(item.id) ?? 0) * STACK_PITCH;
+  const laneLX = (item: Planned): number => x0 - DIAGRAM.root.pad - (leftCount - (leftLane.get(item.id) ?? 0)) * STACK_PITCH;
+  const totalWidth = rightCount > 0 ? x0 + maxWidth + 2 * DIAGRAM.root.pad + (rightCount - 1) * STACK_PITCH : x0 + maxWidth + DIAGRAM.root.pad;
+  const routesOf = (item: Planned): [number, number][] => {
+    const S: [number, number] = [round(x0 + item.src.local[0]), round(globalY(item.src))];
+    const T: [number, number] = [round(x0 + item.tgt!.local[0]), round(globalY(item.tgt!))];
+    if (item.local) return [S, [laneRX(item), S[1]], [laneRX(item), T[1]], T];
+    const pts: [number, number][] = [S];
+    if (item.src.side === 'right') pts.push([laneRX(item), S[1]]);
+    else if (item.src.side === 'left') pts.push([laneLX(item), S[1]]);
+    else if (item.src.side === 'bottom') pts.push([S[0], round(exitYOf(item))], [laneRX(item), round(exitYOf(item))]);
+    else throw new Error(`diagram ${spec.id}: narrow stack cannot exit side "${item.src.side}"`);
+    const turnY = round(yTurnOf(item));
+    pts.push([pts.at(-1)![0], turnY]);
+    const entryX = item.tgt!.side === 'left' ? laneLX(item) : item.tgt!.side === 'right' ? laneRX(item) : T[0];
+    pts.push([round(entryX), turnY]);
+    if (item.tgt!.side === 'top') pts.push(T);
+    else pts.push([round(entryX), T[1]], T);
+    return pts;
+  };
+  const pointsById = new Map(planned.map((item) => [item.id, routesOf(item)]));
+  const shiftedNodes: DiagramNode[] = [];
+  const shiftedGroups: DiagramGroup[] = [];
+  const shiftedWires: { points: [number, number][] }[] = [];
+  const shiftedLabels: { id: string; box: DiagramRect }[] = [];
+  children.forEach((child, index) => {
+    const layout = childLayouts.get(child.id);
+    const dx = x0; const dy = gaps.childY[index]!;
+    if (layout) {
+      for (const node of layout.nodes) shiftedNodes.push({ ...node, x: round(node.x + dx), y: round(node.y + dy) });
+      for (const group of layout.groups) shiftedGroups.push({ ...group, x: round(group.x + dx), y: round(group.y + dy) });
+      for (const route of layout.routes.values()) shiftedWires.push({ points: offsetPoints(route.points, dx, dy) });
+      for (const [id, box] of layout.labels) shiftedLabels.push({ id, box: { ...box, x: round(box.x + dx), y: round(box.y + dy) } });
+    }
+  });
+  directNodes.forEach((node) => {
+    const index = indexOf.get(node.id)!;
+    shiftedNodes.push(diagramNodeOf(spec, node, { x: x0, y: gaps.childY[index]!, ...nodeBox(spec, node) }));
+  });
+  directGroups.forEach((group) => {
+    const index = indexOf.get(group.id)!;
+    shiftedGroups.push(diagramGroupOf(spec, group, { x: x0, y: gaps.childY[index]!, width: children[index]!.width, height: children[index]!.height }));
+  });
+  const labelObstacles: LabelObstacles = { nodes: shiftedNodes, groups: shiftedGroups, stops: [], edges: [...shiftedWires, ...[...pointsById.values()].map((points) => ({ points }))], labels: shiftedLabels, bounds: { width: round(totalWidth), height: gaps.totalHeight } };
+  const labelOf2 = (plan: CrossPlan | LocalPlan, points: [number, number][]): ElkLabel | undefined => {
+    if (plan.edge.label === undefined) return undefined;
+    const size = labelSize(plan.edge.label);
+    for (let i = 1; i < points.length; i += 1) {
+      const a = points[i - 1]!; const b = points[i]!;
+      for (const frac of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const side of [1, -1]) {
+        const along = (from: number, to: number): number => round(from + (to - from) * frac);
+        const box: DiagramRect = a[1] === b[1]
+          ? { x: along(a[0], b[0]) - Math.round(size.width / 2), y: round(a[1] + (side > 0 ? 2 : -size.height - 2)), width: size.width, height: size.height }
+          : { x: round(a[0] + (side > 0 ? 2 : -size.width - 2)), y: along(a[1], b[1]) - Math.round(size.height / 2), width: size.width, height: size.height };
+        if (labelClear(box, plan.id, labelObstacles)) return { id: `${plan.id}:label`, x: box.x, y: box.y, width: box.width, height: box.height };
+      }
+    }
+    return undefined;
+  };
+  const elkEdges: ElkExtendedEdge[] = [];
+  const allPlans: (CrossPlan | LocalPlan)[] = [...crossings, ...locals];
+  for (const plan of allPlans) {
+    const points = pointsById.get(plan.id)!;
+    const label = labelOf2(plan, points);
+    elkEdges.push({ id: plan.id, sources: [plan.edge.from], targets: [plan.edge.to], sections: [{ id: `${plan.id}:section`, startPoint: { x: points[0]![0], y: points[0]![1] }, endPoint: { x: points.at(-1)![0], y: points.at(-1)![1] }, bendPoints: points.slice(1, -1).map(([x, y]) => ({ x, y })) }], ...(label ? { labels: [label] } : {}) });
+  }
+  return {
+    id: '__root__',
+    width: round(totalWidth),
+    height: gaps.totalHeight,
+    children: children.map((child, index) => ({ id: child.id, x: x0, y: gaps.childY[index]!, width: child.width, height: child.height })),
+    edges: elkEdges,
+  };
+}
+
 async function layoutScope(
   spec: DiagramSpec,
   plans: ScopePlans,
   scope: ScopeId,
   aspect?: number,
+  narrowRoot = false,
 ): Promise<ScopeLayout> {
   const groupSpecs = new Map((spec.groups ?? []).map((group) => [group.id, group]));
   const directNodes = spec.nodes.filter((node) => (node.parent ?? null) === scope);
@@ -1595,7 +1849,9 @@ async function layoutScope(
     });
   };
   let container: ElkNode;
-  if (ownDemands.length > 0) {
+  if (scope === null && narrowRoot) {
+    container = stackRootContainer(spec, plans, directGroups, directNodes, childLayouts);
+  } else if (ownDemands.length > 0) {
     const measured = await runScope([], false);
     const fixedPorts = sizedPorts(measured.width ?? 0, measured.height ?? 0, measured.children ?? []);
     /* Freeze the measured frame so fixed ports stay on the band outline. */
@@ -1904,7 +2160,7 @@ const spineWiresOf = (spines: ReadonlyMap<string, [number, number][]>): {
 export async function layoutDiagram(spec: DiagramSpec, layout: ReadingLayout = 'straight', aspect?: number): Promise<DiagramGeometry> {
   validateSpec(spec);
   const plans = buildScopePlans(spec);
-  const root = await layoutScope(spec, plans, null, layout === 'wrapped' ? aspect ?? DIAGRAM.reading.wrapAspects[0] : undefined);
+  const root = await layoutScope(spec, plans, null, layout === 'wrapped' ? aspect ?? DIAGRAM.reading.wrapAspects[0] : undefined, layout === 'narrow');
   const nodes = [...root.nodes].sort((a, b) => {
     const order = new Map(spec.nodes.map((node, index) => [node.id, index]));
     return (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0);
@@ -1914,11 +2170,12 @@ export async function layoutDiagram(spec: DiagramSpec, layout: ReadingLayout = '
     return (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0);
   });
   const nodeBoxes = new Map(nodes.map((node) => [node.id, node]));
-  const rawRoutes: RawEdgeRoute[] = spec.edges.map((edge, index) => {
+  const rawRoutes: RawEdgeRoute[] = spec.edges.flatMap((edge, index) => {
+    if (edge.layoutOnly) return [];
     const id = edge.id ?? `edge-${index}`;
     const route = root.routes.get(id);
     if (!route?.complete) throw new Error(`diagram ${spec.id}: edge "${id}" has no complete route`);
-    return { id, edge, points: orthogonalize(route.points) };
+    return [{ id, edge, points: orthogonalize(route.points) }];
   });
   const junctions = deriveJunctionGeometry(spec, nodes, rawRoutes);
   const outEdges: DiagramEdge[] = rawRoutes.map(({ id, edge, points: raw }) => {
@@ -1988,11 +2245,11 @@ export async function layoutDiagram(spec: DiagramSpec, layout: ReadingLayout = '
   };
 }
 
-type ReadingCandidate = { geometry: DiagramGeometry; authored: boolean };
+type ReadingCandidate = { geometry: DiagramGeometry; authored: boolean; narrow?: boolean };
 
 /* Semantic equality guards every reading: a transform may move boxes, never
    drop a node, edge, key entry, or spoken line. */
-function contentKey(geometry: DiagramGeometry): string {
+function contentKey(geometry: DiagramGeometry, abbreviate = false): string {
   return JSON.stringify({
     groups: geometry.groups.map((group) => [
       group.id, group.parent, group.title, group.meta, group.dashed, group.size, group.repeat ?? null,
@@ -2002,7 +2259,7 @@ function contentKey(geometry: DiagramGeometry): string {
       node.href, node.stop, node.role, node.shape, node.size, node.repeat ?? null,
     ]),
     edges: geometry.edges.map((edge) => [
-      edge.id, edge.from, edge.to, edge.arrow, edge.channel, edge.tone, edge.label,
+      edge.id, edge.from, edge.to, edge.arrow, edge.channel, edge.tone, abbreviate ? shortLabel(edge.label) : edge.label,
     ]),
     text: geometry.text,
   });
@@ -2060,23 +2317,42 @@ function distinctReadings(candidates: ReadingCandidate[]): DiagramGeometry[] {
    can hold. */
 export async function layoutDrawing(spec: DiagramSpec): Promise<DiagramDrawing> {
   const candidates: ReadingCandidate[] = [];
+  let narrowError: Error | undefined;
   for (const candidate of candidateSpecs(spec)) {
-    candidates.push({
-      geometry: await layoutDiagram(candidate.spec, candidate.layout, candidate.aspect),
-      authored: candidate.authored,
-    });
+    if (candidate.layout === 'narrow' && candidates.some((entry) => entry.geometry.bounds.width <= DIAGRAM.reading.fitWidthU)) continue;
+    try {
+      candidates.push({
+        geometry: await layoutDiagram(candidate.spec, candidate.layout, candidate.aspect),
+        authored: candidate.authored,
+        narrow: candidate.layout === 'narrow',
+      });
+    } catch (error) {
+      /* A failed narrow candidate is redundant only when another reading
+         already fits the smallest slot; otherwise the slot law below
+         fails loudly on the narrowest survivor. */
+      if (candidate.layout !== 'narrow') throw error;
+      narrowError = error instanceof Error ? error : new Error(String(error));
+    }
   }
   const authored = candidates[0];
   if (authored === undefined) throw new Error(`diagram ${spec.id}: no layout candidate`);
   const expected = contentKey(authored.geometry);
+  const expectedNarrow = contentKey(authored.geometry, true);
   for (const candidate of candidates) {
-    if (contentKey(candidate.geometry) !== expected) {
+    if (contentKey(candidate.geometry) !== (candidate.narrow ? expectedNarrow : expected)) {
       throw new Error(`diagram ${spec.id}: a reading changed the drawing's content`);
     }
   }
-  const [first, ...rest] = distinctReadings(candidates);
+  const distinct = distinctReadings(candidates);
+  const [first, ...rest] = distinct;
   if (first === undefined) throw new Error(`diagram ${spec.id}: no distinct reading`);
-  return { readings: [first, ...rest] };
+  if (first.bounds.width > DIAGRAM.reading.fitWidthU) {
+    throw new Error(`diagram ${spec.id}: narrowest reading ${first.bounds.width}u exceeds fit width ${DIAGRAM.reading.fitWidthU}u${narrowError ? ` (narrow candidate failed: ${narrowError.message})` : ''}`);
+  }
+  /* A reading wider than any slot can hold never paints; drop it. The
+     narrowest always survives so the slot law above stays meaningful. */
+  const readings: [DiagramGeometry, ...DiagramGeometry[]] = [first, ...rest.filter((reading) => reading.bounds.width <= DIAGRAM.reading.reachableWidthU)];
+  return { readings };
 }
 
 const serialize = (drawing: DiagramDrawing): string => `/* Generated by @merlin/ui/diagram — do not edit. */

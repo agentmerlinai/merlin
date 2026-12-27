@@ -930,7 +930,8 @@ test('process: split notes align with the diagram bands', async () => {
     return evaluate<SplitNotes>(READ_SPLIT_NOTES);
   };
   const wide = await measure(1440, 900);
-  assert.equal(wide.reading, 2, 'the wide block paints the stacked landscape reading');
+  const wideDesign = wide.bands.design; const wideExecution = wide.bands.execution;
+  assert.ok(wideDesign && wideExecution && wideDesign.bottom <= wideExecution.top + 1, 'the wide block paints a reading with stacked bands');
   assert.equal(wide.notes.length, 2, 'the inspector paints two band notes');
   for (const note of wide.notes) {
     const band = wide.bands[note.group];
@@ -963,7 +964,8 @@ test('process: split notes align with the diagram bands', async () => {
   }
 
   const side = await measure(900, 800);
-  assert.equal(side.reading, 1, 'the medium block paints the side-by-side reading');
+  const sideDesign = side.bands.design; const sideExecution = side.bands.execution;
+  assert.ok(sideDesign && sideExecution && sideDesign.right <= sideExecution.left + 1, 'the medium block paints the side-by-side reading');
   assert.ok((side.notes[0]?.bottom ?? Infinity) <= (side.notes[1]?.top ?? -Infinity) + 1,
     'the side-by-side reading keeps the notes in flow');
   assert.ok(Math.abs((side.notes[0]?.top ?? 0) - (side.inspector?.top ?? 0)) <= 1.5,

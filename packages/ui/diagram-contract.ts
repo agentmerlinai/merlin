@@ -294,6 +294,12 @@ export type DiagramEdgeSpec = {
       is the last tile of its band, so the wire leaves an edge and never crosses
       a tile. ELK routes the tie as a parent-level edge between band ports. */
   loop?: boolean;
+  /** Compiler-only tie used to serialize peers in a narrow reading. Never
+      painted and never spoken; the compiler strips it from the geometry. */
+  layoutOnly?: boolean;
+  /** The full condition read by the text equivalent when `label` is the
+      abbreviated form a narrow reading paints. */
+  spoken?: string;
 };
 
 export type DiagramSpec = {
@@ -353,6 +359,8 @@ export const DIAGRAM_FIELDS = Object.freeze({
     tone: { summary: 'The line family for the route itself, never node meaning.', vocabulary: 'edgeTone', default: 'neutral' },
     label: { summary: 'The condition a branch carries; required on every decision exit.' },
     loop: { summary: 'A return tie that closes a cycle; local or between sibling bands.' },
+    layoutOnly: { summary: 'Compiler-only serialization tie; never painted or spoken.' },
+    spoken: { summary: 'Full condition spoken when label is an abbreviation.' },
   } satisfies Record<keyof DiagramEdgeSpec, DiagramFieldDoc>,
   repeat: {
     mode: { summary: 'Whether units run concurrently or in sequence.', vocabulary: 'repeatMode' },

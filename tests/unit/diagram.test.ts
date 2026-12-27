@@ -383,7 +383,7 @@ test('diagram: a handoff crosses one band boundary without touching tiles or chr
 test('diagram: readings are distinct, ordered, and share one content model', async () => {
   const drawing = await layoutDrawing(twoBands);
   const { readings } = drawing;
-  assert.equal(readings.length, 3, 'every distinct structural fit class is kept');
+  assert.ok(readings.length >= 3, 'every distinct structural fit class is kept');
   for (let index = 1; index < readings.length; index += 1) {
     assert.ok(readings[index - 1].bounds.width < readings[index].bounds.width, 'readings widen');
   }
@@ -483,8 +483,8 @@ test('diagram: a long linear flow folds into a wrapped landscape reading', async
   const drawing = await layoutDrawing(spec.default);
   assert.ok(drawing.readings.length >= 3, 'column, folded, and full-row readings remain distinct');
   const column = drawing.readings[0];
-  const row = drawing.readings.at(-1);
-  const wrapped = drawing.readings.find((reading) => reading.bounds.width > column!.bounds.width && reading.bounds.width < row!.bounds.width);
+  const row = [...drawing.readings].reverse().find((reading) => reading.direction === 'RIGHT');
+  const wrapped = drawing.readings.find((reading) => reading.direction === 'RIGHT' && reading.bounds.width > column!.bounds.width && reading.bounds.width < row!.bounds.width);
   assert.ok(column && wrapped && row);
   assert.equal(column.direction, 'DOWN');
   assert.equal(wrapped.direction, 'RIGHT');
@@ -640,7 +640,14 @@ test('diagram: inspector band alignment derives from stacked readings', async ()
   const loaded = (await import(pathToFileURL(join(ROOT, 'apps/web/src/diagrams/specs/process-split.ts')).href)) as { default: DiagramSpec };
   const drawing = await layoutDrawing(loaded.default);
   const portrait = drawing.readings[0];
-  const landscape = drawing.readings[drawing.readings.length - 1];
+  /* The first landscape alignment block belongs to the first stacked reading
+     after the portrait one, in reading order. */
+  const landscape = drawing.readings.slice(1).find((reading) => {
+    const designBand = reading.groups.find((group) => group.id === 'design');
+    const executionBand = reading.groups.find((group) => group.id === 'execution');
+    return designBand !== undefined && executionBand !== undefined && executionBand.y >= designBand.y + designBand.height;
+  });
+  assert.ok(landscape, 'process-split: a stacked landscape reading exists');
   const band = (geometry: typeof portrait, id: string) => {
     const found = geometry.groups.find((group) => group.id === id);
     assert.ok(found, `process-split: band ${id} exists`);
@@ -695,6 +702,18 @@ test('diagram: every spec is registered in the generated drawing map', () => {
     .sort();
   for (const id of specs) assert.ok(DIAGRAMS[id], `${id}: not registered in diagrams/generated/registry.ts`);
   assert.deepEqual(Object.keys(DIAGRAMS).sort(), specs, 'the generated registry and the spec set disagree');
+});
+
+/* Slot laws as shipped artifacts: the narrowest compiled reading fits the
+   smallest supported slot, and no reading is wider than any slot. */
+test('diagram: every generated drawing fits the slot laws', () => {
+  for (const [id, drawing] of Object.entries(DIAGRAMS)) {
+    const widths = drawing.readings.map((reading) => reading.bounds.width);
+    assert.ok(Math.min(...widths) <= DIAGRAM.reading.fitWidthU, `${id}: narrowest reading ${Math.min(...widths)}u exceeds fit width ${DIAGRAM.reading.fitWidthU}u`);
+    for (const width of widths) {
+      assert.ok(width <= DIAGRAM.reading.reachableWidthU, `${id}: reading ${width}u can never paint in any slot`);
+    }
+  }
 });
 
 test('diagram: a labelled forward edge reserves the layer gap', async () => {

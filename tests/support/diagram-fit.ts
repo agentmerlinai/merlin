@@ -167,6 +167,12 @@ export interface DiagramReading {
   detail: string;
 }
 
+/* The smallest supported slot is the document-main column at the lg
+   breakpoint (~640px). At or above it a painted reading must never scroll.
+   Below it the scrollport is the exempt two-dimensional container the
+   reflow law allows for diagrams, so overscroll there is not a failure. */
+export const DIAGRAM_MIN_SLOT_PX = 640;
+
 export const DIAGRAM_READING_PROBE = `(() => {
   const out = [];
   const measure = (canvas) => {
@@ -219,9 +225,8 @@ export const DIAGRAM_READING_PROBE = `(() => {
           + ' (' + widths.map((width) => Math.round(width * 100) / 100).join('/') + ')' + (portrait ? ' in portrait' : ''),
       });
     }
-    const selectedWidth = widths[reading] || 0;
     const port = canvas.parentElement;
-    if (selectedWidth <= slot + 0.5 && port && port.scrollWidth > port.clientWidth + 1) {
+    if (slot >= ${DIAGRAM_MIN_SLOT_PX} && port && port.scrollWidth > port.clientWidth + 1) {
       out.push({
         rule: 'diagram.reading',
         diagram: id,
