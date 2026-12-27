@@ -5,15 +5,8 @@ import { before, after, beforeEach, afterEach } from 'node:test';
 import fs from 'node:fs';
 import type { Server } from 'node:http';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
-import type { ViteDevServer } from 'vite';
 import type { Browser, BrowserContext, CDPSession, Page } from 'playwright';
 import { launchChromium } from './browser-launch.ts';
-import { RADIUS_STYLES } from '../../packages/theme/kits.ts';
-import { writeBrand, toThemeConfig } from '../../packages/theme/brand.ts';
-import type { BrandState } from '../../packages/theme/brand.ts';
-import { generateCSS } from '../../packages/theme/tokens.ts';
-import { DESIGN_RULES } from '../../packages/theme/rules.ts';
 import { A11Y_FREEZE_CSS, CONTRAST_BROWSER_SOURCE } from './contrast.ts';
 import type { InspectorBox } from './diagram-fit.ts';
 import { DETAILS } from '../../apps/web/src/pages/design-system/catalog-data.ts';
@@ -30,7 +23,7 @@ export type HomeProbe = {
 };
 
 
-export type StoryProbe = { title: string; h1: string | null; tiers: string[]; badges: number; lab: boolean };
+export type StoryProbe = { title: string; h1: string | null; tiers: string[]; badges: number };
 
 
 export type CatalogProbe = { h1: string | null; tiers: string[]; cards: string[]; hrefs: string[]; subnav: Array<string | null> };
@@ -60,15 +53,9 @@ export type AnchoredProbe = { hash: string; top: number; navBottom: number };
 export type SectionLocationProbe = { current: string[]; route: string | null; hash: string };
 
 
-export type HubProbe = {
-  h1: string | null; documents: string[]; journeys: string[]; doors: string[];
-  trail: string[]; nav: string | null; current: string[];
-};
-
-
 export type DocRouteProbe = {
   nav: string[]; trail: string[]; current: string[]; inPath: string[];
-  treeVisible: number; sticky: string;
+  treeVisible: number; sticky: string; groups: (string | null)[]; domain: string | null;
 };
 
 
@@ -138,7 +125,6 @@ export type LawPanel = { id: string; overflow: number; wrapOutside: number };
 
 export type LawProbe = {
   scrollWidth: number; inner: number; tuples: LawTuple[]; boxes: LawBox[]; panels: LawPanel[];
-  clearance?: { gap: number; floor: number };
 };
 
 
@@ -153,17 +139,9 @@ export type GeometryProbe = {
   pill: GeometryBox | null; headerContent: GeometryBox | null;
   section: GeometryBox | null; sectionHeader: GeometryBox | null;
   proseChild: GeometryBox | null; proseAvailable: number; band: GeometryBox | null;
-  proseMeasure: string; proseMax: string; headerCaps: string[];
+  proseMeasure: string; proseMax: string;
+  headerCaps: { role: string; max: string; token: string }[];
   width: number; scrollWidth: number; mainTracks: string | null;
-};
-
-
-export type HeadBox = { top: number; bottom: number; left: number; width: number; height: number };
-
-
-export type HeadProbe = {
-  spine: HeadBox | null; chip: HeadBox | null; panel: HeadBox | null;
-  air: number; radius: number[] | null; viewport: number;
 };
 
 
@@ -191,7 +169,7 @@ export type CatalogJson = {
 export type AuditFinding = { id: string; impact: string; help: string; nodes: string[] };
 
 
-export type AuditReport = { violations: AuditFinding[]; advisories: number };
+export type AuditReport = { violations: AuditFinding[]; advisories: number; smallControls: SmallControlProbe[] };
 
 
 export type SlotOwner = { slot: string };
@@ -200,12 +178,6 @@ export type SlotOwner = { slot: string };
 export type SlotViolation = {
   rule: string; a?: SlotOwner; b?: SlotOwner; owner?: SlotOwner; target?: SlotOwner;
   covering?: SlotOwner; top?: SlotOwner; low?: SlotOwner;
-};
-
-
-export type HeadGapInput = {
-  spine?: HeadBox | null; chip?: HeadBox | null; panel?: HeadBox | null;
-  air?: number; radius?: number[] | null; viewport?: number;
 };
 
 
@@ -232,17 +204,10 @@ export const ROOT = path.resolve(import.meta.dirname, '../..');
 export const AXE_SOURCE = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 
-/* One engine value drives the page contract. The test never restates the
-   floor that the design rules publish. */
-export const PROXIMITY_FLOOR = DESIGN_RULES['spacing.proximity'].floor;
 
 
-/* Same contracts, two targets: the CI artifact (default) and the dev server.
-   Running both is what keeps `npm run dev` honest. */
-export const TARGET = process.env.MERLIN_PAGES_TARGET === 'dev' ? 'dev' : 'dist';
 
 
-export const DIST_ONLY = TARGET === 'dev' ? 'artifact-only assertion' : false;
 
 
 
@@ -263,8 +228,7 @@ export async function waitFor<T>(fn: () => T | Promise<T>, ms: number, label: st
 
 
 
-/* Dev serves SSR-only components on demand; their CSS Modules arrive after the
-   document. A measured box must never read an unstyled frame. */
+/* Two frames let pending style and font work settle before measurement. */
 export async function waitForFonts(): Promise<void> {
   await evaluate(`(async () => {
     if (document.fonts?.ready) await document.fonts.ready;
@@ -276,20 +240,7 @@ export async function waitForFonts(): Promise<void> {
 
 
 export async function waitForStyles(): Promise<void> {
-  if (TARGET === 'dev') {
-    await waitFor(
-      /* A reload can evaluate against the outgoing document before its root
-         exists; a missing root is simply "not ready yet". Faces move line boxes,
-         so a measured box also waits for the face set to settle. */
-      () => evaluate(
-        'document.documentElement?.dataset.devStyles === "ready" && document.fonts?.status === "loaded"'
-      ),
-      10000,
-      'dev styles'
-    );
-  }
-  /* Dist has no devStyles marker, but faces still move line boxes after load.
-     Font swap after a measure is the parallel-load flake class; wait for the
+  /* Font swap after a measure is the parallel-load flake class; wait for the
      face set, then two frames, before any box is read. */
   await waitFor(() => evaluate('document.fonts?.status === "loaded"'), 10000, 'fonts loaded');
   await waitForFonts();
@@ -306,7 +257,6 @@ export const luminance = (value: string): number => {
 
 
 
-export let vite: ViteDevServer | undefined;
 
 
 export let server: Server | undefined;
@@ -428,20 +378,12 @@ export async function setViewport(width: number, height: number, theme: 'light' 
 
 
 
-/* The studio control and the rail read one token layer: a corner click must
-   reshape the dots on this page, not only after a reload. */
-export const RAIL_SHAPES = Object.fromEntries(
-  Object.entries(RADIUS_STYLES).map(([key, preset]) => [key, preset.dot === '0' ? '0px' : preset.dot])
-);
-
-
 
 /* ── Type conformance ──────────────────────────────────────────────────────
-   The rendered proof of the sheet law. A pack declares a role; the component
-   must paint exactly that role, in every ancestor context. These read public
-   DOM state only: no screenshots, no per-component hand-written expectations,
-   so a new component joins by existing and a new pack joins by being in
-   PACK_KEYS. */
+   The rendered proof of the sheet law. A component declares a role and must
+   paint exactly that role, in every ancestor context. These read public DOM
+   state only: no screenshots, no per-component hand-written expectations, so a
+   new component joins by existing and the contract manifest. */
 
 /* A load with page scripting on. `navigate()` can parse with scripting
    disabled for the no-JS gate; a document parsed that way ignores author CSS
@@ -515,8 +457,8 @@ export const READ_LEADINGS = `(() => {
 
 /* The component contract owns the size→role map; the rendered proof reads it.
    `lg` and `md` share the control role, so the CTA grows its box, not its type.
-   The assertion fails if a pack's declared leading is never read (the defect
-   that shipped: control 1.5, read zero times). */
+   The assertion fails if a declared leading is never read (the defect that
+   shipped: control 1.5, read zero times). */
 export const MANIFEST: KitManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/ui/kit-manifest.json'), 'utf8'));
 
 
@@ -592,31 +534,18 @@ export const READ_ACTION = `(() => {
 
 
 
-/* One navigation per pack: the store's record is the only writer, so the boot
-   sheet is what paints, exactly as a reader's returning visit does. */
-export async function gotoApplied(pathName: string, brand: BrandState): Promise<void> {
+/* One navigation on the default theme, fully settled. The theme sheet is the
+   shipped sheet, so an applied theme is the default document itself. */
+export async function gotoApplied(pathName: string): Promise<void> {
   const target = activePage();
   await clearStorage();
-  const css = generateCSS(toThemeConfig(brand));
   errors = [];
-  const init = await target.addInitScript({
-    content: `try { localStorage.setItem('merlin-brand', ${JSON.stringify(writeBrand(brand, css))}); } catch (e) {}`,
-  });
-  try {
-    await target.goto(baseUrl + pathName, { waitUntil: 'load' });
-  } finally {
-    await init.dispose();
-  }
-  await waitFor(() => evaluate('document.readyState === "complete"'), 10000, `${brand.pack} ready`);
+  await target.goto(baseUrl + pathName, { waitUntil: 'load' });
+  await waitFor(() => evaluate('document.readyState === "complete"'), 10000, `${pathName} ready`);
   await waitForStyles();
-  await waitFor(() => evaluate('document.fonts.status === "loaded"'), 10000, `${brand.pack} fonts`);
-  await waitFor(
-    () => evaluate(`document.documentElement.getAttribute('data-brand') === ${JSON.stringify(brand.pack)}`),
-    3000,
-    `${brand.pack} boot sheet`
-  );
-  /* The boot sheet swaps the pack after first paint, so a colour transition is
-     still running. Finish every finite animation before a test reads a colour. */
+  await waitFor(() => evaluate('document.documentElement.dataset.islands === "ready"'), 10000, `${pathName} islands`);
+  /* A colour transition from a themed load may still be running. Finish every
+     finite animation before a test reads one. */
   await evaluate(`(() => {
     for (const animation of document.getAnimations()) {
       try { animation.finish(); } catch { /* an infinite loop has no end */ }
@@ -640,9 +569,8 @@ export async function gotoApplied(pathName: string, brand: BrandState): Promise<
    a style the component's contract declares. The art and the brand specimen
    stay out of scope (each paints its own scale on purpose).
 
-   The panel fit and the running-head clearance are the same law at the other
-   end: a fixed panel never grows its own box, its content never escapes it,
-   and the floating head keeps the elevation footprint below its chip. */
+   The panel fit law sits at the other end: a fixed panel never grows its own
+   box, and its content never escapes it. */
 export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
   const STYLES = ${JSON.stringify(styles)};
   const PARTS = ${JSON.stringify(parts)};
@@ -670,14 +598,6 @@ export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
     probe.remove();
     return box;
   };
-  const length = (value) => {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;height:' + value;
-    document.body.append(probe);
-    const box = probe.getBoundingClientRect().height;
-    probe.remove();
-    return box;
-  };
   const tuples = STYLES.map(measure);
   /* A box inside a component with no part is page content in a slot. It must
      still ride a style, but the component does not own it. */
@@ -691,7 +611,6 @@ export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
   };
   const owned = (el) => !el.closest('[data-art]')
     && !el.closest('.ds-demo')
-    && !el.closest('.brand-specimen')
     && el.checkVisibility({ visibilityProperty: true })
     && el.getBoundingClientRect().width > 0;
   const boxes = [...document.querySelectorAll('h1, h2, h3, .eyebrow, p, [data-type-part]')]
@@ -711,7 +630,7 @@ export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
         family: firstFamily(cs.fontFamily),
       };
     });
-  const panels = [...document.querySelectorAll('.section:not(.section--flow), .page-section')].map((panel) => {
+  const panels = [...document.querySelectorAll('.page-section')].map((panel) => {
     const wrap = panel.querySelector(':scope > .wrap');
     const p = panel.getBoundingClientRect();
     const w = wrap?.getBoundingClientRect();
@@ -820,7 +739,14 @@ export const READ_GEOMETRY = `(() => {
     proseMeasure: rootStyle.getPropertyValue('--measure-prose').trim(),
     proseMax: proseEl ? getComputedStyle(proseEl).maxInlineSize : '',
     headerCaps: [...(headerContentEl?.querySelectorAll('[data-measure]') ?? [])]
-      .map((el) => getComputedStyle(el).maxInlineSize),
+      .map((el) => {
+        const role = el.getAttribute('data-measure') ?? '';
+        return {
+          role,
+          max: getComputedStyle(el).maxInlineSize,
+          token: rootStyle.getPropertyValue('--measure-' + role).trim(),
+        };
+      }),
     width: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
   };
@@ -841,7 +767,7 @@ export const FRAME_GEOMETRY = ['/design-system/', '/design-system/reference/'];
 
 /* A tile group is a band object. It fills the section slot at every rung, so
    the cards keep equal air on both sides whatever the frame column count. */
-export const GRID_GEOMETRY = ['/docs/', '/design-system/', '/design-system/components/'];
+export const GRID_GEOMETRY = ['/design-system/', '/design-system/components/'];
 
 
 
@@ -1116,40 +1042,6 @@ export const STATE_CASES = [
 
 
 
-/* The running head is a relation, not two independent sums. The rail sits on
-   the chrome edge, the chip hangs from the line, and the panel opens from the
-   chip. Each gap clears the proximity floor (2x the chip air); the panel also
-   stays centred on the chip, floats clear of both inline edges, and rounds
-   every corner. The predicate reads rendered boxes, so a fold, a pack, or a
-   type change cannot move the relation without the law seeing it. */
-export const headGapFailures = ({ spine, chip, panel, air = 0, radius, viewport = 0 }: HeadGapInput): string[] => {
-  const floor = PROXIMITY_FLOOR * air;
-  const out: string[] = [];
-  if (spine && chip && spine.height > 0) {
-    const gap = chip.top - spine.bottom;
-    if (gap < floor - 0.5) out.push(`rail to chip ${gap.toFixed(2)} < ${floor}`);
-  }
-  if (chip && panel) {
-    const gap = panel.top - chip.bottom;
-    if (gap < floor - 0.5) out.push(`chip to panel ${gap.toFixed(2)} < ${floor}`);
-    const off = (chip.left + chip.width / 2) - (panel.left + panel.width / 2);
-    if (Math.abs(off) > 1) out.push(`panel centre off by ${off.toFixed(2)}`);
-    /* A floating panel is a card. A square top edge is the language of a sheet
-       attached to the chrome, and this panel is attached to nothing but the
-       chip: it keeps air on both inline sides and rounds all four corners. */
-    if (panel.left < 0.5 || viewport - (panel.left + panel.width) < 0.5) {
-      out.push('panel touches a viewport edge');
-    }
-    if (!radius || radius.length !== 4 || radius.some((r) => r < 0.5)
-      || Math.max(...radius) - Math.min(...radius) > 0.5) {
-      out.push(`panel is not a rounded card (${(radius || []).join(',')})`);
-    }
-  }
-  return out;
-};
-
-
-
 /* ── Accessibility gate ───────────────────────────────────────────────────
    axe reads the rendered document, so a finding is a real user-facing defect
    in a component or in one route's composition. Every route runs the WCAG
@@ -1247,6 +1139,18 @@ export async function auditRoute(): Promise<AuditReport> {
       issue.selector + ' — ' + issue.kind + ': ' + issue.detail);
     const nonTextUndecided = nonText.undecided.map((issue) =>
       issue.selector + ' — ' + issue.kind + ': unmeasured ' + issue.detail);
+    const inlineLink = (el) => el.tagName === 'A' && getComputedStyle(el).display === 'inline';
+    const smallControls = [...document.querySelectorAll('button, input, summary, [role="button"]')]
+      .filter((el) => el.checkVisibility({ visibilityProperty: true }) && !inlineLink(el))
+      .map((el) => {
+        const box = el.getBoundingClientRect();
+        return {
+          label: (el.getAttribute('aria-label') || el.textContent.trim() || el.tagName).slice(0, 40),
+          w: +box.width.toFixed(1),
+          h: +box.height.toFixed(1),
+        };
+      })
+      .filter(({ w, h }) => w < 24 || h < 24);
     return {
       violations: report.violations.map(brief).concat(
         failed.length ? [{
@@ -1265,6 +1169,7 @@ export async function auditRoute(): Promise<AuditReport> {
       advisories: report.incomplete
         .filter((finding) => finding.id !== 'color-contrast')
         .reduce((sum, finding) => sum + finding.nodes.length, 0),
+      smallControls,
     };
   })()`);
 }
@@ -1364,22 +1269,10 @@ export function resetErrors(): void {
 
 export function registerPagesHarness(): void {
   before(async () => {
-    if (TARGET === 'dev') {
-      vite = await createViteServer({
-        configFile: path.join(ROOT, 'apps/web/vite.config.ts'),
-        server: { port: 0, strictPort: false },
-        logLevel: 'warn',
-      });
-      await vite.listen();
-      const local = vite.resolvedUrls?.local?.[0];
-      if (!local) throw new Error('vite: no local URL');
-      baseUrl = local.replace(/\/$/, '');
-    } else {
-      server = await startServer(DIST);
-      const address = server.address();
-      if (!address || typeof address === 'string') throw new Error('dev server: no port');
-      baseUrl = `http://127.0.0.1:${address.port}`;
-    }
+    server = await startServer(DIST);
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('page server: no port');
+    baseUrl = `http://127.0.0.1:${address.port}`;
     browser = await launchChromium();
   });
   beforeEach(async () => {
@@ -1410,6 +1303,5 @@ export function registerPagesHarness(): void {
       httpServer.closeAllConnections?.();
       await new Promise<void>((resolve) => httpServer.close(() => resolve()));
     }
-    await vite?.close();
   });
 }

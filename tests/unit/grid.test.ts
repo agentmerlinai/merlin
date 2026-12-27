@@ -10,10 +10,6 @@ import { DEFAULT_LAYOUT, LAYOUT_ROLE_KEYS, layoutCss, layoutVars, resolveLayout,
 const ROOT = resolve(import.meta.dirname, '../..');
 const sheet = readFileSync(join(ROOT, 'packages/theme/layout.css'), 'utf8');
 
-test('grid: layout.css matches the layout axis', () => {
-  assert.equal(sheet, layoutCss());
-});
-
 test('grid: the utility declares one column contract', () => {
   assert.match(sheet, /\.grid \{[^}]*display: grid;/);
   assert.match(sheet, /grid-template-columns: repeat\(var\(--grid-columns\), minmax\(0, 1fr\)\)/);

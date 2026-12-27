@@ -2,9 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_PACKS } from '../../packages/theme/packs/index.ts';
-import { resolvePackConfig } from '../../packages/theme/pack.ts';
-import { computeTheme, contrastReport } from '../../packages/theme/tokens.ts';
+import { computeTheme } from '../../packages/theme/tokens.ts';
 import { tokenClass } from '../../packages/theme/roles.ts';
 import { CHART_SERIES, CHART_SERIES_LIMIT, chartPatternId, chartSeriesOf } from '../../packages/ui/src/graphics/chart-series.ts';
 
@@ -31,22 +29,20 @@ test('chart: the series registry is closed and every series has a non-color chan
   assert.equal(chartPatternId('fixture', 3), 'fixture-series-3');
 });
 
-test('chart: every pack holds chart mark contrast and mode values', () => {
-  for (const pack of Object.values(THEME_PACKS)) {
-    const theme = computeTheme(resolvePackConfig(pack).config);
-    const violations = contrastReport(theme).violations.filter((violation) => violation.fg.startsWith('--chart-series-'));
-    assert.deepEqual(violations, [], `${pack.id}: chart series below the 3:1 non-text floor`);
-    for (const [mode, semantic] of [['light', theme.semanticLight], ['dark', theme.semanticDark]] as const) {
-      for (const series of CHART_SERIES) {
-        const value = semantic[series.token];
-        assert.match(value ?? '', /^#[0-9a-f]{6}$/i, `${pack.id} ${mode}: ${series.token} is missing`);
-      }
-      assert.equal(semantic['--chart-separator'], semantic['--surface-2'], `${pack.id} ${mode}: separator is the chart surface`);
-      assert.equal(semantic['--chart-surface'], semantic['--surface-2'], `${pack.id} ${mode}: chart surface is the plate`);
+/* The 3:1 chart-series floor is owned by contrast.test.ts via CONTRAST_PAIRS;
+   this gate owns the chart-specific mode values. */
+test('chart: the default theme holds chart mode values', () => {
+  const theme = computeTheme();
+  for (const [mode, semantic] of [['light', theme.semanticLight], ['dark', theme.semanticDark]] as const) {
+    for (const series of CHART_SERIES) {
+      const value = semantic[series.token];
+      assert.match(value ?? '', /^#[0-9a-f]{6}$/i, `${mode}: ${series.token} is missing`);
     }
-    assert.notEqual(theme.semanticLight['--chart-series-1'], theme.semanticDark['--chart-series-1'],
-      `${pack.id}: chart series follows the theme mode`);
+    assert.equal(semantic['--chart-separator'], semantic['--surface-2'], `${mode}: separator is the chart surface`);
+    assert.equal(semantic['--chart-surface'], semantic['--surface-2'], `${mode}: chart surface is the plate`);
   }
+  assert.notEqual(theme.semanticLight['--chart-series-1'], theme.semanticDark['--chart-series-1'],
+    'chart series follows the theme mode');
 });
 
 test('chart: sheets read chart and graphics tokens, never raw colors', () => {
@@ -63,24 +59,13 @@ test('chart: sheets read chart and graphics tokens, never raw colors', () => {
   assert.match(connector, /var\(--graphics-dash-short\)/);
   assert.match(shape, /var\(--graphics-stroke-hair\)/);
   assert.match(connector, /var\(--graphics-stroke-hair\)/);
-  const home = read('apps/web/src/pages/home/styles.css');
-  assert.match(home, /\[data-chart\] \.home-deck__slice\s*\{[^}]*stroke:\s*var\(--chart-separator\)/,
-    'pie separator does not cut with the chart surface');
-  assert.match(home, /\[data-chart\] \.home-deck__slice\s*\{[^}]*fill:\s*currentColor/,
-    'pie slice does not read the series class');
-  assert.doesNotMatch(home, /\[data-chart\] \.home-deck__slice\s*\{[^}]*--text-secondary/,
-    'pie separator still uses a text ink');
 });
 
-test('chart: the home pie uses chart tokens, separator, pattern, and accessible legend', () => {
-  const decks = read('apps/web/src/pages/home/islands/use-cases/DeckCharts.tsx');
+test('chart: the series legend is real text and pattern swatches are decorative', () => {
   const chart = read('packages/ui/src/components/Chart/Chart.tsx');
-  assert.match(decks, /ChartPatternDefs/, 'pie has no pattern definitions');
-  assert.match(decks, /useChartPattern/, 'pie slices have no pattern overlay');
-  assert.match(decks, /ChartSeries/, 'pie does not wrap slices in the series registry');
-  assert.match(decks, /series=\{PIE_SERIES\}/, 'pie does not pass its series legend to Chart');
-  assert.doesNotMatch(decks, /aria-hidden="true"\s*>\s*\{PIE\.slices/, 'pie legend is hidden from assistive technology');
-  assert.match(chart, /<ul className=\{styles\['legend'\]}>/, 'chart legend is not real list text');
+  assert.match(chart, /ChartPatternDefs/, 'chart has no pattern definitions');
+  assert.match(chart, /ChartSeries/, 'chart marks are not wrapped in the series registry');
+  assert.match(chart, /<ul className=\{styles\['legend'\]\}>/, 'chart legend is not real list text');
   assert.doesNotMatch(chart, /legend[^\n]*aria-hidden/, 'chart legend hides its text');
   assert.match(chart, /aria-hidden="true"[^>]*focusable="false"[\s\S]*PatternDefs|PatternDefs[\s\S]*aria-hidden="true"/,
     'chart swatch decorative mark contract changed');

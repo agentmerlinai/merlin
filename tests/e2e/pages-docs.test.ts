@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TIER_COUNT, errors, evaluate, navigate, registerPagesHarness, setViewport, waitFor } from '../support/pages-harness.ts';
-import type { BlocksProbe, DocRouteProbe, HubProbe, MenuClosedProbe, MenuOpenedProbe, SectionLocationProbe } from '../support/pages-harness.ts';
+import type { BlocksProbe, DocRouteProbe, MenuClosedProbe, MenuOpenedProbe, SectionLocationProbe } from '../support/pages-harness.ts';
 
 registerPagesHarness();
 
@@ -63,26 +63,34 @@ test('docs: the tree marks the heading at the reading line', async () => {
 
 
 
-test('docs: the hub names every document and the header marks Docs', async () => {
-  await navigate('/docs/');
-  const hub = await evaluate<HubProbe>(`({
-    h1: document.querySelector('h1')?.textContent,
-    documents: [...document.querySelectorAll('#map [data-component="Card"] h3')].map((n) => n.textContent),
-    journeys: [...document.querySelectorAll('#journeys [data-component="Card"] h3')].map((n) => n.textContent),
-    doors: [...document.querySelectorAll('#map a')].map((a) => a.getAttribute('href')),
-    trail: [...document.querySelectorAll('.docs-trail li')].map((li) => li.textContent),
-    nav: document.querySelector('.nav-links a[aria-current="page"]')?.textContent,
-    current: [...document.querySelectorAll('.docs-tree a[aria-current="page"]')].map((a) => a.textContent)
+/* The retired hub path is a redirect, not a page: landing on /docs/ must end
+   on a root document of the tree, whichever root the manifest puts first. */
+test('docs: /docs/ lands on the first tree document', async () => {
+  /* navigate() would wait on the stub's own loading document, which the
+     refresh replaces mid-wait. Step onto the stub, then poll through the
+     navigation until the landed document answers. */
+  await navigate('/batch/');
+  await evaluate('location.assign("/docs/")').catch(() => undefined);
+  const landedPath = await waitFor(async () => {
+    try {
+      const path: string = await evaluate('location.pathname');
+      return path !== '/docs/' ? path : undefined;
+    } catch {
+      return undefined;
+    }
+  }, 5000, 'redirect');
+  await navigate(landedPath);
+  const landed = await evaluate<{ path: string; current: string[]; doors: { label: string | null; href: string | null }[] }>(`({
+    path: location.pathname,
+    current: [...document.querySelectorAll('.docs-tree a[aria-current="page"]')].map((a) => a.textContent?.trim()),
+    doors: [...document.querySelectorAll('.nav-links a')].map((a) => ({ label: a.textContent.trim() || a.getAttribute('aria-label'), href: a.getAttribute('href') }))
   })`);
-  assert.equal(hub.h1, 'Three layers, one discipline.');
-  assert.deepEqual(hub.documents, ['Surface compiler', 'Design system', 'Diagrams', 'Engine', 'Development process', 'Batch orchestration']);
-  for (const door of ['/surface/', '/design-system/', '/diagrams/', '/engine/', '/process/', '/batch/']) {
-    assert.ok(hub.doors.includes(door), `missing door ${door}`);
-  }
-  assert.deepEqual(hub.journeys, ['Build a surface', 'Change it safely', 'Read the system', 'Run the build loop', 'Scale agent fleets']);
-  assert.deepEqual(hub.trail, [], 'a lone hub crumb is hidden');
-  assert.equal(hub.nav, 'Docs');
-  assert.deepEqual(hub.current, [], 'the tree does not repeat the docs root');
+  const roots = ['/batch/', '/process/', '/design-system/', '/surface/', '/diagrams/', '/engine/'];
+  assert.ok(roots.includes(landed.path), `/docs/ landed on a root document (${landed.path})`);
+  assert.equal(landed.current.length, 1, 'the landing page is a tree document');
+  const door = landed.doors.find((entry) => entry.label === 'Docs');
+  assert.ok(door, 'the header carries the Docs door');
+  assert.equal(door.href, landed.path, 'the Docs door targets the first document');
   assert.deepEqual(errors, []);
 });
 
@@ -272,13 +280,13 @@ test('docs: search lives in the top nav, groups results, and recovers from no ma
   await waitFor(() => evaluate('document.querySelector(".docs-search-input").getAttribute("aria-activedescendant") === "docs-search-option-1"'), 2000, 'arrow moves active option');
 
   await type('zzzzqqq');
-  await waitFor(() => evaluate('document.querySelectorAll(".docs-search-actions a, .docs-search-actions button").length >= 2'), 3000, 'recovery actions');
+  await waitFor(() => evaluate('document.querySelectorAll(".docs-search-actions a, .docs-search-actions button").length >= 1'), 3000, 'recovery actions');
   const recovery = await evaluate<{ text: string; actions: number }>(`({
     text: document.querySelector('.docs-search-empty')?.textContent ?? '',
     actions: document.querySelectorAll('.docs-search-actions a, .docs-search-actions button').length,
   })`);
   assert.match(recovery.text, /No page matches/, 'no-match explains the miss');
-  assert.ok(recovery.actions >= 2, 'no-match offers two paths forward');
+  assert.ok(recovery.actions >= 1, 'no-match offers a way forward');
   await evaluate('document.querySelector(".docs-search-actions button").click()');
   await waitFor(() => evaluate('document.querySelector(".docs-search-input").value === ""'), 2000, 'clear resets the query');
   assert.deepEqual(errors, []);
@@ -286,13 +294,13 @@ test('docs: search lives in the top nav, groups results, and recovers from no ma
 
 
 
-test('docs: one trail, one current leaf, and Docs current on every document route', async () => {
+test('docs: one trail, one current leaf on every document route', async () => {
   const pages = ['/surface/', '/surface/architecture/', '/surface/safety/',
     '/design-system/', '/design-system/components/', '/design-system/components/blocks/',
     '/design-system/components/button/',
     '/design-system/components/structures/', '/design-system/components/compositions/',
     '/design-system/reference/', '/design-system/reference/values/',
-    '/design-system/reference/operating/', '/design-system/brands/'];
+    '/design-system/reference/operating/'];
   for (const pathName of pages) {
     await navigate(pathName);
     const doc = await evaluate<DocRouteProbe>(`({
@@ -300,15 +308,19 @@ test('docs: one trail, one current leaf, and Docs current on every document rout
       trail: [...document.querySelectorAll('.docs-trail li')].map((li) => li.textContent),
       current: [...document.querySelectorAll('.docs-tree a[aria-current="page"]')].map((a) => a.textContent),
       inPath: [...document.querySelectorAll('.docs-tree a[data-in-path]')].map((a) => a.textContent),
-      treeVisible: [...document.querySelectorAll('.docs-tree > ul > li > a')].length,
+      treeVisible: [...document.querySelectorAll('.docs-tree-group > ul > li > a')].length,
+      groups: [...document.querySelectorAll('.docs-tree-group-label')].map((h) => h.textContent),
+      domain: document.querySelector('.docs-tree-group[data-in-path] .docs-tree-group-label')?.textContent ?? null,
       sticky: getComputedStyle(document.querySelector('.document-frame__aside')).position
     })`);
-    assert.deepEqual(doc.nav, ['Docs'], `${pathName}: the header marks one door`);
+    assert.deepEqual(doc.nav, ['Docs'], `${pathName}: the header marks the Docs door`);
     assert.equal(doc.current.length, 1, `${pathName}: one tree leaf is current`);
-    assert.equal(doc.current[0], doc.trail.at(-1), `${pathName}: the tree and the trail agree`);
-    assert.equal(doc.trail[0], 'Docs', `${pathName}: the trail starts at the docs root`);
-    assert.ok(doc.trail.length >= 2, `${pathName}: the trail names the page`);
+    /* A root document has no crumb; below a root, the trail ends on the leaf. */
+    if (doc.trail.length > 0) assert.equal(doc.current[0], doc.trail.at(-1), `${pathName}: the tree and the trail agree`);
+    assert.notEqual(doc.trail[0], 'Docs', `${pathName}: no hub root above the documents`);
     assert.ok(doc.treeVisible >= 2, `${pathName}: the tree is rendered on a desktop`);
+    assert.deepEqual(doc.groups, ['Factory system', 'Presentation system'], `${pathName}: both domains head the tree`);
+    assert.equal(doc.domain, 'Presentation system', `${pathName}: the current domain is marked`);
     assert.equal(doc.sticky, 'sticky', `${pathName}: the tree stays while the document scrolls`);
     assert.deepEqual(errors, []);
   }
@@ -318,9 +330,9 @@ test('docs: one trail, one current leaf, and Docs current on every document rout
     current: document.querySelector('.docs-trail [aria-current="page"]')?.textContent,
     inPath: [...document.querySelectorAll('.docs-tree a[data-in-path]')].map((a) => a.textContent)
   })`);
-  assert.deepEqual(blocks.trail, ['Docs', 'Design system', 'Components', 'Blocks']);
-  assert.equal(blocks.current, 'Blocks', 'the last crumb is the location');
-  assert.deepEqual(blocks.inPath, ['Design system', 'Components'], 'the ancestors are on the path');
+  assert.equal(blocks.trail[0], 'Design system', 'the trail starts at the root document');
+  assert.equal(blocks.current, blocks.trail.at(-1), 'the last crumb is the location');
+  assert.ok(blocks.inPath.length > 0, 'the ancestors are on the path');
 });
 
 
@@ -331,7 +343,7 @@ test('docs: the tree is a phone sheet that names the page', async () => {
   const closed = await evaluate<MenuClosedProbe>(`({
     open: document.querySelector('.docs-panel')?.matches(':popover-open') ?? false,
     trigger: document.querySelector('.docs-menu-toggle')?.getBoundingClientRect().height,
-    search: document.querySelector('.docs-search')?.getBoundingClientRect().height,
+    search: document.querySelector('.nav-menu-toggle')?.getBoundingClientRect().height,
     label: document.querySelector('.docs-menu-current')?.textContent,
     visible: document.querySelector('.docs-tree').getClientRects().length > 0,
     nav: [...document.querySelectorAll('.nav-links a')].map((a) => ({
@@ -343,15 +355,15 @@ test('docs: the tree is a phone sheet that names the page', async () => {
   assert.equal(closed.open, false, 'the sheet starts closed');
   assert.equal(closed.label, 'Blocks', 'the trigger names the page');
   assert.ok(closed.trigger >= 44, `the trigger is a touch target (${closed.trigger})`);
-  assert.ok(closed.search >= 44, `the search trigger is a touch target (${closed.search})`);
+  assert.ok(closed.search >= 44, `the header menu trigger is a touch target (${closed.search})`);
   assert.equal(closed.visible, false, 'the closed sheet paints no tree');
-  /* The header keeps both doors on a phone. A rule that hides them removes the
-     only way to leave a document from a document. */
-  assert.deepEqual(closed.nav.map((item) => item.label), ['Docs', 'Merlin on GitHub'],
-    'the header carries both doors at phone width');
-  assert.ok(closed.nav.every((item) => item.shown), 'every header door is visible');
+  /* On a phone the header keeps both doors inside the menu, so the docs sheet
+     and the navigation sheet never fight for the same row. */
+  assert.deepEqual(closed.nav.map((item) => item.label), ['Docs', 'GitHub'],
+    'the menu markup carries both doors at phone width');
+  assert.ok(closed.nav.every((item) => !item.shown), 'the closed header menu hides its doors');
   assert.deepEqual(closed.nav.filter((item) => item.current).map((item) => item.label), ['Docs'],
-    'the header marks the docs door');
+    'the menu marks the docs door');
 
   await evaluate('document.querySelector(".docs-menu-toggle").click()');
   await waitFor(() => evaluate('document.querySelector(".docs-panel")?.matches(":popover-open") === true'), 3000, 'docs sheet opens');
@@ -368,7 +380,7 @@ test('docs: the tree is a phone sheet that names the page', async () => {
     expanded: document.querySelector('.docs-menu-toggle')?.getAttribute('aria-expanded')
   })`);
   assert.equal(opened.open, true, 'a tap opens the sheet');
-  assert.equal(opened.rows, 13 + TIER_COUNT('blocks'), 'the trail, the sibling tiers, and the block rows');
+  assert.equal(opened.rows, 12 + TIER_COUNT('blocks'), 'the trail, the sibling tiers, and the block rows');
   assert.ok(opened.shortest >= 44, `every row is a touch target (${opened.shortest})`);
   assert.ok((opened.close ?? 0) >= 44, `the close control is a touch target (${opened.close})`);
   assert.equal(opened.role, 'dialog', 'the open sheet announces itself as a dialog');
@@ -411,10 +423,12 @@ test('docs: header and compact bar keep one row of touch targets', async () => {
       return {
         overflow: document.documentElement.scrollWidth - innerWidth,
         nav: Math.round(nav.height),
-        controls: [...document.querySelectorAll('.nav a, .nav button')].map((el) => {
-          const r = el.getBoundingClientRect();
-          return { name: (el.textContent || el.getAttribute('aria-label') || '').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
-        }),
+        controls: [...document.querySelectorAll('.nav a, .nav button')]
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return { name: (el.textContent || el.getAttribute('aria-label') || '').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
+          }),
         bar: box('.docs-bar'),
         search: box('.docs-search'),
         searchInNav: Boolean(document.querySelector('.nav .docs-search')),
@@ -435,7 +449,10 @@ test('docs: header and compact bar keep one row of touch targets', async () => {
     if (layout.trailLink && layout.trail.h > layout.trailLink.h + 1) {
       failures.push(`${at}: trail wrapped (${layout.trail.h} vs ${layout.trailLink.h})`);
     }
-    if (!layout.search || !layout.searchInNav) failures.push(`${at}: header search trigger missing`);
+    if (width > 720 && (!layout.search || !layout.searchInNav)) failures.push(`${at}: header search trigger missing`);
+    if (width <= 720 && !layout.controls.some((control) => /menu/i.test(control.name))) {
+      failures.push(`${at}: header menu trigger missing`);
+    }
     if (width <= 1024) {
       if (!layout.toggle) failures.push(`${at}: docs bar control missing`);
       else {
@@ -454,6 +471,8 @@ test('docs: the search sheet anchors under the phone chrome', async () => {
   await setViewport(375, 812);
   await navigate('/design-system/');
   await waitFor(() => evaluate('document.documentElement.dataset.islands === "ready"'), 5000, 'islands');
+  await evaluate('document.querySelector(".nav-menu-toggle").click()');
+  await waitFor(() => evaluate('document.querySelector(".nav-primary")?.matches(":popover-open") === true'), 3000, 'header menu opens');
   await evaluate('document.querySelector(".docs-search").click()');
   await waitFor(() => evaluate('document.querySelector(".docs-search-dialog").open'), 3000, 'search dialog');
   await evaluate(`(() => {

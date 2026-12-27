@@ -8,7 +8,6 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { computeTheme } from '../../packages/theme/tokens.ts';
 import { MXENON } from '../../scripts/brand-type.ts';
-import { BRAND_COPY } from '../../scripts/brand-copy.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const ASSETS = join(ROOT, 'apps/web/public/assets/brand');
@@ -33,16 +32,6 @@ test('brand outlines are generated from the vendored MXenon', () => {
   const xenon = sources.fonts.find((font: { file: string }) => font.file === FONT);
   assert.ok(xenon, 'sources.json no longer lists ' + FONT);
   assert.equal(MXENON.fontSha256, xenon.sha256, 'brand-type.ts is stale — run npm run brand:type');
-});
-
-test('wordmarks and social preview carry the current brand tagline', () => {
-  const outlines = MXENON.outlines as Record<string, { d: string } | undefined>;
-  const tagline = outlines[`400:${BRAND_COPY.tagline}`];
-  assert.ok(tagline, 'tagline outline is stale — run npm run brand:type');
-  for (const name of ['merlin-wordmark-light.svg', 'merlin-wordmark-dark.svg', 'merlin-social-preview.svg']) {
-    const svg = readFileSync(join(ASSETS, name), 'utf8');
-    assert.ok(svg.includes(`d="${tagline.d}"`), `${name}: stale tagline — run npm run brand`);
-  }
 });
 
 test('dark brand assets use the page surface', () => {

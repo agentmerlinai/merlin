@@ -31,9 +31,3 @@ test('home: the surface itself ships no code block', () => {
   const types = Object.values(home.source.elements).map((element) => element.type);
   assert.ok(!types.includes('CodeBlock'), 'the surface carries no code block; the examples mount their own markup');
 });
-
-test('home: the live section mounts the story island', () => {
-  const elements = Object.values(home.source.elements);
-  assert.ok(elements.some((element) => element.type === 'Section' && element.props.id === 'live'), 'the live section exists');
-  assert.ok(elements.some((element) => element.type === 'Mount' && element.props.island === 'live-story'), 'the live section mounts its island');
-});

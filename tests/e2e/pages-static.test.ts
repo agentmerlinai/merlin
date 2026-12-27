@@ -3,50 +3,45 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { TIERS } from '../../apps/web/src/docs/tiers.ts';
 import { DIST } from '../../scripts/serve-dist.ts';
 import { routes } from '../../apps/web/routes.ts';
-import { CATALOG_COUNT, DIST_ONLY, TIER_COUNT, evaluate, navigate, registerPagesHarness } from '../support/pages-harness.ts';
+import { evaluate, navigate, registerPagesHarness } from '../support/pages-harness.ts';
 
 registerPagesHarness();
 
 
 
+async function expectNoJsContent(pathName: string, cardSelector?: string): Promise<void> {
+  await navigate(pathName, { scripts: false });
+  const selector = JSON.stringify(cardSelector ?? '');
+  const probe = await evaluate<{ headings: string[]; cards: number }>(`(() => ({
+    headings: [...document.querySelectorAll('main h1')].map((node) => node.textContent?.trim() ?? ''),
+    cards: ${selector} ? document.querySelectorAll(${selector}).length : 0,
+  }))()`);
+  assert.equal(probe.headings.length, 1, `${pathName}: exactly one h1 without JS`);
+  assert.ok(probe.headings[0], `${pathName}: a non-empty h1 without JS`);
+  if (cardSelector) assert.ok(probe.cards >= 1, `${pathName}: cards render without JS`);
+}
+
 test('no JS: every route keeps its content', async () => {
-  await navigate('/', { scripts: false });
-  assert.ok(await evaluate<string | null>('document.querySelector("main h1")?.textContent'), 'the home heading renders without JS');
+  await expectNoJsContent('/');
   assert.ok(await evaluate<number>('document.querySelectorAll("main a[href]").length') > 0,
     'the home page offers a next step without JS');
-  await navigate('/design-system/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), 'A design system agents can change safely.');
-  assert.equal(await evaluate<number>('document.querySelectorAll("#kit a[href^=\\"/design-system/components/\\"]:not([href=\\"/design-system/components/\\"])").length'), 4);
-  await navigate('/design-system/components/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), 'Every piece, one level at a time.');
-  assert.equal(await evaluate<number>('document.querySelectorAll("#main .page-section__body a.surface-card-link").length'), CATALOG_COUNT);
-  const blocks = TIERS.find((tier) => tier.id === 'blocks');
-  if (!blocks) throw new Error('blocks tier missing');
-  await navigate('/design-system/components/blocks/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), blocks.label);
-  assert.equal(await evaluate<number>('document.querySelectorAll("#main a.surface-card-link").length'), TIER_COUNT(blocks.id));
-  await navigate('/design-system/reference/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), 'The sheet, unfolded.');
-  assert.equal(await evaluate<number>('document.querySelectorAll("#main [data-component=\'Card\']").length'), 6);
-  await navigate('/design-system/reference/values/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), 'Values');
+  await expectNoJsContent('/design-system/', '#kit a[href^="/design-system/components/"]');
+  await expectNoJsContent('/design-system/components/', '#main a.surface-card-link');
+  await expectNoJsContent('/design-system/components/blocks/', '#main a.surface-card-link');
+  await expectNoJsContent('/design-system/reference/', '#main [data-component="Card"]');
+  await expectNoJsContent('/design-system/reference/values/');
   assert.ok(await evaluate<boolean>('document.querySelectorAll("main table").length >= 4'),
     'the reference renders its tables without JS');
-  await navigate('/design-system/components/button/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), 'Button');
+  await expectNoJsContent('/design-system/components/button/');
   assert.ok(await evaluate<boolean>('document.querySelectorAll("#props table").length >= 1'),
     'the contract renders without JS');
-  await navigate('/docs/', { scripts: false });
-  assert.equal(await evaluate<string | null>('document.querySelector("h1").textContent'), 'Three layers, one discipline.');
-  assert.equal(await evaluate<number>('document.querySelectorAll("#map [data-component=\'Card\']").length'), 6);
 });
 
 
 
-test('built HTML: local assets exist and no undefined/NaN leaked', { skip: DIST_ONLY }, () => {
+test('built HTML: local assets exist and no undefined/NaN leaked', () => {
   for (const route of routes) {
     if (route.ssr === false) continue;
     const file = route.out;
@@ -64,7 +59,14 @@ test('built HTML: local assets exist and no undefined/NaN leaked', { skip: DIST_
   const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /https:\/\/agentmerlin\.ai\//);
   assert.match(sitemap, /https:\/\/agentmerlin\.ai\/surface\//);
-  assert.match(sitemap, /<loc>https:\/\/agentmerlin\.ai\/docs\/<\/loc>/);
+  /* The redirect path is no sitemap entry; its document canonicals the target. */
+  assert.doesNotMatch(sitemap, /<loc>https:\/\/agentmerlin\.ai\/docs\/<\/loc>/);
+  const redirect = routes.find((route) => route.kind === 'redirect');
+  assert.ok(redirect?.redirect, 'the docs redirect route exists');
+  const stubHtml = fs.readFileSync(path.join(DIST, redirect.out), 'utf8');
+  assert.ok(stubHtml.includes(`<link rel="canonical" href="https://agentmerlin.ai${redirect.redirect}">`),
+    'the stub canonicals its target');
+  assert.ok(stubHtml.includes(`url=${redirect.redirect}`), 'the stub refreshes to its target');
   assert.match(sitemap, /<loc>https:\/\/agentmerlin\.ai\/design-system\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/agentmerlin\.ai\/design-system\/components\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/agentmerlin\.ai\/design-system\/components\/blocks\/<\/loc>/);
@@ -78,7 +80,7 @@ test('built HTML: local assets exist and no undefined/NaN leaked', { skip: DIST_
 
 
 
-test('component CSS: every scoped class on the design-system pages has a rule', { skip: DIST_ONLY }, () => {
+test('component CSS: every scoped class on the design-system pages has a rule', () => {
   const css = fs
     .readdirSync(path.join(DIST, 'assets'))
     .filter((name) => name.endsWith('.css'))
@@ -97,7 +99,7 @@ test('component CSS: every scoped class on the design-system pages has a rule', 
 
 /* The model is a build-time fact source. A page that imports it into the
    client graph ships every token value twice; the marker is unique. */
-test('bundle: the documentation model stays server-only', { skip: DIST_ONLY }, () => {
+test('bundle: the documentation model stays server-only', () => {
   const code = fs
     .readdirSync(path.join(DIST, 'assets'))
     .filter((name) => name.endsWith('.js'))

@@ -9,7 +9,6 @@ import { THEME_LAYERS, clampDensity, DENSITY_RANGE } from '../../packages/theme/
 import { CSS_HEADER, generateCSS, computeTheme, DEFAULT_THEME } from '../../packages/theme/tokens.ts';
 import { themeSchema } from '../../packages/theme/schema.ts';
 import { mergeLayers } from '../../packages/theme/merge.ts';
-import { iconKitGateCss, registerIconKit } from '../../packages/theme/kits.ts';
 import { layoutCss } from '../../packages/theme/layout.ts';
 import { measureCss } from '../../packages/theme/measure.ts';
 import { DESIGN_RULES } from '../../packages/theme/rules.ts';
@@ -23,12 +22,8 @@ const semantic = read('packages/theme/semantic.css');
 /* Generated sheets are artifacts of the live registries. These gates run
    before any test mutates the registry, so the file and the writer must agree
    exactly. A red gate means `npm run generate` was not run. */
-test('generated: icon-kits.css matches the kit registry', () => {
-  assert.equal(read('packages/theme/icon-kits.css'), iconKitGateCss());
-});
-
 test('generated: semantic.css matches the token engine', () => {
-  assert.equal(read('packages/theme/semantic.css'), CSS_HEADER + generateCSS(undefined, false));
+  assert.equal(read('packages/theme/semantic.css'), CSS_HEADER + generateCSS(DEFAULT_THEME, false));
 });
 
 test('generated: layout.css matches the layout axis', () => {
@@ -60,25 +55,14 @@ test('merge: partial overrides inherit the computed floor', () => {
   assert.equal(config.colors.palette.primary[500], '#222222');
 });
 
-test('merge: arrays replace, null resets to the computed floor', () => {
-  const { config, provenance } = mergeLayers([
-    { source: 'computed', config: { size: [1, 2, 3], radius: 'soft' } },
-    { source: 'user', config: { size: [4, 5], radius: null } },
-  ]);
-  assert.deepEqual(config.size, [4, 5]);
-  assert.equal(config.radius, 'soft');
-  assert.equal(provenance.size.source, 'user');
-  assert.equal(provenance.radius.source, 'computed');
-});
-
 test('merge: provenance names the winning layer', () => {
   const { provenance } = mergeLayers([
-    { source: 'computed', config: { type: { preset: 'monaspace' }, radius: 'soft' } },
-    { source: 'pack', config: { type: { preset: 'plex' } } },
-    { source: 'user', config: { radius: 'sharp' } },
+    { source: 'computed', config: { type: { preset: 'source' }, radius: 'soft' } },
+    { source: 'config', config: { type: { preset: 'source' } } },
+    { source: 'instance', config: { radius: 'sharp' } },
   ]);
-  assert.equal(provenance['type.preset'].source, 'pack');
-  assert.equal(provenance.radius.source, 'user');
+  assert.equal(provenance['type.preset'].source, 'config');
+  assert.equal(provenance.radius.source, 'instance');
 });
 
 test('density: clamps to the declared range', () => {
@@ -193,10 +177,16 @@ test('rules: every gate resolves to a live test, a live lint rule, or review', (
       .map((file) => read(`tests/e2e/${file}`)),
     read('tests/support/interactive-law.ts'),
   ].join('\n');
-  const units = readdirSync(join(ROOT, 'tests/unit'))
-    .filter((file) => file.endsWith('.test.ts'))
-    .map((file) => read(`tests/unit/${file}`))
-    .join('\n');
+  const units = [
+    ...readdirSync(join(ROOT, 'tests/unit'))
+      .filter((file) => file.endsWith('.test.ts'))
+      .map((file) => read(`tests/unit/${file}`)),
+    /* Theme-package suites own their invariants (e.g. the scale law merged
+       into tokens.test.ts); a gate naming one must resolve there too. */
+    ...readdirSync(join(ROOT, 'packages/theme'))
+      .filter((file) => file.endsWith('.test.ts'))
+      .map((file) => read(`packages/theme/${file}`)),
+  ].join('\n');
   const lintConfig = read('.stylelintrc.mjs');
   const hasTest = (name: string): boolean =>
     pages.includes(`test('${name}'`) || pages.includes(`test("${name}"`)
@@ -210,14 +200,6 @@ test('rules: every gate resolves to a live test, a live lint rule, or review', (
       assert.ok(gate === 'review' || hasTest(gate) || hasLint(gate), `${id}: unresolved gate "${gate}"`);
     }
   }
-});
-
-test('icons: a registered kit generates its own visibility gate', () => {
-  registerIconKit({ key: 'fixture', label: 'Fixture', sprite: 'fx', shapeRendering: 'crispEdges' });
-  const generated = iconKitGateCss();
-  assert.match(generated, /data-icon-kit="fixture"/);
-  assert.match(generated, /use\[data-kit="fixture"\]/);
-  assert.match(generated, /shape-rendering: crispEdges/);
 });
 
 /* The token and component layers are system CSS: a component must win by the
@@ -280,7 +262,7 @@ test('agents: every generated artifact matches its source', async () => {
     assert.ok(readFile(join(dir, 'apps/web/public/llms.txt'), 'utf8').length < 8192,
       'llms.txt stays under 8 KB');
     assert.ok(readFile(join(dir, 'apps/web/public/design-system.json'), 'utf8').length < 81920,
-      'design-system.json stays an index plus pack configs, not a value dump');
+      'design-system.json stays an index plus axis configs, not a value dump');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

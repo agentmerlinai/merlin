@@ -2,7 +2,7 @@
    the painted glyph and the title cap height, not the SVG layout box: a kit's
    viewBox padding must not hide a tiny glyph. Expected painted size comes from
    the same metrics that normalize the sprite canvas. */
-import { ICON_CANVAS, ICON_KITS, ICON_OPTICAL_KEYLINE } from '../../packages/theme/kits.ts';
+import { ICON_CANVAS, ICON_OPTICAL_KEYLINE, ICON_SPRITE_PREFIX } from '../../packages/theme/kits.ts';
 import { ICON_METRICS } from '../../scripts/icon-kits/metrics.ts';
 
 export interface PrefixIconSample {
@@ -98,12 +98,9 @@ export const PREFIX_ICON_PROBE = `(async () => {
 const BOX_TARGET = ICON_OPTICAL_KEYLINE / ICON_CANVAS.activeFraction;
 
 function expectedInk(symbol: string | null): number | null {
-  if (!symbol) return null;
-  const kit = Object.values(ICON_KITS).find((entry) => symbol.startsWith(`${entry.sprite}-`));
-  if (!kit) return null;
-  const key = Object.keys(ICON_KITS).find((k) => ICON_KITS[k]?.sprite === kit.sprite);
-  const metrics = key ? ICON_METRICS[key] : undefined;
-  const name = symbol.slice(kit.sprite.length + 1);
+  if (!symbol || !symbol.startsWith(`${ICON_SPRITE_PREFIX}-`)) return null;
+  const metrics = ICON_METRICS['phosphor'];
+  const name = symbol.slice(ICON_SPRITE_PREFIX.length + 1);
   const glyph = metrics?.glyphs[name];
   if (!metrics || !glyph) return null;
   return (glyph.ink.h / metrics.side) * ICON_OPTICAL_KEYLINE / metrics.keyline;

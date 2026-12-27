@@ -1,17 +1,34 @@
 /* Page contracts: geometry group. Harness lives in tests/support/pages-harness.ts. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_BRAND } from '../../packages/theme/brand.ts';
-import type { BrandState } from '../../packages/theme/brand.ts';
 import { generateCSS } from '../../packages/theme/tokens.ts';
-import { PACK_KEYS } from '../../packages/theme/packs/index.ts';
 import { BOUNDARY_VIEWPORTS } from '../support/viewports.ts';
 import { SPACING_PROBE, spacingModelFailures } from '../support/spacing.ts';
 import type { SpacingProbe } from '../support/spacing.ts';
-import { CONTROL_ROLES, FRAME_GEOMETRY, GRID_GEOMETRY, READ_ACTION, READ_BOXES, READ_CONTROLS, READ_GEOMETRY, READ_HEADER_GAPS, READ_LEADING, READ_LEADINGS, READ_ROLE_LEADINGS, ROLE_NAMES, SEAM_ROUTES, STRICT_GEOMETRY, TIER_PATHS, errors, evaluate, goto, gotoApplied, registerPagesHarness, setViewport, waitFor, waitForFonts, waitForStyles } from '../support/pages-harness.ts';
+import { CONTROL_ROLES, FRAME_GEOMETRY, GRID_GEOMETRY, READ_ACTION, READ_BOXES, READ_CONTROLS, READ_GEOMETRY, READ_HEADER_GAPS, READ_LEADING, READ_LEADINGS, READ_ROLE_LEADINGS, ROLE_NAMES, SEAM_ROUTES, STRICT_GEOMETRY, TIER_PATHS, errors, evaluate, goto, registerPagesHarness, setViewport, waitFor, waitForFonts, waitForStyles } from '../support/pages-harness.ts';
 import type { ActionProbe, ControlProbe, GeometryProbe, GridProbe, TextBoxProbe } from '../support/pages-harness.ts';
 
 registerPagesHarness();
+
+/* Axis overrides are covered at unit level; the browser proves the rendered
+   theme at the desktop pose. */
+
+/* Paint a full generated sheet for a config in place of the default one, so
+   the runtime utilities (grid spans, measure caps) stay present. The sheet is
+   scoped to `[data-merlin-layout]`, the same gate `paintThemeSheet` sets. */
+function paintConfig(config: Record<string, unknown>): Promise<void> {
+  const css = generateCSS(config);
+  return evaluate(`(() => {
+    let el = document.getElementById('merlin-primitives');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'merlin-primitives';
+      document.head.appendChild(el);
+    }
+    el.textContent = ${JSON.stringify(css)};
+    document.documentElement.setAttribute('data-merlin-layout', '');
+  })()`);
+}
 
 
 
@@ -45,7 +62,9 @@ test('grid: stored and live layouts replace every default breakpoint and span', 
   };
   await setViewport(600, 900);
   await goto('/design-system/');
-  await gotoApplied('/design-system/', { pack: DEFAULT_BRAND.pack, layout });
+  /* The layout axis is exercised through a generated sheet, the same sheet a
+     config override would have produced: paint it in place of the default. */
+  await paintConfig({ layout });
   await evaluate(`document.body.insertAdjacentHTML('beforeend', '<div class="wrap" id="wrap-probe"></div><div class="grid" id="grid-probe"><div class="grid-span-13"></div></div>')`);
   const readGrid = () => evaluate<GridProbe>(`(() => {
     const grid = document.querySelector('#grid-probe');
@@ -64,65 +83,53 @@ test('grid: stored and live layouts replace every default breakpoint and span', 
   await setViewport(1000, 900);
   await waitFor(async () => (await readGrid())[4] === 920, 3000, 'large gutter');
   assert.deepEqual(await readGrid(), [16, 'span 13', '80px', 1000, 920]);
-  const css = generateCSS({ layout: { columns: 6, breakpoints: { sm: '300px' }, stackBelow: 'sm' } });
-  await evaluate(`(() => {
-    const sheet = document.createElement('style');
-    sheet.textContent = ${JSON.stringify(css)};
-    document.head.append(sheet);
-    document.getElementById('merlin-brand-boot')?.remove();
-    document.getElementById('merlin-primitives')?.remove();
-  })()`);
+  await paintConfig({ layout: { columns: 6, breakpoints: { sm: '300px' }, stackBelow: 'sm' } });
   await setViewport(600, 900);
   assert.deepEqual((await readGrid()).slice(0, 2), [6, 'span 1']);
 });
 
 
 
-test('type: every pack owns the control leading it declares', async () => {
+test('type: the default theme owns the control leading it declares', async () => {
   await setViewport(1440, 900);
-  for (const pack of PACK_KEYS) {
-    const brand = { pack };
-    await gotoApplied('/design-system/components/button/', brand);
-    const leadings = await evaluate<Record<string, number>>(READ_ROLE_LEADINGS);
-    for (const role of Object.values(CONTROL_ROLES)) {
-      assert.ok(Number.isFinite(leadings[role]), `${pack}: ${role} leading is a number`);
-    }
-    const controls = await evaluate<ControlProbe[]>(READ_CONTROLS);
-    const action = await evaluate<ActionProbe>(READ_ACTION);
-    assert.ok(controls.length >= 6, `${pack}: the control specimens render`);
-    for (const control of controls) {
-      const role = control.size ? CONTROL_ROLES[control.size] : undefined;
-      assert.ok(role, `${pack}: "${control.label}" declares a size (${control.size})`);
-      assert.ok(
-        Math.abs(control.lineHeight - leadings[role] * control.fontSize) < 0.05,
-        `${pack}: "${control.label}" ${control.size} leading ${control.lineHeight} is not the declared ${role} role (${leadings[role] * control.fontSize})`
-      );
-      const box = control.lineHeight + control.padTop + control.padBottom + control.borderTop + control.borderBottom;
-      assert.ok(
-        Math.abs(control.height - box) < 0.6,
-        `${pack}: "${control.label}" height ${control.height} is not leading + pad + ring (${box})`
-      );
-      /* The CTA band is the brand's, not the pack's: a pack may change the
-         label and the pad, not turn the primary action into a banner. */
-      if (control.size === 'lg') {
-        assert.ok(control.height >= 36 && control.height <= 50,
-          `${pack}: large control ${control.height} is outside the 36–50px CTA band`);
-      }
-      if (control.variant === 'action') {
-        assert.equal(control.borderTop, 0, `${pack}: a fill control spends no border`);
-        assert.equal(control.bg, action.fill, `${pack}: the click fill is --color-action`);
-        assert.equal(control.ink, action.ink, `${pack}: the click ink is --on-action`);
-        assert.equal(control.radius, action.radius, `${pack}: the control spends its declared rung`);
-      }
-      if (control.variant === 'outline') {
-        assert.ok(control.borderTop > 0, `${pack}: an outline control carries its ring`);
-      }
-    }
-    assert.deepEqual(errors, [], `${pack}: no console errors`);
+  await goto('/design-system/components/button/');
+  const leadings = await evaluate<Record<string, number>>(READ_ROLE_LEADINGS);
+  for (const role of Object.values(CONTROL_ROLES)) {
+    assert.ok(Number.isFinite(leadings[role]), `${role}: leading is a number`);
   }
+  const controls = await evaluate<ControlProbe[]>(READ_CONTROLS);
+  const action = await evaluate<ActionProbe>(READ_ACTION);
+  assert.ok(controls.length >= 6, 'the control specimens render');
+  for (const control of controls) {
+    const role = control.size ? CONTROL_ROLES[control.size] : undefined;
+    assert.ok(role, `"${control.label}" declares a size (${control.size})`);
+    assert.ok(
+      Math.abs(control.lineHeight - leadings[role] * control.fontSize) < 0.05,
+      `"${control.label}" ${control.size} leading ${control.lineHeight} is not the declared ${role} role (${leadings[role] * control.fontSize})`
+    );
+    const box = control.lineHeight + control.padTop + control.padBottom + control.borderTop + control.borderBottom;
+    assert.ok(
+      Math.abs(control.height - box) < 0.6,
+      `"${control.label}" height ${control.height} is not leading + pad + ring (${box})`
+    );
+    /* The CTA band is the brand's: a brand may change the label and the pad,
+       not turn the primary action into a banner. */
+    if (control.size === 'lg') {
+      assert.ok(control.height >= 36 && control.height <= 50,
+        `large control ${control.height} is outside the 36–50px CTA band`);
+    }
+    if (control.variant === 'action') {
+      assert.equal(control.borderTop, 0, 'a fill control spends no border');
+      assert.equal(control.bg, action.fill, 'the click fill is --color-action');
+      assert.equal(control.ink, action.ink, 'the click ink is --on-action');
+      assert.equal(control.radius, action.radius, 'the control spends its declared rung');
+    }
+    if (control.variant === 'outline') {
+      assert.ok(control.borderTop > 0, 'an outline control carries its ring');
+    }
+  }
+  assert.deepEqual(errors, [], 'no console errors');
 });
-
-
 
 test('geometry: one wrap, one grid, and one measure on the frame routes', async () => {
   const failures = [];
@@ -172,7 +179,12 @@ test('geometry: one wrap, one grid, and one measure on the frame routes', async 
             failures.push(`${at}: prose ${g.proseChild.w.toFixed(1)} does not fill its ${g.proseAvailable.toFixed(1)} slot`);
           }
           for (const cap of g.headerCaps) {
-            if (cap !== 'none') failures.push(`${at}: default header text carries a cap (${cap})`);
+            if ((cap.token === 'none' || cap.token === '') && cap.max !== 'none') {
+              failures.push(`${at}: uncapped ${cap.role} carries a cap (${cap.max})`);
+            }
+            if (cap.token !== 'none' && cap.token !== '' && cap.max === 'none') {
+              failures.push(`${at}: ${cap.role} sets ${cap.token} but carries no cap`);
+            }
           }
         }
       }
@@ -188,11 +200,12 @@ test('geometry: one wrap, one grid, and one measure on the frame routes', async 
 
 
 
-/* A pack may still opt into a reading cap. The cap then narrows the text part
+/* A theme may opt into a reading cap. The cap then narrows the text part
    without changing the header or band placement. */
-test('geometry: a pack can opt into a reading cap', async () => {
+test('geometry: a theme can opt into a reading cap', async () => {
   await setViewport(1440, 900);
-  await gotoApplied('/process/', { ...DEFAULT_BRAND, measure: { prose: '30ch' } } as BrandState);
+  await goto('/process/');
+  await paintConfig({ measure: { prose: '30ch' } });
   const cap = await evaluate<{ max: string; w: number; parent: number; header: number; section: number }>(`(() => {
     const prose = document.querySelector('.page-section__body [data-measure="prose"]');
     const header = document.querySelector('.page-header__content');
@@ -260,53 +273,48 @@ test('geometry: a tile group fills the section band', async () => {
 
 
 
-/* Every pack must resolve the semantic roles inside its own column count. The
-   shell keeps two slots on one row, the internal grids match the pack count,
-   and no pack creates implicit tracks or horizontal overflow. */
-test('geometry: every pack resolves its roles within the grid', async () => {
+/* The brand must resolve the semantic roles inside its own column count. The
+   shell keeps two slots on one row, the internal grids match the brand count,
+   and the brand creates no implicit tracks or horizontal overflow. */
+test('geometry: the default theme resolves its roles within the grid', async () => {
   const failures: string[] = [];
-  for (const pack of PACK_KEYS) {
-    await setViewport(1440, 900);
-    await gotoApplied('/surface/architecture/', { pack } as BrandState);
-    const probe = await evaluate<{
-      cols: number; tracks: number; overflow: number; aside: { x: number; y: number; w: number };
-      main: { x: number; y: number; w: number }; section: number; child: number; spans: Record<string, string>;
-    }>(`(() => {
-      const root = getComputedStyle(document.documentElement);
-      const frame = document.querySelector('.document-frame');
-      const aside = document.querySelector('.document-frame__aside').getBoundingClientRect();
-      const main = document.querySelector('.document-frame__main').getBoundingClientRect();
-      const section = document.querySelector('.page-section').getBoundingClientRect();
-      const child = document.querySelector('.page-section__body > *').getBoundingClientRect();
-      return {
-        cols: Number(root.getPropertyValue('--grid-columns')),
-        tracks: getComputedStyle(frame).gridTemplateColumns.split(' ').length,
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        aside: { x: aside.x, y: aside.y, w: aside.width },
-        main: { x: main.x, y: main.y, w: main.width },
-        section: section.width,
-        child: child.width,
-        spans: {
-          aside: root.getPropertyValue('--layout-span-document-aside').trim(),
-          main: root.getPropertyValue('--layout-span-document-main').trim(),
-        },
-      };
-    })()`);
-    const at = `${pack}:`;
-    if (probe.tracks !== probe.cols) failures.push(`${at} implicit tracks ${probe.tracks} for ${probe.cols} columns`);
-    if (probe.overflow > 1) failures.push(`${at} horizontal overflow ${probe.overflow}px`);
-    if (Math.abs(probe.aside.y - probe.main.y) > 1) failures.push(`${at} aside/main wrapped (${probe.aside.y} vs ${probe.main.y})`);
-    if (probe.main.x <= probe.aside.x) failures.push(`${at} aside/main ordered wrong`);
-    if (probe.child <= 0 || probe.child > probe.section + 1) failures.push(`${at} measure ${probe.child} outside section ${probe.section}`);
-    for (const [role, span] of Object.entries(probe.spans)) {
-      const n = Number(span);
-      if (!Number.isInteger(n) || n < 1 || n > probe.cols) failures.push(`${at} ${role} span ${span} for ${probe.cols} columns`);
-    }
+  await setViewport(1440, 900);
+  await goto('/surface/architecture/');
+  const probe = await evaluate<{
+    cols: number; tracks: number; overflow: number; aside: { x: number; y: number; w: number };
+    main: { x: number; y: number; w: number }; section: number; child: number; spans: Record<string, string>;
+  }>(`(() => {
+    const root = getComputedStyle(document.documentElement);
+    const frame = document.querySelector('.document-frame');
+    const aside = document.querySelector('.document-frame__aside').getBoundingClientRect();
+    const main = document.querySelector('.document-frame__main').getBoundingClientRect();
+    const section = document.querySelector('.page-section').getBoundingClientRect();
+    const child = document.querySelector('.page-section__body > *').getBoundingClientRect();
+    return {
+      cols: Number(root.getPropertyValue('--grid-columns')),
+      tracks: getComputedStyle(frame).gridTemplateColumns.split(' ').length,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      aside: { x: aside.x, y: aside.y, w: aside.width },
+      main: { x: main.x, y: main.y, w: main.width },
+      section: section.width,
+      child: child.width,
+      spans: {
+        aside: root.getPropertyValue('--layout-span-document-aside').trim(),
+        main: root.getPropertyValue('--layout-span-document-main').trim(),
+      },
+    };
+  })()`);
+  if (probe.tracks !== probe.cols) failures.push(`implicit tracks ${probe.tracks} for ${probe.cols} columns`);
+  if (probe.overflow > 1) failures.push(`horizontal overflow ${probe.overflow}px`);
+  if (Math.abs(probe.aside.y - probe.main.y) > 1) failures.push(`aside/main wrapped (${probe.aside.y} vs ${probe.main.y})`);
+  if (probe.main.x <= probe.aside.x) failures.push('aside/main ordered wrong');
+  if (probe.child <= 0 || probe.child > probe.section + 1) failures.push(`measure ${probe.child} outside section ${probe.section}`);
+  for (const [role, span] of Object.entries(probe.spans)) {
+    const n = Number(span);
+    if (!Number.isInteger(n) || n < 1 || n > probe.cols) failures.push(`${role} span ${span} for ${probe.cols} columns`);
   }
   assert.deepEqual(failures, [], failures.join('\n'));
 });
-
-
 
 /* The frame's seam is 1024: at that width the shell stacks. A sticky aside
    would leave its stacked row and paint over the main while the page scrolls. */
@@ -334,7 +342,7 @@ test('geometry: a stacked frame keeps the aside out of the content', async () =>
    Gap layouts own inter-item space with gap and their items carry no block
    margin. Collapse layouts own block rhythm; adjacent margins collapse and
    `flow-root` keeps the first and last margins inside. Roles resolve inside
-   each container, so a scoped pack or density change moves the expectation. */
+   each container, so a scoped brand or density change moves the expectation. */
 test('rhythm: model, clearance, boundary, and the model seam', async () => {
   const failures: string[] = [];
   for (const [width, height] of BOUNDARY_VIEWPORTS) {
@@ -354,7 +362,8 @@ test('rhythm: model, clearance, boundary, and the model seam', async () => {
 test('leading: shell trail meets page content at a stack step', async () => {
   const failures = [];
   const near = (a: number, b: number): boolean => Math.abs(a - b) <= 1;
-  const LEADING_ROUTES = ['/surface/', '/surface/architecture/', '/design-system/components/blocks/'];
+  /* Every route here sits below a root: a root document hides its lone crumb. */
+  const LEADING_ROUTES = ['/surface/customization/', '/surface/architecture/', '/design-system/components/blocks/'];
   for (const [width, height] of [[1440, 900], [1024, 900], [375, 812]] as const) {
     await setViewport(width, height);
     for (const pathName of LEADING_ROUTES) {
@@ -447,7 +456,7 @@ test('header: inner parts sit one gap apart with no title margin', async () => {
 test('seam: one token, equal air on both sides', async () => {
   const failures = [];
   const near = (a: number, b: number): boolean => Math.abs(a - b) <= 1;
-  for (const [width, height] of [[1440, 900], [768, 900]] as const) {
+  for (const [width, height] of BOUNDARY_VIEWPORTS) {
     await setViewport(width, height);
     for (const pathName of SEAM_ROUTES) {
       await goto(pathName);

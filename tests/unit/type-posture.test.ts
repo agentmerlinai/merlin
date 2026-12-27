@@ -28,8 +28,14 @@ test('type posture: every preset resolves and holds the type law', () => {
 });
 
 test('type posture: an oblique prose face fails', () => {
-  const fonts = { ...resolveFonts({ preset: 'source' }), prose: 'MRadon' };
-  assert.match(problemsFor('source', fonts).join('\n'), /voice\.prose: MRadon is not a roman face/);
+  const fonts = { ...resolveFonts({ preset: 'source' }), prose: 'ObliqueProbe' };
+  const problems = typeLaw({
+    posture: 'editorial',
+    fonts,
+    scale: SCALE,
+    slopeOf: (family) => family === 'ObliqueProbe' ? 'oblique' : 'roman',
+  });
+  assert.match(problems.join('\n'), /voice\.prose: ObliqueProbe is not a roman face/);
 });
 
 test('type posture: a mono reading voice in an editorial posture fails', () => {

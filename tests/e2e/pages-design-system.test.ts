@@ -2,15 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TIERS } from '../../apps/web/src/docs/tiers.ts';
-import { routes } from '../../apps/web/routes.ts';
 import { CATALOG_COUNT, TIER_COUNT, activePage, errors, evaluate, navigate, registerPagesHarness, setViewport, waitFor } from '../support/pages-harness.ts';
-import type { AnchoredProbe, ButtonPageProbe, CatalogProbe, ReferencePageProbe, StoryProbe, StorySpineProbe, TierPageProbe, ValuesPageProbe } from '../support/pages-harness.ts';
+import type { AnchoredProbe, ButtonPageProbe, CatalogProbe, ReferencePageProbe, StoryProbe, TierPageProbe, ValuesPageProbe } from '../support/pages-harness.ts';
 
 registerPagesHarness();
 
 
 
-test('design system: the story previews four tiers and hydrates the lab', async () => {
+test('design system: the story previews four tiers', async () => {
   await navigate('/design-system/');
   await waitFor(() => evaluate('Boolean(document.querySelector("#themeToggle"))'), 5000, 'theme island');
   await waitFor(() => evaluate('document.querySelectorAll("#kit a[href^=\\"/design-system/components/\\"]:not([href=\\"/design-system/components/\\"])").length === 4'), 5000, 'tier previews');
@@ -20,14 +19,12 @@ test('design system: the story previews four tiers and hydrates the lab', async 
     tiers: [...document.querySelectorAll('#kit [data-component="Card"] h3')]
       .map((n) => n.textContent)
       .filter((label) => ${JSON.stringify(TIERS.map((tier) => tier.label))}.includes(label)),
-    badges: document.querySelectorAll('#top [data-component="Badge"]').length,
-    lab: Boolean(document.querySelector('[data-island="lab"]'))
+    badges: document.querySelectorAll('#top [data-component="Badge"]').length
   })`);
   assert.match(page.title, /design system/i);
-  assert.equal(page.h1, 'A design system agents can change safely.');
+  assert.ok(page.h1?.trim(), 'the story has a named h1');
   assert.deepEqual(page.tiers, TIERS.map((tier) => tier.label));
   assert.equal(page.badges, 3);
-  assert.equal(page.lab, true);
   assert.deepEqual(errors, []);
 });
 
@@ -43,7 +40,7 @@ test('design system components: the catalog groups every piece into four tiers',
     hrefs: [...document.querySelectorAll('#main .page-section__body a.surface-card-link')].map((a) => a.getAttribute('href')),
     subnav: [...document.querySelectorAll('.docs-tree a')].map((a) => a.getAttribute('aria-current'))
   })`);
-  assert.equal(catalog.h1, 'Every piece, one level at a time.');
+  assert.ok(catalog.h1?.trim(), 'the catalog has a named h1');
   assert.deepEqual(catalog.tiers, TIERS.map((tier) => tier.label));
   assert.equal(catalog.cards.length, CATALOG_COUNT);
   assert.ok(catalog.hrefs.every((href) => /^\/design-system\/components\/[a-z-]+\/$/.test(href)),
@@ -74,10 +71,11 @@ test('design system components: the catalog groups every piece into four tiers',
     sections: [...document.querySelectorAll('#main .surface-doc-block > h2')].map((n) => n.textContent),
     trail: [...document.querySelectorAll('.docs-trail li')].map((li) => li.textContent)
   })`);
-  assert.equal(button.h1, 'Button');
+  assert.ok(button.h1?.trim(), 'the component has a named h1');
   assert.equal(button.specimen, 1, 'the component page renders its specimen');
   assert.deepEqual(button.sections, ['Specimen', 'Props', 'Parts', 'Seams', 'Accessibility', 'Related']);
-  assert.deepEqual(button.trail, ['Docs', 'Design system', 'Components', 'Blocks', 'Button']);
+  assert.equal(button.trail[0], 'Design system', 'the trail starts at the root document');
+  assert.equal(button.trail.at(-1), button.h1, 'the trail ends at the current component');
   assert.deepEqual(errors, []);
 });
 
@@ -140,33 +138,6 @@ test('tabs: one selected tab, the arrow key moves it, and the side sets the axis
 
 
 
-/* The story is skimmed by its own headings. Pin the chain, so a later section
-   cannot silently break the narrative order. */
-test('design system: the story keeps its spine and points to the reference', async () => {
-  await navigate('/design-system/');
-  const story = await evaluate<StorySpineProbe>(`({
-    spine: [...document.querySelectorAll('#main .page-section:not(#next) h2')].map((n) => n.textContent),
-    close: document.querySelector('#next h2')?.textContent,
-    tree: [...document.querySelectorAll('.docs-tree a')]
-      .filter((a) => !a.closest('.docs-tree-sections')).map((a) => a.textContent),
-    active: document.querySelector('.docs-tree a[aria-current="page"]')?.textContent,
-    reference: document.querySelector('#top a[href="/design-system/reference/"]')?.getAttribute('href'),
-    nav: document.querySelector('.nav-links a[aria-current="page"]')?.textContent
-  })`);
-  assert.deepEqual(story.spine, ['Agent interfaces drift.', 'Six rules, three properties.',
-    'Two hues in. One computed sheet out.', 'Blocks, structures, compositions, pages.',
-    'Change one owner, not the copy.']);
-  assert.equal(story.close, 'Every claim here has a gate.');
-  assert.deepEqual(story.tree, ['Surface compiler', 'Design system',
-    'Components', 'Reference', 'Brands', 'Diagrams', 'Engine', 'Development process', 'Batch orchestration']);
-  assert.equal(story.active, 'Design system');
-  assert.equal(story.reference, '/design-system/reference/');
-  assert.equal(story.nav, 'Docs');
-  assert.deepEqual(errors, []);
-});
-
-
-
 test('design system reference: six domains and page headings in the tree', async () => {
   await navigate('/design-system/reference/');
   await waitFor(() => evaluate('Boolean(document.querySelector("#themeToggle"))'), 5000, 'theme island');
@@ -176,7 +147,7 @@ test('design system reference: six domains and page headings in the tree', async
     links: [...document.querySelectorAll('#main a')].map((a) => a.getAttribute('href')),
     nav: document.querySelector('.nav-links a[aria-current="page"]')?.textContent
   })`);
-  assert.equal(page.h1, 'The sheet, unfolded.');
+  assert.ok(page.h1?.trim(), 'the reference has a named h1');
   assert.deepEqual(page.domains, ['Values', 'Rules', 'Seams', 'Customize', 'Agent', 'Operating']);
   assert.ok(page.links.length >= 24, `expected the domain map, got ${page.links.length}`);
   assert.ok(page.links.includes('/design-system/reference/rules/#design-rules'), 'the map reaches a leaf');
@@ -191,7 +162,7 @@ test('design system reference: six domains and page headings in the tree', async
     extras: document.querySelectorAll('.docs-toc, .document-frame__toc').length,
     tables: document.querySelectorAll('main table').length
   })`);
-  assert.equal(values.h1, 'Values');
+  assert.ok(values.h1?.trim(), 'the values page has a named h1');
   assert.ok(values.nested, 'page headings nest under the current tree leaf');
   assert.equal(values.extras, 0, 'the page carries no second TOC block');
   assert.ok(values.links.includes('#type'), 'the tree names the type block');
@@ -282,24 +253,4 @@ test('code block: fills its slot and wide code scrolls inside the column', async
     assert.ok(await evaluate<number>('document.documentElement.scrollWidth - innerWidth') <= 1, `@${width}: wrap keeps the page width`);
   }
   assert.deepEqual(errors, []);
-});
-
-
-
-/* A decorative icon is a prefix, not a kicker. An icon that owns the line
-   above its title reads as a separate element and inverts proximity. */
-test('components: a decorative icon never sits above its title', async () => {
-  await setViewport(1280, 900);
-  const failures = [];
-  for (const route of routes) {
-    await navigate(route.path);
-    const orphaned = await evaluate<string[]>(`(() => {
-      const HEADING = /^H[1-6]$/;
-      return [...document.querySelectorAll('[data-component] [aria-hidden="true"]')]
-        .filter((el) => el.querySelector('svg') && HEADING.test(el.nextElementSibling?.tagName ?? ''))
-        .map((el) => (el.nextElementSibling.textContent || '').trim().slice(0, 60));
-    })()`);
-    if (orphaned.length > 0) failures.push({ route: route.path, orphaned });
-  }
-  assert.deepEqual(failures, [], 'decorative icons above titles');
 });

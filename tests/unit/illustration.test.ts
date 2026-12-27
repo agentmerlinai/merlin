@@ -14,8 +14,6 @@ import {
   type IllustrationSpec,
 } from '../../packages/ui/illustration-contract.ts';
 import { compileIllustration, illustrationSpecProblems } from '../../packages/ui/illustration.ts';
-import { THEME_PACKS } from '../../packages/theme/packs/index.ts';
-import { resolvePackConfig } from '../../packages/theme/pack.ts';
 import { computeTheme } from '../../packages/theme/tokens.ts';
 import { contrastRatio, toOklab } from '../../packages/theme/oklch.ts';
 
@@ -210,10 +208,6 @@ test('illustration: page art scenes use kit primitives, not page-owned SVG', () 
     const source = readFileSync(file, 'utf8');
     return /\bArtScene\b/.test(source) || /Illustration\.tsx$/.test(file);
   });
-  assert.ok(
-    targets.some((file) => file.endsWith('/process/HarnessIllustration.tsx')),
-    'the guard scans every page illustration, including the harness scene',
-  );
   for (const file of targets) {
     const source = readFileSync(file, 'utf8');
     assert.doesNotMatch(
@@ -222,14 +216,6 @@ test('illustration: page art scenes use kit primitives, not page-owned SVG', () 
       `${path.relative(ROOT, file)} draws page-owned SVG instead of composing kit primitives`,
     );
   }
-  const routing = read('apps/web/src/pages/process/RoutingIllustration.tsx');
-  assert.match(routing, /compileIllustration/);
-  assert.match(routing, /detail: handoff\.note/);
-  assert.doesNotMatch(routing, /label: 'state'/);
-  /* The ChunkHound grounding figure keeps its one-off partner styling and is
-     the single documented legacy exemption from the kit-primitive scene rule. */
-  const grounding = read('apps/web/src/pages/process/GroundingIllustration.tsx');
-  assert.match(grounding, /ChunkHound|GROUNDING_STATIONS/);
 });
 
 test('illustration: a bypass must skip only retired figures', () => {
@@ -288,15 +274,13 @@ test('illustration: shared bypass endpoints keep one tone', () => {
   assert.match(problems, /figure "agent"/);
 });
 
-test('illustration: the bypass accent ink holds contrast on every pack', () => {
-  for (const pack of Object.values(THEME_PACKS)) {
-    const theme = computeTheme(resolvePackConfig(pack).config);
-    for (const [mode, semantic] of [['light', theme.semanticLight], ['dark', theme.semanticDark]] as const) {
-      assert.equal(semantic['--art-ink-accent'], semantic['--color-accent-fg'], `${pack.id} ${mode}: bypass ink is the accent ink`);
-      for (const surface of ['--surface-1', '--surface-2']) {
-        const ratio = contrastRatio(semantic['--art-ink-accent'] ?? '', semantic[surface] ?? '');
-        assert.ok(ratio >= 4.5, `${pack.id} ${mode}: bypass accent ink holds 4.5:1 against ${surface}`);
-      }
+test('illustration: the bypass accent ink holds contrast in both themes', () => {
+  const theme = computeTheme();
+  for (const [mode, semantic] of [['light', theme.semanticLight], ['dark', theme.semanticDark]] as const) {
+    assert.equal(semantic['--art-ink-accent'], semantic['--color-accent-fg'], `${mode}: bypass ink is the accent ink`);
+    for (const surface of ['--surface-1', '--surface-2']) {
+      const ratio = contrastRatio(semantic['--art-ink-accent'] ?? '', semantic[surface] ?? '');
+      assert.ok(ratio >= 4.5, `${mode}: bypass accent ink holds 4.5:1 against ${surface}`);
     }
   }
 });
@@ -438,12 +422,10 @@ function assertsWashFollowsInk(semantic: Record<string, string>, label: string):
   }
 }
 
-test('illustration: every pack wash leans toward its source ink in both themes', () => {
-  for (const pack of Object.values(THEME_PACKS)) {
-    const theme = computeTheme(resolvePackConfig(pack).config);
-    assertsWashFollowsInk(theme.semanticLight, `${pack.id} light`);
-    assertsWashFollowsInk(theme.semanticDark, `${pack.id} dark`);
-  }
+test('illustration: the wash leans toward its source ink in both themes', () => {
+  const theme = computeTheme();
+  assertsWashFollowsInk(theme.semanticLight, 'light');
+  assertsWashFollowsInk(theme.semanticDark, 'dark');
 });
 
 test('illustration: wash tokens follow reader overrides', () => {

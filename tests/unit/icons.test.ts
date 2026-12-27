@@ -1,18 +1,15 @@
-/* Icon registry contract: every page inlines the whole kit registry, so
-   the registry must equal the ids the source references and every kit must
-   carry the same canonical glyph names. A missing glyph paints an empty box at
+/* Icon registry contract: every page inlines the sprite registry, so the
+   registry must equal the ids the source references and the Phosphor art must
+   carry every canonical glyph name. A missing glyph paints an empty box at
    runtime; a dead entry bloats every page for nothing. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CANONICAL_NAMES, icons } from '../../scripts/icons.ts';
 import { ICON_REF, renderSprite } from '../../scripts/sprites.ts';
-import { ICON_KITS } from '../../packages/theme/kits.ts';
+import { ICON_ROLES, ICON_ROLE_NAMES, ICON_SPRITE_PREFIX } from '../../packages/theme/kits.ts';
 import * as phosphor from '../../scripts/icon-kits/phosphor.ts';
-import * as lucide from '../../scripts/icon-kits/lucide.ts';
-import * as pixel from '../../scripts/icon-kits/pixel.ts';
-import * as material from '../../scripts/icon-kits/material-symbols.ts';
 import { ICON_ART_FINGERPRINT, ICON_METRICS } from '../../scripts/icon-kits/metrics.ts';
 import { artFingerprint, normalizedViewBox } from '../../scripts/icon-kits/viewbox.ts';
 
@@ -28,10 +25,7 @@ function* walk(dir: string): Generator<string, void, void> {
   }
 }
 
-const spriteIds = Object.values(ICON_KITS).map((kit) => kit.sprite);
-/* Any kit symbol in source is drift, so derive the prefixes from the registry
-   itself: a new kit joins the guard with no second edit. */
-const KIT_SYMBOL = new RegExp(`(?:${spriteIds.join('|')})-[a-z0-9-]+`, 'g');
+const KIT_SYMBOL = new RegExp(`${ICON_SPRITE_PREFIX}-[a-z0-9-]+`, 'g');
 
 test('icons: no legacy ph- ids remain in source', () => {
   const legacy = [];
@@ -40,23 +34,7 @@ test('icons: no legacy ph- ids remain in source', () => {
       for (const [id] of readFileSync(file, 'utf8').matchAll(KIT_SYMBOL)) legacy.push(`${file}: ${id}`);
     }
   }
-  assert.deepEqual(legacy, [], 'source names canonical icon-* ids, not kit symbols');
-});
-
-test('icons: every vendored kit names its release, licence, and hashes', () => {
-  type IconSource = { version: string; license: string; urlTemplate: string; licenseFile: string; hashes: Record<string, string> };
-  const sources = JSON.parse(readFileSync(join(ROOT, 'scripts/icon-kits/sources.json'), 'utf8')) as Record<string, IconSource>;
-  for (const [kit, entry] of Object.entries(sources)) {
-    assert.ok(kit in ICON_KITS, `${kit}: a source row for an unregistered kit`);
-    assert.ok(entry.version && entry.license && entry.urlTemplate, `${kit}: provenance is incomplete`);
-    const licence = join(ROOT, 'scripts/icon-kits', entry.licenseFile);
-    assert.ok(statSync(licence).size > 0, `${kit}: licence file ${entry.licenseFile} is missing or empty`);
-    assert.deepEqual(Object.keys(entry.hashes).sort(), [...CANONICAL_NAMES].sort(),
-      `${kit}: one hash per canonical name, so a refetch cannot swap art silently`);
-    for (const hash of Object.values(entry.hashes)) assert.match(hash, /^[0-9a-f]{64}$/);
-  }
-  /* Phosphor is hand-maintained: no fetch, so no hashes to guard. */
-  assert.ok(!('phosphor' in sources));
+  assert.deepEqual(legacy, [], 'source names canonical icon-* ids, not sprite symbols');
 });
 
 test('icons: the docs inventory equals the registry', () => {
@@ -65,22 +43,17 @@ test('icons: the docs inventory equals the registry', () => {
     'the reference must publish every canonical glyph');
 });
 
-test('icons: every kit carries every canonical name', () => {
-  for (const kit of spriteIds) {
-    for (const name of CANONICAL_NAMES) {
-      assert.ok(`${kit}-${name}` in icons, `${kit} is missing ${name}`);
-    }
+test('icons: the sprite carries every canonical name', () => {
+  const glyphs = Object.keys(icons).filter((id) => id.startsWith(`${ICON_SPRITE_PREFIX}-`));
+  assert.equal(glyphs.length, CANONICAL_NAMES.length, 'the sprite carries an extra or missing glyph');
+  for (const name of CANONICAL_NAMES) {
+    assert.ok(`${ICON_SPRITE_PREFIX}-${name}` in icons, `phosphor is missing ${name}`);
   }
-  const expected = CANONICAL_NAMES.length * spriteIds.length;
-  const kitEntries = Object.keys(icons).filter((id) => spriteIds.some((kit) => id.startsWith(`${kit}-`)));
-  assert.equal(kitEntries.length, expected, 'a kit carries an extra or missing glyph');
 });
 
-test('icons: the sprite guard covers every kit prefix', () => {
+test('icons: the sprite guard covers every icon prefix', () => {
   const guard = new RegExp(ICON_REF.source);
-  for (const kit of Object.values(ICON_KITS)) {
-    assert.match(`#${kit.sprite}-cube`, guard, `${kit.label}: prefix is not guarded`);
-  }
+  assert.match(`#${ICON_SPRITE_PREFIX}-cube`, guard, 'prefix is not guarded');
 });
 
 test('icons: symbols never nest an <svg>', () => {
@@ -101,25 +74,48 @@ test('icons: the inlined sprite stays inside one page budget', () => {
   assert.ok(bytes < 72 * 1024, `sprite is ${bytes} bytes; every page pays for it`);
 });
 
-const KIT_ART = { phosphor, lucide, pixel, 'material-symbols': material };
-
 test('icons: generated metrics match the vendored art', () => {
-  assert.equal(ICON_ART_FINGERPRINT, artFingerprint(KIT_ART),
+  assert.equal(ICON_ART_FINGERPRINT, artFingerprint({ phosphor }),
     'icon art changed without regenerating metrics: run npm run icons:metrics');
-  for (const kit of Object.keys(KIT_ART)) {
-    const metric = ICON_METRICS[kit];
-    assert.ok(metric && metric.keyline > 0 && metric.keyline <= 1, `${kit}: metrics missing or out of range`);
-    assert.deepEqual(Object.keys(metric.glyphs), CANONICAL_NAMES, `${kit}: one metric per glyph`);
+  const metric = ICON_METRICS['phosphor'];
+  assert.ok(metric && metric.keyline > 0 && metric.keyline <= 1, 'phosphor metrics missing or out of range');
+  assert.deepEqual(Object.keys(metric.glyphs), CANONICAL_NAMES, 'phosphor: one metric per glyph');
+});
+
+test('icons: one art set carries both layers and the role controls the fill', () => {
+  for (const [name, art] of Object.entries(phosphor.icons)) {
+    assert.match(art, /style="fill-opacity:var\(--icon-fill-opacity,0\)"/, `${name}: missing role-controlled fill layer`);
+    assert.doesNotMatch(art, /opacity="0\.2"/, `${name}: hardcoded duotone opacity`);
+    assert.equal((art.match(/<path /g) ?? []).length, 2, `${name}: expected one fill and one outline path`);
   }
 });
 
-test('icons: every kit symbol shares one normalized canvas', () => {
-  for (const [kit, art] of Object.entries(KIT_ART)) {
-    const sprite = ICON_KITS[kit].sprite;
-    const keyline = ICON_METRICS[kit]?.keyline ?? 0;
-    const expected = normalizedViewBox(art.viewBox, keyline);
-    for (const name of CANONICAL_NAMES) {
-      assert.equal(icons[`${sprite}-${name}`]?.viewBox, expected, `${sprite}-${name}: unnormalized canvas`);
+test('icons: roles resolve one fill token and one scope rule', () => {
+  const semantic = readFileSync(join(ROOT, 'packages/theme/semantic.css'), 'utf8');
+  const global = readFileSync(join(ROOT, 'packages/ui/src/styles/global.css'), 'utf8');
+  assert.match(semantic, /--icon-fill-opacity: var\(--icon-fill-chrome\);/, 'root default is the chrome role');
+  for (const role of ICON_ROLE_NAMES) {
+    assert.ok(semantic.includes(`--icon-fill-${role}: ${ICON_ROLES[role].fill};`), `${role}: missing fill token`);
+    assert.ok(global.includes(`[data-icon-role='${role}'] { --icon-fill-opacity: var(--icon-fill-${role}); }`), `${role}: missing scope rule`);
+    assert.ok(ICON_ROLES[role].minSize > 0, `${role}: missing size floor`);
+  }
+});
+
+test('icons: a page names no weight or role scope', () => {
+  const pageScope = ['apps/web/src/pages', 'apps/web/src/islands'];
+  const hits: string[] = [];
+  for (const dir of pageScope) {
+    for (const file of walk(join(ROOT, dir))) {
+      if (/data-icon-role|icon-fill-opacity|weight=(?:"|')(?:thin|light|regular|bold|fill|duotone)/i.test(readFileSync(file, 'utf8'))) hits.push(file);
     }
+  }
+  assert.deepEqual(hits, [], 'the placing layer owns the icon role, never a page');
+});
+
+test('icons: every sprite symbol shares one normalized canvas', () => {
+  const keyline = ICON_METRICS['phosphor']?.keyline ?? 0;
+  const expected = normalizedViewBox(phosphor.viewBox, keyline);
+  for (const name of CANONICAL_NAMES) {
+    assert.equal(icons[`${ICON_SPRITE_PREFIX}-${name}`]?.viewBox, expected, `${ICON_SPRITE_PREFIX}-${name}: unnormalized canvas`);
   }
 });

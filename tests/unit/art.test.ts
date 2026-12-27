@@ -39,4 +39,8 @@ test('art: the scene and diagram lattice rules publish measurable bounds', () =>
   const grid = DESIGN_RULES['diagram.grid'];
   assert.ok(grid, 'diagram.grid is missing');
   assert.match(grid.bound ?? '', /--graphics-unit/);
+  const copy = DESIGN_RULES['composition.figure-copy'];
+  assert.ok(copy, 'composition.figure-copy is missing');
+  assert.match(copy.bound ?? '', /\[data-art-copy\]/);
+  assert.match(copy.bound ?? '', /\[data-art\]/);
 });

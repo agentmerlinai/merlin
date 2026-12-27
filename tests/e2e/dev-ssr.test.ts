@@ -1,6 +1,5 @@
 /* Dev-server contract: every route is server-rendered through the same blocks
-   the build uses. No browser here — this is the fast guard; the page contracts
-   in pages.test.ts run against the same server with MERLIN_PAGES_TARGET=dev. */
+   the build uses. No browser here — this is the fast dev smoke. */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,20 +45,19 @@ async function payloadFor(route: Route): Promise<string> {
    this map cannot fall behind a new page. */
 const MARKERS: Partial<Record<RouteKind, string[]>> = {
   home: ['<main id="main">', 'data-component="Header"', 'id="top"'],
-  docs: ['<main id="main">', 'data-component="Card"', 'docs-tree'],
-  'surface-thesis': ['<main id="main">', 'data-component="Header"'],
+  /* The stub renders no layout, so no <main>: the refresh is its marker. */
+  redirect: ['http-equiv="refresh"'],
+  'surface-overview': ['<main id="main">', 'data-component="Header"'],
   'surface-architecture': ['<main id="main">', 'data-component="Header"'],
   'surface-customization': ['<main id="main">', 'data-component="Header"'],
   'surface-safety': ['<main id="main">', 'data-component="Header"'],
   'surface-integration': ['<main id="main">', 'data-component="Header"'],
-  'surface-milestone': ['<main id="main">', 'data-component="Header"'],
-  story: ['<main id="main">', 'data-island="lab"'],
+  story: ['<main id="main">'],
   catalog: ['<main id="main">', 'surface-card-link'],
   'catalog-tier': ['<main id="main">', 'surface-card-link'],
   'catalog-component': ['<main id="main">', 'surface-doc-block'],
   reference: ['<main id="main">', 'data-component="Card"'],
   'reference-domain': ['<main id="main">', 'surface-doc-block'],
-  brands: ['<main id="main">', 'main'],
 };
 
 /* Spec prose legitimately names `undefined` inside a code span. A leak is a

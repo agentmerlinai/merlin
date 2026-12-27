@@ -27,7 +27,15 @@ export interface ArtUnnamed {
   reason: string;
 }
 
-export type ArtViolation = ArtEscape | ArtOccluded | ArtUnnamed;
+export interface ArtCopyEdge {
+  rule: 'art.copy';
+  scene: string;
+  slot: string;
+  side: 'start' | 'end';
+  offset: number;
+}
+
+export type ArtViolation = ArtEscape | ArtOccluded | ArtUnnamed | ArtCopyEdge;
 export interface ArtContext { page: string; viewport: string }
 
 const MARKERS = JSON.stringify(ART_SCENE_MARKERS);
@@ -74,6 +82,31 @@ export const ART_SCENE_PROBE = `(() => {
     const parts = [...scene.querySelectorAll('[' + MARKERS.part + ']')].filter((el) => within(el, scene) && visible(el));
     const occluders = [...scene.querySelectorAll('[' + MARKERS.occluder + ']')].filter((el) => within(el, scene) && visible(el));
     const sceneBox = rect(scene);
+    const figure = scene.closest('figure');
+    const copy = figure ? [...figure.querySelectorAll('[data-art-copy]')]
+      .find((el) => el.closest('figure') === figure && visible(el)) : null;
+    if (copy) {
+      const style = getComputedStyle(scene);
+      const contentLeft = sceneBox.left + (parseFloat(style.borderLeftWidth) || 0)
+        + (parseFloat(style.paddingLeft) || 0);
+      const contentRight = sceneBox.right - (parseFloat(style.borderRightWidth) || 0)
+        - (parseFloat(style.paddingRight) || 0);
+      for (const slot of [...copy.querySelectorAll('[data-art-slot]')].filter(visible)) {
+        const box = slot.getBoundingClientRect();
+        const start = box.left - contentLeft;
+        const end = box.right - contentRight;
+        const side = start < -1 ? 'start' : end > 1 ? 'end' : null;
+        if (side) {
+          out.push({
+            rule: 'art.copy',
+            scene: label.slice(0, 64),
+            slot: slot.getAttribute('data-art-slot') || 'copy',
+            side,
+            offset: +(side === 'start' ? start : end).toFixed(1),
+          });
+        }
+      }
+    }
     const escapes = new Map();
     const occlusions = new Map();
     const measure = (phase) => {
@@ -145,6 +178,12 @@ export const ART_SCENE_PROBE = `(() => {
 export function formatArtViolation(found: ArtViolation, at: ArtContext): string {
   const where = `${at.page} ${at.viewport}`;
   if (found.rule === 'art.unnamed') return `${where}: art scene "${found.scene}" is not named (${found.reason})`;
+  if (found.rule === 'art.copy') {
+    const distance = Math.abs(found.offset).toFixed(1);
+    return found.side === 'start'
+      ? `${where}: figure copy "${found.slot}" starts ${distance}px before its scene content box`
+      : `${where}: figure copy "${found.slot}" extends ${distance}px past its scene content box`;
+  }
   if (found.rule === 'art.escape') {
     const edges = (['top', 'right', 'bottom', 'left'] as const)
       .filter((edge) => found.over[edge] > 1)

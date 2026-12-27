@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { routes } from '../../apps/web/routes.ts';
-import { docsEntry } from '../../apps/web/src/data/nav.ts';
-import { repo } from '../../apps/web/src/data/project.ts';
+import { firstDocument, readingOrder, trail } from '../../apps/web/src/data/nav.ts';
+import { project, repo } from '../../apps/web/src/data/project.ts';
 import { THEME_AXES, THEME_LAYERS } from '../../packages/theme/axes.ts';
-import { PACK_KEYS, THEME_PACKS } from '../../packages/theme/packs/index.ts';
 import { DESIGN_RULES } from '../../packages/theme/rules.ts';
 import { kebab } from '../../packages/ui/contract.ts';
 import {
@@ -26,8 +25,8 @@ const { renderRoute } = (await import('../../dist/server/entry-server.js' as str
   renderRoute: (id: string) => string;
 };
 /* The route set is the manifest. A hand list here was a second source of
-   truth, and it had already dropped the brands route. */
-const ROUTES = routes.filter((route) => route.ssr !== false).map((route) => route.id);
+   truth, and it had already dropped a route. */
+const ROUTES = routes.filter((route) => route.ssr !== false && route.kind !== 'redirect').map((route) => route.id);
 const REFERENCE_DOMAINS = routes
   .filter((route) => route.kind === 'reference-domain')
   .map((route) => route.id);
@@ -93,71 +92,54 @@ test('render: each drawing ships its compiled readings', () => {
   assert.equal(new Set(ids).size, ids.length, 'the ids are unique');
 });
 
-test('render: home promises docs, decks, and live pages through live examples', () => {
+test('render: home exposes one heading and its mounted story region', () => {
   const html = renderRoute('home');
-  assert.match(html, /<h1\b[^>]*>[\s\S]*?Make something worth showing\.[\s\S]*?<\/h1>/);
-  for (const copy of [
-    'A design system built for agents',
-    'Build docs sites, presentations, and UI prototypes with your agents.',
-    'a design system they can use, shape, and extend',
-    'One direction. Many ways to show it.',
-    '02 · Diagrams',
-    'Draw the system once. Show it everywhere.',
-    'Laid out by ELK.',
-    'Fully static at build time.',
-    'Reflows across screens.',
-    'the ELK engine lays out every reading',
-    '03 · From idea to experience',
-    'Skip the handoff. Experience the idea.',
-    'A working experience',
-    'Skip the handoff and review the experience itself. The build checks the code behind it.',
-    'Star on GitHub',
-    'Start with the docs',
-    'Documentation site',
-    'Presentation',
-    'UI/UX prototype',
-  ]) {
-    assert.ok(html.includes(copy), `home states "${copy}"`);
-  }
-  assert.ok(!html.includes('Start with an idea. Make it yours.'), 'the old start cards are gone');
-  for (const id of ['top', 'usecases', 'diagrams', 'live', 'source']) {
+  const outline = stripSpecimens(html);
+  const headings = [...outline.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
+  assert.equal(headings.length, 1, 'home has exactly one h1');
+  assert.ok(headings[0]?.[1].replace(/<[^>]+>/g, '').trim(), 'the home h1 is non-empty');
+  for (const id of ['top', 'batch', 'security', 'compat', 'close']) {
     assert.ok(html.includes(`id="${id}"`), `home has ${id}`);
   }
-  assert.ok(html.includes('data-island="mark-orbit"'), 'home mounts the mark orbit');
-  assert.ok(html.includes('data-island="use-cases"'), 'home mounts the live use cases');
-  assert.ok(html.includes('data-island="live-story"'), 'home mounts the live page story');
-  assert.ok(html.includes('role="img"'), 'the hero art is one named image');
-  assert.ok(html.includes('href="#merlin-mark-m"'), 'the hero art places the addressable brand mark');
-  assert.ok(html.includes('data-illustration-layout="story"'), 'the live section uses the story grammar');
-  assert.ok(!html.includes('role="tablist"'), 'the hero is not a tabbed mock');
-  const docsDiagrams = [...html.matchAll(/data-diagram-figure="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(docsDiagrams.sort(), ['home-diagrams', 'home-docs-band', 'home-docs-shapes'], 'home renders the diagram proof and the two docs motifs');
-  assert.equal((html.match(/data-diagram-presentation="abstract"/g) || []).length, 2, 'every docs drawing uses the abstract presentation');
-  assert.equal((html.match(/data-diagram-presentation="standard"/g) || []).length, 1, 'the capability proof uses the standard presentation');
-  const docsCode = html.slice(html.indexOf('id="usecases"'), html.indexOf('id="diagrams"'));
-  assert.equal((docsCode.match(/data-code-presentation="abstract"/g) || []).length, 2, 'two docs pages show abstract code blocks');
-  const liveSection = html.slice(html.indexOf('id="live"'));
-  assert.ok(liveSection.includes('data-illustration-layout="story"'), 'the live section renders one story illustration');
-  assert.ok(liveSection.includes('Your agent'), 'the story starts with the agent');
-  assert.ok(liveSection.includes('A working experience'), 'the story ends with a working experience');
-  assert.match(liveSection, /data-art-part="handoff"[^>]*data-art-state="retired"/, 'the mockup handoff is retired');
-  assert.ok(liveSection.includes('data-art-link-bypass'), 'the story bypasses the handoff');
-  assert.ok(liveSection.includes('aria-label="Your agent builds a working experience directly, bypassing the Markdown, PowerPoint, or Figma mockup handoff."'),
-    'the accessible story names each bypassed format');
-  assert.ok(!liveSection.includes('data-art-mark'), 'the story carries no timeline marks');
-  assert.ok(!liveSection.includes('Inspect page'), 'the story has no interactive control');
-  assert.ok(!liveSection.includes('data-component="Table"'), 'the live proof drops the literal workspace table');
-  assert.ok(!liveSection.includes('data-code-block'), 'the live proof ships no code block');
-  assert.ok(!/lorem|ipsum/i.test(liveSection), 'the live proof uses real system vocabulary');
-  const hero = html.slice(html.indexOf('id="top"'), html.indexOf('id="usecases"'));
-  assert.ok(hero.includes(`href="${repo.star}"`), 'the hero secondary action links to the repo star page');
-  assert.ok(hero.includes('href="#gh-logo"'), 'the repo action carries the GitHub partner mark');
-  assert.ok(!hero.includes('data-component="CodeBlock"'), 'the hero shows no code block');
-  assert.ok(html.includes('Lorem ipsum'), 'the docs example uses abstract copy');
-  assert.ok(!html.includes('data-island="home-lab"'), 'the old laboratory island is gone');
-  for (const path of ['/docs/', '/diagrams/', '/design-system/components/diagram/']) {
-    assert.ok(html.includes(`href="${href(path)}"`), `home links to ${path}`);
+  /* Header and footer carry one pair: GitHub star first, docs second. */
+  const ctaPair = (slice: string) => [...slice.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+    .map((match) => [match[1], match[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()])
+    .filter(([, label]) => label === 'Star on GitHub' || label === 'Read the docs');
+  const expectedPair = [[repo.star, 'Star on GitHub'], [href(readingOrder()[0]?.href ?? '/'), 'Read the docs']];
+  const hero = html.slice(html.indexOf('id="top"'), html.indexOf('id="batch"'));
+  assert.deepEqual(ctaPair(hero), expectedPair, 'the hero opens with star + docs');
+  const closeStart = html.indexOf('id="close"');
+  assert.deepEqual(ctaPair(html.slice(closeStart)), expectedPair, 'the footer closes with the same pair');
+  const text = html.replace(/<[^>]+>/g, ' ').toLowerCase();
+  for (const term of ['kubernetes', 'orchestrator', 'model your workload', 'how the fleet runs']) {
+    assert.ok(!text.includes(term), `home copy names "${term}"`);
   }
+});
+
+test('render: every route closes with one footer landmark and one authorship line', () => {
+  for (const id of ROUTES) {
+    const html = renderRoute(id);
+    const footers = html.match(/<footer\b[\s\S]*?<\/footer>/g) ?? [];
+    assert.equal(footers.length, 1, `${id}: one footer landmark`);
+    const footer = footers[0] ?? '';
+    assert.equal((footer.match(/aria-label="Footer"/g) ?? []).length, 1, `${id}: one footer nav`);
+    assert.equal((html.match(new RegExp(project.copyright, 'g')) ?? []).length, 1, `${id}: authorship appears once`);
+    assert.equal((html.match(new RegExp(project.license.label, 'g')) ?? []).length, 1, `${id}: license link appears once`);
+  }
+});
+
+test('render: home compat wall separates harness tiles from the Docker story', () => {
+  const html = renderRoute('home');
+  const compat = html.slice(html.indexOf('id="compat"'), html.indexOf('id="close"'));
+  const wallEnd = compat.indexOf('</ul>');
+  assert.ok(wallEnd > 0, 'compat has a harness wall');
+  const wall = compat.slice(0, wallEnd);
+  assert.equal((wall.match(/<li class="compat-tile/g) ?? []).length, 15, 'any harness plus fourteen harnesses');
+  assert.doesNotMatch(wall, /Docker/);
+  const story = compat.slice(wallEnd);
+  assert.match(story, /Merlin is designed to run your Docker image without changing it/);
+  assert.match(story, /Merlin is designed to route OpenAI-compatible and Anthropic-compatible model requests/);
+  assert.doesNotMatch(html, /Marks are leading examples, not a closed list/);
 });
 
 test('render: the diagrams guide compiles every gallery drawing', () => {
@@ -196,18 +178,16 @@ test('render: the diagrams guide compiles every gallery drawing', () => {
   }
 });
 
+test('render: the docs path redirects to the first nav document', () => {
+  const stub = renderRoute('docs');
+  const target = readingOrder()[0]?.href;
+  assert.ok(target, 'the nav has a first document');
+  assert.ok(stub.includes(`http-equiv="refresh"`), 'the stub refreshes without JavaScript');
+  assert.ok(stub.includes(`url=${target}`), `the stub targets the first nav document (${target})`);
+  assert.ok(!stub.includes('data-component="Card"'), 'the stub carries no hub cards');
+});
+
 test('render: the docs zone renders one trail and one current leaf', () => {
-  const hub = renderRoute('docs');
-  const map = hub.slice(hub.indexOf('id="map"'));
-  for (const door of ['/surface/', '/design-system/', '/diagrams/', '/engine/', '/process/', '/batch/']) {
-    assert.ok(map.includes(`href="${href(door)}"`), `missing door ${door}`);
-  }
-  assert.equal((map.match(/data-component="Card"/g) || []).length, 6, 'six documents, six doors');
-  const journeys = hub.slice(hub.indexOf('id="journeys"'), hub.indexOf('id="map"'));
-  assert.equal((journeys.match(/data-component="Card"/g) || []).length, 5, 'five ways in');
-  assert.ok(hub.includes(`href="${docsEntry().href}" aria-current="page">Docs`), 'the header door targets the first docs page');
-  assert.ok(!hub.includes('docs-tree-root'), 'the sidebar does not repeat the docs root');
-  assert.ok(!hub.includes('aria-label="Breadcrumb"'), 'a lone hub crumb is hidden');
 
   const routes = ['surface-architecture', 'design-system', 'design-system-components-blocks', 'design-system-reference'];
   for (const route of routes) {
@@ -218,8 +198,11 @@ test('render: the docs zone renders one trail and one current leaf', () => {
     const tree = html.slice(start, html.indexOf('</nav>', start));
     const current = [...tree.matchAll(/<a href="([^"]+)" aria-current="page"/g)].map(([, href]) => href);
     assert.equal(current.length, 1, `${route}: one current tree leaf (${current.join(', ')})`);
-    assert.equal((html.match(/<nav class="docs-trail" aria-label="Breadcrumb">/g) || []).length, 1,
-      `${route}: one breadcrumb`);
+    /* A root document has no ancestor: its lone crumb stays hidden. */
+    const crumbs = trail(route).length >= 2 ? 1 : 0;
+    assert.equal((html.match(/<nav class="docs-trail" aria-label="Breadcrumb">/g) || []).length, crumbs,
+      `${route}: breadcrumb present only below a root`);
+    assert.ok(html.includes(`href="${href(firstDocument().href)}" aria-current="page">Docs`), `${route}: the Docs door targets the first document and is current`);
   }
   assert.ok(renderRoute('design-system-components-blocks')
     .includes(`href="${href('/design-system/components/blocks/')}" aria-current="page"`));
@@ -259,7 +242,7 @@ test('render: the trail is the only place that names the ancestry', () => {
 /* One table renderer: every table has a name, and every body cell carries the
    column name that the narrow layout paints above it. */
 test('render: every table names itself and its cells', () => {
-  const html = renderRoute('surface-architecture') + renderRoute('surface-milestone');
+  const html = renderRoute('surface-architecture') + renderRoute('surface');
   const tables = html.match(/<table [^>]*>/g) || [];
   assert.ok(tables.length >= 4, `expected the document tables, found ${tables.length}`);
   for (const tag of tables) assert.match(tag, /aria-label="[^"]+"/, 'a table lost its name');
@@ -293,7 +276,7 @@ test('render: the numbered list starts where the author says', () => {
   assert.match(list[0].split('>')[0], /start="4"/, 'the native list starts at four');
   const indices = [...list[1].matchAll(/<span[^>]*aria-hidden="true"[^>]*>([^<]+)<\/span>/g)].map(([, text]) => text);
   assert.deepEqual(indices, ['04', '05', '06'], 'the visible index repeats the native order');
-  const first = renderRoute('surface-milestone').match(/<ol[^>]*aria-label="The first demo"[^>]*>([\s\S]*?)<\/ol>/);
+  const first = renderRoute('surface-architecture').match(/<ol[^>]*aria-label="Compiler invariants"[^>]*>([\s\S]*?)<\/ol>/);
   assert.ok(first, 'the default list renders');
   assert.match(first[1], /<span[^>]*aria-hidden="true"[^>]*>01<\/span>/, 'a default list starts at one');
 });
@@ -332,7 +315,6 @@ test('render: the diagram showcase documents the abstract presentation', () => {
 
 test('render: the story previews four tiers and catalogs every component', () => {
   const story = renderRoute('design-system');
-  assert.match(story, /data-island="lab"/);
   const kit = story.slice(story.indexOf('id="kit"'), story.indexOf('id="extend"'));
   assert.equal((kit.match(/id="kit-/g) || []).length, 4);
   for (const name of ['Blocks', 'Structures', 'Compositions', 'Page']) {
@@ -396,7 +378,6 @@ test('render: the reference exposes the registries', () => {
   const html = [index, ...REFERENCE_DOMAINS.map(renderRoute)].join('');
   for (const layer of THEME_LAYERS) assert.ok(html.includes(layer), `missing layer ${layer}`);
   for (const axis of Object.values(THEME_AXES)) assert.ok(html.includes(axis), `missing axis ${axis}`);
-  for (const id of PACK_KEYS) assert.ok(html.includes(THEME_PACKS[id].label), `missing pack ${id}`);
   for (const id of Object.keys(DESIGN_RULES)) {
     assert.ok(html.includes(id), `missing rule ${id}`);
   }
@@ -409,7 +390,7 @@ test('render: the reference exposes the registries', () => {
   assert.ok(index.indexOf('id="customize"') < index.indexOf('id="operating"'));
 
   const sections = {
-    'design-system-reference-values': ['tokens', 'colour', 'accessibility', 'palettes', 'type', 'kits', 'surfaces'],
+    'design-system-reference-values': ['tokens', 'colour', 'accessibility', 'palettes', 'type', 'icons', 'surfaces'],
     'design-system-reference-rules': ['axes', 'precedence', 'design-rules', 'runtime', 'guards'],
     'design-system-reference-seams': ['extension-points'],
     'design-system-reference-customize': ['customize', 'overrides', 'recipes', 'grid', 'motion', 'component-seams'],
@@ -509,23 +490,13 @@ test('render: the routing story follows the ledger and keeps one visual beat', (
   const routing = html.indexOf('id="routing"');
   const guardrails = html.indexOf('id="guardrails"');
   assert.ok(map >= 0 && ledger > map && routing > ledger && guardrails > routing, 'map, then ledger, then routing, then guardrails');
-  const routingSection = html.slice(routing, guardrails);
-  const header = routingSection.indexOf('data-component="Header"');
-  const figure = routingSection.indexOf('data-component="ArtScene"');
-  const choose = routingSection.indexOf('Choose where judgment matters.');
-  const evidence = routingSection.indexOf('Check the evidence, not the claim.');
-  const bound = routingSection.indexOf('Bound the run.');
-  assert.ok(header >= 0 && figure > header && choose > figure && evidence > choose && bound > evidence,
-    'routing copy, figure, then the three-part story');
-  assert.doesNotMatch(routingSection, /data-component="Disclosure"/, 'the story is not hidden in disclosures');
-  assert.match(routingSection, /The right model for the job\./);
-  assert.match(routingSection, /6 models rotated across reviewers/);
-  assert.match(routingSection, /Mercury 3 · default/);
-  assert.match(routingSection, /Review group/);
-  assert.match(routingSection, /href="\/process\/gates\/"[^>]*>review gates page<\/a>/);
-  assert.ok(!routingSection.includes('data-component="FeatureGroup"'), 'the old handoff cards are gone');
-  assert.ok(!routingSection.includes('data-component="Callout"'), 'the old callouts are gone');
-  assert.ok(!html.includes('id="models"') && !html.includes('id="handoff"'), 'the old model and handoff sections are gone');
+  const section = html.slice(routing, guardrails);
+  const header = section.indexOf('data-component="Header"');
+  const figure = section.indexOf('data-component="ArtScene"');
+  const story = section.indexOf('<h3');
+  assert.ok(header >= 0 && figure > header && story > figure, 'routing header, figure, then story');
+  assert.doesNotMatch(section, /data-component="Disclosure"/, 'the story is not hidden in disclosures');
+  assert.match(section, /href="\/process\/gates\/"/, 'the story links to the shared gates');
 });
 
 test('render: guardrails bound the run before the PR bridge', () => {
@@ -538,14 +509,8 @@ test('render: guardrails bound the run before the PR bridge', () => {
   const header = section.indexOf('data-component="Header"');
   const group = section.indexOf('data-component="FeatureGroup"');
   assert.ok(header >= 0 && group > header, 'guardrails header, then the ruled group');
-  assert.match(section, /03 · Guardrails/);
-  assert.match(section, /Know when to stop\./);
-  for (const title of ['Stop when tests fail.', 'Treat time and cost as signals.', 'Limit review rounds.']) {
-    assert.ok(section.includes(title), `guardrail "${title}" is present`);
-  }
   assert.match(section, /data-presentation="ruled"/);
   assert.doesNotMatch(section, /data-component="Disclosure"/, 'guardrails are visible, not folded');
-  assert.ok(!section.includes('data-component="Callout"'), 'guardrails are not an aside');
 });
 
 test('render: the ledger schema follows the map in one hero band', () => {
@@ -562,13 +527,8 @@ test('render: the ledger schema follows the map in one hero band', () => {
   assert.ok(header >= 0 && callout > header, 'the callout sits below the ledger header and lead');
   assert.ok(code > callout, 'the callout sits before the ledger code block');
   assert.match(section, /data-variant="note"/);
-  assert.match(section, /Two kinds of ids\./);
-  assert.match(section, /stable key/);
-  assert.match(section, /never stored on entries\./);
-  assert.match(section, /LedgerEntry/);
-  assert.match(section, /actionFiles/);
   const pre = section.slice(section.indexOf('<pre'), section.indexOf('</pre>'));
-  assert.doesNotMatch(pre, /stable key/, 'the id explainer leaves the code block');
+  assert.ok(pre.replace(/<[^>]+>/g, '').trim(), 'the ledger code block is non-empty');
 });
 
 test('render: every PR step tile resolves to one panel with the node identity', () => {

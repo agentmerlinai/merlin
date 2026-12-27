@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createServer } from 'vite';
 import type { ViteDevServer } from 'vite';
-import { routes } from '../../apps/web/routes.ts';
+import { firstDocument } from '../../apps/web/src/data/nav.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const PREFIX = '/merlin-preview/';
@@ -31,56 +31,19 @@ after(async () => {
   await vite?.close();
 });
 
-test('base path: the fetch base already carries the prefix', async () => {
-  // Vite bakes `base` into resolvedUrls: without this guard every URL below
-  // could silently miss the prefix and still pass.
+test('base path: the root links carry the prefix', async () => {
   assert.ok(base.endsWith('/merlin-preview'), `requests would miss the prefix: ${base}`);
-});
-
-test('base path: the root routes render under the prefix', async () => {
-  for (const route of ['docs', 'design-system', 'surface']) {
-    const id = routes.find((item) => item.id === route);
-    if (!id) throw new Error(`${route}: route missing`);
-    const res = await fetch(`${base}${id.path}`);
-    const html = await res.text();
-    assert.equal(res.status, 200, `${route}: status`);
-    assert.ok(html.includes('<main id="main">'), `${route}: SSR document missing`);
-  }
-});
-
-test('base path: the bare prefix, the slash, and queries render home', async () => {
-  for (const suffix of ['/', '', '/?x=1', '?x=1']) {
-    const res = await fetch(`${base}${suffix}`);
-    const html = await res.text();
-    assert.equal(res.status, 200, `${suffix || '(bare)'}: status`);
-    assert.ok(html.includes('page-hero'), `${suffix || '(bare)'}: not the home route`);
-  }
-});
-
-test('base path: unprefixed URLs fall through instead of rendering', async () => {
-  const origin = new URL(base).origin;
-  const res = await fetch(`${origin}/docs/`);
-  const html = await res.text();
-  assert.equal(res.status, 404, 'unprefixed docs rendered under a prefixed base');
-  assert.ok(!html.includes('<main id="main">'), 'unprefixed URL leaked the SSR document');
-});
-
-test('base path: header, tree, and cards link inside the prefix', async () => {
-  const html = await (await fetch(`${base}/docs/`)).text();
-  assert.ok(html.includes('href="/merlin-preview/docs/"'), 'the header Docs door is prefixed');
+  const html = await (await fetch(`${base}/batch/`)).text();
+  assert.ok(html.includes('href="/merlin-preview/process/"'), 'a tree link is prefixed');
+  assert.match(html, new RegExp(`href="/merlin-preview${firstDocument().href}" aria-current="page">Docs`), 'the Docs door is prefixed and targets the first document');
   assert.ok(html.includes('href="/merlin-preview/"'), 'the brand home link is prefixed');
-  assert.ok(html.includes('href="/merlin-preview/surface/"'), 'the docs tree prefixed the surface root');
-  assert.ok(html.includes('href="/merlin-preview/design-system/"'), 'the docs tree prefixed the design-system root');
-});
-
-test('base path: authored root links are prefixed', async () => {
-  const design = await (await fetch(`${base}/design-system/`)).text();
-  assert.ok(design.includes('href="/merlin-preview/design-system/components/"'), 'the kit door is prefixed');
-  assert.ok(design.includes('href="/merlin-preview/design-system/reference/"'), 'the reference door is prefixed');
+  /* The retired hub path is a stub: its refresh must stay inside the prefix. */
+  const stub = await (await fetch(`${base}/docs/`)).text();
+  assert.ok(stub.includes('url=/merlin-preview/'), 'the docs redirect refresh is prefixed');
 });
 
 test('base path: styles and the entry script load inside the prefix', async () => {
-  const html = await (await fetch(`${base}/docs/`)).text();
+  const html = await (await fetch(`${base}/batch/`)).text();
   const head = html.slice(0, html.indexOf('</head>'));
   assert.ok(head.includes('<link rel="stylesheet" href="/merlin-preview/src/styles/base.css">'), 'base styles are prefixed');
   assert.ok(html.includes('src="/merlin-preview/@vite/client"'), 'the dev client entry is prefixed');

@@ -11,17 +11,15 @@ export interface ParsedRule {
 export const css: string = fs.readFileSync(new URL('../../apps/web/src/styles/site.css', import.meta.url), 'utf8');
 
 /* The shell sheet is the one owner of chrome geometry. It is not a page: it
-   publishes the row, edge, head slice and clearance that every page reads. */
+   publishes the row and edge that every page reads. */
 export const chromeCss: string = fs.readFileSync(new URL('../../apps/web/src/styles/chrome.css', import.meta.url), 'utf8');
 
 /* Every page sheet is held to the same token rule. A page that invents a
    palette is a second design system, even when it is one file. */
 export const pageSheets: ReadonlyArray<readonly [string, string]> = [
   ['design-system', fs.readFileSync(new URL('../../apps/web/src/pages/design-system/styles.css', import.meta.url), 'utf8')],
-  ['docs', fs.readFileSync(new URL('../../apps/web/src/pages/docs/styles.css', import.meta.url), 'utf8')],
   ['home', fs.readFileSync(new URL('../../apps/web/src/pages/home/styles.css', import.meta.url), 'utf8')],
   ['docs-shell', fs.readFileSync(new URL('../../apps/web/src/styles/docs.css', import.meta.url), 'utf8')],
-  ['design-system-brands', fs.readFileSync(new URL('../../apps/web/src/pages/design-system-brands/styles.css', import.meta.url), 'utf8')],
 ];
 
 /* A brace-aware reader, so a gate can ask "is this declaration inside the scrub

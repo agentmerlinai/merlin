@@ -38,18 +38,18 @@ const FLOOR: Floor = {
 const layers = (...configs: Layered[]): Merged<Floor> => {
   const merged = mergeLayers<Layered>([
     { source: 'computed', config: FLOOR },
-    { source: 'pack', config: configs[0] ?? {} },
+    { source: 'config', config: configs[0] ?? {} },
     { source: 'user', config: configs[1] ?? {} },
   ]);
   return { ...merged, config: merged.config as Floor };
 };
 
-test('merge: a null leaf resets the pack value to the computed floor', () => {
+test('merge: a null leaf resets the config value to the computed floor', () => {
   const { config, provenance, resets } = layers(
     { chroma: { primary: 0.1 }, radius: 'sharp' },
     { chroma: { primary: null }, radius: null }
   );
-  assert.equal(config.chroma.primary, 0.65, 'the floor answers, not the pack');
+  assert.equal(config.chroma.primary, 0.65, 'the floor answers, not the config');
   assert.equal(config.radius, 'soft');
   assert.equal(config.chroma.accent, 0.95, 'the reset is per leaf, the sibling stays');
   assert.equal(provenance['chroma.primary'].source, 'computed');
@@ -57,10 +57,10 @@ test('merge: a null leaf resets the pack value to the computed floor', () => {
   assert.deepEqual(resets, [{ path: 'chroma.primary', source: 'user' }, { path: 'radius', source: 'user' }]);
 });
 
-test('merge: a sibling the pack still owns keeps its provenance after a reset', () => {
+test('merge: a sibling the config still owns keeps its provenance after a reset', () => {
   const { provenance } = layers({ chroma: { primary: 0.1, accent: 0.2 } }, { chroma: { primary: null } });
   assert.equal(provenance['chroma.primary'].source, 'computed');
-  assert.equal(provenance['chroma.accent'].source, 'pack');
+  assert.equal(provenance['chroma.accent'].source, 'config');
 });
 
 /* A reset that replaces a whole subtree changes the owner of every leaf below
@@ -78,7 +78,7 @@ test('merge: a reset with nothing under it removes the leaf and its provenance',
   const { config, provenance } = layers({ palette: { primary: { 500: '#111111', 600: '#222222' } } }, { palette: { primary: { 500: null } } });
   assert.deepEqual(Object.keys(config.palette.primary), ['600']);
   assert.equal('palette.primary.500' in provenance, false, 'no provenance for a leaf that is gone');
-  assert.equal(provenance['palette.primary.600'].source, 'pack');
+  assert.equal(provenance['palette.primary.600'].source, 'config');
 });
 
 test('merge: arrays replace whole, and a null array resets to the floor', () => {

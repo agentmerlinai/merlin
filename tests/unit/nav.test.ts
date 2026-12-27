@@ -4,17 +4,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routes } from '../../apps/web/routes.ts';
-import { docsEntry, navNodes, navTree, trail } from '../../apps/web/src/data/nav.ts';
+import { firstDocument, navGroups, navNodes, navTree, trail } from '../../apps/web/src/data/nav.ts';
 import type { NavItem } from '../../apps/web/src/data/nav.ts';
 
 const noded = routes.filter((route) => route.nav);
 const routed = routes.map((route) => route.id);
 
-test('nav: home is the only page without a node', () => {
+test('nav: home and the docs redirect are the only pages without a node', () => {
   const home = routes.find((route) => route.id === 'home');
   assert.ok(home, 'the home route exists');
   assert.equal(home.nav, null);
-  assert.deepEqual(routed.filter((id) => !noded.some((route) => route.id === id)), ['home']);
+  assert.deepEqual(routed.filter((id) => !noded.some((route) => route.id === id)).sort(), ['docs', 'home']);
 });
 
 test('nav: every route is one node and every node is one route', () => {
@@ -60,8 +60,8 @@ test('nav: labels are unique, sentence case, and at most two words', () => {
 test('nav: the tree is at most four levels below its root', () => {
   for (const node of navNodes) {
     const path = trail(node.id);
-    /* The docs root is level 0. A component sits four under it: the tier group
-       is the one extra level, and only the current branch expands. */
+    /* A component sits four deep: root document, components, tier group,
+       leaf. Only the current branch expands. */
     assert.ok(path.length <= 5, `${node.id}: ${path.length} levels (${path.map((n) => n.id).join(' > ')})`);
     const last = path.at(-1);
     assert.ok(last, `${node.id}: empty trail`);
@@ -71,12 +71,32 @@ test('nav: the tree is at most four levels below its root', () => {
 
 test('nav: tiers descend from the components page', () => {
   for (const id of ['design-system-components-blocks', 'design-system-components-structures', 'design-system-components-compositions']) {
-    assert.deepEqual(trail(id).map((node) => node.id), ['docs', 'design-system', 'design-system-components', id]);
+    assert.deepEqual(trail(id).map((node) => node.id), ['design-system', 'design-system-components', id]);
   }
 });
 
-test('nav: the docs door targets the docs root page', () => {
-  assert.equal(docsEntry().id, 'docs');
+test('nav: the docs redirect targets the first root document, whatever it is', () => {
+  const redirect = routes.find((route) => route.id === 'docs');
+  assert.ok(redirect, 'the docs redirect route exists');
+  assert.equal(redirect.redirect, navTree[0]?.href);
+  /* The header door derives from the same first document. */
+  assert.equal(firstDocument().href, redirect.redirect);
+});
+
+/* The sidebar speaks two domains. Every root names exactly one, in manifest
+   order, and no child page carries a domain of its own. */
+test('nav: roots are grouped into the factory and presentation domains', () => {
+  const roots = navNodes.filter((node) => node.parent === null);
+  assert.deepEqual(navGroups.map((group) => group.label), ['Factory system', 'Presentation system']);
+  assert.deepEqual(navGroups.flatMap((group) => group.items.map((item) => item.id)), roots.map((node) => node.id));
+  assert.deepEqual(navGroups.map((group) => group.items.map((item) => item.label)), [
+    ['Software factory', 'Development process', 'Engine'],
+    ['Design system', 'Surface compiler', 'Diagrams'],
+  ]);
+  for (const node of navNodes) {
+    if (node.parent === null) assert.ok(node.group, `${node.id}: root has no group`);
+    else assert.equal(node.group, undefined, `${node.id}: non-root names a group`);
+  }
 });
 
 test('nav: the tree holds every root once, in manifest order', () => {

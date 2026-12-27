@@ -1,10 +1,11 @@
 /* Page contracts: law group. Harness lives in tests/support/pages-harness.ts. */
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { ICON_KITS } from '../../packages/theme/kits.ts';
-import { DEFAULT_BRAND } from '../../packages/theme/brand.ts';
+import type { Page } from 'playwright';
 import { LAW_VIEWPORTS } from '../support/viewports.ts';
 import { interaction } from '../support/interaction.ts';
+import { INTERACTIVE_WIDTHS, createLawTools, isInteractiveViewport, probeExposedState, probeInteractive } from '../support/interactive-law.ts';
+import type { LawTools } from '../support/interactive-law.ts';
 import { OVERLAP_PROBE, formatOverlap } from '../support/overlap.ts';
 import type { OverlapViolation } from '../support/overlap.ts';
 import { DIAGRAM_COPY_PROBE, DIAGRAM_LABEL_PROBE, DIAGRAM_PLACEMENT_PROBE, DIAGRAM_PROBE, DIAGRAM_READING_PROBE, DIAGRAM_SCALE_PROBE, INSPECTOR_PROBE, formatDiagramCopy, formatDiagramOverflow, formatDiagramPlacement, formatDiagramReading, formatDiagramLabel, formatDiagramScale } from '../support/diagram-fit.ts';
@@ -22,8 +23,8 @@ import { ILLUSTRATION_PROBE, formatIllustrationViolation } from '../support/illu
 import type { IllustrationViolation } from '../support/illustration.ts';
 import type { EdgeViolation } from '../support/edge.ts';
 import { routes } from '../../apps/web/routes.ts';
-import { EDGE_WARNED_ROUTES, activePage, asCdp, baseUrl, evaluate, goto, gotoApplied, headGapFailures, navigate, readLaw, readTypeContract, registerPagesHarness, setViewport, sharedBrowser, styleOf, tupleOf, waitFor, waitForFonts } from '../support/pages-harness.ts';
-import type { HeadProbe, LawProbe, SurfaceProbe } from '../support/pages-harness.ts';
+import { EDGE_WARNED_ROUTES, activePage, asCdp, baseUrl, evaluate, goto, gotoApplied, navigate, readLaw, readTypeContract, registerPagesHarness, setViewport, sharedBrowser, styleOf, tupleOf, waitFor, waitForFonts } from '../support/pages-harness.ts';
+import type { LawProbe, SlotViolation, SurfaceProbe, TargetProbe } from '../support/pages-harness.ts';
 
 registerPagesHarness();
 
@@ -42,7 +43,7 @@ test('law: a surface is one box that centres its own content', async () => {
   ];
   for (const { path: routePath, selector } of surfaces) {
     await navigate(routePath);
-    /* The home boot can repaint once under a stored brand, so the read polls the
+    /* The home boot can repaint once under a theme, so the read polls the
        whole surface list instead of sampling a live document between frames. */
     const found = await waitFor(() => evaluate<SurfaceProbe[] | null>(`(() => {
       const roots = [...document.querySelectorAll(${JSON.stringify(selector)})];
@@ -102,6 +103,9 @@ type LawSweep = {
   edgeWarnings: Array<{ violation: EdgeViolation; at: { page: string; viewport: string } }>;
   illustration: string[];
   art: string[];
+  figureCopy: string[];
+  interactive: Record<string, string[]>;
+  state: Record<string, string[]>;
 };
 
 type RouteAt = { page: string; viewport: string };
@@ -164,9 +168,6 @@ async function probeLawChecks(at: string, law: LawProbe, out: string[]): Promise
     if (panel.overflow > 1) out.push(`${at}: ${panel.id} grows ${panel.overflow}px past its panel`);
     if (panel.wrapOutside > 0.5) out.push(`${at}: ${panel.id} content escapes by ${panel.wrapOutside.toFixed(1)}px`);
   }
-  if (law.clearance && law.clearance.gap < law.clearance.floor - 0.5) {
-    out.push(`${at}: running head clears ${law.clearance.gap.toFixed(1)}px, below ${law.clearance.floor}px`);
-  }
   const offRole = law.boxes.filter((box) => !tupleOf(box, law.tuples));
   if (offRole.length > 0) {
     const first = offRole.slice(0, 3).map((box) =>
@@ -193,18 +194,38 @@ async function probeIllustration(at: RouteAt, out: string[]): Promise<void> {
   for (const violation of found) out.push(formatIllustrationViolation(violation, at));
 }
 
-async function probeArt(at: RouteAt, out: string[]): Promise<void> {
+function collectArt(violations: ArtViolation[], at: RouteAt, sweep: LawSweep): void {
+  for (const violation of violations) {
+    const message = formatArtViolation(violation, at);
+    if (violation.rule === 'art.copy') sweep.figureCopy.push(message);
+    else sweep.art.push(message);
+  }
+}
+
+async function probeArt(at: RouteAt, sweep: LawSweep): Promise<void> {
   const reduced = await evaluate<ArtViolation[]>(ART_SCENE_PROBE);
-  for (const violation of reduced) out.push(formatArtViolation(violation, at));
+  collectArt(reduced, at, sweep);
   await activePage().emulateMedia({ reducedMotion: 'no-preference' });
   const moving = await evaluate<ArtViolation[]>(ART_SCENE_PROBE);
-  for (const violation of moving) out.push(formatArtViolation(violation, at));
+  collectArt(moving, at, sweep);
   /* The next route's laws read the still pose; the motion pose ends here. */
   await activePage().emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
 }
 
-async function sweepRoute(route: typeof routes[number], viewport: SweepViewport, lawScript: string, sweep: LawSweep): Promise<void> {
-  if (route.ssr === false) return;
+async function probeEndpointLaws(
+  route: typeof routes[number], viewport: SweepViewport, sweep: LawSweep, tools: LawTools,
+): Promise<void> {
+  if (!isInteractiveViewport(viewport)) return;
+  const key = `${route.id}@${viewport.width}x${viewport.height}`;
+  sweep.interactive[key] = await probeInteractive(route, viewport, tools);
+  sweep.state[key] = await probeExposedState(route, viewport, tools);
+}
+
+async function sweepRoute(
+  route: typeof routes[number], viewport: SweepViewport, lawScript: string, sweep: LawSweep, tools: LawTools,
+): Promise<void> {
+  /* A redirect stub paints no page: the law sweeps documents, not stubs. */
+  if (route.ssr === false || route.kind === 'redirect') return;
   const at = `${route.id} ${viewport.width}x${viewport.height}`;
   const routeAt = { page: route.id, viewport: `${viewport.width}x${viewport.height}` };
   await goto(route.path);
@@ -219,36 +240,28 @@ async function sweepRoute(route: typeof routes[number], viewport: SweepViewport,
   await probeOverlap(routeAt, sweep.overlap);
   await probeEdge(routeAt, sweep);
   await probeIllustration(routeAt, sweep.illustration);
-  await probeArt(routeAt, sweep.art);
+  await probeArt(routeAt, sweep);
+  await probeEndpointLaws(route, viewport, sweep, tools);
 }
 
-async function sweepIllustrationRoute(route: typeof routes[number], viewport: SweepViewport, sweep: LawSweep): Promise<void> {
-  if (route.ssr === false) return;
-  await goto(route.path);
-  await waitForFonts();
-  const at = { page: route.id, viewport: `${viewport.width}x${viewport.height}` };
-  await probeIllustration(at, sweep.illustration);
-}
-
-async function sweepViewport(viewport: SweepViewport, lawScript: string, sweep: LawSweep, full: boolean): Promise<void> {
+async function sweepViewport(viewport: SweepViewport, lawScript: string, sweep: LawSweep, tools: LawTools): Promise<void> {
   await setViewport(viewport.width, viewport.height);
-  for (const route of routes) {
-    if (full) await sweepRoute(route, viewport, lawScript, sweep);
-    else await sweepIllustrationRoute(route, viewport, sweep);
-  }
+  for (const route of routes) await sweepRoute(route, viewport, lawScript, sweep, tools);
 }
 
 async function sweepAll(): Promise<LawSweep> {
-  const sweep: LawSweep = { typePanelChrome: [], overlap: [], edge: [], edgeWarnings: [], illustration: [], art: [] };
+  const sweep: LawSweep = {
+    typePanelChrome: [], overlap: [], edge: [], edgeWarnings: [], illustration: [], art: [], figureCopy: [],
+    interactive: {}, state: {},
+  };
   const lawScript = readLaw(await readTypeContract());
-  const extra = [{ width: 1024, height: 900 }, { width: 1025, height: 900 }];
-  for (const viewport of LAW_VIEWPORTS) await sweepViewport(viewport, lawScript, sweep, true);
-  for (const viewport of extra) await sweepViewport(viewport, lawScript, sweep, false);
+  const tools = await createLawTools();
+  for (const viewport of LAW_VIEWPORTS) await sweepViewport(viewport, lawScript, sweep, tools);
   return sweep;
 }
 
-/* Memoized: the five law tests share one traversal, so a failure list is
-   collected once even though each test asserts its own law. */
+/* Memoized: the law tests share one traversal, so a failure list is collected
+   once even though each test asserts its own law. */
 let lawSweepPromise: Promise<LawSweep> | undefined;
 function collectLawSweep(): Promise<LawSweep> {
   lawSweepPromise ??= sweepAll();
@@ -290,16 +303,12 @@ test('law: one physical edge paints one line', async (t) => {
 
 
 
-test('law: every icon kit keeps the heading prefix optical size', async () => {
+test('law: heading prefix icons keep their optical size', async () => {
   await setViewport(1440, 900);
   await navigate('/design-system/components/header/');
-  for (const kit of Object.keys(ICON_KITS)) {
-    await evaluate(`document.documentElement.dataset.iconKit = ${JSON.stringify(kit)}`);
-    await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
-    const samples = await evaluate<PrefixIconSample[]>(PREFIX_ICON_PROBE);
-    const failures = prefixIconFailures(samples, { page: 'header', viewport: `1440x900 ${kit}` });
-    assert.deepEqual(failures, [], `${kit}: heading icons drifted from the shared canvas`);
-  }
+  const samples = await evaluate<PrefixIconSample[]>(PREFIX_ICON_PROBE);
+  const failures = prefixIconFailures(samples, { page: 'header', viewport: '1440x900' });
+  assert.deepEqual(failures, [], 'heading icons drifted from the shared canvas');
 });
 
 
@@ -320,16 +329,48 @@ test('law: every art scene keeps its parts inside and clear', async () => {
   assert.equal(failures.length, 0, failures.slice(0, 20).join('\n\n'));
 });
 
+test('law: every figure copy stays in its scene content box', async () => {
+  const { figureCopy: failures } = await collectLawSweep();
+  assert.equal(failures.length, 0, failures.slice(0, 20).join('\n\n'));
+});
+
+
+
+const entriesAtWidth = (record: Record<string, string[]>, width: number): Array<[string, string[]]> =>
+  Object.entries(record).filter(([key]) => key.split('@')[1]?.startsWith(`${String(width)}x`));
+
+const expectedSweepEntries = (): number => routes.filter((route) => route.ssr !== false && route.kind !== 'redirect').length;
+
+test('law: every interactive target is reachable', async () => {
+  const { interactive } = await collectLawSweep();
+  for (const width of INTERACTIVE_WIDTHS) {
+    const entries = entriesAtWidth(interactive, width);
+    assert.equal(entries.length, expectedSweepEntries(), `${width}px reachability sweep covers every route`);
+    const failures = entries.flatMap(([, list]) => list);
+    assert.equal(failures.length, 0, `${width}px:\n${failures.slice(0, 30).join('\n')}`);
+  }
+});
+
+test('law: every exposed state paints a distinct surface', async () => {
+  const { state } = await collectLawSweep();
+  for (const width of INTERACTIVE_WIDTHS) {
+    const entries = entriesAtWidth(state, width);
+    assert.equal(entries.length, expectedSweepEntries(), `${width}px state sweep covers every route`);
+    const failures = entries.flatMap(([, list]) => list);
+    assert.equal(failures.length, 0, `${width}px:\n${failures.slice(0, 30).join('\n')}`);
+  }
+});
+
 
 
 /* The live token sheet is appended after the authored sheets. The role law
-   must hold in that document too: the stored-brand state is the reader's
-   returning visit, not a test fixture. */
-test('law: a stored brand keeps the desktop composition', async () => {
+   must hold in that document too: the shipped theme is the reader's document,
+   not a test fixture. */
+test('law: the default theme keeps the desktop composition', async () => {
   await setViewport(1440, 900);
   const failures = [];
   for (const pathName of ['/', '/surface/']) {
-    await gotoApplied(pathName, DEFAULT_BRAND);
+    await gotoApplied(pathName);
     await waitFor(() => evaluate('document.fonts.status === "loaded"'), 10000, `${pathName} fonts`);
     const found = await evaluate<OverlapViolation[]>(OVERLAP_PROBE);
     for (const violation of found) failures.push(formatOverlap(violation, { page: pathName, viewport: '1440x900' }));
@@ -339,75 +380,163 @@ test('law: a stored brand keeps the desktop composition', async () => {
 
 
 
-test('law: the running head keeps its air on a card', async () => {
-  const failures = [];
-  /* The short fold and the desktop are the two poses: the 320 sheet and the
-     1440 popover read the same relation. The pack sweep lives in the pager
-     test above, so a tight space base is covered there. */
-  const viewports = LAW_VIEWPORTS.filter((viewport) => viewport.width === 320 || viewport.width === 1440);
-  /* The chrome is one component; the deck and the docs read the same relation.
-     Two route compositions are enough, and the pack sweep above covers the
-     space base. A route sweep would re-measure the same chrome 28 times. */
-  const paths = ['/', '/surface/'];
-  const browser = await sharedBrowser();
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    reducedMotion: 'reduce',
-    colorScheme: 'light',
-  });
-  const session = await page.context().newCDPSession(page);
-  const lawUi = interaction({ cdp: asCdp(session), evaluate: (expression) => page.evaluate(expression) });
-  const settle = () => page.evaluate('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-  const escape = async () => {
-    await session.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
-    await session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
-  };
-  const read = () => page.evaluate<HeadProbe>(`(() => {
-    const box = (selector) => {
-      const el = document.querySelector(selector);
-      if (!el) return null;
-      const b = el.getBoundingClientRect();
-      return { top: b.top, bottom: b.bottom, left: b.left, width: b.width, height: b.height };
-    };
-    const chip = document.querySelector('.pager-chip');
-    const panel = document.querySelector('.pager-contents');
-    const corners = panel ? getComputedStyle(panel) : null;
-    return {
-      spine: box('.pager-spine'),
-      chip: box('.pager-chip'),
-      panel: box('.pager-contents'),
-      air: chip ? parseFloat(getComputedStyle(chip).paddingTop) : 0,
-      radius: corners ? [corners.borderTopLeftRadius, corners.borderTopRightRadius, corners.borderBottomRightRadius, corners.borderBottomLeftRadius].map(parseFloat) : null,
-      viewport: innerWidth,
-    };
-  })()`);
-  try {
-    for (const viewport of viewports) {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
-      for (const routePath of paths) {
-        const at = `${routePath} ${viewport.width}x${viewport.height}`;
-        await page.goto(`${baseUrl}${routePath}?air=${viewport.width}`, { waitUntil: 'networkidle' });
-        await settle();
-        if (!(await page.evaluate('Boolean(document.querySelector(".pager-trigger"))'))) continue;
+/* Canaries prove the probes can fail; they read a disposable document and
+   share one page, so a probe regression stays visible without a route sweep. */
+let canaryPagePromise: Promise<Page> | undefined;
 
-        const closed = await read();
-        for (const failure of headGapFailures({ spine: closed.spine, chip: closed.chip, air: closed.air })) {
-          failures.push(`${at}: closed ${failure}`);
-        }
-
-        await lawUi.realClick('.pager-trigger');
-        await page.waitForFunction('document.querySelector(".pager-contents")?.matches(":popover-open") === true', null, { timeout: 3000 });
-        await settle();
-        const open = await read();
-        for (const failure of headGapFailures(open)) failures.push(`${at}: open ${failure}`);
-
-        await escape();
-        await page.waitForFunction('!document.querySelector(".pager-contents")?.matches(":popover-open")', null, { timeout: 3000 });
-      }
-    }
-  } finally {
-    await page.context().close();
+function canaryPage(): Promise<Page> {
+  if (!canaryPagePromise) {
+    const browser = sharedBrowser();
+    canaryPagePromise = browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
+      colorScheme: 'light',
+    });
   }
-  assert.equal(failures.length, 0, failures.slice(0, 30).join('\n'));
+  return canaryPagePromise;
+}
+
+after(async () => {
+  const page = canaryPagePromise ? await canaryPagePromise.catch(() => undefined) : undefined;
+  await page?.context().close().catch(() => {});
+});
+
+
+
+test('law canary: the boundary gate catches a doubled edge', async () => {
+  const page = await canaryPage();
+  const base = '.frame{position:absolute;left:20px;top:20px;width:200px;height:100px;border:1px solid #888;box-sizing:border-box}';
+  const draw = (child: string): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>html,body{margin:0}${base}.child{${child}}</style><div class="frame"><div class="child"></div></div>`));
+
+  await draw('position:absolute;inset:0;border:1px solid #888;box-sizing:border-box');
+  const fill = await page.evaluate<EdgeViolation[]>(EDGE_PROBE);
+  assert.equal(fill.filter((v) => v.severity === 'error').length, 4, 'a fill doubles every side');
+
+  /* A sheet that fills the stack and adds one bottom rule is an error even
+     though it paints one side; a partial band is the warning tier. */
+  await draw('position:absolute;inset:0;border-bottom:1px solid #888;box-sizing:border-box');
+  const sheet = await page.evaluate<EdgeViolation[]>(EDGE_PROBE);
+  assert.deepEqual(sheet.filter((v) => v.severity === 'error').map((v) => v.side), ['bottom'],
+    'a filled sheet that adds one rule is an error on that side');
+
+  await draw('position:absolute;left:0;right:0;bottom:0;height:20px;border-bottom:1px solid #888;box-sizing:border-box');
+  const band = await page.evaluate<EdgeViolation[]>(EDGE_PROBE);
+  assert.equal(band.filter((v) => v.severity === 'error').length, 0, 'a partial band is not a fill');
+  assert.ok(band.some((v) => v.severity === 'warning' && v.side === 'bottom'), 'the doubling band is a warning');
+
+  await draw('position:absolute;inset:0;box-sizing:border-box');
+  const clean = await page.evaluate<EdgeViolation[]>(EDGE_PROBE);
+  assert.deepEqual(clean, [], 'a borderless child adds no stroke');
+});
+
+
+
+test('law canary: the figure copy gate catches a drifted note', async () => {
+  const page = await canaryPage();
+  const draw = (copyPad: string): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>html,body{margin:0}.figure{width:300px}.scene{display:block;width:300px;height:60px;padding-inline:20px;box-sizing:border-box}.copy{padding-inline:${copyPad}}</style><figure class="figure"><div class="scene" data-art role="img" aria-label="canary scene">art</div><div data-art-copy class="copy"><div data-art-slot="footer">Copy</div></div></figure>`));
+
+  await draw('20px');
+  const aligned = await page.evaluate<ArtViolation[]>(ART_SCENE_PROBE);
+  assert.equal(aligned.filter((v) => v.rule === 'art.copy').length, 0, 'aligned copy passes');
+
+  await draw('7px');
+  const drifted = await page.evaluate<ArtViolation[]>(ART_SCENE_PROBE);
+  assert.ok(drifted.some((v) => v.rule === 'art.copy' && v.slot === 'footer' && v.side === 'start'), 'outdented copy fails');
+});
+
+test('law canary: the overlap gate catches every declared role rule', async () => {
+  const page = await canaryPage();
+  const inject = (html: string): Promise<unknown> =>
+    page.evaluate((markup) => { document.body.insertAdjacentHTML('beforeend', markup); return true; }, html);
+  const clear = (): Promise<unknown> =>
+    page.evaluate(() => { document.querySelectorAll('[data-canary]').forEach((el) => el.remove()); return true; });
+  const probe = (): Promise<OverlapViolation[]> => page.evaluate<OverlapViolation[]>(OVERLAP_PROBE);
+  const slot = (found: OverlapViolation[], rule: string, name: string): boolean =>
+    (found as SlotViolation[]).some((v) =>
+      v.rule === rule &&
+      [v.a?.slot, v.b?.slot, v.owner?.slot, v.target?.slot, v.covering?.slot, v.top?.slot, v.low?.slot].includes(name));
+
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await page.waitForFunction('document.fonts.status === "loaded"');
+
+  await inject(`<div data-canary data-role="flow" data-slot="a" style="position:fixed;left:100px;top:100px;width:200px;height:100px"></div>
+    <div data-canary data-role="flow" data-slot="b" style="position:fixed;left:150px;top:120px;width:200px;height:100px"></div>`);
+  let found = await probe();
+  assert.ok(slot(found, 'layout.overlap', 'a') && slot(found, 'layout.overlap', 'b'), 'two flow boxes overlap');
+  await clear();
+
+  await inject(`<div data-canary data-role="flow" data-slot="c" style="position:fixed;left:100px;top:300px;width:120px;height:80px"></div>
+    <div data-canary data-role="floating" data-slot="d" style="position:fixed;left:120px;top:320px;width:60px;height:60px;z-index:20"></div>`);
+  found = await probe();
+  assert.ok(!slot(found, 'layout.overlap', 'd'), 'floating may cross flow');
+  assert.ok(slot(found, 'layout.inset', 'd'), 'a floating box declares its inset');
+  await clear();
+
+  await inject(`<div data-canary data-role="flow" data-slot="under" style="position:fixed;left:100px;top:300px;width:120px;height:80px;z-index:10"></div>
+    <div data-canary data-role="floating" data-slot="below" style="position:fixed;left:120px;top:320px;width:60px;height:60px;z-index:0"></div>`);
+  found = await probe();
+  assert.ok(slot(found, 'layout.layer', 'below'), 'the higher role must be the hit');
+  await clear();
+
+  await inject(`<div data-canary data-role="floating" data-slot="e" style="position:fixed;left:0;top:0;width:60px;height:60px;z-index:20"></div>`);
+  found = await probe();
+  assert.ok(found.some((v) => v.rule === 'layout.overlap' && [v.a?.slot, v.b?.slot].includes('e')), 'floating may not cross chrome');
+  await clear();
+
+  await inject(`<div data-canary data-role="flow" data-slot="esc" style="position:fixed;left:400px;top:100px;width:100px;height:100px">
+      <div style="width:220px;height:20px"></div>
+    </div>`);
+  found = await probe();
+  assert.ok(slot(found, 'layout.escape', 'esc'), 'a flow child may not escape its slot');
+  await clear();
+
+  const target = await page.evaluate<TargetProbe>(`(() => {
+    const el = [...document.querySelectorAll('main a[href]')].find((n) => n.getClientRects().length);
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  })()`);
+  await inject(`<div data-canary data-role="floating" data-slot="cover" style="position:fixed;left:${target.left}px;top:${target.top}px;width:${Math.max(24, target.width)}px;height:${Math.max(24, target.height)}px;z-index:20"></div>`);
+  found = await probe();
+  assert.ok(slot(found, 'layout.occluded', 'cover'), 'a floating box may not take a target');
+  await clear();
+
+  await page.evaluate(`document.documentElement.style.scrollPaddingTop = '0px'`);
+  found = await probe();
+  assert.ok(found.some((v) => v.rule === 'chrome.focus-hidden'), 'the scroll reserve is checked');
+  await page.evaluate(`document.documentElement.style.removeProperty('scroll-padding-top')`);
+});
+
+
+
+test('law canary: the reachability gate catches a click-through layer', async () => {
+  const page = await canaryPage();
+  const session = await page.context().newCDPSession(page);
+  const canaryUi = interaction({ cdp: asCdp(session), evaluate: (expression) => page.evaluate(expression) });
+  try {
+    const html = '<!doctype html><style>html,body{height:100%;margin:0}.bar{position:absolute;inset:0;pointer-events:none}.bar button{display:block;width:120px;height:44px;margin:40px}</style><div class="bar"><button>dead</button></div>';
+    await page.goto('data:text/html,' + encodeURIComponent(html));
+    const result = await canaryUi.probeAll('button');
+    assert.equal(result.failures.length, 1, 'the gate must see the dead button');
+    assert.match(JSON.stringify(result.failures), /bar/, 'the report names the click-through layer');
+  } finally {
+    await session.detach().catch(() => {});
+  }
+});
+
+
+
+test('law canary: the diagram gate catches text past its node', async () => {
+  const page = await canaryPage();
+  const sheet = '.canvas{position:relative;width:300px;height:160px}.node{position:absolute;left:0;top:0;width:120px;height:40px}.node span{display:block;font:16px/1.2 sans-serif}';
+  const draw = (label: string, wrap: boolean): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>html,body{margin:0}${sheet}.node span{white-space:${wrap ? 'normal' : 'nowrap'}}</style><div class="canvas" data-diagram="canary"><div class="node" data-diagram-node="one"><span>${label}</span></div></div>`));
+
+  await draw('A label that cannot fit', false);
+  const found = await page.evaluate<DiagramOverflow[]>(DIAGRAM_PROBE);
+  assert.deepEqual(found.map((entry) => entry.node), ['one'], 'a label past its node is a violation');
+
+  await draw('Short', true);
+  assert.deepEqual(await page.evaluate<DiagramOverflow[]>(DIAGRAM_PROBE), [], 'a label inside its node is clean');
 });

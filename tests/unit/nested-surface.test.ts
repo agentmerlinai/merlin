@@ -105,8 +105,8 @@ test('defineNestedSurface rejects duplicate ids with a clear error', () => {
 test('flattened nested surface passes the compiler and the page law', () => {
   const compiled = compileSurface(nested, {
     routes: [
-      { id: 'nested-test', path: '/route/', kind: 'surface-thesis' },
-      { id: 'docs', path: '/docs/', kind: 'docs' },
+      { id: 'nested-test', path: '/route/', kind: 'surface-overview' },
+      { id: 'batch', path: '/batch/', kind: 'batch' },
     ],
     diagramIds: [],
   });

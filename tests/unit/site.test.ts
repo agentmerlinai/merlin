@@ -10,8 +10,8 @@ import { isSamePath, siteHref, withBase } from '../../apps/web/src/data/site.ts'
 import { createArtifact } from '../../packages/site/src/artifact.ts';
 
 test('site: withBase prefixes root-relative paths', () => {
-  assert.equal(withBase('/', '/docs/'), '/docs/');
-  assert.equal(withBase('/sub/', '/docs/'), '/sub/docs/');
+  assert.equal(withBase('/', '/batch/'), '/batch/');
+  assert.equal(withBase('/sub/', '/batch/'), '/sub/batch/');
   assert.equal(withBase('/sub/', '/'), '/sub/');
   assert.equal(withBase('/sub/', '/design-system/reference/'), '/sub/design-system/reference/');
 });
@@ -29,7 +29,7 @@ test('site: withBase tolerates a bare path and a trailing-slash base', () => {
 });
 
 test('site: siteHref falls back to the root base outside Vite', () => {
-  assert.equal(siteHref('/docs/'), '/docs/');
+  assert.equal(siteHref('/batch/'), '/batch/');
   assert.equal(siteHref('/'), '/');
 });
 
@@ -61,6 +61,6 @@ test('site: isSamePath matches the deployed href against the address bar', () =>
   assert.equal(isSamePath('/design-system/', '/design-system/#principles', '/'), true);
   assert.equal(isSamePath('/merlin-preview/design-system/', '/design-system/#principles', '/merlin-preview/'), true);
   assert.equal(isSamePath('/merlin-preview/design-system/', '/design-system/components/button/', '/merlin-preview/'), false);
-  assert.equal(isSamePath('/docs/', '/surface/', '/'), false);
+  assert.equal(isSamePath('/batch/', '/surface/', '/'), false);
   assert.equal(isSamePath('/design-system/', '#principles', '/'), true);
 });

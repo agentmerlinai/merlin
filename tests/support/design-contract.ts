@@ -10,33 +10,6 @@ import type { ParsedRule } from './css-source.ts';
 /** All parsed rules of the shell and site sheets: `{ at, selector, body }`. */
 export const rules: ParsedRule[] = parseRules(`${chromeCss}\n${css}`);
 
-/* The single parsed rule for an exact selector string. A duplicate means a
-   second owner, so look that band up through `rules` and say which fold owns
-   it; a missing rule means the sheet moved and the test names the selector.
-   Use for selectors the sheet owns once (`.pager-trigger`, `.story-bar`);
-   banded selectors (`.story-stage`, `.nav-inner`, `html`) need a filter. */
-/** @returns the one parsed rule for `selector`, throwing when 0 or 2+ own it. */
-export function rule(selector: string): ParsedRule {
-  const found = rules.filter((r) => r.selector === selector);
-  if (found.length !== 1) throw new Error(`expected one ${selector}, found ${found.length}`);
-  return found[0];
-}
-
-/* The trimmed value of one declaration on an exactly-once selector. The body
-   is split on semicolons (never a property-name regex), so `outline` can
-   never match `outline-offset`. Inner whitespace collapses: one space. Read
-   the value, never the source line: order and wrapping stay free to move. */
-/** @returns the trimmed value of `property` on `selector`, throwing if absent. */
-export function decl(selector: string, property: string): string {
-  const { body } = rule(selector);
-  for (const part of body.split(';')) {
-    const i = part.indexOf(':');
-    if (i === -1) continue;
-    if (part.slice(0, i).trim() === property) return part.slice(i + 1).trim().replace(/\s+/g, ' ');
-  }
-  throw new Error(`${selector}: no declaration ${property}`);
-}
-
 /* How many definition sites one token owns across the sheet and every page.
    Comments are stripped first: a mention is not an owner. A fold override is
    a site too, so a count above one names the folds, never a drift. Pass the

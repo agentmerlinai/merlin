@@ -198,7 +198,15 @@ export const OVERLAP_PROBE = `(() => {
   for (const subject of roots) {
     if (subject.role !== 'floating') continue;
     const b = subject.box;
-    const inset = parseFloat(cs(subject.el).getPropertyValue('--float-inset')) || 0;
+    const rawInset = cs(subject.el).getPropertyValue('--float-inset').trim();
+    let inset = 0;
+    if (rawInset) {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:' + rawInset;
+      document.body.appendChild(probe);
+      inset = probe.getBoundingClientRect().width;
+      probe.remove();
+    }
     if (!(inset > 0) || b.l < inset - 1 || b.r > innerWidth - inset + 1 || b.t < inset - 1 || b.b > innerHeight - inset + 1) {
       out.push({ rule: 'layout.inset', owner: owner(subject.el), box: b, inset });
     }

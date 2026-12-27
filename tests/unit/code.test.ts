@@ -5,7 +5,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CODE_ROLES } from '../../packages/theme/fonts.ts';
 import { createCodeHighlight } from '../../packages/site/src/code.ts';
-import { DOCS_CODE } from '../../apps/web/src/pages/home/islands/use-cases/docs-code.ts';
 
 const source = `// one typed tree
 export const pricing = defineSurface({
@@ -28,19 +27,6 @@ test('code: syntax maps to the theme roles and preserves source text', async () 
 type Token = { content: string; role?: string };
 const roleOf = (lines: readonly (readonly Token[])[], needle: string) =>
   lines.flat().find((token) => token.content.includes(needle))?.role;
-
-test('code: docs motifs are compiled from their source by Shiki', async () => {
-  const highlight = await createCodeHighlight();
-  for (const [name, sample] of Object.entries(DOCS_CODE)) {
-    assert.deepEqual(sample.tokens, highlight(sample.source, sample.language), `${name}: static tokens drift from source`);
-    assert.match(sample.source, /lorem|ipsum/i, `${name}: code uses placeholder vocabulary`);
-    assert.ok(sample.source.split('\n').every((line) => line.length <= 18), `${name}: lines stay within the motif width`);
-  }
-  const sources = Object.values(DOCS_CODE).map((sample) => sample.source).join('\n');
-  for (const word of ['if', 'for', 'switch', 'while']) {
-    assert.match(sources, new RegExp(`\\b${word}\\b`), `docs motifs cover generic control keyword ${word}`);
-  }
-});
 
 test('code: types, literals, calls, and comments carry distinct roles', async () => {
   const highlight = await createCodeHighlight();

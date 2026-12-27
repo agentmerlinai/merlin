@@ -81,6 +81,53 @@ test('docs: the guides name no retired token', () => {
   }
 });
 
+/* Retired product-thesis wording must not creep back into authored source. */
+test('docs: retired product-thesis wording stays out of authored source', () => {
+  const files: string[] = [
+    'AGENTS.md', 'README.md', 'DESIGN_SYSTEM.md', 'COLOR_GUIDE.md', 'SPATIAL_GUIDE.md', 'ILLUSTRATION_GUIDE.md',
+    '.agents/skills/merlin-design-system/SKILL.md',
+    '.agents/skills/merlin-design-system/references/guards.md',
+    '.agents/skills/merlin-design-system/references/workflow.md',
+  ];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) continue;
+        walk(file);
+      } else if (/\.(css|ts|tsx)$/.test(entry.name)) files.push(path.relative(ROOT, file));
+    }
+  };
+  for (const dir of ['apps/web/src', 'packages/theme', 'packages/ui/src', 'packages/provider-merlin', 'packages/surface/src', 'packages/site/src']) {
+    walk(path.join(ROOT, dir));
+  }
+  const retired = [
+    /\bbrand pack\b/i,
+    /\bpack preset\b/i,
+    /\btheme lab\b/i,
+    /\blive lab\b/i,
+    /\bthe studio\b/i,
+    /\bbrand writer\b/i,
+    /\bsix (?:sizes|viewports?)\b/i,
+    /\bRead the thesis\b/i,
+    /\bsurface compiler — the thesis\b/i,
+    /\bMilestone 1\b/i,
+    /\bA page is a typed program\b/i,
+    /\bthe deck that presents the chain\b/i,
+    /\bdeck clears gaps\b/i,
+    /human · deck/i,
+  ];
+  const hits: string[] = [];
+  for (const file of files) {
+    read(file).split('\n').forEach((line, index) => {
+      for (const pattern of retired) {
+        if (pattern.test(line)) hits.push(`${file}:${index + 1} ${pattern}`);
+      }
+    });
+  }
+  assert.deepEqual(hits, [], `retired wording:\n${hits.join('\n')}`);
+});
+
 test('docs: DESIGN_SYSTEM.md names no raw colour', () => {
   const hexes = [...read('DESIGN_SYSTEM.md').matchAll(/#[0-9a-f]{3,8}\b/gi)].map(([value]) => value);
   assert.deepEqual(hexes, [], `raw colours: ${hexes.join(', ')}`);
@@ -121,33 +168,39 @@ test('docs: every design rule is named in the agent index', () => {
   }
 });
 
-/* The table is hand-written prose, so a registry value can drift silently.
-   This gate compares the one cell an agent acts on: accepted values. */
-test('docs: the axis table states the registry values verbatim', () => {
+/* The hand-written table names every axis and keeps its guidance non-empty;
+   the generated reference owns the accepted values. */
+test('docs: the axis table names every registry axis', () => {
   const lines = read(CONTRACT_DOC).split('\n');
   for (const axis of AXIS_SPEC) {
     const line = lines.find((entry) => entry.startsWith(`| \`${axis.key}\` |`));
     assert.ok(line, `DESIGN_SYSTEM.md: missing axis row ${axis.key}`);
     const cells = line.split('|').map((cell) => cell.trim());
-    assert.equal(cells[3], axis.values, `${axis.key}: accepted values drifted`);
+    assert.ok(cells[3], `${axis.key}: accepted-values guidance is empty`);
   }
 });
 
-/* The role paragraph is the one place a reader learns the scale. It must name
-   every shipped role and every required role, with no stale count. */
-test('docs: the role paragraph names the scale registry', () => {
-  const source = read(CONTRACT_DOC);
-  const start = source.indexOf('roles ship:');
-  const end = source.indexOf('because', start);
-  assert.ok(start > -1 && end > start, 'DESIGN_SYSTEM.md: role paragraph is missing');
-  const paragraph = source.slice(start, end);
-  const split = paragraph.indexOf('Seven are required');
-  assert.ok(split > -1, 'DESIGN_SYSTEM.md: required-role sentence is missing');
-  const names = (text: string): string[] => [...text.matchAll(/`([a-z][a-z0-9-]*)`/g)].map((match) => match[1]);
-  assert.deepEqual(names(paragraph.slice(0, split)).sort(), Object.keys(DEFAULT_SCALE).sort(),
-    'the shipped role list drifted');
-  assert.deepEqual(names(paragraph.slice(split)).sort(), [...REQUIRED_ROLES].sort(),
-    'the required role list drifted');
+/* A retired axis row would teach an axis the schema rejects. */
+test('docs: the axis table names no retired axis', () => {
+  const section = read(CONTRACT_DOC).split(/^## /m).find((part) => /^The [a-z]+ axes\n/.test(part));
+  assert.ok(section, 'DESIGN_SYSTEM.md: axis section is missing');
+  const keys = AXIS_SPEC.map((axis) => axis.key);
+  const rows = section.split('\n')
+    .map((line) => /^\|\s*`([^`]+)`\s*\|/.exec(line)?.[1])
+    .filter((key): key is string => key !== undefined);
+  const retired = rows.filter((key) => !keys.includes(key));
+  assert.deepEqual(retired, [], `DESIGN_SYSTEM.md: retired axis rows: ${retired.join(', ')}`);
+});
+
+/* The type-role section introduces every registry role without pinning its
+   prose or counts. The registry remains the source for the complete lists. */
+test('docs: the type-role section names the scale registry', () => {
+  const section = read(CONTRACT_DOC).split(/^## /m).find((part) => part.startsWith('Type roles\n'));
+  assert.ok(section, 'DESIGN_SYSTEM.md: type-role section is missing');
+  assert.ok(section.trim(), 'DESIGN_SYSTEM.md: type-role section is empty');
+  for (const role of new Set([...Object.keys(DEFAULT_SCALE), ...REQUIRED_ROLES])) {
+    assert.match(section, new RegExp(`\`${role}\``), `DESIGN_SYSTEM.md: role ${role} is not named`);
+  }
 });
 
 /* An axis the contract never names is an axis an agent cannot move. The same
@@ -168,7 +221,7 @@ test('docs: every axis is named in the contract and the agent index', () => {
 test('docs: every documented npm script exists', () => {
   const scripts = (JSON.parse(read('package.json')) as { scripts: Record<string, string> }).scripts;
   const missing: string[] = [];
-  for (const file of ['DESIGN_SYSTEM.md', 'apps/web/public/llms.txt', '.agents/skills/merlin-design-system/SKILL.md', 'apps/web/src/pages/design-system-reference-domain/design-system-reference-domains.surface.ts']) {
+  for (const file of ['AGENTS.md', 'DESIGN_SYSTEM.md', 'apps/web/public/llms.txt', '.agents/skills/merlin-design-system/SKILL.md', 'apps/web/src/pages/design-system-reference-domain/design-system-reference-domains.surface.ts']) {
     for (const [, name] of read(file).matchAll(/npm run ([\w:-]+)/g)) {
       if (!Object.hasOwn(scripts, name)) missing.push(`${file}: npm run ${name}`);
     }

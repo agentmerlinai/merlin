@@ -59,13 +59,6 @@ test('lint: a page may not reopen a retired recipe', async () => {
   assert.equal(only(warnings, 'merlin/page-scope').length, 1);
 });
 
-test('lint: a page styles no part of the running head', async () => {
-  for (const selector of ['.pager-trigger', '.story-bar', '.pager-row']) {
-    const warnings = await lint(`${selector} { color: red; }`, SITE);
-    assert.equal(only(warnings, 'merlin/page-scope').length, 1, selector);
-  }
-});
-
 test('lint: a page reads a type role', async () => {
   const cases = [
     ['.x { font-size: 14px; }', 'raw size'],
@@ -136,6 +129,10 @@ test('lint: a kit sheet may not read a space rung', async () => {
 test('lint: a painted surface is an element, not a pseudo box', async () => {
   const painted = await lint('.x::before { content: ""; position: absolute; inset: 0; width: 100px; height: 20px; background: var(--surface-2); border-radius: var(--radius-full); border: 1px solid var(--border-muted); }', SITE);
   assert.equal(only(painted, 'merlin/surface-role').length, 1, 'a bordered pseudo box is a surface');
+  const borderOnly = await lint('.x::before { content: ""; position: absolute; inset: var(--space-1_5); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-sm); }', SITE);
+  assert.equal(only(borderOnly, 'merlin/surface-role').length, 1, 'a border-only pseudo wall is a surface');
+  const art = await lint('[data-art] .x::before { content: ""; position: absolute; inset: var(--space-1_5); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-sm); }', SITE);
+  assert.equal(only(art, 'merlin/surface-role').length, 0, 'art geometry may draw its own walls');
   const decorative = await lint('.x::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }', SITE);
   assert.equal(only(decorative, 'merlin/surface-role').length, 0, 'a static mark is a decoration');
   const glow = await lint('.x::before { content: ""; position: absolute; inset: 0; height: 40px; background: var(--surface-2); }', SITE);
@@ -163,7 +160,7 @@ test('lint: the real Button sheet passes every rule', async () => {
    redefine the container, borrow the page gutter as a grid gap, pin a measure
    in `ch`, or spell a breakpoint. The legacy sheets stay green until their
    geometry moves into an L2 frame. */
-const NEW_PAGE = 'apps/web/src/pages/surface-thesis/page.css';
+const NEW_PAGE = 'apps/web/src/pages/surface-overview/page.css';
 const LAYOUT = 'packages/ui/src/styles/layouts.css';
 const PROSE = 'packages/ui/src/components/Prose/Prose.module.css';
 

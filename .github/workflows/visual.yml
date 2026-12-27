@@ -8,7 +8,6 @@ on:
       - 'packages/surface/**'
       - 'apps/web/**'
       - 'tests/visual/**'
-      - 'tests/support/visual-routes.ts'
       - 'playwright.config.ts'
       - 'package.json'
       - 'package-lock.json'
@@ -36,6 +35,9 @@ jobs:
 
       - run: npm ci
 
+      # Build once; Playwright serves this artifact without rebuilding it.
+      - run: npm run build:artifact
+
       # Browsers are identical until the Playwright version moves, so the
       # cache key follows the lockfile; a hit skips only the download.
       - uses: actions/cache@v4
@@ -44,8 +46,6 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
           restore-keys: ${{ runner.os }}-playwright-
 
-      # `test:visual` builds through the Playwright webServer: one build, and
-      # the server refuses an artifact older than the tree.
       - run: npx playwright install chromium
 
       - run: npm run test:visual

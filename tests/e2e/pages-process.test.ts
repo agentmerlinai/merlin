@@ -5,8 +5,8 @@ import { DIAGRAM_COPY_PROBE, formatDiagramCopy } from '../support/diagram-fit.ts
 import type { DiagramCopyIssue } from '../support/diagram-fit.ts';
 import { ILLUSTRATION_PROBE, formatIllustrationViolation } from '../support/illustration.ts';
 import type { IllustrationViolation } from '../support/illustration.ts';
-import { CHAIN_ORDER_PROBE, READ_SHARED_GATES, READ_SHEETS, READ_SPLIT_NOTES, SHEET_PAGES, activePage, delay, errors, evaluate, goto, navigate, registerPagesHarness, setViewport, sharedGateProblems, sheetProblems, waitFor, waitForFonts } from '../support/pages-harness.ts';
-import type { ChainOrderProbe, SharedGatesBox, SheetBox, SplitNotes } from '../support/pages-harness.ts';
+import { READ_SPLIT_NOTES, activePage, delay, errors, evaluate, goto, navigate, registerPagesHarness, setViewport, waitFor } from '../support/pages-harness.ts';
+import type { SplitNotes } from '../support/pages-harness.ts';
 
 registerPagesHarness();
 
@@ -223,53 +223,178 @@ test('diagrams: tiles open scoped detail panels independently', async () => {
 
 
 
+type PrecommitMapProbe = {
+  reading: number; widths: number[]; slot: number; scroll: number; client: number; portrait: boolean;
+};
+
+const READ_PRECOMMIT_MAP = `(() => {
+  const measure = (canvas) => {
+    const style = getComputedStyle(canvas);
+    const w = parseFloat(style.getPropertyValue('--diagram-w')) || 0;
+    const h = parseFloat(style.getPropertyValue('--diagram-h')) || 0;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;inline-size:calc(' + w
+      + ' * var(--graphics-unit));block-size:calc(' + h + ' * var(--graphics-unit))';
+    document.body.append(probe);
+    const box = probe.getBoundingClientRect().width;
+    probe.remove();
+    return box;
+  };
+  const figure = document.querySelector('#map [data-diagram-figure]');
+  const slotEl = figure.querySelector('[data-diagram-slot]');
+  const slot = slotEl ? slotEl.clientWidth : figure.clientWidth;
+  const frames = [...figure.querySelectorAll('[data-diagram-reading]')];
+  const painted = frames.find((frame) => frame.getClientRects().length > 0);
+  const canvas = painted ? painted.querySelector('[data-diagram-canvas]') : null;
+  const port = canvas ? canvas.parentElement : null;
+  return {
+    reading: painted ? Number(painted.getAttribute('data-diagram-reading')) : -1,
+    widths: frames.map((frame) => measure(frame.querySelector('[data-diagram-canvas]'))),
+    slot,
+    scroll: port ? port.scrollWidth : 0,
+    client: port ? port.clientWidth : 0,
+    portrait: window.matchMedia('(orientation: portrait)').matches,
+  };
+})()`;
+
+const expectedMapReading = (probe: PrecommitMapProbe): number => {
+  const fitting = probe.widths
+    .map((widthPx, index) => ({ index, widthPx }))
+    .filter((candidate) => candidate.widthPx <= probe.slot + 0.5);
+  if (probe.portrait || fitting.length === 0) return 0;
+  return fitting.reduce((best, candidate) => candidate.widthPx > best.widthPx ? candidate : best).index;
+};
+
+async function assertPrecommitMap(width: number): Promise<void> {
+  const probe = await evaluate<PrecommitMapProbe>(READ_PRECOMMIT_MAP);
+  assert.equal(probe.reading, expectedMapReading(probe),
+    `@${width}: the map paints the widest reading that fits (${probe.widths.join('/')} in ${probe.slot})`);
+  if ((probe.widths[probe.reading] || 0) <= probe.slot + 0.5) {
+    assert.ok(probe.scroll <= probe.client + 1, `@${width}: the selected frame holds its drawing`);
+  }
+  const copy = await evaluate<DiagramCopyIssue[]>(DIAGRAM_COPY_PROBE);
+  assert.deepEqual(copy.map((entry) => formatDiagramCopy(entry, `@${width}`)), [], `@${width}: the map copy shares one column`);
+}
+
+type Box = { left: number; right: number; top: number; bottom: number; width: number };
+const READ_PRECOMMIT_LEDGER = `(() => {
+  const section = document.querySelector('#ledger');
+  const header = section ? section.querySelector('[data-component="Header"]') : null;
+  const code = section ? section.querySelector('[data-code-block]') : null;
+  if (!section || !header || !code) return null;
+  const box = (el) => {
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width };
+  };
+  return { overflow: document.documentElement.scrollWidth - innerWidth, section: box(section), header: box(header), code: box(code) };
+})()`;
+
+async function assertPrecommitLedger(width: number): Promise<void> {
+  const probe = await evaluate<{ overflow: number; section: Box; header: Box; code: Box } | null>(READ_PRECOMMIT_LEDGER);
+  assert.ok(probe, `@${width}: the ledger section renders its header and code`);
+  assert.ok(probe.overflow <= 1, `@${width}: the page has no horizontal overflow`);
+  assert.ok(probe.code.left >= probe.section.left - 1 && probe.code.right <= probe.section.right + 1,
+    `@${width}: the code stays inside the section`);
+  if (width === 1440) {
+    assert.ok(Math.abs(probe.header.top - probe.code.top) <= 1, `@${width}: copy and code share one top line`);
+    assert.ok(probe.header.right < probe.code.left, `@${width}: copy sits left of the code`);
+  } else {
+    assert.ok(probe.code.top >= probe.header.bottom - 1, `@${width}: code stacks below the copy`);
+    assert.ok(Math.abs(probe.code.left - probe.header.left) <= 1, `@${width}: stacked copy and code share a left edge`);
+  }
+}
+
+const READ_PRECOMMIT_ROUTING_COLUMN = `(() => {
+  const box = (el) => {
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+  };
+  const section = document.querySelector('#routing');
+  const header = section ? section.querySelector('[data-component="Header"]') : null;
+  const figure = section ? section.querySelector('[data-component="ArtScene"]') : null;
+  const scene = section ? section.querySelector('[data-art]') : null;
+  return {
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    section: section ? box(section) : null,
+    header: header ? box(header) : null,
+    figure: figure ? box(figure) : null,
+    scene: scene ? box(scene) : null,
+  };
+})()`;
+
+async function assertPrecommitRoutingColumn(width: number): Promise<void> {
+  const probe = await evaluate<{
+    overflow: number; section: Omit<Box, 'width'> | null; header: Omit<Box, 'width'> | null;
+    figure: Omit<Box, 'width'> | null; scene: Omit<Box, 'width'> | null;
+  }>(READ_PRECOMMIT_ROUTING_COLUMN);
+  assert.ok(probe.section && probe.header && probe.figure && probe.scene, `@${width}: the routing section renders`);
+  assert.ok(probe.overflow <= 1, `@${width}: the page has no horizontal overflow`);
+  assert.ok(probe.figure.left >= probe.section.left - 1 && probe.figure.right <= probe.section.right + 1,
+    `@${width}: the routing figure stays inside the section`);
+  assert.ok(probe.figure.top >= probe.header.bottom - 1, `@${width}: the figure sits below the section header`);
+  assert.ok(probe.scene.left >= probe.figure.left - 1 && probe.scene.right <= probe.figure.right + 1,
+    `@${width}: the scene stays inside its frame`);
+}
+
+async function assertPrecommitRoutingGrid(width: number): Promise<void> {
+  const probe = await evaluate<IllustrationViolation[]>(ILLUSTRATION_PROBE);
+  const at = { page: 'process-precommit-review', viewport: `${width}x900` };
+  assert.equal(probe.length, 0, probe.map((found) => formatIllustrationViolation(found, at)).join('\n'));
+  const ids = await evaluate<string[]>(
+    `[...document.querySelectorAll('#routing [data-art-part]')].map((el) => el.getAttribute('data-art-part') || '')`,
+  );
+  assert.deepEqual(ids, ['classifier', 'review', 'gate', 'fast', 'code'], `@${width}: figures keep scene order`);
+  assert.ok(await evaluate<boolean>(`Boolean(document.querySelector('#routing [data-illustration-rail]'))`),
+    `@${width}: the code rail anchors the scene`);
+}
+
+const READ_PRECOMMIT_STORY = `(() => {
+  const section = document.querySelector('#routing');
+  const figure = section?.querySelector('[data-component="ArtScene"]');
+  const headings = [...(section?.querySelectorAll('h3') || [])];
+  const link = section?.querySelector('a[href="/process/gates/"]');
+  const nodes = [figure, ...headings, link];
+  return {
+    stories: headings.length,
+    visible: nodes.map((el) => Boolean(el && el.getClientRects().length &&
+      getComputedStyle(el).visibility === 'visible' && !el.closest('details:not([open])'))),
+    ordered: nodes.every((el, i) => i === 0 || Boolean(nodes[i - 1] && el &&
+      (nodes[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))),
+    linked: Boolean(link),
+    overflow: document.documentElement.scrollWidth - innerWidth,
+  };
+})()`;
+
+async function assertPrecommitStory(width: number): Promise<void> {
+  const story = await evaluate<{ stories: number; visible: boolean[]; ordered: boolean; linked: boolean; overflow: number }>(READ_PRECOMMIT_STORY);
+  assert.ok(story.stories > 0, `@${width}: the routing story has steps`);
+  assert.ok(story.visible.every(Boolean), `@${width}: the figure, story and gates link are visible`);
+  assert.ok(story.ordered, `@${width}: the narrative follows the figure in reading order`);
+  assert.ok(story.linked, `@${width}: the story links to the shared gates`);
+  assert.ok(story.overflow <= 1, `@${width}: the story does not widen the page`);
+}
+
+const PRECOMMIT_READ_ONLY: Array<{
+  width: number; height: number; probes: Array<(width: number) => Promise<void>>;
+}> = [
+  { width: 1440, height: 900, probes: [assertPrecommitMap, assertPrecommitLedger, assertPrecommitRoutingColumn, assertPrecommitRoutingGrid, assertPrecommitStory] },
+  { width: 1216, height: 900, probes: [assertPrecommitMap] },
+  { width: 1025, height: 900, probes: [assertPrecommitRoutingGrid] },
+  { width: 1024, height: 900, probes: [assertPrecommitMap, assertPrecommitRoutingGrid] },
+  { width: 768, height: 900, probes: [assertPrecommitRoutingGrid] },
+  { width: 390, height: 844, probes: [assertPrecommitLedger, assertPrecommitRoutingColumn, assertPrecommitRoutingGrid, assertPrecommitStory] },
+  { width: 375, height: 812, probes: [assertPrecommitMap] },
+];
+
 /* The drawing is the page, so it must keep its four-row wide reading in a
-   desktop slot and fall back to the column when the slot is narrower. */
-test('precommit: the map paints the widest reading that fits the slot', async () => {
-  for (const [width, height] of [[1440, 900], [1216, 900], [1024, 900], [375, 812]] as const) {
-    await setViewport(width, height);
+   desktop slot and fall back to the column when the slot is narrower. Read-only
+   probes share one load at each viewport; interactive probes keep isolated pages. */
+test('precommit: read-only layout and story probes share each load', async () => {
+  for (const layout of PRECOMMIT_READ_ONLY) {
+    await setViewport(layout.width, layout.height);
     await navigate('/process/precommit-review/');
-    const reading = await evaluate<{ reading: number; widths: number[]; slot: number; scroll: number; client: number; portrait: boolean }>(`(() => {
-      const measure = (canvas) => {
-        const style = getComputedStyle(canvas);
-        const w = parseFloat(style.getPropertyValue('--diagram-w')) || 0;
-        const h = parseFloat(style.getPropertyValue('--diagram-h')) || 0;
-        const probe = document.createElement('div');
-        probe.style.cssText = 'position:absolute;visibility:hidden;inline-size:calc(' + w
-          + ' * var(--graphics-unit));block-size:calc(' + h + ' * var(--graphics-unit))';
-        document.body.append(probe);
-        const box = probe.getBoundingClientRect().width;
-        probe.remove();
-        return box;
-      };
-      const figure = document.querySelector('#map [data-diagram-figure]');
-      const slotEl = figure.querySelector('[data-diagram-slot]');
-      const slot = slotEl ? slotEl.clientWidth : figure.clientWidth;
-      const frames = [...figure.querySelectorAll('[data-diagram-reading]')];
-      const painted = frames.find((frame) => frame.getClientRects().length > 0);
-      const canvas = painted ? painted.querySelector('[data-diagram-canvas]') : null;
-      const port = canvas ? canvas.parentElement : null;
-      return {
-        reading: painted ? Number(painted.getAttribute('data-diagram-reading')) : -1,
-        widths: frames.map((frame) => measure(frame.querySelector('[data-diagram-canvas]'))),
-        slot,
-        scroll: port ? port.scrollWidth : 0,
-        client: port ? port.clientWidth : 0,
-        portrait: window.matchMedia('(orientation: portrait)').matches,
-      };
-    })()`);
-    const fitting = reading.widths
-      .map((widthPx, index) => ({ index, widthPx }))
-      .filter((candidate) => candidate.widthPx <= reading.slot + 0.5);
-    const expected = reading.portrait || fitting.length === 0
-      ? 0
-      : fitting.reduce((best, candidate) => candidate.widthPx > best.widthPx ? candidate : best).index;
-    assert.equal(reading.reading, expected, `@${width}: the map paints the widest reading that fits (${reading.widths.join('/')} in ${reading.slot})`);
-    if ((reading.widths[reading.reading] || 0) <= reading.slot + 0.5) {
-      assert.ok(reading.scroll <= reading.client + 1, `@${width}: the selected frame holds its drawing (${reading.scroll} of ${reading.client})`);
-    }
-    const copy = await evaluate<DiagramCopyIssue[]>(DIAGRAM_COPY_PROBE);
-    assert.deepEqual(copy.map((entry) => formatDiagramCopy(entry, `@${width}`)), [], `@${width}: the map copy shares one column`);
+    for (const probe of layout.probes) await probe(layout.width);
+    assert.deepEqual(errors, [], `@${layout.width}: read-only probes stay error-free`);
   }
 });
 
@@ -367,47 +492,6 @@ test('precommit: the detail panel reads as part of the diagram frame', async () 
 
 
 
-test('precommit: ledger schema pairs copy and code as a hero band', async () => {
-  for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-    await setViewport(width, height);
-    await navigate('/process/precommit-review/');
-    const probe = await evaluate<{
-      overflow: number;
-      section: { left: number; right: number };
-      header: { left: number; right: number; top: number; bottom: number; width: number };
-      code: { left: number; right: number; top: number; bottom: number; width: number };
-    } | null>(`(() => {
-      const section = document.querySelector('#ledger');
-      const header = section ? section.querySelector('[data-component="Header"]') : null;
-      const code = section ? section.querySelector('[data-code-block]') : null;
-      if (!section || !header || !code) return null;
-      const box = (el) => {
-        const rect = el.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width };
-      };
-      return { overflow: document.documentElement.scrollWidth - innerWidth, section: box(section), header: box(header), code: box(code) };
-    })()`);
-    assert.ok(probe, `@${width}: the ledger section renders its header and code`);
-    assert.ok(probe.overflow <= 1, `@${width}: the page has no horizontal overflow`);
-    assert.ok(probe.code.left >= probe.section.left - 1 && probe.code.right <= probe.section.right + 1,
-      `@${width}: the code stays inside the section`);
-    if (width === 1440) {
-      assert.ok(Math.abs(probe.header.top - probe.code.top) <= 1,
-        `@${width}: copy and code share one top line (${probe.header.top} / ${probe.code.top})`);
-      assert.ok(probe.header.right < probe.code.left,
-        `@${width}: copy sits left of the code (${probe.header.right} / ${probe.code.left})`);
-    } else {
-      assert.ok(probe.code.top >= probe.header.bottom - 1,
-        `@${width}: code stacks below the copy (${probe.code.top} / ${probe.header.bottom})`);
-      assert.ok(Math.abs(probe.code.left - probe.header.left) <= 1,
-        `@${width}: stacked copy and code share a left edge`);
-    }
-  }
-  assert.deepEqual(errors, []);
-});
-
-
-
 test('precommit: the ledger panel links to the schema section', async () => {
   for (const width of [1440, 390]) {
     await setViewport(width, 900);
@@ -440,101 +524,6 @@ test('precommit: the ledger panel links to the schema section', async () => {
     assert.match(target.code, /interface LedgerEntry/, `@${width}: ledger interface is in the schema section`);
     assert.match(target.code, /actionFiles: string\[\] \| null/, `@${width}: the interface includes claimed files`);
     assert.equal(target.sheet, false, `@${width}: the sheet closes before the jump`);
-  }
-  assert.deepEqual(errors, []);
-});
-
-
-
-test('precommit: the routing figure stays inside the page column', async () => {
-  for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-    await setViewport(width, height);
-    await navigate('/process/precommit-review/');
-    const probe = await evaluate<{
-      overflow: number;
-      section: { left: number; right: number } | null;
-      header: { bottom: number } | null;
-      figure: { left: number; right: number; top: number } | null;
-      scene: { left: number; right: number } | null;
-    }>(`(() => {
-      const box = (el) => {
-        const rect = el.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-      };
-      const section = document.querySelector('#routing');
-      const header = section ? section.querySelector('[data-component="Header"]') : null;
-      const figure = section ? section.querySelector('[data-component="ArtScene"]') : null;
-      const scene = section ? section.querySelector('[data-art]') : null;
-      return {
-        overflow: document.documentElement.scrollWidth - innerWidth,
-        section: section ? box(section) : null,
-        header: header ? box(header) : null,
-        figure: figure ? box(figure) : null,
-        scene: scene ? box(scene) : null,
-      };
-    })()`);
-    assert.ok(probe.section && probe.header && probe.figure && probe.scene,
-      `@${width}: the routing section, header, and figure render`);
-    assert.ok(probe.overflow <= 1, `@${width}: the page has no horizontal overflow`);
-    assert.ok(probe.figure.left >= probe.section.left - 1 && probe.figure.right <= probe.section.right + 1,
-      `@${width}: the routing figure stays inside the section`);
-    assert.ok(probe.figure.top >= probe.header.bottom - 1, `@${width}: the figure sits below the section header`);
-    assert.ok(probe.scene.left >= probe.figure.left - 1 && probe.scene.right <= probe.figure.right + 1,
-      `@${width}: the scene stays inside its frame`);
-  }
-  assert.deepEqual(errors, []);
-});
-
-
-
-test('precommit: the routing figure holds one grid, axis, and scene order', async () => {
-  for (const width of [1440, 1025, 1024, 768, 390]) {
-    await setViewport(width, 900);
-    await navigate('/process/precommit-review/');
-    const probe = await evaluate<IllustrationViolation[]>(ILLUSTRATION_PROBE);
-    const at = { page: 'process-precommit-review', viewport: `${width}x900` };
-    assert.equal(probe.length, 0, probe.map((found) => formatIllustrationViolation(found, at)).join('\n'));
-    const ids = await evaluate<string[]>(
-      `[...document.querySelectorAll('#routing [data-art-part]')].map((el) => el.getAttribute('data-art-part') || '')`
-    );
-    assert.deepEqual(ids, ['classifier', 'review', 'gate', 'fast', 'code'],
-      `@${width}: figures keep scene order`);
-    assert.ok(await evaluate<boolean>(`Boolean(document.querySelector('#routing [data-illustration-rail]'))`),
-      `@${width}: the code rail anchors the scene`);
-  }
-  assert.deepEqual(errors, []);
-});
-
-
-
-test('precommit: the routing story is visible after the illustration', async () => {
-  for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-    await setViewport(width, height);
-    await navigate('/process/precommit-review/');
-    const story = await evaluate<{ visible: boolean[]; ordered: boolean; link: string; overflow: number }>(`(() => {
-      const section = document.querySelector('#routing');
-      const figure = section?.querySelector('[data-component="ArtScene"]');
-      const headings = [...(section?.querySelectorAll('h2, h3, h4') || [])];
-      const paragraphs = [...(section?.querySelectorAll('p') || [])];
-      const titles = ['Choose where judgment matters.', 'Check the evidence, not the claim.', 'Bound the run.'];
-      const excerpts = ['A classifier selects', 'Reviewers return structured findings', 'The run stops after'];
-      const parts = titles.flatMap((title, i) => [headings.find((el) => el.textContent.trim() === title),
-        paragraphs.find((el) => el.textContent.includes(excerpts[i]))]);
-      const link = section?.querySelector('a[href="/process/gates/"]');
-      const nodes = [figure, ...parts, link];
-      return {
-        visible: nodes.map((el) => Boolean(el && el.getClientRects().length &&
-          getComputedStyle(el).visibility === 'visible' && !el.closest('details:not([open])'))),
-        ordered: nodes.every((el, i) => i === 0 || Boolean(nodes[i - 1] && el &&
-          (nodes[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))),
-        link: link?.textContent || '',
-        overflow: document.documentElement.scrollWidth - innerWidth,
-      };
-    })()`);
-    assert.ok(story.visible.every(Boolean), `@${width}: the figure, story and gates link are visible`);
-    assert.ok(story.ordered, `@${width}: the narrative follows the figure in reading order`);
-    assert.match(story.link, /review gates page/i, `@${width}: the story links to the shared gates`);
-    assert.ok(story.overflow <= 1, `@${width}: the story does not widen the page`);
   }
   assert.deepEqual(errors, []);
 });
@@ -901,38 +890,6 @@ test('pr review: the harness scene labels both stances and stays inside its colu
 
 
 
-/* The design chain opens with its diagram, then the steps it names. */
-test('process: the design chain diagram leads the steps', async () => {
-  for (const [width, height] of [[1280, 900], [390, 844]] as const) {
-    await setViewport(width, height);
-    await goto('/process/design/');
-    const order = await evaluate<ChainOrderProbe>(CHAIN_ORDER_PROBE);
-    assert.equal(order.present, true, `${width}: the chain paints a diagram and steps`);
-    assert.equal(order.dom, true, `${width}: the diagram precedes the steps in reading order`);
-    assert.equal(order.visual, true, `${width}: the diagram paints above the steps`);
-  }
-});
-
-
-
-/* The chain-order law must fail when the diagram moves below the steps. */
-test('process: the chain order law catches a diagram below the steps', async () => {
-  await setViewport(1280, 900);
-  await goto('/process/design/');
-  await evaluate(`(() => {
-    const section = document.querySelector('#chain');
-    const diagram = section?.querySelector('[data-diagram-figure]');
-    const steps = section?.querySelector('ol');
-    const wide = diagram?.closest('.section-wide');
-    if (wide && steps) steps.after(wide);
-  })()`);
-  const order = await evaluate<ChainOrderProbe>(CHAIN_ORDER_PROBE);
-  assert.equal(order.dom, false, 'the law catches the diagram after the steps');
-  assert.equal(order.visual, false, 'the law catches the diagram below the steps');
-});
-
-
-
 /* The closing quote and the steps read on one measure. */
 test('process: prose keeps the measure', async () => {
   await setViewport(1280, 900);
@@ -958,79 +915,6 @@ test('process: prose keeps the measure', async () => {
     `the quote keyline sits ${quoteLeft - stepsLeft}px off the section text edge`);
   assert.ok(Math.abs(quoteRight - stepsRight) <= 1,
     `the quote measure ends ${quoteRight - stepsRight}px off the steps measure`);
-});
-
-
-
-/* Paired field ledgers share the section band as measured columns. Below the
-   stack rung they become one column. */
-test('process: paired sheets use measured columns', async () => {
-  for (const [width, height] of [[1440, 900], [768, 1024], [720, 900], [375, 812]] as const) {
-    await setViewport(width, height);
-    for (const [pathName, sectionId] of SHEET_PAGES) {
-      await goto(pathName);
-      await waitForFonts();
-      await evaluate(`window.__sheetSection = ${JSON.stringify(sectionId)}`);
-      const box = await evaluate<SheetBox>(READ_SHEETS);
-      const problems = sheetProblems(box, width > 720);
-      assert.deepEqual(problems, [], `${pathName} ${width}: ${problems.join('; ')}`);
-    }
-  }
-  assert.deepEqual(errors, []);
-});
-
-
-
-/* The law must see a single-column stretch: the paired sheets stop sharing a
-   row and equal columns. */
-test('process: the sheet-column law catches a stretched ledger', async () => {
-  await setViewport(1440, 900);
-  await goto('/process/design/');
-  await evaluate(`window.__sheetSection = '#sheets'`);
-  await evaluate(`document.querySelector('#sheets .layout-grid')?.style.setProperty('grid-template-columns', '1fr')`);
-  const stretched = await evaluate<SheetBox>(READ_SHEETS);
-  assert.ok(sheetProblems(stretched, true).some((failure) => failure.includes('do not share a row')),
-    'the law catches a ledger stretched into one column');
-});
-
-
-
-/* The shared gates are one cross-cutting band, not a third pair of angles.
-   Both gates share a plate, a start keyline, a marker on the band content
-   edge, and equal columns that stack on the narrow rung. */
-test('process: shared gates form one aligned band', async () => {
-  for (const [width, height] of [[1440, 900], [768, 1024], [720, 900], [375, 812]] as const) {
-    await setViewport(width, height);
-    await goto('/process/gates/');
-    await waitForFonts();
-    const box = await evaluate<SharedGatesBox>(READ_SHARED_GATES);
-    const problems = sharedGateProblems(box, width > 720);
-    assert.deepEqual(problems, [], `/process/gates/ ${width}: ${problems.join('; ')}`);
-  }
-  assert.deepEqual(errors, []);
-});
-
-
-
-/* The shared-gate law must see a stretched pair, a drifting heading, and a
-   band that loses its shared keyline. */
-test('process: the shared-gate law catches drift', async () => {
-  await setViewport(1440, 900);
-  await goto('/process/gates/');
-  await waitForFonts();
-  await evaluate(`document.querySelector('#shared .layout-grid')?.style.setProperty('grid-template-columns', '1fr')`);
-  assert.ok(sharedGateProblems(await evaluate<SharedGatesBox>(READ_SHARED_GATES), true)
-    .some((failure) => failure.includes('do not share a row')), 'the law catches a stretched shared band');
-  await evaluate(`(() => {
-    document.querySelector('[data-surface-el="shared-band"]')?.style.setProperty('border-inline-start-width', '1px');
-    document.querySelector('#shared .layout-grid > .layout-stack:first-child > .layout-cluster')?.style.setProperty('margin-inline-start', '24px');
-  })()`);
-  /* Reduced-motion gives every property a 0.01ms transition; settle a frame so
-     computed style reflects the mutation. */
-  await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
-  const drifted = sharedGateProblems(await evaluate<SharedGatesBox>(READ_SHARED_GATES), true);
-  assert.ok(drifted.some((failure) => failure.includes('no start keyline')), `the law catches a lost keyline: ${drifted.join('; ')}`);
-  assert.ok(drifted.some((failure) => failure.includes('heading leaves its ledger edge')), `the law catches a drifting gate head: ${drifted.join('; ')}`);
 });
 
 

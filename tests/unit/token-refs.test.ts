@@ -21,7 +21,7 @@ import { typeCssVars } from '../../packages/theme/typography.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 /* Generated sheets are the engine's output, not a consumer to audit. */
-const GENERATED = new Set(['semantic.css', 'properties.css', 'icon-kits.css', 'layout.css', 'measure.css']);
+const GENERATED = new Set(['semantic.css', 'properties.css', 'layout.css', 'measure.css']);
 /* Read side: the sheets and the markup that names a property. */
 const AUDITED: Array<[string, string[]]> = [
   ['packages/ui/src', ['.css']],
@@ -141,7 +141,7 @@ test('token refs: a private seam is written where it is read', () => {
 
 /* The other direction. The gate above proves a read has a writer; this one
    proves a component token has a reader. A token no sheet reads is a seam a
-   pack can retune with no effect — exactly how a control lost its leading. */
+   config can retune with no effect — exactly how a control lost its leading. */
 const COMPONENT_TOKEN = /^--(?:control|input|field|badge|code|agent|card|table|disclosure|definition|rail|numbered|nest|focus-ring|font-metrics)-/;
 /* A composite emitted for completeness, with the reason it is unread. An
    entry that gains a reader, or disappears, fails the second assertion, so the
@@ -149,7 +149,7 @@ const COMPONENT_TOKEN = /^--(?:control|input|field|badge|code|agent|card|table|d
 const UNREAD_BY_DESIGN = new Map([
   /* The pad is one composite so a caller reads one name. Its two parts are read
      by that composite in the engine, not by a sheet, so the audit cannot see
-     them; they are live seams a pack may retune. */
+     them; they are live seams a config may retune. */
   ['--badge-air', 'read by --badge-pad, the one composite a badge reads'],
   ['--badge-pad-inline', 'read by --badge-pad, the one composite a badge reads'],
   ['--code-inset-block', 'read by --code-pad, the one composite a code block reads'],

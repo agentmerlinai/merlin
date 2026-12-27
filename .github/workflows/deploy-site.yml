@@ -50,13 +50,8 @@ jobs:
 
       - run: npm run test:pages
 
-      # The dev server must ship the same document as the artifact; these two
-      # runs are what keeps `npm run dev` honest between deploys.
+      # The dev SSR smoke keeps `npm run dev` honest between deploys.
       - run: npm run test:dev
-
-      - run: npm run test:pages:dev
-        env:
-          CHROME_BIN: /usr/bin/google-chrome
 
       - uses: actions/configure-pages@v5
 

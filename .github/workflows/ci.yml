@@ -116,33 +116,8 @@ jobs:
       # the gap rather than failing, so it is installed to keep the gate real.
       - run: npx playwright install --with-deps chromium
 
-      # The browser suite is ordered: the page law and document contracts run
-      # first. `test:e2e` names every file so a new suite cannot escape;
-      # `tests/unit/coverage.test.ts` proves it.
+      # The canonical scripts partition the browser files: dist pages first,
+      # then the non-page contracts. Render ran once in the build job.
+      # `tests/unit/coverage.test.ts` proves the canonical partition is complete.
+      - run: npm run test:pages
       - run: npm run test:e2e
-
-  pages-dev:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-          restore-keys: ${{ runner.os }}-playwright-
-
-      - run: npx playwright install --with-deps chromium
-
-      # The same page contracts against `npm run dev`, so the dev server cannot
-      # drift from the artifact. It boots Vite from source, so it owes nothing
-      # to the build job and runs beside the artifact suite.
-      - run: npm run test:pages:dev

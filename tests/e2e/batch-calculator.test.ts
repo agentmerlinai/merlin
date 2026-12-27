@@ -7,6 +7,8 @@ import { createServer } from 'vite';
 import type { ViteDevServer } from 'vite';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { launchChromium } from '../support/browser-launch.ts';
+import { DEFAULT_PROFILE, profileById, type ProviderProfile } from '../../apps/web/src/data/batch-catalog.ts';
+import { ESTIMATION_DEFAULTS } from '../../apps/web/src/data/batch-estimation.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 let vite: ViteDevServer | undefined;
@@ -60,13 +62,19 @@ after(async () => {
 const calculator = () => activePage().locator('[data-island="batch-calculator"]');
 const group = (label: string) => calculator().locator(`[role="group"][aria-label="${label}"]`);
 const buttonTexts = (label: string) => group(label).locator('button').allTextContents();
+const modeLabel = (profile: ProviderProfile, mode: string): string =>
+  mode === 'auto' ? 'Auto' : profile.tiers.find((tier) => tier.id === mode)?.label ?? mode;
+const modeLabels = (profile: ProviderProfile): string[] =>
+  ['auto', ...profile.tiers.map((tier) => tier.id)].map((mode) => modeLabel(profile, mode));
 
 test('default render hydrates with catalog defaults and no forbidden copy', async () => {
   const page = activePage();
-  assert.equal(await page.locator('#batch-calc-provider').inputValue(), 'Anthropic');
-  assert.equal(await page.locator('#batch-calc-model').inputValue(), 'anthropic-sonnet-5.6');
-  assert.equal(await group('Route mode').locator('button[aria-pressed="true"]').textContent(), 'Auto');
-  assert.equal(await group('Cache model').locator('button[aria-pressed="true"]').textContent(), 'Measured');
+  assert.equal(await page.locator('#batch-calc-provider').inputValue(), DEFAULT_PROFILE.provider);
+  assert.equal(await page.locator('#batch-calc-model').inputValue(), ESTIMATION_DEFAULTS.profileId);
+  assert.equal(await group('Route mode').locator('button[aria-pressed="true"]').textContent(),
+    modeLabel(DEFAULT_PROFILE, ESTIMATION_DEFAULTS.mode));
+  assert.equal(await group('Cache model').locator('button[aria-pressed="true"]').textContent(),
+    ESTIMATION_DEFAULTS.cacheMode === 'measured' ? 'Measured' : 'Forecast');
   const text = (await calculator().textContent()) ?? '';
   assert.match(text, /expected saving vs live-only at 1,000 runs\/h/i);
   assert.doesNotMatch(text, /Not feasible|undefined|NaN/);
@@ -88,7 +96,7 @@ test('provider and model selects filter modes, billing and clock fields from the
   });
   assert.match(await page.locator('#batch-calc-model').textContent() ?? '', /V4\.1 Flash 1214/);
   const deepseekModes = await buttonTexts('Route mode');
-  assert.deepEqual(deepseekModes, ['Auto', 'Live']);
+  assert.deepEqual(deepseekModes, modeLabels(profileById('deepseek-flash')));
   assert.match(await calculator().innerText(), /Not offered here.*Batch/);
   assert.equal(await page.locator('#batch-calc-offPeakShare').count(), 1);
   assert.equal(await group('OpenRouter payment').count(), 0);
@@ -100,7 +108,7 @@ test('provider and model selects filter modes, billing and clock fields from the
     return node instanceof HTMLSelectElement && node.value === 'openrouter-gemini-helium';
   });
   const gatewayModes = await buttonTexts('Route mode');
-  assert.deepEqual(gatewayModes, ['Auto', 'Live', 'Batch', 'Priority']);
+  assert.deepEqual(gatewayModes, modeLabels(profileById('openrouter-gemini-helium')));
   assert.match(await calculator().innerText(), /Not offered here.*Background 2h/);
   assert.equal(await page.locator('#batch-calc-flexUnavailableRate').count(), 0);
   assert.equal(await page.locator('#batch-calc-expiryRate').count(), 1);

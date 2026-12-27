@@ -17,9 +17,7 @@ import {
   type EstimationInputs,
 } from '../../apps/web/src/data/batch-estimation.ts';
 import {
-  CATALOG_DATE,
   DEFAULT_PROFILE,
-  DEEPSEEK_OFF_PEAK_SHARE,
   OPENROUTER_FEES,
   priceFor,
   profileById,
@@ -29,6 +27,9 @@ import {
 } from '../../apps/web/src/data/batch-catalog.ts';
 import { STEPS, suspendCostFor } from '../../apps/web/src/data/batch-workloads.ts';
 import { erlangC, meanWaitPerVisit, little } from '../../apps/web/src/data/batch-queue.ts';
+import {
+  BREAK_EVEN, COLD_COMPARISON, COST_TOTALS, PUBLISHED_RUNS, WORKLOAD_RESULTS, breakEvenBatchCache,
+} from '../../apps/web/src/data/batch-simulation.ts';
 
 const custom = (
   patch: Partial<EstimationInputs> = {},
@@ -60,69 +61,6 @@ const manualTurnFace = (profile: ProviderProfile, route: Tier['id'], agg: { inpu
   const suspend = tier.freezeWhileWaiting ? suspendCostFor(snapshotMiB) : 0;
   return (api + suspend) * 1000;
 };
-
-// ---------------------------------------------------------------------------
-// Catalog contract
-// ---------------------------------------------------------------------------
-
-test('catalog roster: approved profile ids exist and have offered tiers', () => {
-  const DIRECT = ['anthropic-haiku-5.5', 'anthropic-sonnet-5.6', 'anthropic-opus-5.6', 'anthropic-fable-5.2',
-    'openai-gpt-6-luna', 'openai-gpt-6.1-terra', 'openai-gpt-6.2-sol', 'openai-gpt-6.2-astra',
-    'gemini-carbon', 'gemini-neon', 'gemini-helium', 'deepseek-flash'];
-  const GATEWAY = ['openrouter-anthropic-haiku-5.5', 'openrouter-anthropic-sonnet-5.6', 'openrouter-anthropic-opus-5.6', 'openrouter-anthropic-fable-5.2',
-    'openrouter-openai-gpt-6-luna', 'openrouter-openai-gpt-6.1-terra', 'openrouter-openai-gpt-6.2-sol', 'openrouter-openai-gpt-6.2-astra',
-    'openrouter-gemini-carbon', 'openrouter-gemini-neon', 'openrouter-gemini-helium',
-    'openrouter-deepseek-v4.1-flash-1214', 'openrouter-glm-5.4'];
-  for (const id of [...DIRECT, ...GATEWAY]) assert.ok(profileById(id), id);
-  assert.equal(DEFAULT_PROFILE.id, 'anthropic-sonnet-5.6');
-});
-
-test('roster: every tier exposes the shared contract shape', () => {
-  for (const profile of [DEFAULT_PROFILE, ...['deepseek-flash', 'gemini-helium', 'openai-gpt-6-luna', 'openrouter-anthropic-sonnet-5.6'].map(profileById)]) {
-    for (const tier of profile.tiers) {
-      assert.ok(tier.bands.length >= 1, `${profile.id}/${tier.id}`);
-      assert.ok(tier.cache.writes.length >= 0);
-      assert.ok(tier.expiredBilling === 'unbilled' || tier.expiredBilling === 'unknown');
-      assert.ok(tier.expirySeconds === null || tier.expirySeconds > 0);
-      assert.equal(typeof tier.endpoint, 'string');
-      assert.ok(tier.sources.length >= 1);
-      for (const band of tier.bands) {
-        assert.ok(typeof band.price.input === 'number' && band.price.input >= 0);
-        assert.ok(typeof band.price.output === 'number' && band.price.output >= 0);
-      }
-    }
-  }
-});
-
-test('only batch tiers carry an expiry bound; others are unbounded', () => {
-  for (const profile of [DEFAULT_PROFILE, profileById('openai-gpt-6-luna'), profileById('gemini-helium')]) {
-    for (const tier of profile.tiers) {
-      if (tier.id === 'batch') assert.ok(tier.expirySeconds !== null, `${profile.id}/${tier.id}`);
-      else assert.equal(tier.expirySeconds, null, `${profile.id}/${tier.id}`);
-    }
-  }
-});
-
-test('profileById/tierById/priceFor throw on unknown ids', () => {
-  assert.throws(() => profileById('nope'));
-  assert.throws(() => tierById(DEFAULT_PROFILE, 'priority'));
-  assert.throws(() => priceFor(DEFAULT_PROFILE, 'background8h'));
-});
-
-test('priceFor selects bands by input token count', () => {
-  // Every profile returns a finite price for live at any input size.
-  assert.ok(priceFor(DEFAULT_PROFILE, 'live', 1).input > 0);
-  assert.ok(priceFor(DEFAULT_PROFILE, 'live', 1_000_000).input > 0);
-  // Batch is discounted vs live on the default profile.
-  assert.ok(priceFor(DEFAULT_PROFILE, 'batch', 1000).input < priceFor(DEFAULT_PROFILE, 'live', 1000).input);
-});
-
-test('catalog date and OpenRouter fee constants are exported', () => {
-  assert.equal(typeof CATALOG_DATE, 'string');
-  assert.equal(typeof OPENROUTER_FEES.cardRate, 'number');
-  assert.ok(DEEPSEEK_OFF_PEAK_SHARE > 0 && DEEPSEEK_OFF_PEAK_SHARE < 1);
-  assert.equal(ESTIMATION_DEFAULTS.offPeakShare, DEEPSEEK_OFF_PEAK_SHARE);
-});
 
 // ---------------------------------------------------------------------------
 // Queue math
@@ -810,4 +748,37 @@ test('batchCacheScale sensitivity: less realized batch cache, less saving', () =
   assert.ok(degraded.batchExpectedCostPer1000! > full.batchExpectedCostPer1000!);
   assert.ok(degraded.savingVsLive! < full.savingVsLive!);
   assert.ok(degraded.notes.some((n) => n.includes('batchCacheScale')));
+});
+
+// ---------------------------------------------------------------------------
+// Published simulation reconciliation (merged from batch-simulation.test.ts)
+// ---------------------------------------------------------------------------
+
+const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
+
+for (const [column, field] of [
+  ['liveOnly', 'liveExpectedCostPer1000'], ['batchOnly', 'batchExpectedCostPer1000'], ['automatic', 'expectedCostPer1000'],
+] as const) {
+  test(`published ${column} cost reconciles the workload rows and default calculator`, () => {
+    const per1000 = estimateQueue()[field];
+    assert.notEqual(per1000, null);
+    near(COST_TOTALS[column], Number(per1000) * PUBLISHED_RUNS / 1000);
+    near(COST_TOTALS[column], WORKLOAD_RESULTS.reduce((total, row) => total + row[column], 0));
+  });
+}
+
+test('cold comparison uses a cold live baseline, with the same Batch expected cost', () => {
+  assert.ok(COLD_COMPARISON.liveOnly > COST_TOTALS.liveOnly);
+  assert.ok(COLD_COMPARISON.automatic > COST_TOTALS.automatic);
+  near(COLD_COMPARISON.batchOnly, COST_TOTALS.batchOnly);
+  near(COLD_COMPARISON.savingVsLive, 1 - COLD_COMPARISON.automatic / COLD_COMPARISON.liveOnly);
+});
+
+test('the token-only threshold equates posted Live and Batch token charges', () => {
+  const { inputTokens, outputTokens, liveCache } = BREAK_EVEN.example;
+  const charge = (mode: 'live' | 'batch', readShare: number) => {
+    const rate = priceFor(DEFAULT_PROFILE, mode, inputTokens);
+    return inputTokens * ((1 - readShare) * rate.input + readShare * rate.cacheRead) + outputTokens * rate.output;
+  };
+  near(charge('live', liveCache), charge('batch', breakEvenBatchCache()));
 });

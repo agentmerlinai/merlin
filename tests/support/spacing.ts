@@ -1,7 +1,7 @@
 /* Generic layout spacing and painted-frame clearance. The probe reads public
    DOM geometry and computed styles, never a component selector list. Spacing
    roles resolve from the live token context inside each measured box, so a
-   pack or density change moves the expectation with the layout. */
+   config or density change moves the expectation with the layout. */
 
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 
@@ -94,7 +94,7 @@ export const SPACING_PROBE = `(() => {
     };
   };
 
-  /* Resolve spacing roles inside a box, not at the document root: a pack or
+  /* Resolve spacing roles inside a box, not at the document root: a config or
      component scope can change density or the scale. */
   const roleValue = (host, name) => {
     const probe = document.createElement('div');
