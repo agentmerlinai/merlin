@@ -14,15 +14,15 @@
       "path": "/runtime/",
       "kind": "runtime-overview",
       "title": "Merlin runtime — architecture",
-      "description": "The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. The diagram first, then isolation, freeze and resume, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.",
+      "description": "The runtime architecture: harnesses are built for the live API, so a batch wait would time them out — freeze and resume makes batch look live, the required microVM also isolates, and routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
       "sections": [
-        {
-          "id": "isolation",
-          "label": "Isolation"
-        },
         {
           "id": "freeze-and-resume",
           "label": "Freeze, resume"
+        },
+        {
+          "id": "isolation",
+          "label": "Isolation"
         },
         {
           "id": "routing",
@@ -37,16 +37,41 @@
           "label": "Queueing"
         },
         {
-          "id": "tooling",
-          "label": "Tooling"
-        },
-        {
           "id": "spawning",
           "label": "Spawning"
         },
         {
           "id": "lifecycle-hooks",
           "label": "Lifecycle hooks"
+        },
+        {
+          "id": "tooling",
+          "label": "Tooling"
+        }
+      ]
+    },
+    {
+      "id": "runtime-freeze-and-resume",
+      "path": "/runtime/freeze-and-resume/",
+      "kind": "runtime-freeze-and-resume",
+      "title": "Merlin runtime — freeze and resume",
+      "description": "Why batch needs freeze and resume: harnesses assume live timing and would time out on a batch wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.",
+      "sections": [
+        {
+          "id": "cycle",
+          "label": "The cycle"
+        },
+        {
+          "id": "benefits",
+          "label": "Why it matters"
+        },
+        {
+          "id": "snapshot",
+          "label": "The snapshot"
+        },
+        {
+          "id": "next",
+          "label": "Next: isolation"
         }
       ]
     },
@@ -55,11 +80,15 @@
       "path": "/runtime/isolation/",
       "kind": "runtime-isolation",
       "title": "Merlin runtime — isolation",
-      "description": "Decision: the hypervisor is the boundary. A shared read-only root, a private writable home, and real credentials that never enter the guest — placeholders by name, swapped at the host.",
+      "description": "Bonus of the microVM that freeze requires: a shared read-only root it references rather than copies, a private writable home it seals, its own kernel boundary, and real credentials that never enter the guest — placeholders by name, swapped at the host.",
       "sections": [
         {
           "id": "sealed-room",
           "label": "The boundary"
+        },
+        {
+          "id": "sealed-snapshot",
+          "label": "What freezes"
         },
         {
           "id": "secrets",
@@ -72,32 +101,11 @@
       ]
     },
     {
-      "id": "runtime-freeze-and-resume",
-      "path": "/runtime/freeze-and-resume/",
-      "kind": "runtime-freeze-and-resume",
-      "title": "Merlin runtime — freeze and resume",
-      "description": "How freezing an agent’s microVM enables transparent routing, waiting beyond RAM, compatibility, and host-side traffic controls; what a snapshot preserves and where the design has limits.",
-      "sections": [
-        {
-          "id": "snapshot",
-          "label": "The decision"
-        },
-        {
-          "id": "resume",
-          "label": "Resume"
-        },
-        {
-          "id": "failure",
-          "label": "Where it breaks"
-        }
-      ]
-    },
-    {
       "id": "runtime-routing",
       "path": "/runtime/routing/",
       "kind": "runtime-routing",
       "title": "Merlin runtime — routing",
-      "description": "Decision: each call is trapped at one endpoint, priced per agent, and frozen to disk only when waiting pays — with the cache exception and the break-even formula stated once.",
+      "description": "Each call is trapped at one endpoint, priced per agent, and frozen when batch is chosen — with the cache exception and the break-even formula stated once.",
       "sections": [
         {
           "id": "routing",
@@ -123,7 +131,7 @@
       "path": "/runtime/queueing/",
       "kind": "runtime-queueing",
       "title": "Merlin runtime — queueing",
-      "description": "Decision: idle workers pull turn-jobs from a sharded queue; waiting agents cost disk, not RAM. Pull, shards, triggers, and the two clocks every VM keeps across a freeze.",
+      "description": "Idle workers pull turn-jobs from a sharded queue; waiting agents cost disk, not RAM. Pull, shards, triggers, and the two clocks every VM keeps across a freeze.",
       "sections": [
         {
           "id": "queue",
@@ -136,6 +144,52 @@
         {
           "id": "clocks",
           "label": "Clocks"
+        }
+      ]
+    },
+    {
+      "id": "runtime-spawning",
+      "path": "/runtime/spawning/",
+      "kind": "runtime-spawning",
+      "title": "Merlin runtime — spawning",
+      "description": "Built-in spawners run as threads in the parent loop and cannot freeze or bill separately, so the image disables them and every spawn becomes a turn-job in its own VM.",
+      "sections": [
+        {
+          "id": "spawning",
+          "label": "The spawner"
+        },
+        {
+          "id": "external",
+          "label": "External environments"
+        }
+      ]
+    },
+    {
+      "id": "runtime-lifecycle-hooks",
+      "path": "/runtime/lifecycle-hooks/",
+      "kind": "runtime-lifecycle-hooks",
+      "title": "Merlin runtime — lifecycle hooks",
+      "description": "External environments are declared in the profile and driven by lifecycle hooks from the API server — prepare, pause, resume, drain, teardown. Merlin hosts none of them and knows nothing of what runs inside; the owner acts and reports status back.",
+      "sections": [
+        {
+          "id": "decision",
+          "label": "External environments"
+        },
+        {
+          "id": "contract",
+          "label": "The hook contract"
+        },
+        {
+          "id": "states",
+          "label": "Prepare, pause, resume"
+        },
+        {
+          "id": "drain",
+          "label": "Drain and teardown"
+        },
+        {
+          "id": "failure",
+          "label": "Where it breaks"
         }
       ]
     },
@@ -157,52 +211,6 @@
         {
           "id": "shaping",
           "label": "In your harness"
-        }
-      ]
-    },
-    {
-      "id": "runtime-spawning",
-      "path": "/runtime/spawning/",
-      "kind": "runtime-spawning",
-      "title": "Merlin runtime — spawning",
-      "description": "Decision: built-in spawners run as threads in the parent loop and cannot freeze or bill separately, so the image disables them and every spawn becomes a turn-job in its own VM.",
-      "sections": [
-        {
-          "id": "spawning",
-          "label": "The spawner"
-        },
-        {
-          "id": "external",
-          "label": "External environments"
-        }
-      ]
-    },
-    {
-      "id": "runtime-lifecycle-hooks",
-      "path": "/runtime/lifecycle-hooks/",
-      "kind": "runtime-lifecycle-hooks",
-      "title": "Merlin runtime — lifecycle hooks",
-      "description": "Decision: external environments are declared in the profile and driven by lifecycle hooks from the API server — prepare, pause, resume, drain, teardown. Merlin hosts none of them and knows nothing of what runs inside; the owner acts and reports status back.",
-      "sections": [
-        {
-          "id": "decision",
-          "label": "The decision"
-        },
-        {
-          "id": "contract",
-          "label": "The hook contract"
-        },
-        {
-          "id": "states",
-          "label": "Prepare, pause, resume"
-        },
-        {
-          "id": "drain",
-          "label": "Drain and teardown"
-        },
-        {
-          "id": "failure",
-          "label": "Where it breaks"
         }
       ]
     },

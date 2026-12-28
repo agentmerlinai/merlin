@@ -54,10 +54,10 @@
   }
 }
 
-@container diagram (min-width: 34.25em) {
+@container diagram (min-width: 51.25em) {
   [data-diagram-figure="batch-isolation"][data-has-inspector] [data-diagram-body] {
     display: grid;
-    grid-template-columns: minmax(0, min(calc(304 * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
+    grid-template-columns: minmax(0, min(calc(576 * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
     column-gap: 0;
     align-items: start;
   }

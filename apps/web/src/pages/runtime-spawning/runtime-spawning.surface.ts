@@ -2,7 +2,7 @@ import { inlineRuns, linkRun } from '../../surfaces/inline';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { paragraph, prose, section, table } from '../runtime-helpers';
 
-/* Decision 3: spawning. Built-in spawners are threads and cannot freeze or
+/* Spawning: built-in spawners are threads and cannot freeze or
    bill separately, so the image disables them and every spawn becomes a
    turn-job through the host broker. */
 
@@ -24,7 +24,7 @@ export const runtimeSpawning = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · spawning',
           title: 'One VM per agent. Agents still spawn agents.',
-          lead: 'Decision: a built-in sub-agent is a thread in the parent loop — one memory space, one freeze unit, no slot of its own. Any child that must freeze, resume, or bill separately gets its own VM.',
+          lead: 'A built-in sub-agent is a thread in the parent loop — one memory space, one freeze unit, no slot of its own. Any child that must freeze, resume, or bill separately gets its own VM.',
         },
         children: [],
       },
@@ -53,7 +53,7 @@ export const runtimeSpawning = defineNestedSurface({
           id: 'agents-steps',
           type: 'NumberedList',
           props: {
-            label: 'What the figure does not show',
+            label: 'Channel, budgets, child, secrets',
             items: [
               'One channel. The in-guest proxy forwards the call over the control port (vsock; virtio-socket on macOS, one fixed port per service). Freeze resets the transport: the daemon reconnects and replays unacked calls under the same idempotency key. The host authenticates by VM instance.',
               'Budgets and deadlock. The broker caps depth, live nodes, parallel branches, and deadline; over budget, spawn rejects. A blocking wait freezes the parent and frees its slot — a parent holding the last slot while its child needs one would wait forever (see Queueing).',
@@ -64,7 +64,7 @@ export const runtimeSpawning = defineNestedSurface({
           children: [],
         },
         prose('spawning-next', [
-          { kind: 'p', runs: ['What a freed slot does next — and what caps the running set — is decided in ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
+          { kind: 'p', runs: ['A child inherits declared external environments narrow-only. ', linkRun('/runtime/lifecycle-hooks/', 'Lifecycle hooks'), ' owns that contract.'] },
         ]),
       ]),
     ],

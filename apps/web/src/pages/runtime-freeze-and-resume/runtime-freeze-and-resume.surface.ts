@@ -2,8 +2,11 @@ import { linkRun } from '../../surfaces/inline';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { callout, paragraph, prose, section } from '../runtime-helpers';
 
-/* This page connects the pause mechanism to the runtime's benefits. The
-   linked pages own routing, isolation, queueing, and their detailed contracts. */
+/* The freeze cycle and its benefits — the primitive batch processing rests
+   on. Harnesses assume live timing and would time out on a batch wait, so
+   time-freeze makes batch look live; only a VM freezes reliably. Isolation
+   owns what a snapshot seals (the required VM's bonus boundary); queueing
+   owns the clocks; routing and the cost model own the choice and price. */
 export const runtimeFreezeAndResume = defineNestedSurface({
   id: 'runtime-freeze-and-resume',
   primaryAction: '/runtime/isolation/',
@@ -22,7 +25,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · freeze and resume',
           title: 'Freeze the agent, not the work.',
-          lead: 'Merlin is designed to pause an agent’s whole microVM while it waits, then resume it on the same machine. The agent keeps its environment; the host can reclaim its memory. That simple cycle makes waiting practical without asking the agent to manage it.',
+          lead: 'Harnesses are built for the live API — deadlines and timers assume a reply in seconds. A batch reply can take hours; sent as-is, the harness times it out. Merlin does not redesign the harness. It freezes the whole microVM, clocks included, while batch runs, then resumes and delivers the reply as if live. Format and timing match live; the harness never learns. Only a VM freezes this cleanly — so microVMs are required, and isolation comes with them.',
         },
         children: [],
       },
@@ -38,8 +41,8 @@ export const runtimeFreezeAndResume = defineNestedSurface({
             items: [
               'Request: the agent calls its model endpoint. Merlin intercepts the request at the host boundary.',
               'Route: Merlin selects live or batch according to policy, urgency and expected cost. A live request need not freeze for a batch wait.',
-              'Wait: when batch is selected, Merlin can freeze the waiting VM to disk and release its RAM while the provider processes the request.',
-              'Resume: when the response is ready and a slot is available, Merlin restores the VM on the same machine and delivers the response. The agent continues its work.',
+              'Wait: when batch is selected, Merlin freezes the whole VM to disk — execution state, guest clocks and timers included — while the provider processes the request. To the guest, no time passes.',
+              'Resume: when the response is ready and a slot is available, Merlin restores the VM on the same machine and delivers the response in live form. The agent continues; it never learned a batch ran.',
             ],
           },
           children: [],
@@ -47,14 +50,12 @@ export const runtimeFreezeAndResume = defineNestedSurface({
       ]),
       section('benefits', 'Why it matters', 'One pause enables more than cheap waiting.', [
         prose('benefits-prose', [
-          { kind: 'h3', text: 'Switch between live and batch' },
-          paragraph('The host handles the provider protocols; freeze and resume lets an ordinary agent wait for a batch response without holding a VM in RAM. The router can keep a call live when its deadline or expected cost makes that the better choice.'),
-          { kind: 'h3', text: 'Run more agents than fit in RAM' },
-          paragraph('Only running VMs need their live memory. Waiting agents occupy snapshot storage instead, so the machine can keep more agents in progress than it could run at once. Available RAM still limits concurrent work; disk capacity and restore time limit the waiting population.'),
           { kind: 'h3', text: 'Keep your harness and image' },
-          paragraph('Merlin preserves the execution environment rather than requiring the harness to save and rebuild its own state for each wait. It is designed to run existing harnesses and OCI container images, subject to image profiles, platform and integration requirements.'),
+          { kind: 'p', runs: ['Merlin preserves the execution environment rather than requiring the harness to save and rebuild its own state for each wait. Frozen clocks hide the wait, and the batch reply arrives in live format and live timing — so existing harnesses and OCI container images run unchanged, subject to image profiles, platform and integration requirements. No per-harness batch adapter. Clock mechanics: ', linkRun('/runtime/queueing/#clocks', 'Queueing'), '.'] },
+          { kind: 'h3', text: 'Switch between live and batch' },
+          paragraph('The host handles the provider protocols; freeze and resume lets an ordinary agent wait for a batch response and continue as if it were live. The router can keep a call live when its deadline or expected cost makes that the better choice.'),
           { kind: 'h3', text: 'Manage traffic and credentials outside the agent' },
-          paragraph('The microVM boundary and host-mediated network path give Merlin a place to observe and modify supported traffic. For configured services, the host can replace a guest placeholder with a credential on the wire. This interception is a companion to freezing, not a result of freezing itself; unconfigured credentials may still be present in the guest.'),
+          { kind: 'p', runs: ['The microVM boundary that freeze requires also gives Merlin a place to manage traffic and credentials outside the agent — a bonus of the required VM, not a result of freezing. ', linkRun('/runtime/isolation/', 'Isolation'), ' owns that contract.'] },
         ]),
       ]),
       section('snapshot', 'The snapshot', 'Preserve the environment, not just the conversation.', [
@@ -66,9 +67,9 @@ export const runtimeFreezeAndResume = defineNestedSurface({
           paragraph('Snapshots consume disk, and each freeze and restore takes work. Short waits may be cheaper to keep live. Snapshot sizes, storage capacity, available slots and restore overhead determine how much work a machine can support.'),
         ]),
       ]),
-      section('next', 'Go deeper', 'Follow each part of the design.', [
+      section('next', 'Next: isolation', 'The required VM also isolates.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['See ', linkRun('/runtime/routing/', 'Routing'), ' for the live and batch choice, ', linkRun('/runtime/queueing/', 'Queueing'), ' for slots and waiting, ', linkRun('/runtime/isolation/', 'Isolation'), ' for images and credentials, and the ', linkRun('/runtime/cost-model/', 'Cost model'), ' for the cost of a freeze cycle.'] },
+          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. When batch is chosen is decided in ', linkRun('/runtime/routing/', 'Routing'), '; its price is derived in the ', linkRun('/runtime/cost-model/', 'Cost model'), '.'] },
         ]),
       ]),
     ],

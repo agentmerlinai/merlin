@@ -6,24 +6,26 @@
 export type RuntimeSectionMeta = { id: string; label: string };
 
 export const RUNTIME_OVERVIEW_SECTIONS: RuntimeSectionMeta[] = [
-  { id: 'isolation', label: 'Isolation' },
   { id: 'freeze-and-resume', label: 'Freeze, resume' },
+  { id: 'isolation', label: 'Isolation' },
   { id: 'routing', label: 'Routing' },
   { id: 'cost-model', label: 'Cost model' },
   { id: 'queueing', label: 'Queueing' },
-  { id: 'tooling', label: 'Tooling' },
   { id: 'spawning', label: 'Spawning' },
   { id: 'lifecycle-hooks', label: 'Lifecycle hooks' },
+  { id: 'tooling', label: 'Tooling' },
 ];
 
 export const RUNTIME_FREEZE_SECTIONS: RuntimeSectionMeta[] = [
-  { id: 'snapshot', label: 'The decision' },
-  { id: 'resume', label: 'Resume' },
-  { id: 'failure', label: 'Where it breaks' },
+  { id: 'cycle', label: 'The cycle' },
+  { id: 'benefits', label: 'Why it matters' },
+  { id: 'snapshot', label: 'The snapshot' },
+  { id: 'next', label: 'Next: isolation' },
 ];
 
 export const RUNTIME_ISOLATION_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'sealed-room', label: 'The boundary' },
+  { id: 'sealed-snapshot', label: 'What freezes' },
   { id: 'secrets', label: 'Credentials' },
   { id: 'backends', label: 'Backends' },
 ];
@@ -34,7 +36,7 @@ export const RUNTIME_SPAWNING_SECTIONS: RuntimeSectionMeta[] = [
 ];
 
 export const RUNTIME_LIFECYCLE_HOOKS_SECTIONS: RuntimeSectionMeta[] = [
-  { id: 'decision', label: 'The decision' },
+  { id: 'decision', label: 'External environments' },
   { id: 'contract', label: 'The hook contract' },
   { id: 'states', label: 'Prepare, pause, resume' },
   { id: 'drain', label: 'Drain and teardown' },

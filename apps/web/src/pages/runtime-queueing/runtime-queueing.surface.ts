@@ -2,12 +2,12 @@ import { linkRun } from '../../surfaces/inline';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { callout, paragraph, prose, section } from '../runtime-helpers';
 
-/* Decision 4: queueing. Owns the pull model, shards, triggers, and clocks —
-   the mechanism behind the freeze page's resume contract. */
+/* Queueing: owns the pull model, shards, triggers, and clocks — the
+   mechanism behind the freeze page's resume contract. */
 
 export const runtimeQueueing = defineNestedSurface({
   id: 'runtime-queueing',
-  primaryAction: '/runtime/routing/',
+  primaryAction: '/runtime/spawning/',
   frame: 'document',
   root: {
     id: 'page',
@@ -23,7 +23,7 @@ export const runtimeQueueing = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · queueing',
           title: 'Capped at a time. The rest wait on disk.',
-          lead: 'Decision: the queue, not a scheduler’s push, owns coordination. Idle workers pull; waiting agents cost a disk snapshot each and almost no RAM, however many there are.',
+          lead: 'The queue, not a scheduler’s push, owns coordination. Idle workers pull; waiting agents cost a disk snapshot each and almost no RAM, however many there are.',
         },
         children: [],
       },
@@ -56,10 +56,10 @@ export const runtimeQueueing = defineNestedSurface({
       ]),
       section('clocks', 'Clocks', 'Monotonic sleeps, wall time steps.', [
         prose('queue-clocks-prose', [
-          paragraph('Each VM keeps two clocks. The kernel monotonic clock freezes with the VM and resumes where it stopped — timers inside the guest never fire during a freeze, and deadlines measured on it stay suspend-aware. Wall time cannot freeze: certificates, tokens and leases on other machines keep ageing in real time, so the host steps the guest wall clock to real time as part of restore, before any guest code runs. The host is the only time authority; the guest time daemon slews small drift while running and steps only at restore, signalled by VMGenID. Monotonic clocks are never shared between VMs. On resume an agent revalidates what the world did without it — leases, tokens, rollout state — because server-side expiry ran in real time while it slept.'),
+          paragraph('Each VM keeps two clocks. The kernel monotonic clock freezes with the VM and resumes where it stopped — timers inside the guest never fire during a freeze, and deadlines measured on it stay suspend-aware. That is what stops the timeout: a harness deadline on monotonic time cannot expire while frozen, however long batch takes. Wall time cannot freeze: certificates, tokens and leases on other machines keep ageing in real time, so the host steps the guest wall clock to real time as part of restore, before any guest code runs. The host is the only time authority; the guest time daemon slews small drift while running and steps only at restore, signalled by VMGenID. Monotonic clocks are never shared between VMs. On resume an agent revalidates what the world did without it — leases, tokens, rollout state — because server-side expiry ran in real time while it slept.'),
         ]),
         prose('queueing-next', [
-          { kind: 'p', runs: ['How each call chooses between live and waiting is the next decision: ', linkRun('/runtime/routing/', 'Routing'), '.'] },
+          { kind: 'p', runs: ['A frozen agent resumes here as a turn-job. But a child agent cannot share its parent’s freeze — ', linkRun('/runtime/spawning/', 'Spawning'), ' crosses that boundary.'] },
         ]),
       ]),
     ],

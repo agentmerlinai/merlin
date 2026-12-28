@@ -45,7 +45,7 @@ export const runtimeTooling = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · tooling',
           title: 'The host keeps state once. Everything else is an adapter.',
-          lead: 'Decision: state lives in one host-local SQLite database, and exactly one process writes to it — the API server. The CLI and the MCP adapter reach that server, never the database, so any harness can drive Merlin reliably without a second write path to drift.',
+          lead: 'State lives in one host-local SQLite database, and exactly one process writes to it — the API server. The CLI and the MCP adapter reach that server, never the database, so any harness can drive Merlin reliably without a second write path to drift.',
         },
         children: [],
       },
@@ -67,8 +67,8 @@ export const runtimeTooling = defineNestedSurface({
       ], 'REST for management, the CLI for operators, MCP for harnesses — one core, three adapters.'),
       section('shaping', 'In your harness', 'Tool definitions shaped to the harness. Verbs unchanged.', [
         prose('shaping-prose', [
-          paragraph('Harnesses delegate differently — in tool names, in fields, and in how waiting works. The MCP adapter meets each harness in its own vocabulary: a per-image profile chooses the server and tool names and descriptions the harness sees, so the tools in its prompt are shaped like the native calls below. Presentation is profile-chosen; underneath, the broker verbs never change — `spawn`, `wait`, `message`, `stop` — and there is one spawn surface, never two.'),
-          paragraph('That split is the point. A harness can be Pi, Claude Code, Codex, or a shell script with the CLI — each gets tool definitions it can call fluently, while Merlin keeps one delegation contract to implement, test, and secure. How each harness is registered today is owned by Spawning; this page owns where the state sits and why every surface over it stays thin.'),
+          paragraph('Harnesses delegate differently — in tool names, in fields, and in how waiting works. The MCP adapter meets each harness in its own vocabulary: a per-image profile chooses the server and tool names and descriptions the harness sees, so the tools in its prompt are shaped like the native calls. Presentation is profile-chosen; underneath, the broker verbs never change — `spawn`, `wait`, `message`, `stop` — and there is one spawn surface, never two.'),
+          paragraph('That split is the point. A harness can be Pi, Claude Code, Codex, or a shell script with the CLI — each gets tool definitions it can call fluently, while Merlin keeps one delegation contract to implement, test, and secure. Harness registration belongs to Spawning; state sits behind the API server, and every surface over it stays thin.'),
           { kind: 'p', runs: ['Per-harness registration, the blocked built-in spawner, and declared external environments: ', linkRun('/runtime/spawning/', 'Spawning'), '. Back to the ', linkRun('/runtime/', 'Runtime architecture'), ' — or into the numbers again in the ', linkRun('/runtime/cost-model/', 'Cost model'), '.'] },
         ]),
         table('shaping-table', 'Native delegation surfaces per harness', ['Harness', 'Native delegation call', 'Shape and waiting'], HARNESS_ROWS),

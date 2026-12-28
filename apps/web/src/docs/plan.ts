@@ -101,17 +101,8 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'runtime-overview',
     title: 'Merlin runtime — architecture',
     description:
-      'The runtime architecture: one VM per agent on any host in the shard, and why each building block exists. The diagram first, then isolation, freeze and resume, routing and the cost model, queueing, tooling, spawning, and lifecycle hooks at the level of reasoning; each deep page owns its mechanism.',
+      'The runtime architecture: harnesses are built for the live API, so a batch wait would time them out — freeze and resume makes batch look live, the required microVM also isolates, and routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.',
     children: [
-      {
-        id: 'runtime-isolation',
-        label: 'Isolation',
-        path: '/runtime/isolation/',
-        kind: 'runtime-isolation',
-        title: 'Merlin runtime — isolation',
-        description:
-          'Decision: the hypervisor is the boundary. A shared read-only root, a private writable home, and real credentials that never enter the guest — placeholders by name, swapped at the host.',
-      },
       {
         id: 'runtime-freeze-and-resume',
         label: 'Freeze, resume',
@@ -119,7 +110,16 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-freeze-and-resume',
         title: 'Merlin runtime — freeze and resume',
         description:
-          'How freezing an agent’s microVM enables transparent routing, waiting beyond RAM, compatibility, and host-side traffic controls; what a snapshot preserves and where the design has limits.',
+          'Why batch needs freeze and resume: harnesses assume live timing and would time out on a batch wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.',
+      },
+      {
+        id: 'runtime-isolation',
+        label: 'Isolation',
+        path: '/runtime/isolation/',
+        kind: 'runtime-isolation',
+        title: 'Merlin runtime — isolation',
+        description:
+          'Bonus of the microVM that freeze requires: a shared read-only root it references rather than copies, a private writable home it seals, its own kernel boundary, and real credentials that never enter the guest — placeholders by name, swapped at the host.',
       },
       {
         id: 'runtime-routing',
@@ -128,7 +128,7 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-routing',
         title: 'Merlin runtime — routing',
         description:
-          'Decision: each call is trapped at one endpoint, priced per agent, and frozen to disk only when waiting pays — with the cache exception and the break-even formula stated once.',
+          'Each call is trapped at one endpoint, priced per agent, and frozen when batch is chosen — with the cache exception and the break-even formula stated once.',
       },
       {
         id: 'runtime-cost-model',
@@ -146,7 +146,25 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-queueing',
         title: 'Merlin runtime — queueing',
         description:
-          'Decision: idle workers pull turn-jobs from a sharded queue; waiting agents cost disk, not RAM. Pull, shards, triggers, and the two clocks every VM keeps across a freeze.',
+          'Idle workers pull turn-jobs from a sharded queue; waiting agents cost disk, not RAM. Pull, shards, triggers, and the two clocks every VM keeps across a freeze.',
+      },
+      {
+        id: 'runtime-spawning',
+        label: 'Spawning',
+        path: '/runtime/spawning/',
+        kind: 'runtime-spawning',
+        title: 'Merlin runtime — spawning',
+        description:
+          'Built-in spawners run as threads in the parent loop and cannot freeze or bill separately, so the image disables them and every spawn becomes a turn-job in its own VM.',
+      },
+      {
+        id: 'runtime-lifecycle-hooks',
+        label: 'Lifecycle hooks',
+        path: '/runtime/lifecycle-hooks/',
+        kind: 'runtime-lifecycle-hooks',
+        title: 'Merlin runtime — lifecycle hooks',
+        description:
+          'External environments are declared in the profile and driven by lifecycle hooks from the API server — prepare, pause, resume, drain, teardown. Merlin hosts none of them and knows nothing of what runs inside; the owner acts and reports status back.',
       },
       {
         id: 'runtime-tooling',
@@ -156,24 +174,6 @@ const DOCUMENTS: DocumentNode[] = [
         title: 'Merlin runtime — tooling',
         description:
           'Host state in one SQLite database with one writer, the REST API server over it, and CLI and MCP adapters shaped to each harness.',
-      },
-      {
-        id: 'runtime-spawning',
-        label: 'Spawning',
-        path: '/runtime/spawning/',
-        kind: 'runtime-spawning',
-        title: 'Merlin runtime — spawning',
-        description:
-          'Decision: built-in spawners run as threads in the parent loop and cannot freeze or bill separately, so the image disables them and every spawn becomes a turn-job in its own VM.',
-      },
-      {
-        id: 'runtime-lifecycle-hooks',
-        label: 'Lifecycle hooks',
-        path: '/runtime/lifecycle-hooks/',
-        kind: 'runtime-lifecycle-hooks',
-        title: 'Merlin runtime — lifecycle hooks',
-        description:
-          'Decision: external environments are declared in the profile and driven by lifecycle hooks from the API server — prepare, pause, resume, drain, teardown. Merlin hosts none of them and knows nothing of what runs inside; the owner acts and reports status back.',
       },
     ],
   },

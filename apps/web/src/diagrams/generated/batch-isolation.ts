@@ -7,7 +7,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
-      "width": 304,
+      "width": 576,
       "height": 1116.49
     },
     "groups": [
@@ -17,7 +17,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "any OCI registry",
         "direction": "DOWN",
         "depth": 0,
-        "x": 30,
+        "x": 166,
         "y": 16,
         "width": 216,
         "height": 156
@@ -28,7 +28,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "one agent · own kernel",
         "direction": "DOWN",
         "depth": 0,
-        "x": 44,
+        "x": 173,
         "y": 266.83,
         "width": 216,
         "height": 332
@@ -39,7 +39,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "credentials · disk",
         "direction": "DOWN",
         "depth": 0,
-        "x": 44,
+        "x": 316,
         "y": 693.66,
         "width": 216,
         "height": 156
@@ -50,8 +50,19 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "live or batch",
         "direction": "DOWN",
         "depth": 0,
-        "x": 58,
+        "x": 194,
         "y": 944.49,
+        "width": 216,
+        "height": 156
+      },
+      {
+        "id": "store",
+        "title": "Snapshot store",
+        "meta": "sealed on freeze",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 44,
+        "y": 693.66,
         "width": 216,
         "height": 156
       }
@@ -69,7 +80,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 46,
+        "x": 182,
         "y": 44,
         "width": 184,
         "height": 68
@@ -86,7 +97,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 60,
+        "x": 189,
         "y": 294.83,
         "width": 184,
         "height": 68
@@ -103,7 +114,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 60,
+        "x": 189,
         "y": 382.83,
         "width": 184,
         "height": 68
@@ -120,7 +131,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 60,
+        "x": 189,
         "y": 470.83,
         "width": 184,
         "height": 68
@@ -137,7 +148,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 60,
+        "x": 332,
         "y": 721.66,
         "width": 184,
         "height": 68
@@ -154,8 +165,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 74,
+        "x": 210,
         "y": 972.49,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "snapshot",
+        "parent": "store",
+        "title": "Frozen snapshot",
+        "meta": "memory + home sealed",
+        "icon": "hard-drive",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 60,
+        "y": 721.66,
         "width": 184,
         "height": 68
       }
@@ -170,41 +198,41 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            230,
+            366,
             78
           ],
           [
-            274,
+            410,
             78
           ],
           [
-            274,
+            410,
             182
           ],
           [
-            200.06,
+            336.06,
             182
           ],
           [
-            200.06,
+            336.06,
             236.83
           ],
           [
-            16,
+            145,
             236.83
           ],
           [
-            16,
+            145,
             416.83
           ],
           [
-            60,
+            189,
             416.83
           ]
         ],
         "label": "pull by digest",
         "labelBox": {
-          "x": 102.94,
+          "x": 238.94,
           "y": 212,
           "width": 95.12,
           "height": 14.83
@@ -219,23 +247,121 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            244,
+            373,
             328.83
           ],
           [
-            288,
+            431,
             328.83
           ],
           [
+            431,
+            618.83
+          ],
+          [
+            295,
+            618.83
+          ],
+          [
+            295,
+            663.66
+          ],
+          [
             288,
+            663.66
+          ],
+          [
+            288,
+            755.66
+          ],
+          [
+            332,
+            755.66
+          ]
+        ],
+        "label": "placeholder call",
+        "labelBox": {
+          "x": 298,
+          "y": 638.83,
+          "width": 108.64,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-2",
+        "from": "proxy",
+        "to": "api",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            516,
+            755.66
+          ],
+          [
+            560,
+            755.66
+          ],
+          [
+            560,
+            859.66
+          ],
+          [
+            339.44,
+            859.66
+          ],
+          [
+            339.44,
+            914.49
+          ],
+          [
+            166,
+            914.49
+          ],
+          [
+            166,
+            1006.49
+          ],
+          [
+            210,
+            1006.49
+          ]
+        ],
+        "label": "real credential",
+        "labelBox": {
+          "x": 235.56,
+          "y": 889.66,
+          "width": 101.88,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-3",
+        "from": "home",
+        "to": "snapshot",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            373,
+            504.83
+          ],
+          [
+            417,
+            504.83
+          ],
+          [
+            417,
             608.83
           ],
           [
-            206.82,
+            280,
             608.83
           ],
           [
-            206.82,
+            280,
             663.66
           ],
           [
@@ -251,68 +377,19 @@ export const readings: DiagramDrawing['readings'] = [
             755.66
           ]
         ],
-        "label": "placeholder call",
+        "label": "sealed on freeze",
         "labelBox": {
-          "x": 96.18,
+          "x": 169.36,
           "y": 638.83,
           "width": 108.64,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-2",
-        "from": "proxy",
-        "to": "api",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            244,
-            755.66
-          ],
-          [
-            288,
-            755.66
-          ],
-          [
-            288,
-            859.66
-          ],
-          [
-            203.44,
-            859.66
-          ],
-          [
-            203.44,
-            914.49
-          ],
-          [
-            30,
-            914.49
-          ],
-          [
-            30,
-            1006.49
-          ],
-          [
-            74,
-            1006.49
-          ]
-        ],
-        "label": "real credential",
-        "labelBox": {
-          "x": 99.56,
-          "y": 889.66,
-          "width": 101.88,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Your registry is the source of the image. The host pulls your Docker image by digest onto a shared read-only root. One microVM runs one agent behind its own kernel: the agent loop, your harness, and a private writable home disk. The hypervisor is the boundary. The agent sends model calls with placeholder credentials; the host swaps in real credentials on the wire and calls the model API.",
-      "caption": "One microVM per agent. Your image stays unchanged; secrets stay at the host and swap in on the wire.",
+      "alt": "The microVM is required so freeze can hide a batch wait behind live timing; isolation is its bonus. Your registry is the source of the image. The host pulls your Docker image by digest onto a shared read-only root. One microVM runs one agent behind its own kernel: the agent loop, your harness, and a private writable home disk. When the agent freezes, memory plus the private home seal into a snapshot; the shared root is referenced, not copied. The hypervisor is the boundary. The agent sends model calls with placeholder credentials; the host swaps in real credentials on the wire and calls the model API.",
+      "caption": "MicroVM required for freeze; isolation is its bonus. The snapshot seals the private home, references the shared root, and never holds a real secret.",
       "legend": [
         {
           "mark": "role",
@@ -341,15 +418,18 @@ export const readings: DiagramDrawing['readings'] = [
         "microVM: one agent · own kernel",
         "Host boundary: credentials · disk",
         "Model API: live or batch",
+        "Snapshot store: sealed on freeze",
         "Product system — Your image: unchanged · by digest",
         "Agent work — Agent loop: your harness",
         "Deterministic control plane — Read-only root: shared · never written",
         "Deterministic control plane — Private home: writable · per agent",
         "Deterministic control plane — Credential proxy: swap on the wire",
         "Product system — Model API: one endpoint",
+        "Deterministic control plane — Frozen snapshot: memory + home sealed",
         "Your image → Read-only root (pull by digest)",
         "Agent loop → Credential proxy (placeholder call)",
-        "Credential proxy → Model API (real credential)"
+        "Credential proxy → Model API (real credential)",
+        "Private home → Frozen snapshot (sealed on freeze) — Provisional transfer"
       ]
     }
   }

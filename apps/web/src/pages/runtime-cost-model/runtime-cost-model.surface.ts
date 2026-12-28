@@ -14,9 +14,9 @@ import { CATALOG_DATE, DEFAULT_PROFILE } from '../../data/batch-catalog';
 import { formatNumber, formatPercent, formatUsd } from '../../data/batch-workloads';
 import { paragraph, prose, section, table } from '../runtime-helpers';
 
-/* Decision 6: the cost model. The calculator is one island with one state;
-   it lives here whole. Method and rates sit in a disclosure so the page
-   argument stays at decision level and the dated numbers stay auditable. */
+/* The cost model. The calculator is one island with one state; it lives
+   here whole. Method and rates sit in a disclosure so the page argument
+   stays at reasoning level and the dated numbers stay auditable. */
 
 const ESTIMATE = PUBLISHED_MIX;
 const taskCount = PUBLISHED_RUNS.toLocaleString('en-US');
@@ -38,7 +38,7 @@ const RATE_ROWS = [
 
 export const runtimeCostModel = defineNestedSurface({
   id: 'runtime-cost-model',
-  primaryAction: '/runtime/tooling/',
+  primaryAction: '/runtime/queueing/',
   frame: 'document',
   root: {
     id: 'page',
@@ -54,13 +54,13 @@ export const runtimeCostModel = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · cost model',
           title: 'Price waiting on your workload.',
-          lead: 'Decision: the route choice is priced from measured signals, not defaults. This page exposes the pricing — the estimator, its dated rates, and every assumption it makes.',
+          lead: 'The route choice is priced from measured signals, not defaults. Rates are dated; every assumption is stated.',
         },
         children: [],
       },
       section('cost-results', 'Your workload', 'What waiting saves on your workload.', [
         prose('calculator-prose', [
-          paragraph('Pick a workload to estimate cost and host use per workflow run. The reference mix and the table below use the same estimator. The estimates assume a steady arrival rate. They are not a quote or a completion guarantee.'),
+          paragraph('Pick a workload to estimate cost and host use per workflow run. The reference mix and the cost table use the same estimator. The estimates assume a steady arrival rate. They are not a quote or a completion guarantee.'),
         ]),
         { id: 'calculator-mount', type: 'Mount', props: { island: 'runtime-calculator' }, children: [] },
         {
@@ -82,7 +82,7 @@ export const runtimeCostModel = defineNestedSurface({
           ],
         },
         prose('cost-model-next', [
-          { kind: 'p', runs: ['How the host keeps this state, and how any harness reaches it, is the last decision: ', linkRun('/runtime/tooling/', 'Tooling'), '.'] },
+          { kind: 'p', runs: ['Thousands of frozen agents still need somewhere to wait. ', linkRun('/runtime/queueing/', 'Queueing'), ' shows the slots, the pull, and the disk they cost.'] },
         ]),
       ]),
     ],

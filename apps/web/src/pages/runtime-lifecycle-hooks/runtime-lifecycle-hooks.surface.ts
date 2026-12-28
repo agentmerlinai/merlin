@@ -6,12 +6,12 @@ import { callout, paragraph, prose, section, table } from '../runtime-helpers';
    it: external environments are declared in the profile, driven by async
    hooks from the API server, and owned end to end by the operator.
    Merlin holds no knowledge of what runs inside them — no platform, no
-   resource model, no second API. The queueing page owns what a prepared
-   environment unblocks; this page owns the hook itself. */
+   resource model, no second API. Prepared environments unblock queued
+   work; hooks prepare them. */
 
 export const runtimeLifecycleHooks = defineNestedSurface({
   id: 'runtime-lifecycle-hooks',
-  primaryAction: '/runtime/queueing/',
+  primaryAction: '/runtime/tooling/',
   frame: 'document',
   root: {
     id: 'page',
@@ -27,11 +27,11 @@ export const runtimeLifecycleHooks = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · lifecycle hooks',
           title: 'Merlin fires the hook. Your systems do the rest.',
-          lead: 'Decision: Merlin manages the agent lifecycle — and nothing beyond it. External environments are declared in the image profile and driven by lifecycle hooks from the API server. Merlin hosts none of them, provisions none of them, and knows nothing of what runs inside them.',
+          lead: 'Merlin manages the agent lifecycle — and nothing beyond it. External environments are declared in the image profile and driven by lifecycle hooks from the API server. Merlin hosts none of them, provisions none of them, and knows nothing of what runs inside them.',
         },
         children: [],
       },
-      section('decision', 'The decision', 'Declared in the profile. Owned by you.', [
+      section('decision', 'External environments', 'Declared in the profile. Owned by you.', [
         prose('decision-prose', [
           paragraph('An agent often needs more than its VM: a service, a dataset, a device, a machine that must already be running when the turn starts. The profile declares each such environment by name, hook endpoint, and scope — private to one agent, or shared by a family. That declaration is the whole of Merlin’s knowledge. There is no platform type, no resource model, and no provisioning API on Merlin’s side: the endpoint is yours, the systems behind it are yours, and what a hook triggers there is entirely your decision.'),
           paragraph('A child agent inherits the declarations and may only narrow them — drop an environment, tighten its scope — never widen them. The same narrow-only rule as secrets. Merlin sends intent per lifecycle transition; your endpoint turns intent into action in your own systems, by whatever means you choose.'),
@@ -76,7 +76,7 @@ export const runtimeLifecycleHooks = defineNestedSurface({
           paragraph('An endpoint that is down stalls only what depends on it. Agents needing the environment stay queued or paused, reported as waiting on that environment; agents that never declared it run unaffected. A paused environment that never resumes blocks its agents on the next claim, visibly, with your last reported reason attached. Retention is likewise yours: how long a paused environment may sit before you drop it is your policy, and Merlin learns of it only through the callbacks you send.'),
         ]),
         prose('failure-next', [
-          { kind: 'p', runs: ['What a prepared environment unblocks — the queue, the claim, and the slot — is the next decision: ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
+          { kind: 'p', runs: ['Underneath every hook above sits the host’s own state. ', linkRun('/runtime/tooling/', 'Tooling'), ' keeps it in one place, with one writer.'] },
         ]),
       ]),
     ],

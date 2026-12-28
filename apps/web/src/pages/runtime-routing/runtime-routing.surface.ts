@@ -4,7 +4,7 @@ import { linkRun } from '../../surfaces/inline';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { callout, paragraph, prose, section, table } from '../runtime-helpers';
 
-/* Decision 5: routing. The per-agent route choice, owned here alone: the
+/* Routing: the per-agent route choice, owned here alone: the
    cache exception is stated once, in this callout, and the break-even
    formula lives in its disclosure. */
 
@@ -34,7 +34,7 @@ export const runtimeRouting = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · routing',
           title: 'Trap it. Price it. Freeze only when waiting pays.',
-          lead: 'Decision: the route is chosen per agent, per call — never per workload. One agent’s cold traffic never moves another agent off its road.',
+          lead: 'The route is chosen per agent, per call — never per workload. One agent’s cold traffic never moves another agent off its road.',
         },
         children: [],
       },
@@ -46,7 +46,7 @@ export const runtimeRouting = defineNestedSurface({
           props: {
             label: 'How each agent is routed',
             items: [
-              'Trap. Every call arrives at the same local endpoint. The agent never learns which road ran.',
+              'Trap. Every call arrives at the same local endpoint. The agent never learns which road ran — format and timing match live either way.',
               'Bound, then price the agent. Auto leaves both roads open; a declared per-agent policy can narrow them first. The core measures each agent separately — cache reads, writes, expiry, tool time — then prices that agent’s own next call. The clearly cheaper road wins for that agent; a near-tie stays live.',
               'Freeze one agent at its own turn boundary when waiting pays. Its VM goes to disk while the call waits; siblings and async branches stay live. A parent blocked in a synchronous delegation freezes with its child; an async parent does not. The reply puts the frozen agent back in the queue as a turn-job (see Queueing).',
             ],
@@ -69,14 +69,14 @@ export const runtimeRouting = defineNestedSurface({
               ['Cache TTL', 'A prefix that expires before batch inference starts is paid again as ordinary input.'],
             ]),
             prose('routing-detail-prose', [
-              paragraph(`Auto screens mean completion and host capacity before it shows a saving. It keeps Live on near ties (less than ${formatPercent(TIE_MARGIN, 0)} cheaper). The token-only break-even below excludes writes, storage, fees, snapshot cycles and retries; those enter the price separately in the Cost model.`),
+              paragraph(`Auto screens mean completion and host capacity before it shows a saving. It keeps Live on near ties (less than ${formatPercent(TIE_MARGIN, 0)} cheaper). The token-only break-even excludes writes, storage, fees, snapshot cycles and retries; those enter the price separately in the Cost model.`),
               paragraph(`Worked example: at ${example.inputTokens.toLocaleString('en-US')} input tokens, ${example.outputTokens.toLocaleString('en-US')} output tokens, and a ${formatPercent(example.liveCache, 0)} live cache fraction, batch wins only when its cache fraction exceeds ${formatPercent(breakEvenBatchCache())}.`),
             ]),
             { id: 'routing-formula-code', type: 'CodeBlock', props: { code: BREAK_EVEN_CODE, language: 'text', surface: 'none' }, children: [] },
           ],
         },
         prose('routing-next', [
-          { kind: 'p', runs: ['Pricing a workload end to end, with every assumption open, is the next decision: ', linkRun('/runtime/cost-model/', 'Cost model'), '.'] },
+          { kind: 'p', runs: ['What does waiting actually save on your workload? ', linkRun('/runtime/cost-model/', 'Cost model'), ' prices it end to end, with every assumption open.'] },
         ]),
       ], 'Behind the one endpoint, the core decides per agent: auto prices each permitted road for that agent and takes the cheaper, unless the agent has declared its road.'),
     ],

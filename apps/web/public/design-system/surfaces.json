@@ -3856,7 +3856,7 @@
     },
     {
       "id": "runtime-cost-model",
-      "primaryAction": "/runtime/tooling/",
+      "primaryAction": "/runtime/queueing/",
       "route": "/runtime/cost-model/"
     },
     {
@@ -3866,12 +3866,12 @@
     },
     {
       "id": "runtime-isolation",
-      "primaryAction": "/runtime/spawning/",
+      "primaryAction": "/runtime/routing/",
       "route": "/runtime/isolation/"
     },
     {
       "id": "runtime-lifecycle-hooks",
-      "primaryAction": "/runtime/queueing/",
+      "primaryAction": "/runtime/tooling/",
       "route": "/runtime/lifecycle-hooks/"
     },
     {
@@ -3881,7 +3881,7 @@
     },
     {
       "id": "runtime-queueing",
-      "primaryAction": "/runtime/routing/",
+      "primaryAction": "/runtime/spawning/",
       "route": "/runtime/queueing/"
     },
     {
