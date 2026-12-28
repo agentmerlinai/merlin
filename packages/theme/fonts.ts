@@ -2,10 +2,13 @@
    source for the CSS family names, fallback stacks, role maps, and the
    tracking each heading category needs.
 
-   Licensing: Source carries Reserved Font Names. Its files are vendored
-   unmodified from the distributor; do not subset or rename them locally. See
-   ./fonts/licenses and ./fonts/sources.json. */
+   Licensing: Source and Monaspace carry Reserved Font Names. Their files
+   are vendored unmodified from the distributor; do not subset or rename
+   them locally. See ./fonts/licenses and ./fonts/sources.json. */
 
+import { BRAND_FAMILY } from './brand.ts';
+
+export { BRAND_FAMILY };
 import { assertResetKeys, splitResets } from './merge.ts';
 import { TEXT_STYLE_KEYS, typeCssVars } from './typography.ts';
 import type { TypePosture } from './typography.ts';
@@ -56,6 +59,8 @@ export const CODE_ROLES: CodeRole[] = ['keyword', 'string', 'fn', 'comment', 'ty
    same list; a role added here cannot be forgotten by one side. */
 export const FONT_VAR_KEYS: string[] = [
   ...FONT_ROLES.map((role) => `--font-${role}`),
+  /* Brand is a constant, not a role: no preset or override can move it. */
+  '--font-brand',
   ...CODE_ROLES.map((role) => `--font-code-${role}`),
   ...TEXT_STYLE_KEYS.flatMap((style) => [`--text-${style}`, `--text-${style}-tracking`]),
 ];
@@ -85,6 +90,7 @@ export const FONT_FAMILIES: Record<FontFamily, FontFace> = {
   'Source Sans 3':   { label: 'Source Sans 3',   category: 'sans',  stack: sans('Source Sans 3'),   weights: [200, 900], license: 'OFL-1.1', reserved: true },
   'Source Serif 4':  { label: 'Source Serif 4',  category: 'serif', stack: serif('Source Serif 4'),  weights: [200, 900], license: 'OFL-1.1', reserved: true },
   'Source Code Pro': { label: 'Source Code Pro', category: 'mono',  stack: mono('Source Code Pro'), weights: [200, 900], license: 'OFL-1.1', reserved: true },
+  [BRAND_FAMILY]:    { label: BRAND_FAMILY,    category: 'mono',  stack: mono(BRAND_FAMILY),    weights: [200, 800],  license: 'OFL-1.1', reserved: true },
 };
 
 const codeAll = (family: FontFamily): Record<CodeRole, FontFamily> => ({
@@ -164,7 +170,8 @@ export function presetFamilies(preset: TypePresetKey): FontFamily[] {
 }
 
 export function allFamilies(): FontFamily[] {
-  return [...new Set(Object.keys(TYPE_PRESETS).flatMap((preset) => presetFamilies(preset)))];
+  /* Brand is always on screen (header/footer), so preload covers it too. */
+  return [...new Set([BRAND_FAMILY, ...Object.keys(TYPE_PRESETS).flatMap((preset) => presetFamilies(preset))])];
 }
 
 /* Start every bundled face after first paint. A switch then never swaps a
@@ -203,6 +210,7 @@ export function fontVars(
 ): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const role of FONT_ROLES) vars[`--font-${role}`] = fontStack(fonts[role]);
+  vars['--font-brand'] = fontStack(BRAND_FAMILY);
   const codeMap = { ...codeAll(fonts.code), ...code };
   for (const role of CODE_ROLES) vars[`--font-code-${role}`] = fontStack(codeMap[role]);
   Object.assign(vars, typeCssVars());

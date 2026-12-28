@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ICON_SPRITE_PREFIX, MARKS } from '../packages/theme/kits.ts';
-import { brandCssVar, brandInnerArt, tintBrandArt } from './brand-ink.ts';
+import { BRAND_MARK_PATH, brandCssVar, brandInnerArt, tintBrandArt } from '../packages/theme/brand.ts';
 import { icons } from './icons.ts';
 
 /* Sources resolve from the repo root, never from the process cwd: the dev
@@ -10,7 +10,7 @@ const ROOT = join(import.meta.dirname, '..');
 
 /* Sprite inlay is one block shared by the build (postbuild) and the dev server,
    so the DOM a reader sees in dev equals the DOM CI ships. */
-const BRAND_LABEL = 'packages/theme/assets/mark.svg';
+const BRAND_LABEL = BRAND_MARK_PATH;
 const BRAND_FILE = join(ROOT, BRAND_LABEL);
 
 /* The sprite is the whole registry, never a page's rendered subset: a switch

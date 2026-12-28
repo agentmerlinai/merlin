@@ -1,3 +1,4 @@
+import { BRAND_COPY } from '@merlin/theme/brand';
 import { BrandMark } from './BrandMark';
 import { project, repo } from '../data/project';
 import { siteHref } from '../data/site';
@@ -9,9 +10,9 @@ export function SiteFooter() {
   return (
     <footer className="site-footer" data-role="flow" data-slot="footer">
       <div className="wrap site-footer__row">
-        <a className="brand" href={siteHref('/')} aria-label="Merlin home">
+        <a className="brand" href={siteHref('/')} aria-label={`${BRAND_COPY.title} home`}>
           <BrandMark className="brand-mark" />
-          <span>Merlin</span>
+          <span>{BRAND_COPY.title}</span>
         </a>
         <nav className="site-footer__links" aria-label="Footer">
           <a href={repo.url}>GitHub</a>

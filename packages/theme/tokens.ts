@@ -44,7 +44,7 @@ export type { SeparationReading, SeparationShortfall, ThemeSeparation } from './
 export { resolveSemanticHues, snapTheme, SEMANTIC_FIELDS, MIN_BRAND_GAP, MIN_SEMANTIC_GAP } from './semantic-fields.ts';
 export {
   FONT_ROLES, CODE_ROLES, FONT_VAR_KEYS, FONT_FAMILIES, FONT_CATEGORIES, TYPE_PRESETS, DEFAULT_TYPE,
-  isFontFamily, isTypePreset, resolveFonts, resolveCode, fontStack, fontVars, familySlope,
+  isFontFamily, isTypePreset, resolveFonts, resolveCode, fontStack, fontVars, familySlope, BRAND_FAMILY,
 } from './fonts.ts';
 export {
   TYPE_VOICES, TYPE_STYLES, TYPE_INTENTS, TYPE_POSTURES, TEXT_STYLE_KEYS,

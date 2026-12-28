@@ -1838,6 +1838,7 @@
           "--font-code": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
           "--font-agent": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
           "--font-prose": "'Source Serif 4', Georgia, 'Times New Roman', serif",
+          "--font-brand": "'Monaspace Xenon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
           "--font-code-keyword": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
           "--font-code-string": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
           "--font-code-fn": "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
@@ -3189,7 +3190,7 @@
             "default": {
               "preset": "source"
             },
-            "values": "presets source; per-role families 3 bundled",
+            "values": "presets source; per-role families 4 bundled",
             "validator": "resolveFonts / resolveCode",
             "doc": "Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`.",
             "example": "{ \"families\": { \"preset\": \"source\" } }"
@@ -3861,6 +3862,13 @@
           {
             "id": "Source Code Pro",
             "label": "Source Code Pro",
+            "category": "mono",
+            "slope": "roman",
+            "license": "OFL-1.1"
+          },
+          {
+            "id": "Monaspace Xenon",
+            "label": "Monaspace Xenon",
             "category": "mono",
             "slope": "roman",
             "license": "OFL-1.1"
@@ -8799,8 +8807,8 @@
       "repo": {
         "scripts": {
           "dev": "npm run dev -w @merlin/web",
-          "generate": "npm run generate:site && npm run generate:registry",
-          "generate:check": "npm run generate:check:site && npm run generate:check:registry",
+          "generate": "npm run generate:site && npm run generate:registry && npm run generate:brand",
+          "generate:check": "npm run generate:check:site && npm run generate:check:registry && npm run generate:check:brand",
           "generate:report": "node --import tsx tools/site.ts report --config apps/web/merlin.config.ts",
           "lint": "node --import tsx node_modules/stylelint/bin/stylelint.mjs \"packages/**/*.css\" \"apps/**/*.css\"",
           "lint:fix": "node --import tsx node_modules/stylelint/bin/stylelint.mjs --fix \"packages/**/*.css\" \"apps/**/*.css\"",
@@ -8827,7 +8835,7 @@
           "check:artifact": "node --import tsx scripts/artifact.ts",
           "check:clean": "node --import tsx scripts/check-clean.ts",
           "check:site": "node --import tsx scripts/check-site.ts",
-          "brand": "node --import tsx scripts/gen-brand.ts",
+          "brand": "npm run generate:brand",
           "brand:type": "node --import tsx scripts/brand-type-extract.ts",
           "label:metrics": "node --import tsx scripts/gen-label-metrics.ts",
           "build:sprites": "node --import tsx scripts/postbuild.ts",
@@ -8843,7 +8851,9 @@
           "generate:site": "node --import tsx tools/site.ts generate --config apps/web/merlin.config.ts",
           "generate:registry": "node --import tsx tools/registry.ts",
           "generate:check:site": "node --import tsx tools/site.ts check --config apps/web/merlin.config.ts",
-          "generate:check:registry": "node --import tsx tools/registry.ts --check"
+          "generate:check:registry": "node --import tsx tools/registry.ts --check",
+          "generate:brand": "node --import tsx scripts/gen-brand.ts",
+          "generate:check:brand": "node --import tsx scripts/gen-brand.ts --check"
         }
       },
       "system": {

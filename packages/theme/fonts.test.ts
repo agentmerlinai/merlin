@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  BRAND_FAMILY,
   CODE_ROLES,
   DEFAULT_TYPE,
   FONT_FAMILIES,
@@ -41,9 +42,10 @@ test('fonts: every preset names every role with a registered family', () => {
 /* The preload reads this set. It must cover every preset and list each family
    once, or a face can stay unloaded until the reader switches to it. */
 test('fonts: the preload set covers every preset family exactly once', () => {
-  const expected = new Set(Object.values(TYPE_PRESETS).flatMap((preset) => [
+  /* Brand is always on screen, so its face preloads beside the presets. */
+  const expected = new Set([BRAND_FAMILY, ...Object.values(TYPE_PRESETS).flatMap((preset) => [
     ...Object.values(preset.fonts), ...Object.values(preset.code),
-  ]));
+  ])]);
   const all = allFamilies();
   assert.equal(new Set(all).size, all.length, 'each family appears once');
   assert.deepEqual([...all].sort(), [...expected].sort(), 'every preset family is covered');
@@ -165,6 +167,14 @@ test('theme: a serif heading loosens display tracking', () => {
   assert.ok(serif > sans, `the serif is looser (${serif} vs ${sans})`);
   assert.equal(theme.primitives['--font-tracking-heading'], theme.primitives['--font-tracking-display'],
     'display, title, and heading share the heading optics');
+});
+
+test('theme: the brand face does not follow the heading preset', () => {
+  const brand = new RegExp(`^'${BRAND_FAMILY}',`);
+  const themed = computeTheme({ families: { preset: 'source', overrides: { heading: 'Source Sans 3' } } });
+  assert.match(themed.primitives['--font-heading'] ?? '', /^'Source Sans 3',/);
+  assert.match(themed.primitives['--font-brand'] ?? '', brand);
+  assert.match(computeTheme().primitives['--font-brand'] ?? '', brand);
 });
 
 /* The generated label table is a cache of the vendored fonts; the hash is

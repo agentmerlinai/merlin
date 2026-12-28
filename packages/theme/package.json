@@ -9,6 +9,7 @@
     "./tokens": "./tokens.ts",
     "./kits": "./kits.ts",
     "./fonts": "./fonts.ts",
+    "./brand": "./brand.ts",
     "./typography": "./typography.ts",
     "./oklch": "./oklch.ts",
     "./semantic-fields": "./semantic-fields.ts",

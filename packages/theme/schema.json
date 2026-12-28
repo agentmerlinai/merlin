@@ -383,6 +383,7 @@
           "properties": {
             "body": {
               "enum": [
+                "Monaspace Xenon",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -391,6 +392,7 @@
             },
             "heading": {
               "enum": [
+                "Monaspace Xenon",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -399,6 +401,7 @@
             },
             "caption": {
               "enum": [
+                "Monaspace Xenon",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -407,6 +410,7 @@
             },
             "code": {
               "enum": [
+                "Monaspace Xenon",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -415,6 +419,7 @@
             },
             "agent": {
               "enum": [
+                "Monaspace Xenon",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",
@@ -423,6 +428,7 @@
             },
             "prose": {
               "enum": [
+                "Monaspace Xenon",
                 "Source Code Pro",
                 "Source Sans 3",
                 "Source Serif 4",

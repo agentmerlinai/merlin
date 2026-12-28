@@ -1,5 +1,5 @@
 {
-  "policy": "Vendored unmodified from the named source. Do not subset or rename a family that carries an OFL Reserved Font Name (Source); see fonts.ts reserved flags.",
+  "policy": "Vendored unmodified from the named source. Do not subset or rename a family that carries an OFL Reserved Font Name (Source, Monaspace); see fonts.ts reserved flags.",
   "latin_unicode_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
   "fonts": [
     {
@@ -43,7 +43,7 @@
       "sha256": "8b774aaa5137a38ef40f4ac9d36db9a5eee152b2f66589dfdc82ff007fc87135"
     },
     {
-      "family": "MXenon",
+      "family": "Monaspace Xenon",
       "file": "Monaspace Xenon Var.woff2",
       "source": "githubnext/monaspace (existing)",
       "original": "Monaspace Xenon Var.woff2",

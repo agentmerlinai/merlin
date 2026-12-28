@@ -19,7 +19,7 @@
   },
   "counts": {
     "axes": 18,
-    "primitives": 246,
+    "primitives": 247,
     "semantic": {
       "light": 110,
       "dark": 110
@@ -109,7 +109,7 @@
       "default": {
         "preset": "source"
       },
-      "values": "presets source; per-role families 3 bundled",
+      "values": "presets source; per-role families 4 bundled",
       "validator": "resolveFonts / resolveCode",
       "doc": "Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`.",
       "example": "{ \"families\": { \"preset\": \"source\" } }"

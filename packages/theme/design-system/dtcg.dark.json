@@ -2256,6 +2256,24 @@
         }
       }
     },
+    "brand": {
+      "$type": "fontFamily",
+      "$value": [
+        "Monaspace Xenon",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-brand",
+          "cssValue": "'Monaspace Xenon', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+        }
+      }
+    },
     "code-keyword": {
       "$type": "fontFamily",
       "$value": [

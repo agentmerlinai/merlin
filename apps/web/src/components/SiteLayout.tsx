@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BRAND_COPY } from '@merlin/theme/brand';
 import { Icon } from '@merlin/ui';
 import { firstDocument, navNode, type RouteId } from '../data/nav';
 import { repo } from '../data/project';
@@ -92,9 +93,9 @@ export function SiteLayout({
 /* One brand door, shared by every shell surface. */
 function Brand() {
   return (
-    <a className="brand" href={siteHref('/')} aria-label="Merlin home">
+    <a className="brand" href={siteHref('/')} aria-label={`${BRAND_COPY.title} home`}>
       <BrandMark className="brand-mark" />
-      <span>Merlin</span>
+      <span>{BRAND_COPY.title}</span>
     </a>
   );
 }

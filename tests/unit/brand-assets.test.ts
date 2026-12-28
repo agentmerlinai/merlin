@@ -6,12 +6,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { BRAND_FONT_FILE } from '../../packages/theme/brand.ts';
 import { computeTheme } from '../../packages/theme/tokens.ts';
 import { MXENON } from '../../scripts/brand-type.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const ASSETS = join(ROOT, 'apps/web/public/assets/brand');
-const FONT = 'Monaspace Xenon Var.woff2';
+const FONT = BRAND_FONT_FILE;
 
 /* librsvg, and so every sharp preview, drops an embedded @font-face and draws a
    system face instead. A brand asset carrying live text therefore previews as a
@@ -34,13 +35,14 @@ test('brand outlines are generated from the vendored MXenon', () => {
   assert.equal(MXENON.fontSha256, xenon.sha256, 'brand-type.ts is stale — run npm run brand:type');
 });
 
-test('dark brand assets use the page surface', () => {
+test('dark wordmark is transparent; social preview keeps the page surface', () => {
   const { semanticDark } = computeTheme();
-  for (const name of ['merlin-wordmark-dark.svg', 'merlin-social-preview.svg']) {
-    const svg = readFileSync(join(ASSETS, name), 'utf8');
-    assert.ok(svg.includes(`fill="${semanticDark['--surface-1']}"`), `${name}: stale background`);
-    assert.ok(!svg.includes('undefined'), `${name}: unresolved value`);
-  }
+  const wordmark = readFileSync(join(ASSETS, 'merlin-wordmark-dark.svg'), 'utf8');
+  assert.ok(!wordmark.includes(`fill="${semanticDark['--surface-1']}"`), 'dark wordmark: opaque ground boxes on unknown dark surfaces');
+  assert.ok(!wordmark.includes('undefined'), 'dark wordmark: unresolved value');
+  const social = readFileSync(join(ASSETS, 'merlin-social-preview.svg'), 'utf8');
+  assert.ok(social.includes(`fill="${semanticDark['--surface-1']}"`), 'social preview: stale background');
+  assert.ok(!social.includes('undefined'), 'social preview: unresolved value');
 });
 
 /* The source mark is one authored asset: geometry, mirror group and outline

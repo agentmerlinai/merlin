@@ -72,7 +72,8 @@ button { font: inherit; }
 .brand {
   display: inline-flex; align-items: center; gap: var(--space-3);
   min-height: var(--space-12);
-  font-family: var(--font-heading); font-size: var(--font-size-lede);
+  /* Brand face is a theme constant (--font-brand), never the heading role. */
+  font-family: var(--font-brand); font-size: var(--font-size-lede);
   line-height: var(--font-leading-lede);
   font-weight: var(--weight-bold); letter-spacing: var(--font-tracking-heading); text-decoration: none;
 }
