@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DIAGRAM } from '@merlin/theme/diagram';
+import { RAIL_MIN, RAIL_MIN_EM } from '@merlin/theme/layout';
 import { ICON_NAMES } from '@merlin/theme/kits';
 import { DEFAULT_SCALE } from '@merlin/theme/scale';
 import { DEFAULT_TYPE, resolveFonts } from '@merlin/theme/fonts';
@@ -975,7 +976,7 @@ const reading = (spec: DiagramSpec, axes: 'all' | 'horizontal'): DiagramSpec => 
   };
 };
 
-type ReadingLayout = 'straight' | 'wrapped' | 'narrow';
+type ReadingLayout = 'straight' | 'wrapped' | 'narrow' | 'folded';
 type ReadingSpec = { spec: DiagramSpec; layout: ReadingLayout; authored: boolean; aspect?: number };
 
 /* A narrow reading abbreviates every condition to its first word: the full
@@ -1021,6 +1022,45 @@ const readingKey = (spec: DiagramSpec): string =>
 const wrappable = (spec: DiagramSpec): boolean =>
   (spec.groups ?? []).length === 0 && spec.nodes.length >= 3;
 
+/* A linear band chain is a row of top-level bands whose cross-band relations
+   only join model-order neighbours. Folding needs a chain, not a branch: a
+   branch has no single order to cut into rows or columns. */
+function bandChain(spec: DiagramSpec): readonly string[] | null {
+  const groups = spec.groups ?? [];
+  if (groups.length < 3) return null;
+  if (groups.some((group) => group.parent !== undefined)) return null;
+  if (spec.nodes.some((node) => node.parent === undefined)) return null;
+  const order = new Map(groups.map((group, index) => [group.id, index]));
+  const parentOfNode = new Map(spec.nodes.map((node) => [node.id, node.parent]));
+  const links = new Set<string>();
+  for (const edge of spec.edges) {
+    const source = parentOfNode.get(edge.from);
+    const target = parentOfNode.get(edge.to);
+    if (source === undefined || target === undefined || source === target) continue;
+    const a = order.get(source);
+    const b = order.get(target);
+    if (a === undefined || b === undefined || Math.abs(a - b) !== 1) return null;
+    links.add(`${String(Math.min(a, b))}-${String(Math.max(a, b))}`);
+  }
+  for (let index = 1; index < groups.length; index += 1) {
+    if (!links.has(`${String(index - 1)}-${String(index)}`)) return null;
+  }
+  return groups.map((group) => group.id);
+}
+
+/* A band fold keeps the chain's flow axis and transposes each band so the band
+   is narrow inside its cell. ELK's wrapper cuts the chain into rows (or
+   columns, when the flow runs down) without scaling a tile or a type role. */
+function foldSpec(spec: DiagramSpec): DiagramSpec {
+  return {
+    ...spec,
+    groups: (spec.groups ?? []).map((group) => ({
+      ...group,
+      direction: PERPENDICULAR[group.direction ?? 'DOWN'],
+    })),
+  };
+}
+
 /* Candidate layouts cover authored, perpendicular, and aspect-targeted folded
    ungrouped flows. Deduplicate before ELK without merging distinct targets.
    Folds run in both orientations: a fold's fit class depends on which axis
@@ -1037,6 +1077,10 @@ function candidateSpecs(spec: DiagramSpec): ReadingSpec[] {
     for (const base of [spec, reading(spec, 'all')]) {
       for (const aspect of DIAGRAM.reading.wrapAspects) add(base, 'wrapped', false, aspect);
     }
+  }
+  if (bandChain(spec) !== null) {
+    const folded = foldSpec(spec);
+    for (const aspect of DIAGRAM.reading.foldAspects) add(folded, 'folded', false, aspect);
   }
   /* Last on purpose: layoutDrawing lays the narrow candidate only when no
      cheaper reading already fits the smallest supported slot, so diagrams
@@ -1133,6 +1177,54 @@ function labelClear(box: DiagramRect, owner: string, obstacles: LabelObstacles):
     }
   }
   return true;
+}
+
+/* The squared box-to-route distance picks the nearest legal label slot. */
+function routeDistance(box: DiagramRect, points: readonly [number, number][]): number {
+  return points.reduce((best, [x, y]) => {
+    const dx = Math.max(box.x - x, 0, x - (box.x + box.width));
+    const dy = Math.max(box.y - y, 0, y - (box.y + box.height));
+    return Math.min(best, dx * dx + dy * dy);
+  }, Number.POSITIVE_INFINITY);
+}
+
+function nearestLabelBox(
+  edge: DiagramEdge,
+  size: { width: number; height: number },
+  obstacles: LabelObstacles,
+): DiagramRect | undefined {
+  let best: { box: DiagramRect; score: number } | undefined;
+  for (let y = 0; y <= obstacles.bounds.height - size.height; y += 2) {
+    for (let x = 0; x <= obstacles.bounds.width - size.width; x += 2) {
+      const box = { x, y, width: size.width, height: size.height };
+      if (!labelClear(box, edge.id, obstacles)) continue;
+      const score = routeDistance(box, edge.points);
+      if (best === undefined || score < best.score) best = { box, score };
+    }
+  }
+  return best?.box;
+}
+
+/* Wrapped and folded readings route without root edge labels: labels on
+   wrapped hierarchy edges block ELK's cut search. Place each missing label in
+   the nearest clear box after routing, against the same obstacle law. */
+function placeMissingEdgeLabels(
+  id: string,
+  edges: readonly DiagramEdge[],
+  nodes: readonly DiagramNode[],
+  groups: readonly DiagramGroup[],
+  stops: readonly DiagramStop[],
+  wires: readonly { points: readonly [number, number][] }[],
+  bounds: { width: number; height: number },
+): void {
+  const labels = edges.flatMap((edge) => (edge.labelBox === undefined ? [] : [{ id: edge.id, box: edge.labelBox }]));
+  for (const edge of edges) {
+    if (edge.label === undefined || edge.labelBox !== undefined) continue;
+    const box = nearestLabelBox(edge, labelSize(edge.label), { nodes, groups, stops, edges: wires, labels, bounds });
+    if (box === undefined) throw new Error(`diagram ${id}: edge "${edge.id}" label "${edge.label}" has no clear position`);
+    edge.labelBox = { x: round(box.x), y: round(box.y), width: box.width, height: box.height };
+    labels.push({ id: edge.id, box: edge.labelBox });
+  }
 }
 
 /* The placement already tests every candidate. This pass states the law on the
@@ -1253,7 +1345,7 @@ const pushPlan = <T>(map: Map<string, T[]>, scope: ScopeId, plan: T): void => {
 };
 const plansAt = <T>(map: Map<string, T[]>, scope: ScopeId): T[] => map.get(scope ?? '__root__') ?? [];
 
-function buildScopePlans(spec: DiagramSpec): ScopePlans {
+function buildScopePlans(spec: DiagramSpec, portDirection?: DiagramDirection): ScopePlans {
   const nodes = new Map(spec.nodes.map((node) => [node.id, node]));
   const groups = new Map((spec.groups ?? []).map((group) => [group.id, group]));
   const containerOf = (id: string): ScopeId => {
@@ -1311,14 +1403,14 @@ function buildScopePlans(spec: DiagramSpec): ScopePlans {
     if (sourceGroup !== undefined) {
       const group = groups.get(sourceGroup);
       if (!group) throw new Error(`diagram ${spec.id}: unknown group "${sourceGroup}"`);
-      const side = portSideFor(group.direction ?? 'DOWN', group, 'source');
+      const side = portSideFor(portDirection ?? group.direction ?? 'DOWN', group, 'source');
       sourcePort = { id: `${id}:source`, edgeId: id, end: 'source', side, innerNode: edge.from };
       pushPlan(plans.boundary, sourceGroup, sourcePort);
     }
     if (targetGroup !== undefined) {
       const group = groups.get(targetGroup);
       if (!group) throw new Error(`diagram ${spec.id}: unknown group "${targetGroup}"`);
-      const side = portSideFor(group.direction ?? 'DOWN', group, 'target');
+      const side = portSideFor(portDirection ?? group.direction ?? 'DOWN', group, 'target');
       targetPort = { id: `${id}:target`, edgeId: id, end: 'target', side, innerNode: edge.to };
       pushPlan(plans.boundary, targetGroup, targetPort);
     }
@@ -1684,6 +1776,7 @@ async function layoutScope(
   scope: ScopeId,
   aspect?: number,
   narrowRoot = false,
+  stripRootLabels = false,
 ): Promise<ScopeLayout> {
   const groupSpecs = new Map((spec.groups ?? []).map((group) => [group.id, group]));
   const directNodes = spec.nodes.filter((node) => (node.parent ?? null) === scope);
@@ -1729,9 +1822,10 @@ async function layoutScope(
      band ports, and the inner leg docks on the same band side. */
   const buildEdges = (): ElkExtendedEdge[] => {
     const edges: ElkExtendedEdge[] = [];
+    const withLabels = !(scope === null && stripRootLabels);
     for (const plan of plansAt(plans.locals, scope)) {
       if (plan.edge.from === plan.edge.to) continue;
-      const labels = elkEdgeLabels(plan.edge, plan.id);
+      const labels = withLabels ? elkEdgeLabels(plan.edge, plan.id) : undefined;
       edges.push({
         id: plan.id,
         sources: [plan.edge.from],
@@ -1740,7 +1834,7 @@ async function layoutScope(
       });
     }
     for (const plan of plansAt(plans.crossing, scope)) {
-      const labels = elkEdgeLabels(plan.edge, plan.id);
+      const labels = withLabels ? elkEdgeLabels(plan.edge, plan.id) : undefined;
       edges.push({
         id: plan.id,
         sources: [plan.sourcePort?.id ?? plan.sourceDirect ?? plan.edge.from],
@@ -2159,8 +2253,11 @@ const spineWiresOf = (spines: ReadonlyMap<string, [number, number][]>): {
 
 export async function layoutDiagram(spec: DiagramSpec, layout: ReadingLayout = 'straight', aspect?: number): Promise<DiagramGeometry> {
   validateSpec(spec);
-  const plans = buildScopePlans(spec);
-  const root = await layoutScope(spec, plans, null, layout === 'wrapped' ? aspect ?? DIAGRAM.reading.wrapAspects[0] : undefined, layout === 'narrow');
+  const plans = buildScopePlans(spec, layout === 'folded' ? spec.direction ?? 'RIGHT' : undefined);
+  const wrapAspect = layout === 'wrapped'
+    ? aspect ?? DIAGRAM.reading.wrapAspects[0]
+    : layout === 'folded' ? aspect ?? DIAGRAM.reading.foldAspects[0] : undefined;
+  const root = await layoutScope(spec, plans, null, wrapAspect, layout === 'narrow', layout === 'folded' || layout === 'wrapped');
   const nodes = [...root.nodes].sort((a, b) => {
     const order = new Map(spec.nodes.map((node, index) => [node.id, index]));
     return (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0);
@@ -2221,6 +2318,7 @@ export async function layoutDiagram(spec: DiagramSpec, layout: ReadingLayout = '
     bounds.width = Math.max(bounds.width, round(stop.x + stop.width + DIAGRAM.root.pad));
     bounds.height = Math.max(bounds.height, round(stop.y + stop.height + DIAGRAM.root.pad));
   }
+  placeMissingEdgeLabels(spec.id, outEdges, nodes, groups, stops, wires, bounds);
   assertLabelsClear(spec, outEdges, wires, nodes, groups, stops, bounds);
   const geometryNodes = nodes.map((node) => {
     const spine = junctions.spines.get(node.id);
@@ -2245,7 +2343,7 @@ export async function layoutDiagram(spec: DiagramSpec, layout: ReadingLayout = '
   };
 }
 
-type ReadingCandidate = { geometry: DiagramGeometry; authored: boolean; narrow?: boolean };
+type ReadingCandidate = { geometry: DiagramGeometry; authored: boolean; narrow?: boolean; folded?: boolean };
 
 /* Semantic equality guards every reading: a transform may move boxes, never
    drop a node, edge, key entry, or spoken line. */
@@ -2325,6 +2423,7 @@ export async function layoutDrawing(spec: DiagramSpec): Promise<DiagramDrawing> 
         geometry: await layoutDiagram(candidate.spec, candidate.layout, candidate.aspect),
         authored: candidate.authored,
         narrow: candidate.layout === 'narrow',
+        folded: candidate.layout === 'folded',
       });
     } catch (error) {
       /* A failed narrow candidate is redundant only when another reading
@@ -2352,6 +2451,12 @@ export async function layoutDrawing(spec: DiagramSpec): Promise<DiagramDrawing> 
   /* A reading wider than any slot can hold never paints; drop it. The
      narrowest always survives so the slot law above stays meaningful. */
   const readings: [DiagramGeometry, ...DiagramGeometry[]] = [first, ...rest.filter((reading) => reading.bounds.width <= DIAGRAM.reading.reachableWidthU)];
+  /* A foldable chain must produce a folded reading a supported slot can paint;
+     otherwise the fold silently collapses back to the portrait floor. */
+  if (bandChain(spec) !== null
+    && !candidates.some((candidate) => candidate.folded === true && candidate.geometry.bounds.width <= DIAGRAM.reading.reachableWidthU)) {
+    throw new Error(`diagram ${spec.id}: foldable band chain has no reachable folded reading`);
+  }
   return { readings };
 }
 
@@ -2406,20 +2511,33 @@ function readingBlock(id: string, geometry: DiagramGeometry, index: number, tota
 }`;
 }
 
-/* Rail column plus the body column gap, in the slot's body em. */
-const RAIL_GAP_EM = 15.25;
+/* The inspector pair opens when the widest compiled measure plus the rail
+   floor fit in the figure container. Geometry gives the drawing em; the rail
+   floor is the layout token. The pair is capped to drawing + rail and centred,
+   so extra figure width never widens the rail or stretches the drawing. */
+const pairReading = (drawing: DiagramDrawing): DiagramGeometry => {
+  const reading = drawing.readings[Math.min(1, drawing.readings.length - 1)];
+  if (reading === undefined) throw new Error('diagram: a drawing has no reading');
+  return reading;
+};
 
-const inspectorAtFor = (geometry: DiagramGeometry): number => round(readingThreshold(geometry) + RAIL_GAP_EM);
+const pairAtGeometry = (geometry: DiagramGeometry): number =>
+  round(Math.max(readingThreshold(geometry) + RAIL_MIN_EM, 2 * RAIL_MIN_EM));
+
+const pairAtFor = (drawing: DiagramDrawing): number => pairAtGeometry(pairReading(drawing));
 
 function inspectorRule(id: string, drawing: DiagramDrawing): string {
   const widest = drawing.readings[drawing.readings.length - 1];
-  const rail = drawing.readings[Math.min(1, drawing.readings.length - 1)];
-  if (widest === undefined || rail === undefined) return '';
-  const inspectorAt = inspectorAtFor(rail);
+  if (widest === undefined) return '';
+  const inspectorAt = pairAtFor(drawing);
   return `@container ${SWITCH_CONTAINER} (min-width: ${inspectorAt}em) {
   [data-diagram-figure="${id}"][data-has-inspector] [data-diagram-body] {
+    --diagram-drawing-measure: calc(${widest.bounds.width} * var(--graphics-unit));
+    --diagram-rail-cap: min(var(--measure-reading), var(--diagram-drawing-measure));
     display: grid;
-    grid-template-columns: minmax(0, min(calc(${widest.bounds.width} * var(--graphics-unit)), calc(100% - var(--layout-rail-min) - var(--grid-gap)))) minmax(var(--layout-rail-min), 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(var(--layout-rail-min), 1fr);
+    inline-size: min(100%, calc(var(--diagram-drawing-measure) * 1.5), calc(var(--diagram-rail-cap) * 3));
+    margin-inline: auto;
     column-gap: 0;
     align-items: start;
   }
@@ -2480,15 +2598,12 @@ ${notes}
    rail plus the reading's own measure fit beside it. Only a stacked reading
    can pair bands with notes by top edge. */
 function stackedAlignRules(id: string, drawing: DiagramDrawing): string[] {
-  const rail = drawing.readings[Math.min(1, drawing.readings.length - 1)];
-  if (rail === undefined) return [];
-  const base = inspectorAtFor(rail);
+  const base = pairAtFor(drawing);
   return drawing.readings.flatMap((geometry, index) => {
     const groups = stackedGroups(geometry);
     if (groups === null) return [];
-    const portrait = index === 0;
-    const threshold = portrait ? base : Math.max(base, inspectorAtFor(geometry));
-    return [stackedAlignRule(id, groups, portrait ? 'portrait' : 'landscape', threshold)];
+    const threshold = index === 0 ? base : Math.max(base, pairAtGeometry(geometry));
+    return [stackedAlignRule(id, groups, index === 0 ? 'portrait' : 'landscape', threshold)];
   });
 }
 

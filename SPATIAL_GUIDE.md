@@ -82,16 +82,27 @@ is no second dimension system.
 
 A diagram is one art unit. `DIAGRAM.unit` keeps one drawing unit on the body
 type scale; no rule magnifies the drawing. ELK compiles the authored orientation,
-its perpendicular candidates, and wrapped readings for an ungrouped flow — folded
-in both orientations at target aspect ratios — into distinct fit classes. A
-wrapped reading folds the chain into rows (or columns, when the flow runs down)
-without changing node boxes or the type scale. The compiler drops exact duplicates and
-geometries that share one CSS width threshold, then sorts the survivors
-narrowest first. The renderer paints the narrowest reading in portrait and the
-widest reading that fits the drawing slot in landscape; each threshold is that
-geometry's own measure in body em. The footer band follows the painted landscape
-reading's measure. A wider slot selects a compiled reading or stays composition
-beside copy or an inspector; it never stretches geometry.
+its perpendicular candidates, and folded readings into distinct fit classes.
+An ungrouped flow wraps at target aspect ratios; a linear grouped band chain
+folds into rows (or columns, when the flow runs down) with each band transposed
+narrow inside its cell. A folded band wraps with labels stripped at the root and
+places each label in its nearest clear box after routing. The narrow candidate
+stays the portrait floor. The compiler keeps distinct width thresholds and drops
+exact duplicates; the narrowest reading must fit the smallest supported slot
+(`630u`), no reading may exceed the widest reachable slot (`1317u`), and a
+foldable chain without a reachable folded reading fails the build.
+
+The renderer paints the narrowest reading in portrait and the widest reading
+that fits the drawing slot in landscape; each threshold is that geometry's own
+measure in body em. The footer band follows the painted landscape reading's
+measure. The inspector pair keeps the drawing primary: the drawing column caps
+at the widest compiled measure, while the supporting rail bounds between the
+`30ch` floor (`--layout-rail-min`, `15.5em` in body em), a preferred third of
+the pair (`2fr : 1fr`), and `max = min(--measure-reading, drawing measure)`.
+The pair caps to drawing plus rail and centres; its container threshold is the
+rail reading's geometry plus the rail token. A slot selects a compiled reading
+or stacks the rail; it never magnifies geometry, and a supported slot never
+scrolls.
 
 ### Line widths and screen-reader size
 

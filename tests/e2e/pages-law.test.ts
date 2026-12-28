@@ -122,6 +122,18 @@ async function probeInspectors(at: string, law: LawProbe, out: string[]): Promis
     if (inspector.sticky && inspector.overflow > 1) {
       out.push(`${at}: inspector ${String(index + 1)} hides ${String(inspector.overflow)}px inside its rail`);
     }
+    if (inspector.railCh < 30 - 0.5) {
+      out.push(`${at}: inspector ${String(index + 1)} rail measures ${inspector.railCh.toFixed(1)}ch; minimum 30ch`);
+    }
+    if (inspector.beside && inspector.railCh > inspector.drawingCh + 0.5) {
+      out.push(`${at}: inspector ${String(index + 1)} rail ${inspector.railCh.toFixed(1)}ch is wider than its drawing ${inspector.drawingCh.toFixed(1)}ch`);
+    }
+    if (inspector.beside && inspector.capCh !== null) {
+      const cap = Math.min(inspector.capCh, inspector.drawingCh);
+      if (inspector.railCh > cap + 0.5) {
+        out.push(`${at}: inspector ${String(index + 1)} rail ${inspector.railCh.toFixed(1)}ch exceeds its reading cap ${cap.toFixed(1)}ch`);
+      }
+    }
     for (const box of inspector.boxes) {
       const style = styleOf(box, law.tuples);
       if (style !== 'note') {

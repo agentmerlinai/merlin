@@ -3855,13 +3855,13 @@
       "route": "/process/"
     },
     {
-      "id": "runtime-cost-model",
-      "primaryAction": "/runtime/queueing/",
-      "route": "/runtime/cost-model/"
+      "id": "runtime-durability",
+      "primaryAction": "/runtime/isolation/",
+      "route": "/runtime/durability/"
     },
     {
       "id": "runtime-freeze-and-resume",
-      "primaryAction": "/runtime/isolation/",
+      "primaryAction": "/runtime/durability/",
       "route": "/runtime/freeze-and-resume/"
     },
     {
@@ -3886,7 +3886,7 @@
     },
     {
       "id": "runtime-routing",
-      "primaryAction": "/runtime/cost-model/",
+      "primaryAction": "/runtime/queueing/",
       "route": "/runtime/routing/"
     },
     {

@@ -288,10 +288,10 @@ export const readings: DiagramDrawing['readings'] = [
   {
     "id": "doc-states",
     "kind": "state",
-    "direction": "DOWN",
+    "direction": "RIGHT",
     "bounds": {
-      "width": 397,
-      "height": 498.83
+      "width": 380,
+      "height": 366
     },
     "groups": [],
     "nodes": [
@@ -304,8 +304,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "quiet",
         "depth": 0,
-        "x": 16,
-        "y": 26,
+        "x": 26,
+        "y": 16,
         "width": 144,
         "height": 60
       },
@@ -320,8 +320,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 66.85,
-        "y": 126,
+        "x": 210,
+        "y": 44,
         "width": 144,
         "height": 60
       },
@@ -336,8 +336,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 237,
-        "y": 26,
+        "x": 26,
+        "y": 153,
         "width": 144,
         "height": 60
       },
@@ -350,8 +350,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "quiet",
         "depth": 0,
-        "x": 147.5,
-        "y": 226,
+        "x": 210,
+        "y": 181,
         "width": 102,
         "height": 102
       },
@@ -364,8 +364,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "quiet",
         "depth": 0,
-        "x": 126.5,
-        "y": 422.83,
+        "x": 26,
+        "y": 290,
         "width": 144,
         "height": 60
       }
@@ -380,20 +380,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            88,
-            86
+            170,
+            46
           ],
           [
-            88,
-            96
+            180,
+            46
           ],
           [
-            138.85,
-            96
+            180,
+            74
           ],
           [
-            138.85,
-            126
+            210,
+            74
           ]
         ]
       },
@@ -406,36 +406,36 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            138.85,
-            186
+            354,
+            74
           ],
           [
-            138.85,
-            196
+            364,
+            74
           ],
           [
-            248.85,
-            196
+            364,
+            142
           ],
           [
-            248.85,
-            96
+            180,
+            142
           ],
           [
-            198,
-            96
+            180,
+            114
           ],
           [
-            198,
-            16
+            16,
+            114
           ],
           [
-            309,
-            16
+            16,
+            183
           ],
           [
-            309,
-            26
+            26,
+            183
           ]
         ]
       },
@@ -448,28 +448,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            285,
-            86
+            170,
+            173
           ],
           [
-            285,
-            96
+            200,
+            173
           ],
           [
-            263.85,
-            96
+            200,
+            215
           ],
           [
-            263.85,
-            206
-          ],
-          [
-            181.5,
-            206
-          ],
-          [
-            181.5,
-            243
+            227,
+            215
           ]
         ]
       },
@@ -482,34 +474,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "accent",
         "points": [
           [
-            215.5,
-            243
+            227,
+            249
           ],
           [
-            215.5,
-            216
+            190,
+            249
           ],
           [
-            292.85,
-            216
+            190,
+            193
           ],
           [
-            292.85,
-            96
-          ],
-          [
-            333,
-            96
-          ],
-          [
-            333,
-            86
+            170,
+            193
           ]
         ],
         "label": "retry",
         "labelBox": {
-          "x": 295.85,
-          "y": 148.59,
+          "x": 154,
+          "y": 236,
           "width": 34.3,
           "height": 14.83
         }
@@ -523,34 +507,357 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            198.5,
-            328
+            312,
+            232
           ],
           [
-            198.5,
-            338
+            364,
+            232
           ],
           [
-            212.77,
-            338
+            364,
+            321
           ],
           [
-            212.77,
-            392.83
+            180,
+            321
           ],
           [
-            198.5,
-            392.83
+            180,
+            251
           ],
           [
-            198.5,
-            422.83
+            16,
+            251
+          ],
+          [
+            16,
+            320
+          ],
+          [
+            26,
+            320
           ]
         ],
         "label": "stop",
         "labelBox": {
-          "x": 183.23,
-          "y": 368,
+          "x": 312,
+          "y": 232,
+          "width": 27.54,
+          "height": 14.83
+        }
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "Idle advances to queued and running. A retry decision either returns to running or stops at failed.",
+      "caption": "States use the same closed vocabulary; a loop tie closes a cycle.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "human",
+          "channel": "solid",
+          "emphasis": "quiet",
+          "label": "Human work"
+        },
+        {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
+          "mark": "shape",
+          "shape": "stadium",
+          "label": "Start / end"
+        },
+        {
+          "mark": "shape",
+          "shape": "diamond",
+          "label": "Decision"
+        }
+      ],
+      "structure": [
+        "Start / end — Human work — Idle",
+        "Deterministic control plane — Queued: waiting",
+        "Deterministic control plane — Running: active",
+        "Decision — Human work — Retry?",
+        "Start / end — Human work — Failed",
+        "Idle → Queued",
+        "Queued → Running",
+        "Running → Retry?",
+        "Retry? → Running (retry) — Provisional transfer",
+        "Retry? → Failed (stop)"
+      ]
+    }
+  },
+  {
+    "id": "doc-states",
+    "kind": "state",
+    "direction": "DOWN",
+    "bounds": {
+      "width": 412,
+      "height": 374
+    },
+    "groups": [],
+    "nodes": [
+      {
+        "id": "idle",
+        "title": "Idle",
+        "size": "sm",
+        "shape": "stadium",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 0,
+        "x": 37,
+        "y": 78,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "queued",
+        "title": "Queued",
+        "meta": "waiting",
+        "icon": "clock-countdown",
+        "size": "sm",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 16,
+        "y": 178,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "running",
+        "title": "Running",
+        "meta": "active",
+        "icon": "arrow-clockwise",
+        "size": "sm",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 107,
+        "y": 278,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "retry",
+        "title": "Retry?",
+        "size": "sm",
+        "shape": "diamond",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 0,
+        "x": 273,
+        "y": 36,
+        "width": 102,
+        "height": 102
+      },
+      {
+        "id": "failed",
+        "title": "Failed",
+        "size": "sm",
+        "shape": "stadium",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 0,
+        "x": 252,
+        "y": 178,
+        "width": 144,
+        "height": 60
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "idle",
+        "to": "queued",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            109,
+            138
+          ],
+          [
+            109,
+            148
+          ],
+          [
+            88,
+            148
+          ],
+          [
+            88,
+            178
+          ]
+        ]
+      },
+      {
+        "id": "edge-1",
+        "from": "queued",
+        "to": "running",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            88,
+            238
+          ],
+          [
+            88,
+            248
+          ],
+          [
+            179,
+            248
+          ],
+          [
+            179,
+            278
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "running",
+        "to": "retry",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            155,
+            338
+          ],
+          [
+            155,
+            358
+          ],
+          [
+            304,
+            358
+          ],
+          [
+            304,
+            248
+          ],
+          [
+            213,
+            248
+          ],
+          [
+            213,
+            158
+          ],
+          [
+            234,
+            158
+          ],
+          [
+            234,
+            26
+          ],
+          [
+            307,
+            26
+          ],
+          [
+            307,
+            53
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "retry",
+        "to": "running",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "accent",
+        "points": [
+          [
+            341,
+            53
+          ],
+          [
+            341,
+            16
+          ],
+          [
+            219,
+            16
+          ],
+          [
+            219,
+            148
+          ],
+          [
+            198,
+            148
+          ],
+          [
+            198,
+            258
+          ],
+          [
+            289,
+            258
+          ],
+          [
+            289,
+            348
+          ],
+          [
+            203,
+            348
+          ],
+          [
+            203,
+            338
+          ]
+        ],
+        "label": "retry",
+        "labelBox": {
+          "x": 180,
+          "y": 258,
+          "width": 34.3,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-4",
+        "from": "retry",
+        "to": "failed",
+        "arrow": "none",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            324,
+            138
+          ],
+          [
+            324,
+            178
+          ]
+        ],
+        "label": "stop",
+        "labelBox": {
+          "x": 324,
+          "y": 138,
           "width": 27.54,
           "height": 14.83
         }
@@ -605,8 +912,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "state",
     "direction": "RIGHT",
     "bounds": {
-      "width": 763.54,
-      "height": 229
+      "width": 584,
+      "height": 286
     },
     "groups": [],
     "nodes": [
@@ -619,7 +926,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "quiet",
         "depth": 0,
-        "x": 26,
+        "x": 36,
         "y": 16,
         "width": 144,
         "height": 60
@@ -635,8 +942,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 210,
-        "y": 34.09,
+        "x": 220,
+        "y": 37,
         "width": 144,
         "height": 60
       },
@@ -651,8 +958,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 26,
-        "y": 153,
+        "x": 404,
+        "y": 86,
         "width": 144,
         "height": 60
       },
@@ -665,8 +972,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "quiet",
         "depth": 0,
-        "x": 394,
-        "y": 63.5,
+        "x": 78,
+        "y": 168,
         "width": 102,
         "height": 102
       },
@@ -679,8 +986,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "quiet",
         "depth": 0,
-        "x": 603.54,
-        "y": 84.5,
+        "x": 220,
+        "y": 189,
         "width": 144,
         "height": 60
       }
@@ -695,20 +1002,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            170,
-            46
-          ],
-          [
             180,
             46
           ],
           [
-            180,
-            64.09
+            190,
+            46
           ],
           [
-            210,
-            64.09
+            190,
+            67
+          ],
+          [
+            220,
+            67
           ]
         ]
       },
@@ -721,36 +1028,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            354,
-            64.09
-          ],
-          [
             364,
-            64.09
+            67
           ],
           [
-            364,
-            132.09
+            374,
+            67
           ],
           [
-            180,
-            132.09
+            374,
+            116
           ],
           [
-            180,
-            114
-          ],
-          [
-            16,
-            114
-          ],
-          [
-            16,
-            183
-          ],
-          [
-            26,
-            183
+            404,
+            116
           ]
         ]
       },
@@ -763,28 +1054,44 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            170,
-            173
+            548,
+            106
           ],
           [
-            180,
-            173
+            568,
+            106
           ],
           [
-            180,
-            147.09
-          ],
-          [
-            374,
-            147.09
+            568,
+            199
           ],
           [
             374,
-            97.5
+            199
           ],
           [
-            411,
-            97.5
+            374,
+            150
+          ],
+          [
+            190,
+            150
+          ],
+          [
+            190,
+            129
+          ],
+          [
+            26,
+            129
+          ],
+          [
+            26,
+            202
+          ],
+          [
+            95,
+            202
           ]
         ]
       },
@@ -797,34 +1104,50 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "accent",
         "points": [
           [
-            411,
-            131.5
+            95,
+            236
+          ],
+          [
+            16,
+            236
+          ],
+          [
+            16,
+            114
+          ],
+          [
+            200,
+            114
+          ],
+          [
+            200,
+            135
           ],
           [
             384,
-            131.5
+            135
           ],
           [
             384,
-            176.09
+            184
           ],
           [
-            190,
-            176.09
+            558,
+            184
           ],
           [
-            190,
-            193
+            558,
+            126
           ],
           [
-            170,
-            193
+            548,
+            126
           ]
         ],
         "label": "retry",
         "labelBox": {
-          "x": 264.85,
-          "y": 179.09,
+          "x": 200,
+          "y": 100,
           "width": 34.3,
           "height": 14.83
         }
@@ -838,34 +1161,325 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            496,
-            114.5
+            180,
+            219
           ],
           [
-            506,
-            114.5
-          ],
-          [
-            506,
-            105.09
-          ],
-          [
-            573.54,
-            105.09
-          ],
-          [
-            573.54,
-            114.5
-          ],
-          [
-            603.54,
-            114.5
+            220,
+            219
           ]
         ],
         "label": "stop",
         "labelBox": {
-          "x": 536,
-          "y": 108.09,
+          "x": 180,
+          "y": 204,
+          "width": 27.54,
+          "height": 14.83
+        }
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "Idle advances to queued and running. A retry decision either returns to running or stops at failed.",
+      "caption": "States use the same closed vocabulary; a loop tie closes a cycle.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "human",
+          "channel": "solid",
+          "emphasis": "quiet",
+          "label": "Human work"
+        },
+        {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
+          "mark": "shape",
+          "shape": "stadium",
+          "label": "Start / end"
+        },
+        {
+          "mark": "shape",
+          "shape": "diamond",
+          "label": "Decision"
+        }
+      ],
+      "structure": [
+        "Start / end — Human work — Idle",
+        "Deterministic control plane — Queued: waiting",
+        "Deterministic control plane — Running: active",
+        "Decision — Human work — Retry?",
+        "Start / end — Human work — Failed",
+        "Idle → Queued",
+        "Queued → Running",
+        "Running → Retry?",
+        "Retry? → Running (retry) — Provisional transfer",
+        "Retry? → Failed (stop)"
+      ]
+    }
+  },
+  {
+    "id": "doc-states",
+    "kind": "state",
+    "direction": "DOWN",
+    "bounds": {
+      "width": 618,
+      "height": 274
+    },
+    "groups": [],
+    "nodes": [
+      {
+        "id": "idle",
+        "title": "Idle",
+        "size": "sm",
+        "shape": "stadium",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 0,
+        "x": 16,
+        "y": 26,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "queued",
+        "title": "Queued",
+        "meta": "waiting",
+        "icon": "clock-countdown",
+        "size": "sm",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 128,
+        "y": 146,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "running",
+        "title": "Running",
+        "meta": "active",
+        "icon": "arrow-clockwise",
+        "size": "sm",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 237,
+        "y": 26,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "retry",
+        "title": "Retry?",
+        "size": "sm",
+        "shape": "diamond",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 0,
+        "x": 349,
+        "y": 146,
+        "width": 102,
+        "height": 102
+      },
+      {
+        "id": "failed",
+        "title": "Failed",
+        "size": "sm",
+        "shape": "stadium",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 0,
+        "x": 458,
+        "y": 26,
+        "width": 144,
+        "height": 60
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "idle",
+        "to": "queued",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            88,
+            86
+          ],
+          [
+            88,
+            136
+          ],
+          [
+            200,
+            136
+          ],
+          [
+            200,
+            146
+          ]
+        ]
+      },
+      {
+        "id": "edge-1",
+        "from": "queued",
+        "to": "running",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            200,
+            206
+          ],
+          [
+            200,
+            258
+          ],
+          [
+            310,
+            258
+          ],
+          [
+            310,
+            126
+          ],
+          [
+            198,
+            126
+          ],
+          [
+            198,
+            16
+          ],
+          [
+            309,
+            16
+          ],
+          [
+            309,
+            26
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "running",
+        "to": "retry",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            285,
+            86
+          ],
+          [
+            285,
+            116
+          ],
+          [
+            383,
+            116
+          ],
+          [
+            383,
+            163
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "retry",
+        "to": "running",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "accent",
+        "points": [
+          [
+            417,
+            163
+          ],
+          [
+            417,
+            106
+          ],
+          [
+            333,
+            106
+          ],
+          [
+            333,
+            86
+          ]
+        ],
+        "label": "retry",
+        "labelBox": {
+          "x": 298,
+          "y": 86,
+          "width": 34.3,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-4",
+        "from": "retry",
+        "to": "failed",
+        "arrow": "none",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            400,
+            248
+          ],
+          [
+            400,
+            258
+          ],
+          [
+            489,
+            258
+          ],
+          [
+            489,
+            96
+          ],
+          [
+            419,
+            96
+          ],
+          [
+            419,
+            16
+          ],
+          [
+            530,
+            16
+          ],
+          [
+            530,
+            26
+          ]
+        ],
+        "label": "stop",
+        "labelBox": {
+          "x": 530,
+          "y": 2,
           "width": 27.54,
           "height": 14.83
         }

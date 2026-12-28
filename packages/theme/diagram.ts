@@ -76,7 +76,7 @@ export const DIAGRAM = Object.freeze({
      recompiled narrower. Below 768px the diagram scrollport is exempt.
      The widest slot is the 1400px layout max; at the 17px font cap one unit
      is 1.0625px, so any reading over ~1317u can never paint in any slot. */
-  reading: Object.freeze({ wrapAspects: Object.freeze([3, 1.6]), fitWidthU: 630, reachableWidthU: 1317 }),
+  reading: Object.freeze({ wrapAspects: Object.freeze([3, 1.6]), foldAspects: Object.freeze([1, 0.6]), fitWidthU: 630, reachableWidthU: 1317 }),
   /* Abstract presentation is a styling layer, not a layout rung: it scales the
      compiled drawing uniformly and drops the tile text and cast. The factor is
      small enough for a motif inside dense previews, while the drawing keeps its
@@ -100,7 +100,7 @@ export const DIAGRAM = Object.freeze({
   pad: { node: number; gap: number };
   loop: { offset: number; height: number };
   key: { gap: number; item: number; markWidth: number; markHeight: number };
-  reading: { wrapAspects: readonly number[]; fitWidthU: number; reachableWidthU: number };
+  reading: { wrapAspects: readonly number[]; foldAspects: readonly number[]; fitWidthU: number; reachableWidthU: number };
   presentation: { abstract: { scale: number } };
 });
 

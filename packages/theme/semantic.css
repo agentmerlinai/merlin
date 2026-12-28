@@ -410,7 +410,7 @@
   --layout-span-layout-half: 2;
   --layout-overlay-max: calc(1400px * 0.5);
   --layout-sheet-max: calc(1400px * 0.4);
-  --layout-rail-min: calc(var(--space-1) * 64);
+  --layout-rail-min: 15.5em;
   --measure-reading: 60ch;
   --control-pad-sm: calc(0.25rem * var(--density, 1)) calc(0.625rem * var(--density, 1));
   --control-pad-md: calc(0.5rem * var(--density, 1)) calc(1rem * var(--density, 1));

@@ -492,6 +492,499 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
+      "width": 465,
+      "height": 1032
+    },
+    "groups": [
+      {
+        "id": "prep",
+        "title": "Prepare · steps 1–3",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 16,
+        "y": 26,
+        "width": 176,
+        "height": 304
+      },
+      {
+        "id": "build",
+        "title": "Build · steps 4–6",
+        "meta": "the loop re-enters here · 2–7 rounds",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 144,
+        "y": 370,
+        "width": 176,
+        "height": 348
+      },
+      {
+        "id": "close",
+        "title": "Review · steps 7–8",
+        "meta": "a human reads the report",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 130,
+        "y": 758,
+        "width": 176,
+        "height": 248
+      },
+      {
+        "id": "exit",
+        "title": "Exit · step 10",
+        "direction": "DOWN",
+        "depth": 0,
+        "x": 273,
+        "y": 126,
+        "width": 176,
+        "height": 104
+      }
+    ],
+    "nodes": [
+      {
+        "id": "pick",
+        "parent": "prep",
+        "title": "Pick spec",
+        "meta": "step 1",
+        "icon": "list-numbers",
+        "size": "sm",
+        "shape": "card",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 1,
+        "x": 32,
+        "y": 54,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "grill",
+        "parent": "prep",
+        "title": "Spec grill",
+        "meta": "HITL · step 2",
+        "icon": "chat-circle",
+        "size": "sm",
+        "shape": "card",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 1,
+        "x": 32,
+        "y": 154,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "env",
+        "parent": "prep",
+        "title": "Worktree",
+        "meta": "step 3",
+        "icon": "git-branch",
+        "size": "sm",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 32,
+        "y": 254,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "shot",
+        "parent": "build",
+        "title": "One-shot",
+        "meta": "step 4 · no look",
+        "icon": "robot",
+        "size": "sm",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 160,
+        "y": 398,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "precommit",
+        "parent": "build",
+        "title": "Precommit",
+        "meta": "step 5 · ≤48 h",
+        "icon": "shield-check",
+        "size": "sm",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 160,
+        "y": 498,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "pr",
+        "parent": "build",
+        "title": "Commit + PR",
+        "meta": "step 6 · stats",
+        "icon": "git-fork",
+        "size": "sm",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 160,
+        "y": 598,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "review",
+        "parent": "close",
+        "title": "PR review",
+        "meta": "step 7 · ≤1 h",
+        "icon": "arrow-clockwise",
+        "size": "sm",
+        "shape": "card",
+        "role": "agent",
+        "channel": "dashed",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 146,
+        "y": 786,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "inspect",
+        "parent": "close",
+        "title": "Inspect",
+        "meta": "HITL · step 8",
+        "icon": "users-three",
+        "size": "sm",
+        "shape": "card",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 1,
+        "x": 146,
+        "y": 886,
+        "width": 144,
+        "height": 60
+      },
+      {
+        "id": "merge",
+        "parent": "exit",
+        "title": "Merge PR",
+        "meta": "step 10 · stats",
+        "icon": "check-circle",
+        "size": "sm",
+        "shape": "card",
+        "role": "human",
+        "channel": "solid",
+        "emphasis": "quiet",
+        "depth": 1,
+        "x": 289,
+        "y": 154,
+        "width": 144,
+        "height": 60
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "pick",
+        "to": "grill",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            104,
+            114
+          ],
+          [
+            104,
+            154
+          ]
+        ]
+      },
+      {
+        "id": "edge-1",
+        "from": "grill",
+        "to": "env",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            104,
+            214
+          ],
+          [
+            104,
+            254
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "env",
+        "to": "shot",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            104,
+            314
+          ],
+          [
+            104,
+            340
+          ],
+          [
+            116,
+            340
+          ],
+          [
+            116,
+            428
+          ],
+          [
+            160,
+            428
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "shot",
+        "to": "precommit",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            232,
+            458
+          ],
+          [
+            232,
+            498
+          ]
+        ]
+      },
+      {
+        "id": "edge-4",
+        "from": "precommit",
+        "to": "pr",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            232,
+            558
+          ],
+          [
+            232,
+            598
+          ]
+        ]
+      },
+      {
+        "id": "edge-5",
+        "from": "pr",
+        "to": "review",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            304,
+            628
+          ],
+          [
+            348,
+            628
+          ],
+          [
+            348,
+            738
+          ],
+          [
+            102,
+            738
+          ],
+          [
+            102,
+            816
+          ],
+          [
+            146,
+            816
+          ]
+        ]
+      },
+      {
+        "id": "edge-6",
+        "from": "review",
+        "to": "inspect",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            218,
+            846
+          ],
+          [
+            218,
+            886
+          ]
+        ]
+      },
+      {
+        "id": "edge-7",
+        "from": "inspect",
+        "to": "merge",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            290,
+            916
+          ],
+          [
+            348,
+            916
+          ],
+          [
+            348,
+            1016
+          ],
+          [
+            362,
+            1016
+          ],
+          [
+            362,
+            340
+          ],
+          [
+            230,
+            340
+          ],
+          [
+            230,
+            16
+          ],
+          [
+            245,
+            16
+          ],
+          [
+            245,
+            184
+          ],
+          [
+            289,
+            184
+          ]
+        ]
+      },
+      {
+        "id": "repeat",
+        "from": "inspect",
+        "to": "shot",
+        "arrow": "end",
+        "channel": "dashed",
+        "tone": "neutral",
+        "points": [
+          [
+            290,
+            932
+          ],
+          [
+            334,
+            932
+          ],
+          [
+            334,
+            728
+          ],
+          [
+            102,
+            728
+          ],
+          [
+            102,
+            444
+          ],
+          [
+            160,
+            444
+          ]
+        ]
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "Prepare: a micro spec is picked, grilled against main by a human, and set up in a worktree. Build: an agent one-shots it, a precommit swarm runs up to 48 hours, and the commit opens a PR with its worktree stats. Review: a PR-review swarm runs up to an hour, and a human inspects the report. Findings return to the one-shot for two to seven rounds. Exit: the cost stats are updated and the PR merges.",
+      "caption": "The report is the only input to the next round.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "human",
+          "channel": "solid",
+          "emphasis": "quiet",
+          "label": "Human work"
+        },
+        {
+          "mark": "role",
+          "role": "agent",
+          "channel": "dashed",
+          "emphasis": "strong",
+          "label": "Agent work"
+        }
+      ],
+      "structure": [
+        "Prepare · steps 1–3",
+        "Build · steps 4–6: the loop re-enters here · 2–7 rounds",
+        "Review · steps 7–8: a human reads the report",
+        "Exit · step 10",
+        "Human work — Pick spec: step 1",
+        "Human work — Spec grill: HITL · step 2",
+        "Agent work — Worktree: step 3",
+        "Agent work — One-shot: step 4 · no look",
+        "Agent work — Precommit: step 5 · ≤48 h",
+        "Agent work — Commit + PR: step 6 · stats",
+        "Agent work — PR review: step 7 · ≤1 h",
+        "Human work — Inspect: HITL · step 8",
+        "Human work — Merge PR: step 10 · stats",
+        "Pick spec → Spec grill",
+        "Spec grill → Worktree",
+        "Worktree → One-shot",
+        "One-shot → Precommit",
+        "Precommit → Commit + PR",
+        "Commit + PR → PR review",
+        "PR review → Inspect",
+        "Inspect → Merge PR",
+        "Inspect → One-shot — Provisional transfer"
+      ]
+    }
+  },
+  {
+    "id": "process-loop",
+    "kind": "flow",
+    "direction": "DOWN",
+    "bounds": {
       "width": 646,
       "height": 656
     },

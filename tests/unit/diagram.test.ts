@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { DIAGRAM_ROLES, DIAGRAM_ROLE_IDS, DIAGRAM_SHAPES, DIAGRAM_SHAPE_IDS } from '../../packages/ui/diagram-contract.ts';
 import type { DiagramSpec } from '../../packages/ui/diagram-contract.ts';
 import { DIAGRAM } from '../../packages/theme/diagram.ts';
+import { RAIL_MIN, RAIL_MIN_EM } from '../../packages/theme/layout.ts';
 import { diagramFocus } from '../../packages/ui/src/internal/diagram-focus.ts';
 import type { DiagramGeometry } from '../../packages/ui/diagram-contract.ts';
 import {
@@ -503,6 +504,26 @@ test('diagram: a long linear flow folds into a wrapped landscape reading', async
   }
 });
 
+test('diagram: a linear band chain folds into a reachable landscape reading', async () => {
+  const loaded = (await import(pathToFileURL(join(ROOT, 'apps/web/src/diagrams/specs/batch-networking.ts')).href)) as { default: DiagramSpec };
+  const drawing = await layoutDrawing(loaded.default);
+  const narrow = drawing.readings[0];
+  const folded = drawing.readings.find((reading) =>
+    reading.direction === 'RIGHT'
+    && reading.bounds.width > narrow.bounds.width
+    && reading.bounds.width <= DIAGRAM.reading.fitWidthU);
+  assert.ok(folded, 'the band chain folds into a reading a supported slot can paint');
+  assert.ok(folded.bounds.height < narrow.bounds.height, 'the fold trades height for a wider landscape reading');
+  assert.ok(folded.groups.every((group) => group.direction === 'DOWN'), 'bands stay narrow inside the fold');
+  assert.ok(folded.edges.filter((edge) => edge.label !== undefined).every((edge) => edge.labelBox !== undefined), 'every folded label has a clear box');
+  for (const reading of drawing.readings) {
+    assert.deepEqual(reading.text, narrow.text);
+    assert.deepEqual(reading.nodes.map((node) => [node.id, node.title, node.parent]), narrow.nodes.map((node) => [node.id, node.title, node.parent]));
+    assert.deepEqual(reading.groups.map((group) => group.id), narrow.groups.map((group) => group.id));
+    assert.deepEqual(reading.edges.map((edge) => [edge.id, edge.label]), narrow.edges.map((edge) => [edge.id, edge.label]));
+  }
+});
+
 test('diagram: branched ungrouped flows keep wrapped readings and content', async () => {
   const spec: DiagramSpec = {
     id: 'branched-wrap', kind: 'flow', direction: 'DOWN', alt: 'A chain splits into two outcomes.',
@@ -613,9 +634,19 @@ test('diagram: the switch sheet states each drawing’s own readings', async () 
       }
       assert.ok(block.includes(`--diagram-column: min(100%, calc(${geometry.bounds.width} * var(--graphics-unit)))`), `${spec.id}: copy column follows the selected reading`);
     }
-    const inspector = inspectorBlocks.find((body) => body.includes(`[data-diagram-figure="${spec.id}"]`));
+    const inspector = inspectorBlocks.find((body) => body.includes(`[data-diagram-figure="${spec.id}"][data-has-inspector]`));
     assert.ok(inspector, `${spec.id}: wide inspector layout is generated`);
+    const widest = drawing.readings[drawing.readings.length - 1];
+    const railReading = drawing.readings[Math.min(1, drawing.readings.length - 1)];
+    const pair = Math.round(Math.max(Number((railReading.bounds.width / 16).toFixed(6)) + RAIL_MIN_EM, 2 * RAIL_MIN_EM) * 100) / 100;
+    assert.ok(inspector.includes(`@container diagram (min-width: ${pair}em)`), `${spec.id}: the rail pair opens at rail reading geometry plus the rail token`);
     assert.match(inspector, /\[data-has-inspector\] \[data-diagram-body\] \{/);
+    assert.ok(inspector.includes(`--diagram-drawing-measure: calc(${widest.bounds.width} * var(--graphics-unit));`), `${spec.id}: drawing track follows the widest geometry`);
+    assert.ok(inspector.includes('--diagram-rail-cap: min(var(--measure-reading), var(--diagram-drawing-measure));'), `${spec.id}: rail max shares the reading cap and drawing measure`);
+    assert.match(inspector, /grid-template-columns: minmax\(0, 2fr\) minmax\(var\(--layout-rail-min\), 1fr\);/);
+    assert.match(inspector, /inline-size: min\(100%, calc\(var\(--diagram-drawing-measure\) \* 1\.5\), calc\(var\(--diagram-rail-cap\) \* 3\)\);/);
+    assert.match(inspector, /margin-inline: auto;/);
+    assert.doesNotMatch(inspector, /15\.25|RAIL_GAP|100% - var\(--layout-rail-min\)/);
     assert.match(inspector, /\[data-diagram-body\] > \[data-diagram-slot\] \{/);
     assert.match(inspector, /\[data-diagram-body\] > \[data-diagram-rail\] \{/);
     assert.match(inspector, /\[data-has-inspector\]:not\(\[data-inspector-align="bands"\]\) \[data-diagram-body\] > \[data-diagram-rail\] > \[data-diagram-inspector\] \{/);
@@ -628,6 +659,9 @@ test('diagram: the switch sheet states each drawing’s own readings', async () 
   assert.ok(alignmentBlocks.every((body) => !body.includes('sticky') && !body.includes('--detail-offset')), 'band-aligned notes never stick');
   assert.ok(inspectorBlocks.every((body) => !body.includes('[data-inspector-align="bands"] [data-diagram-body]')), 'sticky rules exclude band alignment');
   assert.ok(inspectorBlocks.every((body) => !body.includes('--detail-offset')), 'flow inspectors start at the rail top');
+  assert.ok(inspectorBlocks.every((body) => body.includes('var(--layout-rail-min)') && body.includes('var(--measure-reading)') && body.includes('var(--graphics-unit)')), 'generated inspector CSS reads the composition tokens');
+  assert.equal(RAIL_MIN, `${RAIL_MIN_EM}em`);
+  assert.ok(inspectorBlocks.every((body) => body.includes('inline-size: min(100%, calc(var(--diagram-drawing-measure) * 1.5), calc(var(--diagram-rail-cap) * 3))')), 'pair cap bounds drawing and rail');
 });
 
 test('diagram: inspector band alignment derives from stacked readings', async () => {

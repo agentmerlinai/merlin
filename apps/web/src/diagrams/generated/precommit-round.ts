@@ -1278,7 +1278,13 @@ export const readings: DiagramDrawing['readings'] = [
             1841.66
           ]
         ],
-        "label": "next entry"
+        "label": "next entry",
+        "labelBox": {
+          "x": 218,
+          "y": 1852,
+          "width": 68.09,
+          "height": 14.83
+        }
       },
       {
         "id": "next-removal",
@@ -2899,7 +2905,13 @@ export const readings: DiagramDrawing['readings'] = [
             1237.66
           ]
         ],
-        "label": "next entry"
+        "label": "next entry",
+        "labelBox": {
+          "x": 194,
+          "y": 1248,
+          "width": 68.09,
+          "height": 14.83
+        }
       },
       {
         "id": "next-removal",

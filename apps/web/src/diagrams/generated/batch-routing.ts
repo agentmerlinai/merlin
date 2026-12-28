@@ -8,7 +8,7 @@ export const readings: DiagramDrawing['readings'] = [
     "direction": "DOWN",
     "bounds": {
       "width": 416,
-      "height": 850.83
+      "height": 958.83
     },
     "groups": [],
     "nodes": [
@@ -77,6 +77,22 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
+        "id": "time",
+        "title": "Tool time vs TTL",
+        "meta": "long suite → expires",
+        "icon": "clock-countdown",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 116,
+        "y": 448,
+        "width": 184,
+        "height": 68
+      },
+      {
         "id": "ratio",
         "title": "I : O ratio",
         "meta": "output-heavy → batch",
@@ -88,7 +104,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 116,
-        "y": 448,
+        "y": 556,
         "width": 184,
         "height": 68
       },
@@ -103,7 +119,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 150,
-        "y": 556,
+        "y": 664,
         "width": 116,
         "height": 116
       },
@@ -119,7 +135,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 16,
-        "y": 766.83,
+        "y": 874.83,
         "width": 184,
         "height": 68
       },
@@ -135,7 +151,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 216,
-        "y": 766.83,
+        "y": 874.83,
         "width": 184,
         "height": 68
       }
@@ -198,7 +214,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "edge-3",
         "from": "warmth",
-        "to": "ratio",
+        "to": "time",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -215,8 +231,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-4",
-        "from": "ratio",
-        "to": "choose",
+        "from": "time",
+        "to": "ratio",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -233,6 +249,24 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-5",
+        "from": "ratio",
+        "to": "choose",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            208,
+            624
+          ],
+          [
+            208,
+            664
+          ]
+        ]
+      },
+      {
+        "id": "edge-6",
         "from": "choose",
         "to": "live",
         "arrow": "end",
@@ -241,39 +275,39 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             188.67,
-            652.67
+            760.67
           ],
           [
             188.67,
-            682
+            790
           ],
           [
             186.9,
-            682
+            790
           ],
           [
             186.9,
-            736.83
+            844.83
           ],
           [
             108,
-            736.83
+            844.83
           ],
           [
             108,
-            766.83
+            874.83
           ]
         ],
         "label": "live wins or tied",
         "labelBox": {
           "x": 69.5,
-          "y": 712,
+          "y": 820,
           "width": 115.4,
           "height": 14.83
         }
       },
       {
-        "id": "edge-6",
+        "id": "edge-7",
         "from": "choose",
         "to": "wait",
         "arrow": "end",
@@ -282,33 +316,33 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             227.33,
-            652.67
+            760.67
           ],
           [
             227.33,
-            682
+            790
           ],
           [
             201.9,
-            682
+            790
           ],
           [
             201.9,
-            736.83
+            844.83
           ],
           [
             308,
-            736.83
+            844.83
           ],
           [
             308,
-            766.83
+            874.83
           ]
         ],
         "label": "batch — clear saving",
         "labelBox": {
           "x": 204.9,
-          "y": 712,
+          "y": 820,
           "width": 141.61,
           "height": 14.83
         }
@@ -316,8 +350,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -344,6 +378,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — Hard bounds: policy · deadline",
         "Deterministic control plane — Context length: long input → batch",
         "Deterministic control plane — Measured warmth: warm on live → live",
+        "Deterministic control plane — Tool time vs TTL: long suite → expires",
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
@@ -351,815 +386,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
-        "Measured warmth → I : O ratio",
-        "I : O ratio → Batch cheaper?",
-        "Batch cheaper? → Send live now (live wins or tied)",
-        "Batch cheaper? → Freeze & batch (batch — clear saving)"
-      ]
-    }
-  },
-  {
-    "id": "batch-routing",
-    "kind": "flow",
-    "direction": "DOWN",
-    "bounds": {
-      "width": 477,
-      "height": 536.83
-    },
-    "groups": [],
-    "nodes": [
-      {
-        "id": "sees",
-        "title": "Host sees it all",
-        "meta": "calls + cache traffic",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 16,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "bounds",
-        "title": "Hard bounds",
-        "meta": "policy · deadline",
-        "icon": "shield-check",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 16,
-        "y": 134,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "context",
-        "title": "Context length",
-        "meta": "long input → batch",
-        "icon": "file-text",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 50,
-        "y": 242,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "warmth",
-        "title": "Measured warmth",
-        "meta": "warm on live → live",
-        "icon": "magnifying-glass",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 277,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "ratio",
-        "title": "I : O ratio",
-        "meta": "output-heavy → batch",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 277,
-        "y": 134,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "choose",
-        "title": "Batch cheaper?",
-        "icon": "git-fork",
-        "size": "md",
-        "shape": "diamond",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 311,
-        "y": 242,
-        "width": 116,
-        "height": 116
-      },
-      {
-        "id": "live",
-        "title": "Send live now",
-        "meta": "warm cache wins",
-        "icon": "lightning",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 46.5,
-        "y": 452.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "wait",
-        "title": "Freeze & batch",
-        "meta": "this agent only",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 246.5,
-        "y": 452.83,
-        "width": 184,
-        "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "sees",
-        "to": "bounds",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            108,
-            94
-          ],
-          [
-            108,
-            134
-          ]
-        ]
-      },
-      {
-        "id": "edge-1",
-        "from": "bounds",
-        "to": "context",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            108,
-            202
-          ],
-          [
-            108,
-            212
-          ],
-          [
-            142,
-            212
-          ],
-          [
-            142,
-            242
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "context",
-        "to": "warmth",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            142,
-            310
-          ],
-          [
-            142,
-            368
-          ],
-          [
-            272,
-            368
-          ],
-          [
-            272,
-            212
-          ],
-          [
-            238,
-            212
-          ],
-          [
-            238,
-            16
-          ],
-          [
-            369,
-            16
-          ],
-          [
-            369,
-            26
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "warmth",
-        "to": "ratio",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            369,
-            94
-          ],
-          [
-            369,
-            134
-          ]
-        ]
-      },
-      {
-        "id": "edge-4",
-        "from": "ratio",
-        "to": "choose",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            369,
-            202
-          ],
-          [
-            369,
-            242
-          ]
-        ]
-      },
-      {
-        "id": "edge-5",
-        "from": "choose",
-        "to": "live",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            349.67,
-            338.67
-          ],
-          [
-            349.67,
-            378
-          ],
-          [
-            217.4,
-            378
-          ],
-          [
-            217.4,
-            422.83
-          ],
-          [
-            138.5,
-            422.83
-          ],
-          [
-            138.5,
-            452.83
-          ]
-        ],
-        "label": "live wins or tied",
-        "labelBox": {
-          "x": 100,
-          "y": 398,
-          "width": 115.4,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-6",
-        "from": "choose",
-        "to": "wait",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            388.33,
-            338.67
-          ],
-          [
-            388.33,
-            388
-          ],
-          [
-            232.4,
-            388
-          ],
-          [
-            232.4,
-            422.83
-          ],
-          [
-            338.5,
-            422.83
-          ],
-          [
-            338.5,
-            452.83
-          ]
-        ],
-        "label": "batch — clear saving",
-        "labelBox": {
-          "x": 235.4,
-          "y": 398,
-          "width": 141.61,
-          "height": 14.83
-        }
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
-      "legend": [
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
-        {
-          "mark": "role",
-          "role": "product",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Product system"
-        },
-        {
-          "mark": "shape",
-          "shape": "diamond",
-          "label": "Decision"
-        }
-      ],
-      "structure": [
-        "Deterministic control plane — Host sees it all: calls + cache traffic",
-        "Deterministic control plane — Hard bounds: policy · deadline",
-        "Deterministic control plane — Context length: long input → batch",
-        "Deterministic control plane — Measured warmth: warm on live → live",
-        "Deterministic control plane — I : O ratio: output-heavy → batch",
-        "Decision — Deterministic control plane — Batch cheaper?",
-        "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: this agent only",
-        "Host sees it all → Hard bounds",
-        "Hard bounds → Context length",
-        "Context length → Measured warmth",
-        "Measured warmth → I : O ratio",
-        "I : O ratio → Batch cheaper?",
-        "Batch cheaper? → Send live now (live wins or tied)",
-        "Batch cheaper? → Freeze & batch (batch — clear saving)"
-      ]
-    }
-  },
-  {
-    "id": "batch-routing",
-    "kind": "flow",
-    "direction": "DOWN",
-    "bounds": {
-      "width": 738,
-      "height": 428.83
-    },
-    "groups": [],
-    "nodes": [
-      {
-        "id": "sees",
-        "title": "Host sees it all",
-        "meta": "calls + cache traffic",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 16,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "bounds",
-        "title": "Hard bounds",
-        "meta": "policy · deadline",
-        "icon": "shield-check",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 50,
-        "y": 134,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "context",
-        "title": "Context length",
-        "meta": "long input → batch",
-        "icon": "file-text",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 277,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "warmth",
-        "title": "Measured warmth",
-        "meta": "warm on live → live",
-        "icon": "magnifying-glass",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 311,
-        "y": 134,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "ratio",
-        "title": "I : O ratio",
-        "meta": "output-heavy → batch",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 538,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "choose",
-        "title": "Batch cheaper?",
-        "icon": "git-fork",
-        "size": "md",
-        "shape": "diamond",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 572,
-        "y": 134,
-        "width": 116,
-        "height": 116
-      },
-      {
-        "id": "live",
-        "title": "Send live now",
-        "meta": "warm cache wins",
-        "icon": "lightning",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 177,
-        "y": 344.83,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "wait",
-        "title": "Freeze & batch",
-        "meta": "this agent only",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 377,
-        "y": 344.83,
-        "width": 184,
-        "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "sees",
-        "to": "bounds",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            108,
-            94
-          ],
-          [
-            108,
-            104
-          ],
-          [
-            142,
-            104
-          ],
-          [
-            142,
-            134
-          ]
-        ]
-      },
-      {
-        "id": "edge-1",
-        "from": "bounds",
-        "to": "context",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            142,
-            202
-          ],
-          [
-            142,
-            260
-          ],
-          [
-            272,
-            260
-          ],
-          [
-            272,
-            104
-          ],
-          [
-            238,
-            104
-          ],
-          [
-            238,
-            16
-          ],
-          [
-            369,
-            16
-          ],
-          [
-            369,
-            26
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "context",
-        "to": "warmth",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            369,
-            94
-          ],
-          [
-            369,
-            104
-          ],
-          [
-            403,
-            104
-          ],
-          [
-            403,
-            134
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "warmth",
-        "to": "ratio",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            403,
-            202
-          ],
-          [
-            403,
-            260
-          ],
-          [
-            533,
-            260
-          ],
-          [
-            533,
-            104
-          ],
-          [
-            499,
-            104
-          ],
-          [
-            499,
-            16
-          ],
-          [
-            630,
-            16
-          ],
-          [
-            630,
-            26
-          ]
-        ]
-      },
-      {
-        "id": "edge-4",
-        "from": "ratio",
-        "to": "choose",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            630,
-            94
-          ],
-          [
-            630,
-            134
-          ]
-        ]
-      },
-      {
-        "id": "edge-5",
-        "from": "choose",
-        "to": "live",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            610.67,
-            230.67
-          ],
-          [
-            610.67,
-            270
-          ],
-          [
-            347.9,
-            270
-          ],
-          [
-            347.9,
-            314.83
-          ],
-          [
-            269,
-            314.83
-          ],
-          [
-            269,
-            344.83
-          ]
-        ],
-        "label": "live wins or tied",
-        "labelBox": {
-          "x": 230.49,
-          "y": 290,
-          "width": 115.4,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-6",
-        "from": "choose",
-        "to": "wait",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            649.33,
-            230.67
-          ],
-          [
-            649.33,
-            280
-          ],
-          [
-            362.9,
-            280
-          ],
-          [
-            362.9,
-            314.83
-          ],
-          [
-            469,
-            314.83
-          ],
-          [
-            469,
-            344.83
-          ]
-        ],
-        "label": "batch — clear saving",
-        "labelBox": {
-          "x": 365.9,
-          "y": 290,
-          "width": 141.61,
-          "height": 14.83
-        }
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
-      "legend": [
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
-        {
-          "mark": "role",
-          "role": "product",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Product system"
-        },
-        {
-          "mark": "shape",
-          "shape": "diamond",
-          "label": "Decision"
-        }
-      ],
-      "structure": [
-        "Deterministic control plane — Host sees it all: calls + cache traffic",
-        "Deterministic control plane — Hard bounds: policy · deadline",
-        "Deterministic control plane — Context length: long input → batch",
-        "Deterministic control plane — Measured warmth: warm on live → live",
-        "Deterministic control plane — I : O ratio: output-heavy → batch",
-        "Decision — Deterministic control plane — Batch cheaper?",
-        "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: this agent only",
-        "Host sees it all → Hard bounds",
-        "Hard bounds → Context length",
-        "Context length → Measured warmth",
-        "Measured warmth → I : O ratio",
+        "Measured warmth → Tool time vs TTL",
+        "Tool time vs TTL → I : O ratio",
         "I : O ratio → Batch cheaper?",
         "Batch cheaper? → Send live now (live wins or tied)",
         "Batch cheaper? → Freeze & batch (batch — clear saving)"
@@ -1171,8 +399,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 855.61,
-      "height": 438
+      "width": 694,
+      "height": 474
     },
     "groups": [],
     "nodes": [
@@ -1188,7 +416,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 26,
-        "y": 40,
+        "y": 34,
         "width": 184,
         "height": 68
       },
@@ -1219,8 +447,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 26,
-        "y": 185,
+        "x": 484,
+        "y": 111,
         "width": 184,
         "height": 68
       },
@@ -1229,6 +457,22 @@ export const readings: DiagramDrawing['readings'] = [
         "title": "Measured warmth",
         "meta": "warm on live → live",
         "icon": "magnifying-glass",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 26,
+        "y": 179,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "time",
+        "title": "Tool time vs TTL",
+        "meta": "long suite → expires",
+        "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -1251,8 +495,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 26,
-        "y": 330,
+        "x": 484,
+        "y": 256,
         "width": 184,
         "height": 68
       },
@@ -1266,8 +510,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 295.33,
-        "y": 306,
+        "x": 94,
+        "y": 324,
         "width": 116,
         "height": 116
       },
@@ -1282,8 +526,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 655.61,
-        "y": 143,
+        "x": 250,
+        "y": 306,
         "width": 184,
         "height": 68
       },
@@ -1298,8 +542,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 655.61,
-        "y": 227,
+        "x": 250,
+        "y": 390,
         "width": 184,
         "height": 68
       }
@@ -1315,11 +559,11 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             210,
-            74
+            68
           ],
           [
             220,
-            74
+            68
           ],
           [
             220,
@@ -1344,32 +588,16 @@ export const readings: DiagramDrawing['readings'] = [
             50
           ],
           [
-            444,
+            474,
             50
           ],
           [
-            444,
-            122
+            474,
+            145
           ],
           [
-            220,
-            122
-          ],
-          [
-            220,
-            146
-          ],
-          [
-            16,
-            146
-          ],
-          [
-            16,
-            219
-          ],
-          [
-            26,
-            219
+            484,
+            145
           ]
         ]
       },
@@ -1382,12 +610,62 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            210,
-            219
+            668,
+            145
+          ],
+          [
+            678,
+            145
+          ],
+          [
+            678,
+            217
+          ],
+          [
+            464,
+            217
+          ],
+          [
+            464,
+            122
           ],
           [
             220,
-            219
+            122
+          ],
+          [
+            220,
+            140
+          ],
+          [
+            16,
+            140
+          ],
+          [
+            16,
+            213
+          ],
+          [
+            26,
+            213
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "warmth",
+        "to": "time",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            210,
+            213
+          ],
+          [
+            220,
+            213
           ],
           [
             220,
@@ -1400,8 +678,8 @@ export const readings: DiagramDrawing['readings'] = [
         ]
       },
       {
-        "id": "edge-3",
-        "from": "warmth",
+        "id": "edge-4",
+        "from": "time",
         "to": "ratio",
         "arrow": "end",
         "channel": "solid",
@@ -1412,37 +690,21 @@ export const readings: DiagramDrawing['readings'] = [
             195
           ],
           [
-            444,
+            454,
             195
           ],
           [
-            444,
-            267
+            454,
+            290
           ],
           [
-            220,
-            267
-          ],
-          [
-            220,
-            291
-          ],
-          [
-            16,
-            291
-          ],
-          [
-            16,
-            364
-          ],
-          [
-            26,
-            364
+            484,
+            290
           ]
         ]
       },
       {
-        "id": "edge-4",
+        "id": "edge-5",
         "from": "ratio",
         "to": "choose",
         "arrow": "end",
@@ -1450,17 +712,49 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            210,
-            364
+            668,
+            290
           ],
           [
-            295.33,
-            364
+            678,
+            290
+          ],
+          [
+            678,
+            362
+          ],
+          [
+            444,
+            362
+          ],
+          [
+            444,
+            267
+          ],
+          [
+            220,
+            267
+          ],
+          [
+            220,
+            285
+          ],
+          [
+            16,
+            285
+          ],
+          [
+            16,
+            382
+          ],
+          [
+            94,
+            382
           ]
         ]
       },
       {
-        "id": "edge-5",
+        "id": "edge-6",
         "from": "choose",
         "to": "live",
         "arrow": "end",
@@ -1468,40 +762,32 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            392,
-            344.67
+            190.67,
+            362.67
           ],
           [
-            454,
-            344.67
+            220,
+            362.67
           ],
           [
-            454,
-            211
+            220,
+            340
           ],
           [
-            625.61,
-            211
-          ],
-          [
-            625.61,
-            177
-          ],
-          [
-            655.61,
-            177
+            250,
+            340
           ]
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 487.11,
-          "y": 193.17,
+          "x": 210,
+          "y": 374,
           "width": 115.4,
           "height": 14.83
         }
       },
       {
-        "id": "edge-6",
+        "id": "edge-7",
         "from": "choose",
         "to": "wait",
         "arrow": "end",
@@ -1509,34 +795,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            392,
-            383.33
+            190.67,
+            401.33
           ],
           [
-            464,
-            383.33
+            220,
+            401.33
           ],
           [
-            464,
-            226
+            220,
+            424
           ],
           [
-            625.61,
-            226
-          ],
-          [
-            625.61,
-            261
-          ],
-          [
-            655.61,
-            261
+            250,
+            424
           ]
         ],
         "label": "batch — clear saving",
         "labelBox": {
-          "x": 474,
-          "y": 229,
+          "x": 80,
+          "y": 440,
           "width": 141.61,
           "height": 14.83
         }
@@ -1544,8 +822,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -1572,6 +850,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — Hard bounds: policy · deadline",
         "Deterministic control plane — Context length: long input → batch",
         "Deterministic control plane — Measured warmth: warm on live → live",
+        "Deterministic control plane — Tool time vs TTL: long suite → expires",
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
@@ -1579,7 +858,8 @@ export const readings: DiagramDrawing['readings'] = [
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
-        "Measured warmth → I : O ratio",
+        "Measured warmth → Tool time vs TTL",
+        "Tool time vs TTL → I : O ratio",
         "I : O ratio → Batch cheaper?",
         "Batch cheaper? → Send live now (live wins or tied)",
         "Batch cheaper? → Freeze & batch (batch — clear saving)"
@@ -1591,8 +871,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 1079.61,
-      "height": 293
+      "width": 908,
+      "height": 329
     },
     "groups": [],
     "nodes": [
@@ -1608,7 +888,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 26,
-        "y": 40,
+        "y": 58,
         "width": 184,
         "height": 68
       },
@@ -1624,7 +904,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 250,
-        "y": 40,
+        "y": 58,
         "width": 184,
         "height": 68
       },
@@ -1640,7 +920,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 474,
-        "y": 16,
+        "y": 34,
         "width": 184,
         "height": 68
       },
@@ -1655,8 +935,24 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
+        "x": 698,
+        "y": 16,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "time",
+        "title": "Tool time vs TTL",
+        "meta": "long suite → expires",
+        "icon": "clock-countdown",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
         "x": 26,
-        "y": 185,
+        "y": 203,
         "width": 184,
         "height": 68
       },
@@ -1672,7 +968,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 250,
-        "y": 185,
+        "y": 203,
         "width": 184,
         "height": 68
       },
@@ -1687,7 +983,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 519.33,
-        "y": 161,
+        "y": 179,
         "width": 116,
         "height": 116
       },
@@ -1702,8 +998,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 879.61,
-        "y": 70.5,
+        "x": 698,
+        "y": 161,
         "width": 184,
         "height": 68
       },
@@ -1718,8 +1014,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 879.61,
-        "y": 154.5,
+        "x": 698,
+        "y": 245,
         "width": 184,
         "height": 68
       }
@@ -1735,11 +1031,11 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             210,
-            74
+            92
           ],
           [
             250,
-            74
+            92
           ]
         ]
       },
@@ -1753,19 +1049,19 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             434,
-            74
+            92
           ],
           [
             444,
-            74
+            92
           ],
           [
             444,
-            50
+            68
           ],
           [
             474,
-            50
+            68
           ]
         ]
       },
@@ -1779,41 +1075,75 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             658,
-            50
+            68
+          ],
+          [
+            668,
+            68
           ],
           [
             668,
             50
           ],
           [
-            668,
-            122
-          ],
-          [
-            444,
-            122
-          ],
-          [
-            444,
-            146
-          ],
-          [
-            16,
-            146
-          ],
-          [
-            16,
-            219
-          ],
-          [
-            26,
-            219
+            698,
+            50
           ]
         ]
       },
       {
         "id": "edge-3",
         "from": "warmth",
+        "to": "time",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            882,
+            50
+          ],
+          [
+            892,
+            50
+          ],
+          [
+            892,
+            122
+          ],
+          [
+            668,
+            122
+          ],
+          [
+            668,
+            140
+          ],
+          [
+            444,
+            140
+          ],
+          [
+            444,
+            164
+          ],
+          [
+            16,
+            164
+          ],
+          [
+            16,
+            237
+          ],
+          [
+            26,
+            237
+          ]
+        ]
+      },
+      {
+        "id": "edge-4",
+        "from": "time",
         "to": "ratio",
         "arrow": "end",
         "channel": "solid",
@@ -1821,16 +1151,16 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             210,
-            219
+            237
           ],
           [
             250,
-            219
+            237
           ]
         ]
       },
       {
-        "id": "edge-4",
+        "id": "edge-5",
         "from": "ratio",
         "to": "choose",
         "arrow": "end",
@@ -1839,16 +1169,16 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             434,
-            219
+            237
           ],
           [
             519.33,
-            219
+            237
           ]
         ]
       },
       {
-        "id": "edge-5",
+        "id": "edge-6",
         "from": "choose",
         "to": "live",
         "arrow": "end",
@@ -1857,39 +1187,31 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             616,
-            199.67
+            217.67
           ],
           [
             668,
-            199.67
+            217.67
           ],
           [
             668,
-            138.5
+            195
           ],
           [
-            849.61,
-            138.5
-          ],
-          [
-            849.61,
-            104.5
-          ],
-          [
-            879.61,
-            104.5
+            698,
+            195
           ]
         ],
         "label": "live wins or tied",
         "labelBox": {
-          "x": 711.11,
-          "y": 120.67,
+          "x": 636,
+          "y": 230,
           "width": 115.4,
           "height": 14.83
         }
       },
       {
-        "id": "edge-6",
+        "id": "edge-7",
         "from": "choose",
         "to": "wait",
         "arrow": "end",
@@ -1898,33 +1220,25 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             616,
-            238.33
+            256.33
           ],
           [
-            678,
-            238.33
+            668,
+            256.33
           ],
           [
-            678,
-            153.5
+            668,
+            279
           ],
           [
-            849.61,
-            153.5
-          ],
-          [
-            849.61,
-            188.5
-          ],
-          [
-            879.61,
-            188.5
+            698,
+            279
           ]
         ],
         "label": "batch — clear saving",
         "labelBox": {
-          "x": 698,
-          "y": 156.5,
+          "x": 528,
+          "y": 296,
           "width": 141.61,
           "height": 14.83
         }
@@ -1932,8 +1246,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the roads first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live road, and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input and output-heavy favour batch; measured warmth favours live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
       "legend": [
         {
           "mark": "role",
@@ -1960,6 +1274,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — Hard bounds: policy · deadline",
         "Deterministic control plane — Context length: long input → batch",
         "Deterministic control plane — Measured warmth: warm on live → live",
+        "Deterministic control plane — Tool time vs TTL: long suite → expires",
         "Deterministic control plane — I : O ratio: output-heavy → batch",
         "Decision — Deterministic control plane — Batch cheaper?",
         "Product system — Send live now: warm cache wins",
@@ -1967,7 +1282,480 @@ export const readings: DiagramDrawing['readings'] = [
         "Host sees it all → Hard bounds",
         "Hard bounds → Context length",
         "Context length → Measured warmth",
-        "Measured warmth → I : O ratio",
+        "Measured warmth → Tool time vs TTL",
+        "Tool time vs TTL → I : O ratio",
+        "I : O ratio → Batch cheaper?",
+        "Batch cheaper? → Send live now (live wins or tied)",
+        "Batch cheaper? → Freeze & batch (batch — clear saving)"
+      ]
+    }
+  },
+  {
+    "id": "batch-routing",
+    "kind": "flow",
+    "direction": "DOWN",
+    "bounds": {
+      "width": 938,
+      "height": 414
+    },
+    "groups": [],
+    "nodes": [
+      {
+        "id": "sees",
+        "title": "Host sees it all",
+        "meta": "calls + cache traffic",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 150,
+        "y": 74,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "bounds",
+        "title": "Hard bounds",
+        "meta": "policy · deadline",
+        "icon": "shield-check",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 16,
+        "y": 202,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "context",
+        "title": "Context length",
+        "meta": "long input → batch",
+        "icon": "file-text",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 227,
+        "y": 320,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "warmth",
+        "title": "Measured warmth",
+        "meta": "warm on live → live",
+        "icon": "magnifying-glass",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 411,
+        "y": 74,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "time",
+        "title": "Tool time vs TTL",
+        "meta": "long suite → expires",
+        "icon": "clock-countdown",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 277,
+        "y": 202,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "ratio",
+        "title": "I : O ratio",
+        "meta": "output-heavy → batch",
+        "icon": "arrows-horizontal",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 488,
+        "y": 320,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "choose",
+        "title": "Batch cheaper?",
+        "icon": "git-fork",
+        "size": "md",
+        "shape": "diamond",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 672,
+        "y": 26,
+        "width": 116,
+        "height": 116
+      },
+      {
+        "id": "live",
+        "title": "Send live now",
+        "meta": "warm cache wins",
+        "icon": "lightning",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 538,
+        "y": 202,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "wait",
+        "title": "Freeze & batch",
+        "meta": "this agent only",
+        "icon": "hard-drive",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 738,
+        "y": 202,
+        "width": 184,
+        "height": 68
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "sees",
+        "to": "bounds",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            242,
+            142
+          ],
+          [
+            242,
+            152
+          ],
+          [
+            108,
+            152
+          ],
+          [
+            108,
+            202
+          ]
+        ]
+      },
+      {
+        "id": "edge-1",
+        "from": "bounds",
+        "to": "context",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            108,
+            270
+          ],
+          [
+            108,
+            310
+          ],
+          [
+            319,
+            310
+          ],
+          [
+            319,
+            320
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "context",
+        "to": "warmth",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            319,
+            388
+          ],
+          [
+            319,
+            398
+          ],
+          [
+            449,
+            398
+          ],
+          [
+            449,
+            300
+          ],
+          [
+            238,
+            300
+          ],
+          [
+            238,
+            162
+          ],
+          [
+            372,
+            162
+          ],
+          [
+            372,
+            16
+          ],
+          [
+            503,
+            16
+          ],
+          [
+            503,
+            74
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "warmth",
+        "to": "time",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            503,
+            142
+          ],
+          [
+            503,
+            172
+          ],
+          [
+            369,
+            172
+          ],
+          [
+            369,
+            202
+          ]
+        ]
+      },
+      {
+        "id": "edge-4",
+        "from": "time",
+        "to": "ratio",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            369,
+            270
+          ],
+          [
+            369,
+            290
+          ],
+          [
+            580,
+            290
+          ],
+          [
+            580,
+            320
+          ]
+        ]
+      },
+      {
+        "id": "edge-5",
+        "from": "ratio",
+        "to": "choose",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            580,
+            388
+          ],
+          [
+            580,
+            398
+          ],
+          [
+            710,
+            398
+          ],
+          [
+            710,
+            280
+          ],
+          [
+            499,
+            280
+          ],
+          [
+            499,
+            182
+          ],
+          [
+            633,
+            182
+          ],
+          [
+            633,
+            16
+          ],
+          [
+            730,
+            16
+          ],
+          [
+            730,
+            26
+          ]
+        ]
+      },
+      {
+        "id": "edge-6",
+        "from": "choose",
+        "to": "live",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            710.67,
+            122.67
+          ],
+          [
+            710.67,
+            192
+          ],
+          [
+            630,
+            192
+          ],
+          [
+            630,
+            202
+          ]
+        ],
+        "label": "live wins or tied",
+        "labelBox": {
+          "x": 514,
+          "y": 182,
+          "width": 115.4,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-7",
+        "from": "choose",
+        "to": "wait",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            749.33,
+            122.67
+          ],
+          [
+            749.33,
+            152
+          ],
+          [
+            830,
+            152
+          ],
+          [
+            830,
+            202
+          ]
+        ],
+        "label": "batch — clear saving",
+        "labelBox": {
+          "x": 788,
+          "y": 136,
+          "width": 141.61,
+          "height": 14.83
+        }
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
+      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
+          "mark": "role",
+          "role": "product",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Product system"
+        },
+        {
+          "mark": "shape",
+          "shape": "diamond",
+          "label": "Decision"
+        }
+      ],
+      "structure": [
+        "Deterministic control plane — Host sees it all: calls + cache traffic",
+        "Deterministic control plane — Hard bounds: policy · deadline",
+        "Deterministic control plane — Context length: long input → batch",
+        "Deterministic control plane — Measured warmth: warm on live → live",
+        "Deterministic control plane — Tool time vs TTL: long suite → expires",
+        "Deterministic control plane — I : O ratio: output-heavy → batch",
+        "Decision — Deterministic control plane — Batch cheaper?",
+        "Product system — Send live now: warm cache wins",
+        "Deterministic control plane — Freeze & batch: this agent only",
+        "Host sees it all → Hard bounds",
+        "Hard bounds → Context length",
+        "Context length → Measured warmth",
+        "Measured warmth → Tool time vs TTL",
+        "Tool time vs TTL → I : O ratio",
         "I : O ratio → Batch cheaper?",
         "Batch cheaper? → Send live now (live wins or tied)",
         "Batch cheaper? → Freeze & batch (batch — clear saving)"

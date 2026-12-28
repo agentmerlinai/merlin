@@ -60,6 +60,16 @@ Three phases: **Shape Engineering** (Phase 1, agent-executable parametric math),
 - Diagram geometry reads `--graphics-unit` (body size / 16), so a drawing
   follows the reading scale. Density stays out: a diagram is a drawing, not a
   control.
+- Diagram readings are compiled fit classes. Ungrouped flows wrap; linear
+  grouped band chains fold into rows (or columns, when the flow runs down) with
+  narrow bands inside. The narrowest reading fits the smallest supported slot,
+  readings beyond the reachable width drop, and a foldable chain without a
+  reachable folded reading fails the build. The renderer paints the narrowest
+  reading in portrait and the widest fitting reading in landscape without
+  scaling. The inspector pair caps the drawing at its compiled measure, bounds
+  the rail between the 30ch floor and `min(reading cap, drawing measure)`,
+  prefers a third of the pair, and caps and centres the pair. A supported slot
+  never scrolls.
 - Abstract presentation is a style layer on the same compiled drawing. It
   scales the rendered stage by one theme token, hides drawing text and the
   derived key, paints cards as flat role chips without cast, and paints the

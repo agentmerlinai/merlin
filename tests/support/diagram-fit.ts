@@ -265,8 +265,21 @@ export const DIAGRAM_PLACEMENT_PROBE = `(() => {
     const slot = (slotEl || figure).getBoundingClientRect();
     const start = box.left - slot.left;
     const end = slot.right - box.right;
-    if (Math.abs(start - end) <= 1) continue;
-    out.push({ rule: 'diagram.placement', diagram: id, detail: 'frame starts ' + start.toFixed(1) + 'px in and ends ' + end.toFixed(1) + 'px short' });
+    if (Math.abs(start - end) > 1) {
+      out.push({ rule: 'diagram.placement', diagram: id, detail: 'frame starts ' + start.toFixed(1) + 'px in and ends ' + end.toFixed(1) + 'px short' });
+    }
+    const body = figure.querySelector('[data-diagram-body]');
+    if (body && figure.hasAttribute('data-has-inspector')) {
+      const fig = figure.getBoundingClientRect();
+      const pair = body.getBoundingClientRect();
+      if (pair.width < fig.width - 1) {
+        const pairStart = pair.left - fig.left;
+        const pairEnd = fig.right - pair.right;
+        if (Math.abs(pairStart - pairEnd) > 1) {
+          out.push({ rule: 'diagram.placement', diagram: id, detail: 'pair starts ' + pairStart.toFixed(1) + 'px in and ends ' + pairEnd.toFixed(1) + 'px short' });
+        }
+      }
+    }
   }
   return out;
 })()`;
@@ -513,6 +526,7 @@ export interface InspectorBox {
 
 export interface InspectorRail {
   sticky: boolean; overflow: number;
+  beside: boolean; railCh: number; drawingCh: number; capCh: number | null;
   boxes: InspectorBox[];
 }
 
@@ -529,9 +543,22 @@ export const INSPECTOR_PROBE = `(() => {
     return width;
   };
   return [...document.querySelectorAll('[data-diagram-inspector]')].filter(visible).map((inspector) => {
+    const figure = inspector.closest('[data-diagram-figure]');
+    const rail = inspector.closest('[data-diagram-rail]');
+    const slot = figure ? figure.querySelector('[data-diagram-slot]') : null;
+    const figureStyle = figure ? getComputedStyle(figure) : null;
+    const figureCh = figure && figureStyle ? chOf(figure, figureStyle) : 0;
+    const railBox = rail ? rail.getBoundingClientRect() : null;
+    const slotBox = slot ? slot.getBoundingClientRect() : null;
+    const capRaw = figureStyle ? figureStyle.getPropertyValue('--measure-reading').trim() : '';
+    const capMatch = /^([0-9.]+)ch$/.exec(capRaw);
     return {
       sticky: getComputedStyle(inspector).position === 'sticky',
       overflow: inspector.scrollHeight - inspector.clientHeight,
+      beside: Boolean(railBox && slotBox && railBox.left >= slotBox.right - 1),
+      railCh: figureCh > 0 && railBox ? railBox.width / figureCh : 0,
+      drawingCh: figureCh > 0 && slotBox ? slotBox.width / figureCh : 0,
+      capCh: capMatch ? Number(capMatch[1]) : null,
       boxes: [...inspector.querySelectorAll('[data-type-part="body"]')].filter(visible).map((el) => {
         const cs = getComputedStyle(el);
         const rect = el.getBoundingClientRect();

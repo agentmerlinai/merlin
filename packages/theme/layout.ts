@@ -92,6 +92,12 @@ export const DEFAULT_LAYOUT: Readonly<ResolvedLayout> = Object.freeze({
   }),
 });
 
+/* A diagram inspector rail is a reading pane. 15.5em equals at least 30ch in
+   the note voice on the body scale, so the rail always clears the 30ch floor
+   and the 3-up pair cap reads directly in body em. */
+export const RAIL_MIN_EM = 15.5;
+export const RAIL_MIN = `${RAIL_MIN_EM}em`;
+
 export const LAYOUT_KEYS: string[] = [
   'maxWidth', 'gutter', 'gutterCompact', 'columns', 'breakpoints', 'stackBelow',
   'gridGap', 'responsive',
@@ -200,7 +206,7 @@ export function layoutVars(layout: ResolvedLayout): Record<string, string> {
   }
   vars['--layout-overlay-max'] = `calc(${layout.maxWidth} * 0.5)`;
   vars['--layout-sheet-max'] = `calc(${layout.maxWidth} * 0.4)`;
-  vars['--layout-rail-min'] = 'calc(var(--space-1) * 64)';
+  vars['--layout-rail-min'] = RAIL_MIN;
   return vars;
 }
 

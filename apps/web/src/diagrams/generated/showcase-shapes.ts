@@ -317,8 +317,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
-      "width": 424,
-      "height": 516
+      "width": 477,
+      "height": 418
     },
     "groups": [],
     "nodes": [
@@ -331,7 +331,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 23.5,
+        "x": 50,
         "y": 74,
         "width": 184,
         "height": 68
@@ -345,8 +345,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 31.1,
-        "y": 182,
+        "x": 19.5,
+        "y": 199,
         "width": 230,
         "height": 68
       },
@@ -362,7 +362,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 16,
-        "y": 290,
+        "y": 324,
         "width": 184,
         "height": 68
       },
@@ -375,7 +375,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 284.5,
+        "x": 311,
         "y": 26,
         "width": 116,
         "height": 116
@@ -389,8 +389,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 277,
-        "y": 290,
+        "x": 326.5,
+        "y": 182,
         "width": 102,
         "height": 102
       },
@@ -403,8 +403,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 120,
-        "y": 432,
+        "x": 277,
+        "y": 324,
         "width": 184,
         "height": 68
       }
@@ -419,20 +419,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            115.5,
+            142,
             142
           ],
           [
-            115.5,
+            142,
             152
           ],
           [
-            146.1,
+            134.5,
             152
           ],
           [
-            146.1,
-            182
+            134.5,
+            199
           ]
         ]
       },
@@ -445,20 +445,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            146.1,
-            250
+            134.5,
+            267
           ],
           [
-            146.1,
-            260
-          ],
-          [
-            108,
-            260
+            134.5,
+            294
           ],
           [
             108,
-            290
+            294
+          ],
+          [
+            108,
+            324
           ]
         ]
       },
@@ -472,358 +472,34 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             108,
-            358
-          ],
-          [
-            108,
-            402
-          ],
-          [
-            238,
-            402
-          ],
-          [
-            238,
-            260
-          ],
-          [
-            299.1,
-            260
-          ],
-          [
-            299.1,
-            152
-          ],
-          [
-            245.5,
-            152
-          ],
-          [
-            245.5,
-            16
-          ],
-          [
-            342.5,
-            16
-          ],
-          [
-            342.5,
-            26
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "check",
-        "to": "join",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            323.17,
-            122.67
-          ],
-          [
-            323.17,
-            162
-          ],
-          [
-            360.88,
-            162
-          ],
-          [
-            360.88,
-            260
-          ],
-          [
-            328,
-            260
-          ],
-          [
-            328,
-            290
-          ]
-        ],
-        "label": "yes",
-        "labelBox": {
-          "x": 338.1,
-          "y": 208.59,
-          "width": 20.78,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-4",
-        "from": "check",
-        "to": "done",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            361.83,
-            122.67
-          ],
-          [
-            361.83,
-            152
-          ],
-          [
-            391.9,
-            152
-          ],
-          [
-            391.9,
-            260
-          ],
-          [
-            407,
-            260
-          ],
-          [
-            407,
-            422
-          ],
-          [
-            242.67,
-            422
-          ],
-          [
-            242.67,
-            432
-          ]
-        ],
-        "label": "no",
-        "labelBox": {
-          "x": 375.88,
-          "y": 208.59,
-          "width": 14.02,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-5",
-        "from": "join",
-        "to": "done",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            328,
             392
           ],
           [
-            328,
-            412
-          ],
-          [
-            181.33,
-            412
-          ],
-          [
-            181.33,
-            432
-          ]
-        ]
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "A start terminal prepares work, a process step reaches a decision; the yes exit joins a connector and the no exit reaches a done terminal. Both paths end at that terminal.",
-      "legend": [
-        {
-          "mark": "shape",
-          "shape": "stadium",
-          "label": "Start / end"
-        },
-        {
-          "mark": "shape",
-          "shape": "ellipse",
-          "label": "Connector"
-        },
-        {
-          "mark": "shape",
-          "shape": "diamond",
-          "label": "Decision"
-        },
-        {
-          "mark": "shape",
-          "shape": "hexagon",
-          "label": "Preparation"
-        }
-      ],
-      "structure": [
-        "Start / end — Start",
-        "Preparation — Prepare",
-        "Process: a card holds detail",
-        "Decision — Valid?",
-        "Connector — Join",
-        "Start / end — Done",
-        "Start → Prepare",
-        "Prepare → Process",
-        "Process → Valid?",
-        "Valid? → Join (yes)",
-        "Valid? → Done (no)",
-        "Join → Done"
-      ]
-    }
-  },
-  {
-    "id": "showcase-shapes",
-    "kind": "flow",
-    "direction": "DOWN",
-    "bounds": {
-      "width": 477,
-      "height": 570.83
-    },
-    "groups": [],
-    "nodes": [
-      {
-        "id": "start",
-        "title": "Start",
-        "size": "md",
-        "shape": "stadium",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 16,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "prepare",
-        "title": "Prepare",
-        "size": "md",
-        "shape": "hexagon",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 27,
-        "y": 134,
-        "width": 230,
-        "height": 68
-      },
-      {
-        "id": "work",
-        "title": "Process",
-        "meta": "a card holds detail",
-        "icon": "check-circle",
-        "size": "md",
-        "shape": "card",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 277,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "check",
-        "title": "Valid?",
-        "size": "md",
-        "shape": "diamond",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 334,
-        "y": 134,
-        "width": 116,
-        "height": 116
-      },
-      {
-        "id": "join",
-        "title": "Join",
-        "size": "md",
-        "shape": "ellipse",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 173,
-        "y": 344.83,
-        "width": 102,
-        "height": 102
-      },
-      {
-        "id": "done",
-        "title": "Done",
-        "size": "md",
-        "shape": "stadium",
-        "role": "neutral",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 146.5,
-        "y": 486.83,
-        "width": 184,
-        "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "start",
-        "to": "prepare",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
             108,
-            94
-          ],
-          [
-            108,
-            104
-          ],
-          [
-            142,
-            104
-          ],
-          [
-            142,
-            134
-          ]
-        ]
-      },
-      {
-        "id": "edge-1",
-        "from": "prepare",
-        "to": "work",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            142,
-            202
-          ],
-          [
-            142,
-            260
-          ],
-          [
-            295,
-            260
-          ],
-          [
-            295,
-            104
+            402
           ],
           [
             238,
-            104
+            402
           ],
           [
             238,
+            294
+          ],
+          [
+            287.5,
+            294
+          ],
+          [
+            287.5,
+            152
+          ],
+          [
+            272,
+            152
+          ],
+          [
+            272,
             16
           ],
           [
@@ -837,32 +513,6 @@ export const readings: DiagramDrawing['readings'] = [
         ]
       },
       {
-        "id": "edge-2",
-        "from": "work",
-        "to": "check",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            369,
-            94
-          ],
-          [
-            369,
-            104
-          ],
-          [
-            392,
-            104
-          ],
-          [
-            392,
-            134
-          ]
-        ]
-      },
-      {
         "id": "edge-3",
         "from": "check",
         "to": "join",
@@ -871,34 +521,26 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            372.67,
-            230.67
+            349.67,
+            122.67
           ],
           [
-            372.67,
-            270
+            349.67,
+            152
           ],
           [
-            233.88,
-            270
+            377.5,
+            152
           ],
           [
-            233.88,
-            314.83
-          ],
-          [
-            224,
-            314.83
-          ],
-          [
-            224,
-            344.83
+            377.5,
+            182
           ]
         ],
         "label": "yes",
         "labelBox": {
-          "x": 211.1,
-          "y": 290,
+          "x": 330,
+          "y": 152,
           "width": 20.78,
           "height": 14.83
         }
@@ -912,42 +554,34 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            411.33,
-            230.67
+            388.33,
+            122.67
           ],
           [
-            411.33,
-            280
+            388.33,
+            152
           ],
           [
-            248.88,
-            280
+            456.5,
+            152
           ],
           [
-            248.88,
-            314.83
+            456.5,
+            294
           ],
           [
-            303,
-            314.83
+            399.67,
+            294
           ],
           [
-            303,
-            456.83
-          ],
-          [
-            269.17,
-            456.83
-          ],
-          [
-            269.17,
-            486.83
+            399.67,
+            324
           ]
         ],
         "label": "no",
         "labelBox": {
-          "x": 251.88,
-          "y": 290,
+          "x": 378,
+          "y": 152,
           "width": 14.02,
           "height": 14.83
         }
@@ -961,20 +595,20 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            224,
-            446.83
+            377.5,
+            284
           ],
           [
-            224,
-            456.83
+            377.5,
+            294
           ],
           [
-            207.83,
-            456.83
+            338.33,
+            294
           ],
           [
-            207.83,
-            486.83
+            338.33,
+            324
           ]
         ]
       }
@@ -1025,7 +659,7 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 922.78,
+      "width": 862,
       "height": 293
     },
     "groups": [],
@@ -1097,7 +731,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 580.78,
+        "x": 520,
         "y": 81,
         "width": 102,
         "height": 102
@@ -1111,7 +745,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 722.78,
+        "x": 662,
         "y": 112.5,
         "width": 184,
         "height": 68
@@ -1222,25 +856,17 @@ export const readings: DiagramDrawing['readings'] = [
           ],
           [
             490,
-            138.5
-          ],
-          [
-            550.78,
-            138.5
-          ],
-          [
-            550.78,
             132
           ],
           [
-            580.78,
+            520,
             132
           ]
         ],
         "label": "yes",
         "labelBox": {
-          "x": 520,
-          "y": 120.67,
+          "x": 490,
+          "y": 132,
           "width": 20.78,
           "height": 14.83
         }
@@ -1258,38 +884,30 @@ export const readings: DiagramDrawing['readings'] = [
             238.33
           ],
           [
-            500,
+            490,
             238.33
           ],
           [
-            500,
-            153.5
-          ],
-          [
-            550.78,
-            153.5
-          ],
-          [
-            550.78,
+            490,
             211
           ],
           [
-            692.78,
+            632,
             211
           ],
           [
-            692.78,
+            632,
             157.83
           ],
           [
-            724.73,
+            663.95,
             157.83
           ]
         ],
         "label": "no",
         "labelBox": {
-          "x": 523.38,
-          "y": 156.5,
+          "x": 632,
+          "y": 198,
           "width": 14.02,
           "height": 14.83
         }
@@ -1303,19 +921,19 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            682.78,
+            622,
             132
           ],
           [
-            692.78,
+            632,
             132
           ],
           [
-            692.78,
+            632,
             135.17
           ],
           [
-            724.73,
+            663.95,
             135.17
           ]
         ]

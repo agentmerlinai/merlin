@@ -148,9 +148,9 @@ export const DESIGN_RULES = {
       'law: every route holds the type, panel, and chrome law at every viewport',
     ],
     statement:
-      'Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and shares the reading measure; a docked inspector does not hide its explanation behind an inner scroll.',
+      'Text keeps a legible measure inside the box its layout gives it. A diagram inspector body uses the note voice and shares the reading measure; its rail is a bounded support pane beside a primary drawing, never a clipped postcard or an unbounded track.',
     bound:
-      'A visible inspector body resolves to the reading measure and keeps at least 30ch of line length; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport.',
+      'A visible inspector body keeps at least 30ch of line length; beside the drawing the rail is no wider than the drawing, stays between the 30ch floor and min(--measure-reading, drawing measure), and the pair is capped and centred; a sticky inspector has scrollHeight <= clientHeight + 1px at every guarded viewport.',
   },
   /* A fixed head may pass over the page; it may not pass over the thing the
      reader is operating. The platform reserve is the contract. */
@@ -356,9 +356,9 @@ export const DESIGN_RULES = {
   'diagram.grid': {
     gate: ['diagram: geometry reads the declared lattice', 'law: every route holds the type, panel, and chrome law at every viewport'],
     statement:
-      'A diagram is a compiled drawing on the diagram lattice, not page layout. A spec names topology, labels, and rungs; the compiler owns coordinates; the renderer paints the compiled bounds at the diagram unit and never magnifies.',
+      'A diagram is a compiled drawing on the diagram lattice, not page layout. A spec names topology, labels, and rungs; the compiler owns coordinates and fitted readings; the renderer paints the compiled bounds at the diagram unit and never magnifies.',
     bound:
-      'Every node, group, stop, and label sits inside the compiled bounds. Boxes use declared rungs and paddings; gaps, ports, routes, and clearances read the grid constants. The painted canvas equals bounds × --graphics-unit. Text fits its node.',
+      'Every node, group, stop, and label sits inside the compiled bounds. Readings keep distinct width thresholds; the narrowest fits the smallest supported slot, no reading exceeds the reachable width, and a foldable band chain yields a reachable folded reading. Boxes use declared rungs and paddings; gaps, ports, routes, and clearances read the grid constants. The painted canvas equals bounds × --graphics-unit. Text fits its node.',
   },
   /* A chart is readable when its marks separate and its encoding survives a
      greyscale print or color-vision deficiency. The palette and geometry come
