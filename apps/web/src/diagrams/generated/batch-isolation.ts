@@ -7,8 +7,8 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
-      "width": 576,
-      "height": 1116.49
+      "width": 590,
+      "height": 1292.49
     },
     "groups": [
       {
@@ -17,7 +17,7 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "any OCI registry",
         "direction": "DOWN",
         "depth": 0,
-        "x": 166,
+        "x": 67,
         "y": 16,
         "width": 216,
         "height": 156
@@ -28,10 +28,10 @@ export const readings: DiagramDrawing['readings'] = [
         "meta": "one agent · own kernel",
         "direction": "DOWN",
         "depth": 0,
-        "x": 173,
+        "x": 180,
         "y": 266.83,
         "width": 216,
-        "height": 332
+        "height": 420
       },
       {
         "id": "host",
@@ -40,20 +40,20 @@ export const readings: DiagramDrawing['readings'] = [
         "direction": "DOWN",
         "depth": 0,
         "x": 316,
-        "y": 693.66,
+        "y": 781.66,
         "width": 216,
         "height": 156
       },
       {
         "id": "provider",
-        "title": "Model API",
-        "meta": "live or batch",
+        "title": "Allowed services",
+        "meta": "granted per agent · deny otherwise",
         "direction": "DOWN",
         "depth": 0,
-        "x": 194,
-        "y": 944.49,
+        "x": 208,
+        "y": 1032.49,
         "width": 216,
-        "height": 156
+        "height": 244
       },
       {
         "id": "store",
@@ -62,12 +62,28 @@ export const readings: DiagramDrawing['readings'] = [
         "direction": "DOWN",
         "depth": 0,
         "x": 44,
-        "y": 693.66,
+        "y": 781.66,
         "width": 216,
         "height": 156
       }
     ],
     "nodes": [
+      {
+        "id": "text",
+        "title": "Hostile text",
+        "meta": "issue · repo · tool",
+        "icon": "file-text",
+        "size": "md",
+        "shape": "card",
+        "role": "neutral",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 339,
+        "y": 104,
+        "width": 184,
+        "height": 68
+      },
       {
         "id": "image",
         "parent": "registry",
@@ -80,7 +96,7 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 182,
+        "x": 83,
         "y": 44,
         "width": 184,
         "height": 68
@@ -97,8 +113,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "dashed",
         "emphasis": "strong",
         "depth": 1,
-        "x": 189,
+        "x": 196,
         "y": 294.83,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "kernel",
+        "parent": "vm",
+        "title": "Own kernel",
+        "meta": "escape boundary",
+        "icon": "shield-check",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 196,
+        "y": 382.83,
         "width": 184,
         "height": 68
       },
@@ -114,8 +147,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 189,
-        "y": 382.83,
+        "x": 196,
+        "y": 470.83,
         "width": 184,
         "height": 68
       },
@@ -131,16 +164,16 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 189,
-        "y": 470.83,
+        "x": 196,
+        "y": 558.83,
         "width": 184,
         "height": 68
       },
       {
         "id": "proxy",
         "parent": "host",
-        "title": "Credential proxy",
-        "meta": "swap on the wire",
+        "title": "Localhost proxy",
+        "meta": "only exit",
         "icon": "key",
         "size": "md",
         "shape": "card",
@@ -149,7 +182,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 1,
         "x": 332,
-        "y": 721.66,
+        "y": 809.66,
         "width": 184,
         "height": 68
       },
@@ -157,7 +190,7 @@ export const readings: DiagramDrawing['readings'] = [
         "id": "api",
         "parent": "provider",
         "title": "Model API",
-        "meta": "one endpoint",
+        "meta": "live or batch",
         "icon": "lightning",
         "size": "md",
         "shape": "card",
@@ -165,8 +198,25 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 1,
-        "x": 210,
-        "y": 972.49,
+        "x": 224,
+        "y": 1060.49,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "services",
+        "parent": "provider",
+        "title": "Git · registries",
+        "meta": "granted HTTPS egress",
+        "icon": "git-fork",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 1,
+        "x": 224,
+        "y": 1148.49,
         "width": 184,
         "height": 68
       },
@@ -183,7 +233,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 1,
         "x": 60,
-        "y": 721.66,
+        "y": 809.66,
         "width": 184,
         "height": 68
       }
@@ -191,6 +241,47 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
+        "from": "text",
+        "to": "vm",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            431,
+            172
+          ],
+          [
+            431,
+            192
+          ],
+          [
+            251.31,
+            192
+          ],
+          [
+            251.31,
+            246.83
+          ],
+          [
+            180,
+            246.83
+          ],
+          [
+            180,
+            266.83
+          ]
+        ],
+        "label": "untrusted text · read as work",
+        "labelBox": {
+          "x": 254.31,
+          "y": 212,
+          "width": 196.5,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-1",
         "from": "image",
         "to": "root",
         "arrow": "end",
@@ -198,48 +289,48 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            366,
+            267,
             78
           ],
           [
-            410,
+            311,
             78
           ],
           [
-            410,
+            311,
             182
           ],
           [
-            336.06,
+            236.31,
             182
           ],
           [
-            336.06,
+            236.31,
             236.83
           ],
           [
-            145,
+            152,
             236.83
           ],
           [
-            145,
-            416.83
+            152,
+            504.83
           ],
           [
-            189,
-            416.83
+            196,
+            504.83
           ]
         ],
         "label": "pull by digest",
         "labelBox": {
-          "x": 238.94,
+          "x": 139.19,
           "y": 212,
           "width": 95.12,
           "height": 14.83
         }
       },
       {
-        "id": "edge-1",
+        "id": "edge-2",
         "from": "agent",
         "to": "proxy",
         "arrow": "end",
@@ -247,48 +338,48 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            373,
+            380,
             328.83
           ],
           [
-            431,
+            438,
             328.83
           ],
           [
-            431,
-            618.83
+            438,
+            706.83
           ],
           [
-            295,
-            618.83
+            254.69,
+            706.83
           ],
           [
-            295,
-            663.66
-          ],
-          [
-            288,
-            663.66
+            254.69,
+            751.66
           ],
           [
             288,
-            755.66
+            751.66
+          ],
+          [
+            288,
+            843.66
           ],
           [
             332,
-            755.66
+            843.66
           ]
         ],
-        "label": "placeholder call",
+        "label": "all traffic · placeholder call",
         "labelBox": {
-          "x": 298,
-          "y": 638.83,
-          "width": 108.64,
+          "x": 257.69,
+          "y": 726.83,
+          "width": 203.26,
           "height": 14.83
         }
       },
       {
-        "id": "edge-2",
+        "id": "edge-3",
         "from": "proxy",
         "to": "api",
         "arrow": "end",
@@ -297,47 +388,96 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             516,
-            755.66
+            843.66
           ],
           [
-            560,
-            755.66
+            574,
+            843.66
           ],
           [
-            560,
-            859.66
+            574,
+            957.66
           ],
           [
-            339.44,
-            859.66
+            241.18,
+            957.66
           ],
           [
-            339.44,
-            914.49
+            241.18,
+            1012.49
           ],
           [
-            166,
-            914.49
+            180,
+            1012.49
           ],
           [
-            166,
-            1006.49
+            180,
+            1094.49
           ],
           [
-            210,
-            1006.49
+            224,
+            1094.49
           ]
         ],
-        "label": "real credential",
+        "label": "real credential · allowed host",
         "labelBox": {
-          "x": 235.56,
-          "y": 889.66,
-          "width": 101.88,
+          "x": 244.18,
+          "y": 977.66,
+          "width": 203.26,
           "height": 14.83
         }
       },
       {
-        "id": "edge-3",
+        "id": "edge-4",
+        "from": "proxy",
+        "to": "services",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            516,
+            859.66
+          ],
+          [
+            560,
+            859.66
+          ],
+          [
+            560,
+            947.66
+          ],
+          [
+            226.18,
+            947.66
+          ],
+          [
+            226.18,
+            1002.49
+          ],
+          [
+            166,
+            1002.49
+          ],
+          [
+            166,
+            1182.49
+          ],
+          [
+            224,
+            1182.49
+          ]
+        ],
+        "label": "granted only",
+        "labelBox": {
+          "x": 142.57,
+          "y": 977.66,
+          "width": 81.61,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-5",
         "from": "home",
         "to": "snapshot",
         "arrow": "end",
@@ -345,42 +485,42 @@ export const readings: DiagramDrawing['readings'] = [
         "tone": "neutral",
         "points": [
           [
-            373,
-            504.83
+            380,
+            592.83
           ],
           [
-            417,
-            504.83
+            424,
+            592.83
           ],
           [
-            417,
-            608.83
+            424,
+            696.83
           ],
           [
-            280,
-            608.83
+            239.69,
+            696.83
           ],
           [
-            280,
-            663.66
-          ],
-          [
-            16,
-            663.66
+            239.69,
+            751.66
           ],
           [
             16,
-            755.66
+            751.66
+          ],
+          [
+            16,
+            843.66
           ],
           [
             60,
-            755.66
+            843.66
           ]
         ],
         "label": "sealed on freeze",
         "labelBox": {
-          "x": 169.36,
-          "y": 638.83,
+          "x": 129.05,
+          "y": 726.83,
           "width": 108.64,
           "height": 14.83
         }
@@ -388,8 +528,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The microVM is required so freeze can hide a batch wait behind live timing; isolation is its bonus. Your registry is the source of the image. The host pulls your Docker image by digest onto a shared read-only root. One microVM runs one agent behind its own kernel: the agent loop, your harness, and a private writable home disk. When the agent freezes, memory plus the private home seal into a snapshot; the shared root is referenced, not copied. The hypervisor is the boundary. The agent sends model calls with placeholder credentials; the host swaps in real credentials on the wire and calls the model API.",
-      "caption": "MicroVM required for freeze; isolation is its bonus. The snapshot seals the private home, references the shared root, and never holds a real secret.",
+      "alt": "Assume the agent is steered by hostile text it reads: an issue, repository file, tool output, or peer artifact enters the microVM as work. Its boundary isolates it: one microVM runs one agent behind its own kernel, with a shared read-only root pulled by digest and a private writable home disk. The guest has no direct network path out; all traffic crosses the host proxy, which grants only configured services and swaps in real credentials on the wire for allowed hosts. When the agent freezes, memory plus the private home seal into a snapshot, hostile state included; the shared root is referenced, not copied, and no real secret is sealed. Reach is bounded; intent is not policed.",
+      "caption": "Own kernel, one exit, no live secret at rest. Hostile text is read as work; reach is bounded, intent is not policed. The snapshot seals the private home — hostile state included — references the shared root, and holds no real credential.",
       "legend": [
         {
           "mark": "role",
@@ -417,18 +557,23 @@ export const readings: DiagramDrawing['readings'] = [
         "Your registry: any OCI registry",
         "microVM: one agent · own kernel",
         "Host boundary: credentials · disk",
-        "Model API: live or batch",
+        "Allowed services: granted per agent · deny otherwise",
         "Snapshot store: sealed on freeze",
+        "Hostile text: issue · repo · tool",
         "Product system — Your image: unchanged · by digest",
         "Agent work — Agent loop: your harness",
+        "Deterministic control plane — Own kernel: escape boundary",
         "Deterministic control plane — Read-only root: shared · never written",
         "Deterministic control plane — Private home: writable · per agent",
-        "Deterministic control plane — Credential proxy: swap on the wire",
-        "Product system — Model API: one endpoint",
+        "Deterministic control plane — Localhost proxy: only exit",
+        "Product system — Model API: live or batch",
+        "Product system — Git · registries: granted HTTPS egress",
         "Deterministic control plane — Frozen snapshot: memory + home sealed",
+        "Hostile text → microVM (untrusted text · read as work)",
         "Your image → Read-only root (pull by digest)",
-        "Agent loop → Credential proxy (placeholder call)",
-        "Credential proxy → Model API (real credential)",
+        "Agent loop → Localhost proxy (all traffic · placeholder call)",
+        "Localhost proxy → Model API (real credential · allowed host)",
+        "Localhost proxy → Git · registries (granted only)",
         "Private home → Frozen snapshot (sealed on freeze) — Provisional transfer"
       ]
     }

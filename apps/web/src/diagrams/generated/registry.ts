@@ -3,55 +3,59 @@ import type { DiagramDrawing } from '@merlin/ui/diagram-contract';
 import drawing0 from './batch-architecture';
 import drawing1 from './batch-isolation';
 import drawing2 from './batch-lifecycle-hooks';
-import drawing3 from './batch-queue';
-import drawing4 from './batch-routing';
-import drawing5 from './doc-bands';
-import drawing6 from './doc-flows';
-import drawing7 from './doc-inspector';
-import drawing8 from './doc-motif';
-import drawing9 from './doc-pipeline';
-import drawing10 from './doc-repeats';
-import drawing11 from './doc-roles';
-import drawing12 from './doc-states';
-import drawing13 from './engine-pipeline';
-import drawing14 from './home-pipeline';
-import drawing15 from './precommit-round';
-import drawing16 from './process-chain';
-import drawing17 from './process-loop';
-import drawing18 from './process-premise';
-import drawing19 from './process-split';
-import drawing20 from './review-pipeline';
-import drawing21 from './showcase-flow';
-import drawing22 from './showcase-shapes';
-import drawing23 from './surface-gap';
-import drawing24 from './surface-layers';
-import drawing25 from './surface-packet';
+import drawing3 from './batch-networking';
+import drawing4 from './batch-queue';
+import drawing5 from './batch-routing';
+import drawing6 from './doc-bands';
+import drawing7 from './doc-flows';
+import drawing8 from './doc-inspector';
+import drawing9 from './doc-motif';
+import drawing10 from './doc-pipeline';
+import drawing11 from './doc-repeats';
+import drawing12 from './doc-roles';
+import drawing13 from './doc-states';
+import drawing14 from './engine-pipeline';
+import drawing15 from './home-pipeline';
+import drawing16 from './precommit-round';
+import drawing17 from './process-chain';
+import drawing18 from './process-loop';
+import drawing19 from './process-premise';
+import drawing20 from './process-split';
+import drawing21 from './review-pipeline';
+import drawing22 from './showcase-flow';
+import drawing23 from './showcase-shapes';
+import drawing24 from './surface-gap';
+import drawing25 from './surface-layers';
+import drawing26 from './surface-packet';
+import drawing27 from './work-product-trust';
 
 export const DIAGRAMS: Readonly<Record<string, DiagramDrawing>> = {
   'batch-architecture': drawing0,
   'batch-isolation': drawing1,
   'batch-lifecycle-hooks': drawing2,
-  'batch-queue': drawing3,
-  'batch-routing': drawing4,
-  'doc-bands': drawing5,
-  'doc-flows': drawing6,
-  'doc-inspector': drawing7,
-  'doc-motif': drawing8,
-  'doc-pipeline': drawing9,
-  'doc-repeats': drawing10,
-  'doc-roles': drawing11,
-  'doc-states': drawing12,
-  'engine-pipeline': drawing13,
-  'home-pipeline': drawing14,
-  'precommit-round': drawing15,
-  'process-chain': drawing16,
-  'process-loop': drawing17,
-  'process-premise': drawing18,
-  'process-split': drawing19,
-  'review-pipeline': drawing20,
-  'showcase-flow': drawing21,
-  'showcase-shapes': drawing22,
-  'surface-gap': drawing23,
-  'surface-layers': drawing24,
-  'surface-packet': drawing25,
+  'batch-networking': drawing3,
+  'batch-queue': drawing4,
+  'batch-routing': drawing5,
+  'doc-bands': drawing6,
+  'doc-flows': drawing7,
+  'doc-inspector': drawing8,
+  'doc-motif': drawing9,
+  'doc-pipeline': drawing10,
+  'doc-repeats': drawing11,
+  'doc-roles': drawing12,
+  'doc-states': drawing13,
+  'engine-pipeline': drawing14,
+  'home-pipeline': drawing15,
+  'precommit-round': drawing16,
+  'process-chain': drawing17,
+  'process-loop': drawing18,
+  'process-premise': drawing19,
+  'process-split': drawing20,
+  'review-pipeline': drawing21,
+  'showcase-flow': drawing22,
+  'showcase-shapes': drawing23,
+  'surface-gap': drawing24,
+  'surface-layers': drawing25,
+  'surface-packet': drawing26,
+  'work-product-trust': drawing27,
 };
