@@ -279,7 +279,7 @@ export function GroundingIllustration() {
   return (
     <ArtScene
       className="grounding-art"
-      label="ChunkHound runs beside the process. Both halves share one local mode: the index lives beside the work, against the design repo or beside the execution agent. Design can add an optional remote index for another repo and combine both for microservices. Execution can instead embed the index in the factory CI pipeline. Each index stays current with the view of the agent that uses it, unlike a central server. Each station uses the step icon from the split diagram above."
+      label="ChunkHound runs beside the process. Both halves share one local mode: the index lives beside the work, against the design repo or beside the execution agent. Design can add an optional remote index for another repo and combine both for microservices. Execution can instead embed the index in the factory CI pipeline. Each index stays current with the view of the agent that uses it, unlike a central server."
       caption="No central server to keep the indexes in sync."
       framed={false}
     >

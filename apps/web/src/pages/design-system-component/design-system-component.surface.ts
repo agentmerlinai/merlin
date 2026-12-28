@@ -118,7 +118,7 @@ const root = (entry: CatalogEntry): NestedElement => {
             id: 'overview-note',
             type: 'Prose' as const,
             props: {
-              blocks: [paragraph('Props, parts, and seams are read from the source; nothing on this page is typed by hand.')],
+              blocks: [paragraph('Props, parts, and seams are read from the source; nothing is typed by hand.')],
             },
             children: [],
           },

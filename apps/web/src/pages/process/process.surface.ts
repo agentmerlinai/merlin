@@ -3,7 +3,7 @@ import { MODEL } from '../../docs/model.ts';
 import { processTopics } from '../../doctrine/process.ts';
 
 /* Why: the development process is one example workload of the runtime, not
-   Merlin itself. Doctrine topics own the argument; this map owns the opening. */
+   Merlin itself. Doctrine topics compose into one map. */
 export const processDoc = composePage({
   id: 'process',
   primaryAction: '/runtime/',

@@ -10,8 +10,6 @@ This guide has two phases: **Palette Engineering** (Phase 1, agent-executable ma
 
 ## Merlin engine contract
 
-This guide teaches methodology. The shipped engine applies it as follows.
-
 ### Semantic override axis
 
 `semantic` is a per-theme token map. It has two keys, `light` and `dark`,
@@ -131,7 +129,7 @@ the report lists what needs your eye.
 
 ## Phase 1: Palette Engineering (Agent Math)
 
-From this point forward, the agent generates the palette autonomously. The human provides perceptual feedback during validation.
+The agent generates the palette autonomously; the human provides perceptual feedback during validation.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherance!**
 
@@ -312,7 +310,7 @@ Components reference semantic tokens, never primitives. A theme swap changes onl
 
 Use shade **600** for light-mode semantic colors (passes AA on white). Use shade **400** for dark-mode semantic colors (passes AA on dark backgrounds).
 
-Merlin's shipped names for both tiers are listed under "Merlin engine contract" above. Values are generated per theme by the token engine; see `/design-system/reference/`.
+Merlin's shipped names for both tiers are defined in the Merlin engine contract. Values are generated per theme by the token engine; see `/design-system/reference/`.
 
 ### Paired Foreground Tokens
 
@@ -446,7 +444,7 @@ APCA replaces WCAG's binary "normal/large text" with a continuous lookup table. 
 
 ```
 Given: font_size, font_weight, background_shade
-1. Look up required_Lc from the table above
+1. Look up required_Lc in the APCA Silver font lookup table
 2. Iterate candidate text shades from darkest (or lightest on dark bg):
      text_shade = first shade where |Lc(text, bg)| >= required_Lc
 3. If no shade passes: increase font_size or font_weight until a shade qualifies
@@ -602,7 +600,7 @@ Mitigation with CSS `@font-face` descriptors:
 | Latin + 1 CJK region | < 500 KB | unicode-range subsetting via Google Fonts |
 | Full multilingual (Noto) | Subset per locale | On-demand loading by detected script |
 
-> *Note: WCAG and APCA do not define script-specific contrast ratios. The offsets and thresholds above are derived from stroke-density analysis and spatial frequency research. They represent engineering best practice, not specification requirements.*
+> *Note: WCAG and APCA do not define script-specific contrast ratios. These offsets and thresholds are derived from stroke-density analysis and spatial frequency research. They represent engineering best practice, not specification requirements.*
 
 ### Accessibility Matrix
 

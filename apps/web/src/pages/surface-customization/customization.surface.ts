@@ -327,7 +327,7 @@ export const customization = defineNestedSurface({
           level: 2,
           spacing: 'close',
           title: 'The boundary is the product.',
-          lead: 'A design space is only useful if the agent cannot leave it. The safety page shows the locks and the section review.',
+          lead: 'A design space is only useful if the agent cannot leave it. Locks and section review enforce the boundary.',
         },
         children: [],
       },

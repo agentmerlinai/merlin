@@ -231,7 +231,7 @@ export const diagramsDoc = defineNestedSurface({
           ],
         },
         prose('compiled-copy', [
-          'The compiler is a build step. It reads one spec, validates every field against the closed tables below, asks the layout engine for each distinct reading, and writes one typed module per drawing plus a registry. A page references the drawing by id.',
+          'The compiler is a build step. It reads one spec, validates every field against the closed tables, asks the layout engine for each distinct reading, and writes one typed module per drawing plus a registry. A page references the drawing by id.',
           ' ',
           { link: { href: '/design-system/components/diagram/', text: 'Read the Diagram renderer contract →' } },
         ]),

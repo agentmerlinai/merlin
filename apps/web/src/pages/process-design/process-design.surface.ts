@@ -23,7 +23,7 @@ export const processDesign = composePage({
           spacing: 'hero',
           eyebrow: 'Example workload · Phase I design',
           title: 'Write the spec chain.',
-          lead: 'In this example workload, design produces two of the three inputs: the task scope and its acceptance checks. It narrows one human-written intent into a chain of specs — each smaller, each testable — and ends at a human gate: the team reviews and approves the chain. Execution starts only after that gate.',
+          lead: 'Design produces two of the three inputs: the task scope and its acceptance checks. It narrows one human-written intent into a chain of specs — each smaller, each testable — and ends at a human gate: the team reviews and approves the chain. Execution starts only after that gate.',
         },
         children: [],
       },

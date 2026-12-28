@@ -68,7 +68,7 @@ const premise = (): NestedElement =>
     'premise',
     '01 · The premise',
     'An agent is a brute-force machine.',
-    'Left alone, an agent tries a million paths and converges nowhere. The three inputs below are the guardrails that give its brute force somewhere to land.',
+    'Left alone, an agent tries a million paths and converges nowhere. The three inputs are the guardrails that give its brute force somewhere to land.',
     [
       width('premise-wide', [
         stack('premise-stack', [
@@ -122,7 +122,7 @@ const split = (): NestedElement =>
     'split',
     '02 · The split',
     'Two halves, one definition of done.',
-    'In this example workload, the split protects the three ingredients: design owns intent and criteria, execution owns throughput and evidence.',
+    'The split protects the three ingredients: design owns intent and criteria, execution owns throughput and evidence.',
     [
       width('split-wide', [
         {
@@ -202,13 +202,12 @@ const grounding = (): NestedElement => ({
           {
             kind: 'p',
             runs: [
-              'Less searching. Better work. In this example workload, the search index is infrastructure, not a product claim: it supplies relevant code, history, diffs, and cited web sources beside each run, so agents work from evidence rather than a full-codebase scan or guesses.',
+              'Less searching. Better work. The search index is infrastructure, not a product claim: it supplies relevant code, history, diffs, and cited web sources beside each run, so agents work from evidence rather than a full-codebase scan or guesses.',
             ],
           },
           {
             kind: 'p',
             runs: [
-              'Explore ',
               { link: { href: '/process/design/', text: 'design' } },
               ', ',
               { link: { href: '/process/execution/', text: 'execution' } },

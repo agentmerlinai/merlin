@@ -296,7 +296,7 @@ export const designSystem = defineNestedSurface({
                 level: 2,
                 eyebrow: '04 · The kit',
                 title: 'Blocks, structures, compositions, pages.',
-                lead: `${String(TIERS.length)} levels. Each level adds one kind of decision, and every page below is generated from the parsed contract.`,
+                lead: `${String(TIERS.length)} levels. Each level adds one kind of decision, and every tier page is generated from the parsed contract.`,
               },
               children: [],
             },

@@ -23,7 +23,7 @@ export const processExecution = composePage({
           spacing: 'hero',
           eyebrow: 'Example workload · Phase II execution',
           title: 'Run the loop.',
-          lead: 'In this example workload, one micro spec becomes one PR. A human grills the spec against main; an agent one-shots it; two swarms converge it; a human inspects the report. Findings re-enter at the one-shot, usually for 2–7 rounds, and then the PR merges.',
+          lead: 'One micro spec becomes one PR. A human grills the spec against main; an agent one-shots it; two swarms converge it; a human inspects the report. Findings re-enter at the one-shot, usually for 2–7 rounds, and then the PR merges.',
         },
         children: [],
       },

@@ -8,7 +8,7 @@ const spec: DiagramSpec = {
   direction: 'RIGHT',
   size: 'md',
   alt: 'Six cards show every semantic role in order: neutral, control, human, agent, product, and classifier.',
-  caption: 'Every role names one owner. The key derives from the roles the drawing uses.',
+  caption: 'Every role names one owner; the key derives from the roles in use.',
   nodes: [
     { id: 'neutral', title: 'Neutral', meta: 'no role claim', role: 'neutral' },
     { id: 'control', title: 'Control', meta: 'code owns it', role: 'control' },

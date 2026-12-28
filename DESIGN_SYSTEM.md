@@ -59,8 +59,7 @@ order is `llms.txt` → `design-system.json` → this file.
 
 ## The eighteen axes
 
-A brand and a reader address an axis by its key (the first column). Each axis has
-one validator, named below, that rejects invalid input at build time. The order
+A brand and a reader address an axis by its key (the first column). The Validator column names the one validator per axis; that validator rejects invalid input at build time. The order
 is the order `axis-spec.ts` lists them in.
 
 | Axis | What moves | Accepted values | Default | Validator | Example |

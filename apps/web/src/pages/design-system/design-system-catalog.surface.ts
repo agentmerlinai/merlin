@@ -68,7 +68,7 @@ export const catalogHub = defineNestedSurface({
           level: 1,
           spacing: 'hero',
           title: 'Every piece, one level at a time.',
-          lead: 'Blocks, structures, compositions, and page pieces. Each card names the job; each tier page shows the live component and its rules.',
+          lead: 'Blocks, structures, compositions, and page pieces. Each card names the job; tiers show the live component and its rules.',
         },
         children: [
           {

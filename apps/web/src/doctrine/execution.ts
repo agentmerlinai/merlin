@@ -27,7 +27,7 @@ const loop = (): NestedElement =>
     'loop',
     '01 · The loop',
     'One spec, one PR, 2–7 rounds.',
-    'In this example workload, the report is the only input to the next round. The loop re-enters at the one-shot, never at the spec.',
+    'The report is the only input to the next round. The loop re-enters at the one-shot, never at the spec.',
     [
       width('loop-wide', [
         {

@@ -81,51 +81,45 @@ test('docs: the guides name no retired token', () => {
   }
 });
 
-/* Retired product-thesis wording must not creep back into authored source. */
-test('docs: retired product-thesis wording stays out of authored source', () => {
-  const files: string[] = [
-    'AGENTS.md', 'README.md', 'DESIGN_SYSTEM.md', 'COLOR_GUIDE.md', 'SPATIAL_GUIDE.md', 'ILLUSTRATION_GUIDE.md',
-    '.agents/skills/merlin-design-system/SKILL.md',
-    '.agents/skills/merlin-design-system/references/guards.md',
-    '.agents/skills/merlin-design-system/references/workflow.md',
-  ];
+/* Prose states system facts; it does not narrate the page, diagram, or guide
+   that carries it, and it does not direct the reader's eye to a picture,
+   page, table, or section by position. Comments are stripped: the ban binds
+   visible prose, not why-notes. */
+test('docs: visible prose carries no tour-guide narration', () => {
+  const files: string[] = ['DESIGN_SYSTEM.md', 'COLOR_GUIDE.md', 'SPATIAL_GUIDE.md', 'ILLUSTRATION_GUIDE.md'];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const file = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) continue;
-        walk(file);
-      } else if (/\.(css|ts|tsx)$/.test(entry.name)) files.push(path.relative(ROOT, file));
+      if (entry.isDirectory()) walk(file);
+      else if (/\.surface\.ts$/.test(entry.name) || entry.name === 'GroundingIllustration.tsx') files.push(path.relative(ROOT, file));
     }
   };
-  for (const dir of ['apps/web/src', 'packages/theme', 'packages/ui/src', 'packages/provider-merlin', 'packages/surface/src', 'packages/site/src']) {
-    walk(path.join(ROOT, dir));
-  }
-  const retired = [
-    /\bbrand pack\b/i,
-    /\bpack preset\b/i,
-    /\btheme lab\b/i,
-    /\blive lab\b/i,
-    /\bthe studio\b/i,
-    /\bbrand writer\b/i,
-    /\bsix (?:sizes|viewports?)\b/i,
-    /\bRead the thesis\b/i,
-    /\bsurface compiler — the thesis\b/i,
-    /\bMilestone 1\b/i,
-    /\bA page is a typed program\b/i,
-    /\bthe deck that presents the chain\b/i,
-    /\bdeck clears gaps\b/i,
-    /human · deck/i,
+  walk(path.join(ROOT, 'apps/web/src/pages'));
+  walk(path.join(ROOT, 'apps/web/src/doctrine'));
+  const banned = [
+    /\bin the picture, find\b/i,
+    /\bthis page (?:owns|exposes)\b/i,
+    /\b\w+ page (?:shows|proves|states)\b/i,
+    /\bGo deeper\b/,
+    /\bWhat the figure does not show\b/,
+    /lead:\s*'Decision:/,
+    /\bIn this example workload,/,
+    /\b(?:spec|table|inputs|contract|page|break-even) (?:below|above)\b/i,
+    /\bnative calls below\b/i,
+    /\bnamed below\b/i,
+    /\bthresholds above\b/i,
   ];
   const hits: string[] = [];
   for (const file of files) {
-    read(file).split('\n').forEach((line, index) => {
-      for (const pattern of retired) {
+    const source = read(file).replace(/\/\*[\s\S]*?\*\//g, (block) => '\n'.repeat(block.split('\n').length - 1));
+    source.split('\n').forEach((line, index) => {
+      if (line.trim().startsWith('//')) return;
+      for (const pattern of banned) {
         if (pattern.test(line)) hits.push(`${file}:${index + 1} ${pattern}`);
       }
     });
   }
-  assert.deepEqual(hits, [], `retired wording:\n${hits.join('\n')}`);
+  assert.deepEqual(hits, [], `tour-guide narration:\n${hits.join('\n')}`);
 });
 
 test('docs: DESIGN_SYSTEM.md names no raw colour', () => {

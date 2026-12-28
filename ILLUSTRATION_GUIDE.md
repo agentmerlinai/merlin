@@ -12,8 +12,6 @@ Three phases: **Shape Engineering** (Phase 1, agent-executable parametric math),
 
 ## Merlin engine contract
 
-This guide teaches methodology. The shipped engine applies it as follows.
-
 - Brand inks are tokens: `--brand-outline`, `--brand-body`, `--brand-shadow`,
   `--brand-emboss`, and `--brand-accent` are computed by the engine from the
   primary palette. Do not add a second palette. The contour stays the darkest
@@ -85,7 +83,7 @@ This guide teaches methodology. The shipped engine applies it as follows.
 
 ## Phase 1: Shape Engineering (Agent Math)
 
-From this point forward, the agent generates shape primitives autonomously. The human provides perceptual feedback during validation.
+The agent generates shape primitives autonomously; the human provides perceptual feedback during validation.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
 
@@ -416,7 +414,7 @@ f_i(x, y) = (a_i*x + b_i*y + e_i, c_i*x + d_i*y + f_i)
 
 ## Phase 2: Composition & Layout (Agent Math)
 
-From this point forward, the agent composes shapes into diagrams and illustrations autonomously. The human provides perceptual feedback during validation.
+The agent composes shapes into diagrams and illustrations autonomously; the human provides perceptual feedback during validation.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
 
@@ -817,7 +815,7 @@ For every generated illustration, verify:
 - [ ] All colors from semantic token system (`--visual-*` tokens from `DESIGN_SYSTEM.md`)
 - [ ] Shape PAD vector within ±1 tier of color PAD vector on all dimensions
 - [ ] Shape PAD vector within ±1 tier of spatial PAD vector on all dimensions
-- [ ] No incongruence red flags (see Congruence Check above)
+- [ ] No incongruence red flags (see Congruence Check)
 
 **Accessibility:**
 - [ ] Every color signal has redundant encoding (WCAG 1.4.1)

@@ -395,7 +395,7 @@ export const safety = defineNestedSurface({
           level: 2,
           spacing: 'close',
           title: 'A page that cannot drift from the product.',
-          lead: 'The same component tree embeds live and prerenders static. The integration page shows the binding and the adapter.',
+          lead: 'The same component tree embeds live and prerenders static. One binding and adapter serve product and site.',
         },
         children: [],
       },

@@ -16,8 +16,6 @@ One phase: **Spatial Engineering** (Phase 1, agent-executable math producing tok
 
 ## Merlin engine contract
 
-This guide teaches methodology. The shipped engine applies it as follows.
-
 ### Layout axis
 
 `layout` owns the container and the grid: `maxWidth`, `gutter`,
@@ -122,7 +120,7 @@ the bound, and the page gates probe it on a page frame and on a document frame.
 
 ## Phase 1: Spatial Engineering (Agent Math)
 
-From this point forward, the agent generates the spatial token system autonomously. The human provides perceptual feedback during validation.
+The agent generates the spatial token system autonomously; the human provides perceptual feedback during validation.
 
 **IMPORTANT: The agent MUST write code to run the math then execute it, NEVER attempt to compute values directly. Strict mathematical adherence!**
 

@@ -138,7 +138,7 @@ const rootPage = defineNestedSurface(
         ]),
       ]),
     ],
-    closing('The page is a checked projection.', 'The docs describe the engine that generates them. The next pages specify the contracts, the provider boundary, and the renderer boundary.'),
+    closing('The page is a checked projection.', 'Contracts, the provider boundary, and the renderer boundary build on the model.'),
   ),
 );
 
@@ -323,7 +323,7 @@ const referencePage = defineNestedSurface(
         ),
       ]),
     ],
-    closing('The system documents itself.', 'These pages are generated from the model they describe. A refactor that breaks a path, a capability, or a claim fails the same build.'),
+    closing('Generated pages fail on drift.', 'Pages are generated from the model. A refactor that breaks a path, a capability, or a claim fails the same build.'),
   ),
 );
 

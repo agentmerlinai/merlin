@@ -97,7 +97,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "A section packet with three section rows, comment and approve markers, and a decision card naming gates, intent, and edit.",
-      "caption": "The packet is the review unit. It shows rendered evidence and the reason, not a diff.",
+      "caption": "The packet is the review unit: rendered evidence and the reason, not a diff.",
       "structure": [
         "Section packet",
         "Section 1: comment",

@@ -244,7 +244,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Idle advances to queued and running. A retry decision either returns to running or stops at failed.",
-      "caption": "State diagrams use the same closed vocabulary; a loop tie closes a cycle.",
+      "caption": "States use the same closed vocabulary; a loop tie closes a cycle.",
       "legend": [
         {
           "mark": "role",
@@ -559,7 +559,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Idle advances to queued and running. A retry decision either returns to running or stops at failed.",
-      "caption": "State diagrams use the same closed vocabulary; a loop tie closes a cycle.",
+      "caption": "States use the same closed vocabulary; a loop tie closes a cycle.",
       "legend": [
         {
           "mark": "role",
@@ -874,7 +874,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Idle advances to queued and running. A retry decision either returns to running or stops at failed.",
-      "caption": "State diagrams use the same closed vocabulary; a loop tie closes a cycle.",
+      "caption": "States use the same closed vocabulary; a loop tie closes a cycle.",
       "legend": [
         {
           "mark": "role",
@@ -1157,7 +1157,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Idle advances to queued and running. A retry decision either returns to running or stops at failed.",
-      "caption": "State diagrams use the same closed vocabulary; a loop tie closes a cycle.",
+      "caption": "States use the same closed vocabulary; a loop tie closes a cycle.",
       "legend": [
         {
           "mark": "role",

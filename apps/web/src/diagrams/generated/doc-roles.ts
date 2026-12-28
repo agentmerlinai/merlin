@@ -198,7 +198,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Six cards show every semantic role in order: neutral, control, human, agent, product, and classifier.",
-      "caption": "Every role names one owner. The key derives from the roles the drawing uses.",
+      "caption": "Every role names one owner; the key derives from the roles in use.",
       "legend": [
         {
           "mark": "role",
@@ -479,7 +479,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Six cards show every semantic role in order: neutral, control, human, agent, product, and classifier.",
-      "caption": "Every role names one owner. The key derives from the roles the drawing uses.",
+      "caption": "Every role names one owner; the key derives from the roles in use.",
       "legend": [
         {
           "mark": "role",
@@ -744,7 +744,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Six cards show every semantic role in order: neutral, control, human, agent, product, and classifier.",
-      "caption": "Every role names one owner. The key derives from the roles the drawing uses.",
+      "caption": "Every role names one owner; the key derives from the roles in use.",
       "legend": [
         {
           "mark": "role",
@@ -1009,7 +1009,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Six cards show every semantic role in order: neutral, control, human, agent, product, and classifier.",
-      "caption": "Every role names one owner. The key derives from the roles the drawing uses.",
+      "caption": "Every role names one owner; the key derives from the roles in use.",
       "legend": [
         {
           "mark": "role",
@@ -1290,7 +1290,7 @@ export const readings: DiagramDrawing['readings'] = [
     "stops": [],
     "text": {
       "alt": "Six cards show every semantic role in order: neutral, control, human, agent, product, and classifier.",
-      "caption": "Every role names one owner. The key derives from the roles the drawing uses.",
+      "caption": "Every role names one owner; the key derives from the roles in use.",
       "legend": [
         {
           "mark": "role",
