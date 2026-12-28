@@ -2,12 +2,12 @@ import { defineNestedSurface, type NestedElement } from '@merlin/surface/source'
 import { repo } from '../../data/project.ts';
 import { DOCUMENTS } from '../../docs/plan.ts';
 
-/* Why: the homepage tells one story in four beats — the fleet frame, the
-   batch discount, the quartermaster's lockers, and transparent compatibility
+/* Why: the homepage tells one story in four beats — deadline slack spent
+   on batch pricing and fleet density, zero standing secrets, and transparent compatibility
    with the reader's harness and Docker image — then opens and closes on the
    same GitHub-star and docs pair. It names no "Kubernetes" or "orchestrator":
    the reader gets the shape without the jargon. Detail lives on /runtime/; numbers come from the one
-   cost model so the home cannot drift from the cost-model page. */
+   cost model so the home cannot drift from the routing & cost page. */
 
 const header = (
   id: string,
@@ -69,8 +69,8 @@ export const home = defineNestedSurface({
               props: {},
               children: [
                 header('top-header', 1, {
-                  title: 'Keep your stack. Cut the bill. Cage the agent.',
-                  lead: 'Your tools. Your images. Safer agents, smaller bill — nothing to rebuild.',
+                  title: 'Turn deadline slack into lower cost per job.',
+                  lead: 'Merlin is the control plane for non-interactive agent factories: deferrable inference at Batch prices, fleets larger than RAM, and live credentials kept outside the sandbox — your harnesses and images unchanged.',
                 }),
                 actions('top-actions'),
               ],
@@ -82,18 +82,18 @@ export const home = defineNestedSurface({
       section(
         'batch',
         {
-          eyebrow: '01 · Lower inference costs',
-          title: 'Pay less when work can wait.',
-          lead: 'Merlin will automatically choose between live and batch inference for each model call. It will weigh urgency, pricing, and cache reuse to select the route expected to cost less.',
+          eyebrow: '01 · Lower cost per job',
+          title: 'Spend deadline slack, not live rates.',
+          lead: 'Non-interactive work tolerates hours, not seconds. Merlin routes each deferrable call to the Batch API — up to 50% cheaper — and multiplexes the frozen sessions behind it, so one host carries a fleet larger than its RAM. Urgency, pricing, and cache warmth decide the route.',
         },
         [{ id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] }],
       ),
       section(
         'security',
         {
-          eyebrow: '02 · Isolated agents',
-          title: 'Keep each agent contained.',
-          lead: 'Merlin will run each agent in its own microVM, with a separate kernel and private writable storage. Your keys will stay outside the agent’s environment.',
+          eyebrow: '02 · Zero standing secrets',
+          title: 'No live keys inside the agent.',
+          lead: 'Factory agents run unattended and tool-using, so they carry no live credential. Each runs in its own microVM — own kernel, private writable storage — and the host swaps real keys in on the wire.',
         },
         [{ id: 'security-figure', type: 'Mount', props: { island: 'sealed-lockers' }, children: [] }],
       ),
@@ -101,8 +101,8 @@ export const home = defineNestedSurface({
         'compat',
         {
           eyebrow: '03 · Compatibility',
-          title: 'Keep the tools you already use.',
-          lead: 'Bring your agent harnesses and container images. Merlin is designed to run them in isolated environments and route compatible model requests without changing your image.',
+          title: 'Your harness sees a live API.',
+          lead: 'Bring your agent harnesses and container images unchanged. Merlin runs them in isolated environments and routes compatible model requests underneath — format and timing preserved, nothing to rebuild.',
         },
         [{ id: 'compat-figure', type: 'Mount', props: { island: 'compat-wall' }, children: [] }],
       ),

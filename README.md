@@ -9,7 +9,7 @@
 
 ![Status: under construction](https://img.shields.io/badge/status-under_construction-orange?style=flat-square)
 
-Merlin is an agent runtime in development. It runs agents in microVMs on a single host, with your existing harnesses and container images unchanged. Each model call goes live, or waits as batch while the agent freezes to disk and resumes on reply; the route is picked per call by urgency, price, and cache warmth. Credentials stay on the host, outside the agent.
+Merlin is the control plane for non-interactive agent factories, in development. It turns deadline slack into lower cost per completed job: deferrable calls route to Batch pricing, frozen sessions multiplex beyond host RAM, and live credentials stay on the host, outside the agent's microVM — with your existing harnesses and container images unchanged. The route is picked per call by urgency, price, and cache warmth.
 
 ## Developing Merlin
 

@@ -114,6 +114,12 @@ test('render: home exposes one heading and its mounted story region', () => {
   for (const term of ['kubernetes', 'orchestrator', 'model your workload', 'how the fleet runs']) {
     assert.ok(!text.includes(term), `home copy names "${term}"`);
   }
+  /* Positioning: outcomes, not mechanisms — deadline slack, Batch pricing,
+     density beyond RAM, zero standing secrets. */
+  for (const term of ['deadline slack', 'zero standing secrets', 'lower cost per job']) {
+    assert.ok(text.includes(term), `home copy states "${term}"`);
+  }
+  assert.ok(!text.includes('work can wait'), 'home copy drops the waiting frame');
 });
 
 test('render: every route closes with one footer landmark and one authorship line', () => {
