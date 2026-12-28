@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { CostModelCalculator } from '../runtime-cost-model/calculator';
+import { CostModelCalculator } from '../runtime-routing/calculator';
 import { SpawnIllustration } from '../runtime-spawning/SpawnIllustration';
 import type { RuntimeIsland } from './names';
 

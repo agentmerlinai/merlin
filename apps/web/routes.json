@@ -10,8 +10,8 @@
       "/src/styles/base.css",
       "/src/pages/home/styles.css"
     ],
-    "title": "Merlin — Keep your stack. Cut the bill. Cage the agent.",
-    "description": "Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the runtime website and UI.",
+    "title": "Merlin — Turn deadline slack into lower cost per job.",
+    "description": "Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM, and zero standing secrets in the sandbox.",
     "canonical": "https://agentmerlin.ai/"
   },
   {
@@ -25,7 +25,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — architecture",
-    "description": "The runtime architecture: harnesses are built for the live API, so a batch wait would time them out — freeze and resume makes batch look live, the required microVM also isolates, and routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
+    "description": "Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
     "canonical": "https://agentmerlin.ai/runtime/",
     "redirect": "/runtime/"
   },
@@ -44,7 +44,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — architecture",
-    "description": "The runtime architecture: harnesses are built for the live API, so a batch wait would time them out — freeze and resume makes batch look live, the required microVM also isolates, and routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
+    "description": "Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
     "canonical": "https://agentmerlin.ai/runtime/"
   },
   {
@@ -65,6 +65,23 @@
     "canonical": "https://agentmerlin.ai/runtime/freeze-and-resume/"
   },
   {
+    "id": "runtime-durability",
+    "nav": {
+      "label": "Durability",
+      "parent": "runtime"
+    },
+    "path": "/runtime/durability/",
+    "out": "runtime/durability/index.html",
+    "kind": "runtime-durability",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Merlin runtime — durability",
+    "description": "Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.",
+    "canonical": "https://agentmerlin.ai/runtime/durability/"
+  },
+  {
     "id": "runtime-isolation",
     "nav": {
       "label": "Isolation",
@@ -78,13 +95,13 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — isolation",
-    "description": "Bonus of the microVM that freeze requires: a shared read-only root it references rather than copies, a private writable home it seals, its own kernel boundary, and real credentials that never enter the guest — placeholders by name, swapped at the host.",
+    "description": "Security posture: own kernel per agent, a shared read-only root it references rather than copies, a private writable home it seals, and real credentials that never enter the guest — placeholders by name, swapped at the host.",
     "canonical": "https://agentmerlin.ai/runtime/isolation/"
   },
   {
     "id": "runtime-routing",
     "nav": {
-      "label": "Routing",
+      "label": "Routing & cost",
       "parent": "runtime"
     },
     "path": "/runtime/routing/",
@@ -94,26 +111,9 @@
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin runtime — routing",
-    "description": "Each call is trapped at one endpoint, priced per agent, and frozen when batch is chosen — with the cache exception and the break-even formula stated once.",
+    "title": "Merlin runtime — routing & cost",
+    "description": "One agent, two clocks: fast tool loops keep the live cache warm and stay live; long suites outlive the TTL and move to batch. The per-turn route decision, the dated rates, and the estimator exposed in the open.",
     "canonical": "https://agentmerlin.ai/runtime/routing/"
-  },
-  {
-    "id": "runtime-cost-model",
-    "nav": {
-      "label": "Cost model",
-      "parent": "runtime"
-    },
-    "path": "/runtime/cost-model/",
-    "out": "runtime/cost-model/index.html",
-    "kind": "runtime-cost-model",
-    "entry": "/src/pages/client-entry.tsx",
-    "styles": [
-      "/src/styles/base.css"
-    ],
-    "title": "Merlin runtime — cost model",
-    "description": "The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.",
-    "canonical": "https://agentmerlin.ai/runtime/cost-model/"
   },
   {
     "id": "runtime-queueing",

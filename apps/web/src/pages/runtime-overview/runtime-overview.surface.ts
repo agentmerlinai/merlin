@@ -6,9 +6,9 @@ import { paragraph, prose, section } from '../runtime-helpers';
    in the diagram. Deep pages carry mechanism. The story is causal, not a
    parts list: harnesses assume live timing and would time out on a batch
    wait, so time-freeze makes batch look live; only a VM freezes reliably,
-   so microVMs are required and isolation is their bonus; host-side egress
+   so microVMs are required, and the same VM carries isolation and host-side credentials; host-side egress
    interception then makes routing and credential substitution possible, and
-   the router's savings are proven on the cost-model page. Section eyebrows
+   the router's savings are proven on the routing & cost page. Section eyebrows
    repeat child labels verbatim, so the
    shell rail drops them instead of naming one destination twice. Section
    icons reuse the diagram's node glyphs, so a heading and its diagram node
@@ -29,7 +29,7 @@ export const runtimeOverview = defineNestedSurface({
           id: 'top',
           level: 1,
           title: 'Runtime architecture',
-          lead: 'Harnesses are built for the live API: a batch reply can take hours, and a harness sent to batch as-is times out. Merlin does not redesign the harness. It freezes the whole microVM — clocks included — while batch runs underneath, then resumes and delivers the reply as if live: same format, same timing, harness never learns. Only a VM freezes this reliably, so microVMs are required — and isolation comes with them. Routing decides when batch is chosen; frozen agents need a queue, a spawner, and host state underneath.',
+          lead: 'Deadline-tolerant, resumable agent work is slack Merlin spends on Batch pricing, density beyond RAM, and zero standing secrets. Harnesses are built for the live API: a batch reply can take hours and times them out. Merlin freezes the whole microVM — clocks included — while batch runs underneath, then resumes and delivers the reply as if live: same format, same timing, harness never learns. Only a VM freezes this reliably, so microVMs are required. Frozen agents need a queue, a spawner, and host state underneath.',
         },
         children: [],
       },
@@ -45,25 +45,25 @@ export const runtimeOverview = defineNestedSurface({
           { kind: 'p', runs: ['The freeze cycle, what it enables, and where waiting has limits: ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
         ]),
       ], undefined, 'hard-drive'),
+      section('durability', 'Durability', 'Crash the host. Keep the agent.', [
+        prose('durability-prose', [
+          paragraph('Freeze waits for a planned batch reply. Durability resumes after an unplanned host loss: the snapshot taken at the inference boundary — tools run, next decision not yet made — plus the recorded outbound call. Restore the VM, deliver the recorded reply or replay the pending call verbatim, and the turn continues with no tool re-run and no re-decision. Exactly-once external effects are never claimed; an effect whose outcome was not recorded stays UNKNOWN. How long the resume point survives is inherited from the host storage tier, from local disk to EBS snapshots. Merlin makes the resume point complete. The host decides how long it survives.'),
+          { kind: 'p', runs: ['The two halves, the crash sequence, the comparison, and the storage tiers: ', linkRun('/runtime/durability/', 'Durability'), '.'] },
+        ]),
+      ], undefined, 'arrow-clockwise'),
       section('isolation', 'Isolation', 'Hypervisor boundary. Host-only secrets.', [
         prose('isolation-prose', [
-          paragraph('The microVM that freeze requires also isolates — a bonus, not the motive. Each agent has its own VM and kernel, so a compromised guest reaches neither the host nor neighbouring snapshots. Its snapshot seals one private writable home and references one shared read-only root rather than copying it, and holds no real credential — placeholders only, swapped at the host on the wire.'),
+          paragraph('Isolation is a co-equal pillar, not a byproduct: each agent has its own VM and kernel, so a compromised guest reaches neither the host nor neighbouring snapshots. Its snapshot seals one private writable home and references one shared read-only root rather than copying it, and holds no real credential — placeholders only, swapped at the host on the wire.'),
           { kind: 'p', runs: ['What a snapshot seals, what it excludes, and where credentials live: ', linkRun('/runtime/isolation/', 'Isolation'), '.'] },
         ]),
       ], undefined, 'shield-check'),
-      section('routing', 'Routing', 'One egress point. The cheaper road, per agent.', [
+      section('routing', 'Routing & cost', 'One egress point. The cheaper path, per agent, per turn.', [
         prose('routing-prose', [
-          paragraph('The guest calls one localhost endpoint and sees no difference — in format or in timing. The cost router intercepts at the host and measures each agent separately — cache warmth, context size, tool time — then prices that agent’s own next call. The clearly cheaper permitted road wins; a near-tie stays live. When batch wins, the agent suspends to disk while the call waits and resumes on reply. Routing and credential substitution are the same interception: one traffic-manipulation layer, two policies.'),
-          { kind: 'p', runs: ['The trap, the signals, the cache exception, and the break-even rule: ', linkRun('/runtime/routing/', 'Routing'), '.'] },
+          paragraph('The guest calls one localhost endpoint and sees no difference — in format or in timing. The cost router intercepts at the host and measures each agent separately — cache warmth, context size, tool time against the cache TTL — then prices that agent’s own next call. The clearly cheaper permitted path wins; a near-tie stays live. When batch wins, the agent suspends to disk while the call waits and resumes on reply. Routing and credential substitution are the same interception: one traffic-manipulation layer, two policies.'),
+          paragraph('Batch offers the lower rate. It does not always give the lower bill. Warmth dies of waiting: a fast loop re-reads its prefix from live cache and beats the discount, while an agent inside a long test suite outlives the TTL, pays the cold log in full, and moves to batch on merit. The same agent can use both paths in one day — measured that way, per turn, not by hope.'),
+          { kind: 'p', runs: ['The trap, the scenarios, the break-even rule, and the dated rates with the calculator: ', linkRun('/runtime/routing/#same-agent', 'Routing & cost'), '.'] },
         ]),
       ], undefined, 'arrows-horizontal'),
-      section('cost-model', 'Cost model', 'Warm cache can beat the batch discount.', [
-        prose('cost-model-prose', [
-          paragraph('Batch offers the lower rate. It does not always give the lower bill. If your context is already in the live cache, the next call re-reads it at the cache price — less than the batch rate — and the answer comes back immediately. Batch discounts the whole call, output included, but you wait for it. And waiting has a price of its own: the cache entry can expire while the call sits in the queue.'),
-          paragraph('Merlin watches every call the agent makes, in both directions. It knows what is cached, when each entry expires, and what the next call must re-read — so it prices the live road from measured warmth, not hope. Warmth dies of waiting: an agent inside a long test suite outlives the TTL, the prefix expires, and the log that follows is paid in full as ordinary input. Measured that way, batch wins that call on merit. Until then, live and warm usually beats the batch discount.'),
-          { kind: 'p', runs: ['Run your workload through the dated rates and the calculator: ', linkRun('/runtime/cost-model/#cost-results', 'Cost model'), '.'] },
-        ]),
-      ], undefined, 'coins'),
       section('queueing', 'Queueing', 'Scale is a fleet pulling one queue.', [
         prose('queueing-prose', [
           paragraph('Merlin is single-host software: each agent’s VM lives on one host, and its frozen snapshots stay on that host’s disk. Scale-out is a fleet of Merlin hosts pulling turn-jobs from one shared queue; an idle host claims the next job and runs that turn locally. Agents waiting between turns sit as snapshots under a slot cap — disk, not RAM.'),

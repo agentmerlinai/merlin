@@ -25,12 +25,12 @@ import ProcessPrecommitReviewPage from './pages/process-precommit-review/page';
 import ProcessPrReviewPage from './pages/process-pr-review/page';
 import RuntimeOverviewPage from './pages/runtime-overview/page';
 import RuntimeFreezeAndResumePage from './pages/runtime-freeze-and-resume/page';
+import RuntimeDurabilityPage from './pages/runtime-durability/page';
 import RuntimeIsolationPage from './pages/runtime-isolation/page';
 import RuntimeSpawningPage from './pages/runtime-spawning/page';
 import RuntimeLifecycleHooksPage from './pages/runtime-lifecycle-hooks/page';
 import RuntimeQueueingPage from './pages/runtime-queueing/page';
 import RuntimeRoutingPage from './pages/runtime-routing/page';
-import RuntimeCostModelPage from './pages/runtime-cost-model/page';
 import RuntimeToolingPage from './pages/runtime-tooling/page';
 import DiagramsPage from './pages/diagrams/page';
 import EnginePage from './pages/engine/page';
@@ -82,12 +82,12 @@ const PAGES: Record<string, ComponentType<{ route: PageRoute }>> = {
   'process-pr-review': ProcessPrReviewPage,
   'runtime-overview': RuntimeOverviewPage,
   'runtime-freeze-and-resume': RuntimeFreezeAndResumePage,
+  'runtime-durability': RuntimeDurabilityPage,
   'runtime-isolation': RuntimeIsolationPage,
   'runtime-spawning': RuntimeSpawningPage,
   'runtime-lifecycle-hooks': RuntimeLifecycleHooksPage,
   'runtime-queueing': RuntimeQueueingPage,
   'runtime-routing': RuntimeRoutingPage,
-  'runtime-cost-model': RuntimeCostModelPage,
   'runtime-tooling': RuntimeToolingPage,
   diagrams: DiagramsPage,
   engine: EnginePage,

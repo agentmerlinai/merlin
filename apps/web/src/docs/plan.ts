@@ -44,12 +44,12 @@ export const KINDS: Record<string, PageKind> = {
   'process-pr-review': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css', '/src/pages/process/styles.css'] },
   'runtime-overview': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-freeze-and-resume': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  'runtime-durability': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-isolation': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-spawning': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-lifecycle-hooks': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-queueing': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-routing': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
-  'runtime-cost-model': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-tooling': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   diagrams: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   engine: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
@@ -71,9 +71,9 @@ export const HOME: Home = {
   id: 'home',
   path: '/',
   kind: 'home',
-  title: 'Merlin — Keep your stack. Cut the bill. Cage the agent.',
+  title: 'Merlin — Turn deadline slack into lower cost per job.',
   description:
-    'Run the same workflow on hundreds of units: plan, gate, prove, and review each one. The design system is the runtime website and UI.',
+    'Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM, and zero standing secrets in the sandbox.',
 };
 
 export type DocumentNode = {
@@ -101,7 +101,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'runtime-overview',
     title: 'Merlin runtime — architecture',
     description:
-      'The runtime architecture: harnesses are built for the live API, so a batch wait would time them out — freeze and resume makes batch look live, the required microVM also isolates, and routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.',
+      'Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.',
     children: [
       {
         id: 'runtime-freeze-and-resume',
@@ -113,31 +113,31 @@ const DOCUMENTS: DocumentNode[] = [
           'Why batch needs freeze and resume: harnesses assume live timing and would time out on a batch wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.',
       },
       {
+        id: 'runtime-durability',
+        label: 'Durability',
+        path: '/runtime/durability/',
+        kind: 'runtime-durability',
+        title: 'Merlin runtime — durability',
+        description:
+          'Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.',
+      },
+      {
         id: 'runtime-isolation',
         label: 'Isolation',
         path: '/runtime/isolation/',
         kind: 'runtime-isolation',
         title: 'Merlin runtime — isolation',
         description:
-          'Bonus of the microVM that freeze requires: a shared read-only root it references rather than copies, a private writable home it seals, its own kernel boundary, and real credentials that never enter the guest — placeholders by name, swapped at the host.',
+          'Security posture: own kernel per agent, a shared read-only root it references rather than copies, a private writable home it seals, and real credentials that never enter the guest — placeholders by name, swapped at the host.',
       },
       {
         id: 'runtime-routing',
-        label: 'Routing',
+        label: 'Routing & cost',
         path: '/runtime/routing/',
         kind: 'runtime-routing',
-        title: 'Merlin runtime — routing',
+        title: 'Merlin runtime — routing & cost',
         description:
-          'Each call is trapped at one endpoint, priced per agent, and frozen when batch is chosen — with the cache exception and the break-even formula stated once.',
-      },
-      {
-        id: 'runtime-cost-model',
-        label: 'Cost model',
-        path: '/runtime/cost-model/',
-        kind: 'runtime-cost-model',
-        title: 'Merlin runtime — cost model',
-        description:
-          'The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.',
+          'One agent, two clocks: fast tool loops keep the live cache warm and stay live; long suites outlive the TTL and move to batch. The per-turn route decision, the dated rates, and the estimator exposed in the open.',
       },
       {
         id: 'runtime-queueing',

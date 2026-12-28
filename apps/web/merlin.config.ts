@@ -26,8 +26,8 @@ import {
   SURFACE_SAFETY_SECTIONS,
 } from './src/pages/surface-meta.ts';
 import {
-  RUNTIME_COST_MODEL_SECTIONS,
   RUNTIME_FREEZE_SECTIONS,
+  RUNTIME_DURABILITY_SECTIONS,
   RUNTIME_ISOLATION_SECTIONS,
   RUNTIME_LIFECYCLE_HOOKS_SECTIONS,
   RUNTIME_TOOLING_SECTIONS,
@@ -65,12 +65,12 @@ const sections = docsPreset({
     'process-pr-review': PROCESS_PR_REVIEW_SECTIONS,
     'runtime-overview': RUNTIME_OVERVIEW_SECTIONS,
     'runtime-freeze-and-resume': RUNTIME_FREEZE_SECTIONS,
+    'runtime-durability': RUNTIME_DURABILITY_SECTIONS,
     'runtime-isolation': RUNTIME_ISOLATION_SECTIONS,
     'runtime-spawning': RUNTIME_SPAWNING_SECTIONS,
     'runtime-lifecycle-hooks': RUNTIME_LIFECYCLE_HOOKS_SECTIONS,
     'runtime-queueing': RUNTIME_QUEUEING_SECTIONS,
     'runtime-routing': RUNTIME_ROUTING_SECTIONS,
-    'runtime-cost-model': RUNTIME_COST_MODEL_SECTIONS,
     'runtime-tooling': RUNTIME_TOOLING_SECTIONS,
     diagrams: DIAGRAMS_SECTIONS,
     engine: ENGINE_SECTIONS,

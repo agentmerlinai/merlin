@@ -34,7 +34,6 @@ export type RouteKind =
   | 'runtime-lifecycle-hooks'
   | 'runtime-queueing'
   | 'runtime-routing'
-  | 'runtime-cost-model'
   | 'runtime-tooling'
   | 'engine'
   | 'engine-contracts'

@@ -5,11 +5,11 @@ import { callout, paragraph, prose, section } from '../runtime-helpers';
 /* The freeze cycle and its benefits — the primitive batch processing rests
    on. Harnesses assume live timing and would time out on a batch wait, so
    time-freeze makes batch look live; only a VM freezes reliably. Isolation
-   owns what a snapshot seals (the required VM's bonus boundary); queueing
+   owns what a snapshot seals (the boundary the required VM carries); queueing
    owns the clocks; routing and the cost model own the choice and price. */
 export const runtimeFreezeAndResume = defineNestedSurface({
   id: 'runtime-freeze-and-resume',
-  primaryAction: '/runtime/isolation/',
+  primaryAction: '/runtime/durability/',
   frame: 'document',
   root: {
     id: 'page',
@@ -55,7 +55,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
           { kind: 'h3', text: 'Switch between live and batch' },
           paragraph('The host handles the provider protocols; freeze and resume lets an ordinary agent wait for a batch response and continue as if it were live. The router can keep a call live when its deadline or expected cost makes that the better choice.'),
           { kind: 'h3', text: 'Manage traffic and credentials outside the agent' },
-          { kind: 'p', runs: ['The microVM boundary that freeze requires also gives Merlin a place to manage traffic and credentials outside the agent — a bonus of the required VM, not a result of freezing. ', linkRun('/runtime/isolation/', 'Isolation'), ' owns that contract.'] },
+          { kind: 'p', runs: ['The microVM boundary that freeze requires also gives Merlin a place to manage traffic and credentials outside the agent — part of the security posture, not a result of freezing. ', linkRun('/runtime/isolation/', 'Isolation'), ' owns that contract.'] },
         ]),
       ]),
       section('snapshot', 'The snapshot', 'Preserve the environment, not just the conversation.', [
@@ -69,7 +69,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
       ]),
       section('next', 'Next: isolation', 'The required VM also isolates.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. When batch is chosen is decided in ', linkRun('/runtime/routing/', 'Routing'), '; its price is derived in the ', linkRun('/runtime/cost-model/', 'Cost model'), '.'] },
+          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. When batch is chosen, and what it costs, is decided in ', linkRun('/runtime/routing/', 'Routing & cost'), '. A host crash is not a freeze: ', linkRun('/runtime/durability/', 'Durability'), ' owns resume after loss, where freeze owns the planned batch wait.'] },
         ]),
       ]),
     ],

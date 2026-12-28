@@ -7,9 +7,9 @@ export type RuntimeSectionMeta = { id: string; label: string };
 
 export const RUNTIME_OVERVIEW_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'freeze-and-resume', label: 'Freeze, resume' },
+  { id: 'durability', label: 'Durability' },
   { id: 'isolation', label: 'Isolation' },
-  { id: 'routing', label: 'Routing' },
-  { id: 'cost-model', label: 'Cost model' },
+  { id: 'routing', label: 'Routing & cost' },
   { id: 'queueing', label: 'Queueing' },
   { id: 'spawning', label: 'Spawning' },
   { id: 'lifecycle-hooks', label: 'Lifecycle hooks' },
@@ -23,8 +23,19 @@ export const RUNTIME_FREEZE_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'next', label: 'Next: isolation' },
 ];
 
+export const RUNTIME_DURABILITY_SECTIONS: RuntimeSectionMeta[] = [
+  { id: 'halves', label: 'Two halves' },
+  { id: 'boundary', label: 'The inference boundary' },
+  { id: 'crash', label: 'Host crash' },
+  { id: 'compare', label: 'Comparison' },
+  { id: 'tiers', label: 'Inherited durability' },
+  { id: 'limits', label: 'Guarantees and limits' },
+  { id: 'next', label: 'Next: isolation' },
+];
+
 export const RUNTIME_ISOLATION_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'sealed-room', label: 'The boundary' },
+  { id: 'networking', label: 'Networking' },
   { id: 'sealed-snapshot', label: 'What freezes' },
   { id: 'secrets', label: 'Credentials' },
   { id: 'backends', label: 'Backends' },
@@ -50,10 +61,8 @@ export const RUNTIME_QUEUEING_SECTIONS: RuntimeSectionMeta[] = [
 ];
 
 export const RUNTIME_ROUTING_SECTIONS: RuntimeSectionMeta[] = [
+  { id: 'same-agent', label: 'Same agent, two afternoons' },
   { id: 'routing', label: 'The route' },
-];
-
-export const RUNTIME_COST_MODEL_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'cost-results', label: 'Your workload' },
 ];
 

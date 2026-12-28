@@ -1,4 +1,4 @@
-/* Focused browser contracts for the runtime cost-model calculator island. Drives the real
+/* Focused browser contracts for the runtime routing & cost calculator island. Drives the real
    dev server and Chromium; asserts only public DOM behavior. */
 import test, { after, afterEach, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ let base = '';
 let errors: string[] = [];
 
 function activePage(): Page {
-  if (!page) throw new Error('runtime cost-model test: no active page');
+  if (!page) throw new Error('runtime routing-cost test: no active page');
   return page;
 }
 
@@ -37,13 +37,13 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  if (!browser) throw new Error('runtime cost-model test: browser missing');
+  if (!browser) throw new Error('runtime routing-cost test: browser missing');
   context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light' });
   page = await context.newPage();
   errors = [];
   page.on('pageerror', (error) => { errors.push(error.message); });
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto(`${base}/runtime/cost-model/`, { waitUntil: 'load' });
+  await page.goto(`${base}/runtime/routing/`, { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.dataset.islands === 'ready', null, { timeout: 10_000 });
 });
 

@@ -45,7 +45,7 @@ test('islands: a dead spawn chunk does not block the page chrome', async () => {
 });
 
 test('islands: a dead calculator chunk does not block the page chrome', async () => {
-  await navigateWithAbortedChunk('/runtime/cost-model/', '**/calculator-*.js', 'calculator-');
+  await navigateWithAbortedChunk('/runtime/routing/', '**/calculator-*.js', 'calculator-');
   await assertIslandFailed('runtime-calculator');
   await assertSearchOpens();
 });

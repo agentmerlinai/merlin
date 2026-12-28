@@ -1,31 +1,31 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-page="runtime-cost-model" data-kind="runtime-cost-model">
+<html lang="en" data-theme="dark" data-page="runtime-durability" data-kind="runtime-durability">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Which source this document came from. The dev server and the deployed
        artifact print the same value for the same tree, so a stale page is one
        glance away. `npm run check:site` compares it with the live site. -->
-  <meta name="merlin-build" content="504a95e*">
-  <title>Merlin runtime — cost model</title>
-  <meta name="description" content="The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.">
+  <meta name="merlin-build" content="465a065*">
+  <title>Merlin runtime — durability</title>
+  <meta name="description" content="Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.">
   <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://agentmerlin.ai/runtime/cost-model/">
+  <link rel="canonical" href="https://agentmerlin.ai/runtime/durability/">
 
   <link rel="icon" href="/assets/brand/merlin-avatar.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/brand/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
 
-  <meta property="og:title" content="Merlin runtime — cost model">
-  <meta property="og:description" content="The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.">
+  <meta property="og:title" content="Merlin runtime — durability">
+  <meta property="og:description" content="Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.">
   <meta property="og:image" content="https://agentmerlin.ai/assets/brand/merlin-social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://agentmerlin.ai/runtime/cost-model/">
+  <meta property="og:url" content="https://agentmerlin.ai/runtime/durability/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Merlin runtime — cost model">
-  <meta name="twitter:description" content="The estimator exposed in the open: pick a workload, price waiting against live, and read the dated rates and assumptions behind every number.">
+  <meta name="twitter:title" content="Merlin runtime — durability">
+  <meta name="twitter:description" content="Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.">
   <meta name="twitter:image" content="https://agentmerlin.ai/assets/brand/merlin-social-preview.png">
 
   <!-- Styles before paint. The document owns the cascade in dev and in the
