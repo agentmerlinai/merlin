@@ -167,7 +167,7 @@ export function llmsTxt(theme: Theme) {
     .join('\n');
   return `# Merlin design system
 
-> The presentation-layer contract for the Merlin software factory: every
+> The presentation-layer contract for the Merlin agent runtime: every
 > value has one owner; the JSON contract and the pages are generated. Read
 > \`design-system.json\`.
 

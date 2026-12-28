@@ -1,9 +1,6 @@
 # AGENTS.md
 
-Merlin is a software factory. Its presentation subsystem is one token engine
-(`packages/theme`), one React kit (`packages/ui`), and one prerendered site
-(`apps/web`). This file is a pointer, not a copy: every fact it names lives in a
-generated artifact or a page.
+Merlin is an agent runtime in development. Its presentation subsystem is one token engine (`packages/theme`), one React kit (`packages/ui`), and one prerendered site (`apps/web`). This file is a pointer, not a copy: every fact it names lives in a generated artifact or a page.
 
 ## Read first
 

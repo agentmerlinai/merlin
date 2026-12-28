@@ -5,38 +5,28 @@
   </picture>
 </p>
 
-## What is Merlin?
+# Merlin
 
-Merlin is a software factory. It is a batch orchestrator for agent work: it
-plans a workload, runs it, and proves the result before the work merges.
+![Status: under construction](https://img.shields.io/badge/status-under_construction-orange?style=flat-square)
 
-The development process documented here is one example workload. It shows how
-humans own design and agents run execution, gated by review, when the workload
-is building Merlin itself. The factory can run other workloads the same way.
+Merlin is an agent runtime in development. It runs agents in microVMs on a single host, with your existing harnesses and container images unchanged. Each model call goes live, or waits as batch while the agent freezes to disk and resumes on reply; the route is picked per call by urgency, price, and cache warmth. Credentials stay on the host, outside the agent.
 
-The token engine, the component kit, and this site form the presentation
-subsystem: the factory's website and UI. Three layers stay separate there:
+## Developing Merlin
 
-- **Tokens** own values and roles.
-- **The kit** owns components and layouts.
-- **Surfaces** own the page tree and content.
-
-Agents edit inside the declared design space. The build enforces the seams:
-TypeScript, a Zod catalog, token and layout laws, contrast, and section review.
-A page cannot invent a component, a raw colour, or a new layout.
-
-- [Site](https://agentmerlin.ai)
-- [Design system](https://agentmerlin.ai/design-system/)
-
-## Local development
+Requires Node.js 22.12 or later.
 
 ```sh
 npm ci
-npm run dev          # http://localhost:5173
-npm run build        # generate, prerender, typecheck, unit and render tests
+npm run dev          # site preview at http://localhost:5173
+npm run generate     # regenerate artifacts after a token or component change
+npm run build        # typecheck, generate, build, and test
 npm run preview      # serve the built site
 ```
 
-`npm run build` writes the static site to `dist/client`. The deploy workflow
-uploads that directory to GitHub Pages. At request time the site is static:
-React renders in CI, and only the theme and search islands hydrate.
+The dev server serves the site only; generators, typecheck, and tests check the rest. [AGENTS.md](AGENTS.md) maps the layers, the rules, and the full verification ladder.
+
+## Read next
+
+- [Runtime architecture](https://agentmerlin.ai/runtime/) — how freeze/resume, isolation, and routing fit together.
+- [Site](https://agentmerlin.ai/)
+- [Design system](https://agentmerlin.ai/design-system/)
