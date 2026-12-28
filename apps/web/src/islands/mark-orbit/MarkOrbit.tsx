@@ -12,7 +12,7 @@ type Lane = 'outer' | 'inner';
 /* Drift runs on its own clock with per-part tempos, so secondary motion never
    locks into one carousel rhythm; the base lane angle stays shared to keep
    neighbors from overtaking. Unit dots ride the same lanes as the harnesses:
-   batch dots wait on the outer road, live dots run the inner lane, one dot
+   batch dots wait on the outer ring, live dots run the inner ring, one dot
    sits at the gate. */
 type Tempo = { drift: number };
 
@@ -32,14 +32,14 @@ const POSES = {
   FreeHand: { lane: 'inner', start: 245, lean: 0, drift: 0.95 },
 } as const satisfies Record<(typeof HERO_HARNESSES)[number]['label'], Pose>;
 
-type Road = 'batch' | 'live' | 'gated';
-const UNITS: ReadonlyArray<{ lane: Lane; start: number; drift: number; road: Road }> = [
-  { lane: 'outer', start: 155, drift: 0.82, road: 'batch' },
-  { lane: 'outer', start: 245, drift: 1.24, road: 'batch' },
-  { lane: 'outer', start: 335, drift: 1.12, road: 'batch' },
-  { lane: 'inner', start: 110, drift: 0.9, road: 'live' },
-  { lane: 'inner', start: 200, drift: 1.15, road: 'live' },
-  { lane: 'inner', start: 290, drift: 1.3, road: 'gated' },
+type Path = 'batch' | 'live' | 'gated';
+const UNITS: ReadonlyArray<{ lane: Lane; start: number; drift: number; path: Path }> = [
+  { lane: 'outer', start: 155, drift: 0.82, path: 'batch' },
+  { lane: 'outer', start: 245, drift: 1.24, path: 'batch' },
+  { lane: 'outer', start: 335, drift: 1.12, path: 'batch' },
+  { lane: 'inner', start: 110, drift: 0.9, path: 'live' },
+  { lane: 'inner', start: 200, drift: 1.15, path: 'live' },
+  { lane: 'inner', start: 290, drift: 1.3, path: 'gated' },
 ];
 
 const ORNAMENTS = ['star-1', 'crescent-1', 'star-2', 'crescent-2', 'star-3'] as const;
@@ -74,7 +74,7 @@ export function MarkOrbit() {
           {UNITS.map((unit) => (
             <span
               key={`${unit.lane}-${unit.start}`}
-              className={`orbit__orbiter orbit__orbiter--${unit.lane} orbit__unit orbit__unit--${unit.road}`}
+              className={`orbit__orbiter orbit__orbiter--${unit.lane} orbit__unit orbit__unit--${unit.path}`}
               style={pose(unit.start, unit.lane, unit)}
               aria-hidden="true"
               {...part(`unit-${unit.lane}-${unit.start}`)}
