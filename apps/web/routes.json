@@ -101,7 +101,7 @@
   {
     "id": "runtime-routing",
     "nav": {
-      "label": "Routing & cost",
+      "label": "Routing cost",
       "parent": "runtime"
     },
     "path": "/runtime/routing/",

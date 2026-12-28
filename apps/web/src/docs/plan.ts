@@ -132,7 +132,7 @@ const DOCUMENTS: DocumentNode[] = [
       },
       {
         id: 'runtime-routing',
-        label: 'Routing & cost',
+        label: 'Routing cost',
         path: '/runtime/routing/',
         kind: 'runtime-routing',
         title: 'Merlin runtime — routing & cost',
