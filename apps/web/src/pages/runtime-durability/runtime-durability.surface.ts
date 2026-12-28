@@ -1,4 +1,5 @@
 import { linkRun } from '../../surfaces/inline';
+import { copilotDocsUrl, firecrackerCloneNetworkUrl, firecrackerGettingStartedUrl, firecrackerSnapshotUrl, piDurableUrl } from '../../data/project.ts';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { callout, paragraph, prose, section, table } from '../runtime-helpers';
 
@@ -73,14 +74,14 @@ export const runtimeDurability = defineNestedSurface({
           ['Merlin', 'VM snapshot at the inference boundary + recorded outbound call', 'A compatible host and surviving snapshot storage', 'External effects are not undone; see Limits'],
           [{ runs: [linkRun('https://docs.temporal.io/workflows', 'Temporal')] }, 'Journal of decisions and recorded activity outcomes', 'Deterministic workflow code, replayed', 'No environment snapshot; code must be replay-safe'],
           [{ runs: [linkRun('https://docs.langchain.com/oss/python/langgraph/persistence', 'LangGraph'), ' / ', linkRun('https://docs.restate.dev/guides/request-lifecycle#6-replay-journal', 'Restate'), ' / ', linkRun('https://docs.dbos.dev/python/programming-guide', 'DBOS')] }, 'Graph checkpoint or journaled step', 'The same graph and step code', 'External effects are not undone by restore'],
-          [{ runs: [linkRun('https://github.com/earendil-works/pi/tree/main/packages/durable', 'pi-durable')] }, 'Checkpoint before moving on, in its harness storage', 'That harness and its storage layout', 'Unsafe cut-off tools are reported, not re-run'],
-          [{ runs: [linkRun('https://code.claude.com/docs/en/claude-code-on-the-web#environment-expired', 'Cloud Claude'), ' / ', linkRun('https://learn.chatgpt.com/docs/environments/cloud-environments', 'Codex'), ' / ', linkRun('https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent', 'Copilot')] }, 'Transcript, config and diff', 'Rebuild the environment from the transcript', 'Session caps and resets bound the resume window'],
-          [{ runs: [linkRun('https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md', 'VM snapshot platforms')] }, 'Guest memory and device state', 'Paired disks and a compatible host', 'Disks are excluded; networking is not preserved'],
+          [{ runs: [linkRun(piDurableUrl, 'pi-durable')] }, 'Checkpoint before moving on, in its harness storage', 'That harness and its storage layout', 'Unsafe cut-off tools are reported, not re-run'],
+          [{ runs: [linkRun('https://code.claude.com/docs/en/claude-code-on-the-web#environment-expired', 'Cloud Claude'), ' / ', linkRun('https://learn.chatgpt.com/docs/environments/cloud-environments', 'Codex'), ' / ', linkRun(copilotDocsUrl, 'Copilot')] }, 'Transcript, config and diff', 'Rebuild the environment from the transcript', 'Session caps and resets bound the resume window'],
+          [{ runs: [linkRun(firecrackerSnapshotUrl, 'VM snapshot platforms')] }, 'Guest memory and device state', 'Paired disks and a compatible host', 'Disks are excluded; networking is not preserved'],
         ]),
       ], undefined, 'arrows-horizontal'),
       section('tiers', 'Inherited durability', 'Merlin completes the point. The host tiers its survival.', [
         prose('tiers-prose', [
-          { kind: 'p', runs: ['A snapshot on the dying host’s local disk dies with it. Durability is therefore inherited from where the state sits, in three tiers. On EC2, microVMs run under KVM: on bare-metal instances by default, and on ', linkRun('https://aws.amazon.com/ec2/faqs/', 'selected Intel virtual instances'), ' with nested virtualization enabled — verify the feature and ', { code: '/dev/kvm' }, ' before relying on it (', linkRun('https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md', 'Firecracker on EC2'), '). None of this lengthens survival by itself; the storage tier does.'] },
+          { kind: 'p', runs: ['A snapshot on the dying host’s local disk dies with it. Durability is therefore inherited from where the state sits, in three tiers. On EC2, microVMs run under KVM: on bare-metal instances by default, and on ', linkRun('https://aws.amazon.com/ec2/faqs/', 'selected Intel virtual instances'), ' with nested virtualization enabled — verify the feature and ', { code: '/dev/kvm' }, ' before relying on it (', linkRun(firecrackerGettingStartedUrl, 'Firecracker on EC2'), '). None of this lengthens survival by itself; the storage tier does.'] },
         ]),
         table('tiers-table', 'Survival by storage tier', ['State sits on', 'Survives', 'Restore'], [
           ['Local disk', 'Process crash and reboot only', 'Same host'],
@@ -88,7 +89,7 @@ export const runtimeDurability = defineNestedSurface({
           ['EBS snapshots of that volume', { runs: ['Availability Zone loss — snapshots are ', linkRun('https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html', 'incremental and replicated across AZs in S3')] }, 'Any AZ — restore a new volume, then restore the VM'],
         ]),
         prose('tiers-sequence', [
-          { kind: 'p', runs: ['The cross-host sequence is strict: pause the VM, ', linkRun('https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md', 'snapshot it with synced files'), ', take the EBS snapshot before resuming, else state and disks diverge. Restore then requires a compatible CPU family, kernel direction, hypervisor version and rootfs/kernel image; recorded requests replay with ', linkRun('https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md', 'drive overrides'), ' pointing at the same disk contents. ', linkRun('https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/network-for-clones.md', 'Networking is re-established, never preserved.'), ' Compute stays disposable; state stays anchored to block storage.'] },
+          { kind: 'p', runs: ['The cross-host sequence is strict: pause the VM, ', linkRun(firecrackerSnapshotUrl, 'snapshot it with synced files'), ', take the EBS snapshot before resuming, else state and disks diverge. Restore then requires a compatible CPU family, kernel direction, hypervisor version and rootfs/kernel image; recorded requests replay with ', linkRun(firecrackerSnapshotUrl, 'drive overrides'), ' pointing at the same disk contents. ', linkRun(firecrackerCloneNetworkUrl, 'Networking is re-established, never preserved.'), ' Compute stays disposable; state stays anchored to block storage.'] },
         ]),
       ], undefined, 'database'),
       section('limits', 'Guarantees and limits', 'No re-run, no re-decision. Not exactly-once.', [

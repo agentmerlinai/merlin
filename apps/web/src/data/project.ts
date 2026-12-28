@@ -17,6 +17,11 @@ export const repo = {
 /* External references a page may link. Addresses live here, like the repo's,
    so a move lands once. */
 export const freeHandUrl = 'https://github.com/microsoft/FreeHand';
+export const piDurableUrl = 'https://github.com/earendil-works/pi/tree/main/packages/durable';
+export const copilotDocsUrl = 'https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent';
+export const firecrackerSnapshotUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md';
+export const firecrackerGettingStartedUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md';
+export const firecrackerCloneNetworkUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/network-for-clones.md';
 
 export const project = {
   teamUrl: 'https://goatdb.dev',
