@@ -2,8 +2,8 @@ import { ArtScene } from '@merlin/ui';
 import { BrandMark } from '../../../../components/BrandMark';
 
 /* The closing brand bookend: the hero orbit returns as a still ring around the
-   mark. It paints no motion, so the close reads as a landing, not a second
-   opening. The site footer owns the one authorship line. */
+   mark, and the mark keeps the hero hat's rock gesture at bookend scale (see
+   .close-mark in styles.css). The site footer owns the one authorship line. */
 export function CloseMark() {
   return (
     <div className="close-mark">

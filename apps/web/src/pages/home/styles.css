@@ -199,8 +199,8 @@
 /* The mark rocks as one rigid body: a single rotation around the brim
    contact point, no per-part scale or translate. The hat, M and ornaments
    share that group, so geometry stays intact. M and ornaments echo the beat
-   with opacity only. Every loop starts and ends at the static mark, so
-   reduced motion freezes the authored pose. */
+   with opacity only. Reduced motion drops the animations and shows the
+   upright static mark. */
 [data-art] .orbit .orbit__mark-rock {
   transform-box: view-box;
   transform-origin: 50% 84%;
@@ -239,10 +239,13 @@
   100% { transform: scale(1); }
 }
 
+/* --mark-swing scales the authored rock so small marks travel like the hero
+   hat while the keyframe stays the one source for the gesture. Extremes sit at
+   0/50/100 and upright crossings mid-segment, so the swing never dwells at
+   rest between loops (a seam at 0deg with ease-in-out reads as a full stop). */
 @keyframes mark-rock {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-2.6deg); }
-  75% { transform: rotate(2.2deg); }
+  0%, 100% { transform: rotate(calc(-2.6deg * var(--mark-swing, 1))); }
+  50% { transform: rotate(calc(2.2deg * var(--mark-swing, 1))); }
 }
 
 @keyframes mark-m-pulse {
@@ -264,7 +267,10 @@
   [data-art] .orbit .orbit__core,
   [data-art] .orbit .orbit__mark-rock,
   [data-art] .orbit .orbit__mark-m,
-  [data-art] .orbit .orbit__mark-ornament { animation: none !important; }
+  [data-art] .orbit .orbit__mark-ornament,
+  .close-mark [data-art] .orbit__mark,
+  .close-mark [data-art] .orbit__core-glow,
+  .close-mark [data-art] .orbit__ring--outer { animation: none !important; }
 }
 
 
@@ -870,7 +876,34 @@
 .close-mark .orbit {
   --orbit-rim-x: var(--space-2);
   --orbit-rim-y: var(--space-6);
+  /* One clock drives the hat rock, glow swell and ring drift so the three
+     stay in phase across the whole loop. Matches the hero mark-rock tempo. */
+  --close-beat: calc(var(--motion-drift) * 0.6);
+  /* The footer mark is ~1/3 the hero's width (19.5cqw cap), so matching the
+     hero hat-tip travel needs a larger angle. Scales the shared mark-rock. */
+  --mark-swing: 2.4;
 }
-.close-mark .orbit__core,
-.close-mark .orbit__core-glow { animation: none; }
+.close-mark .orbit__core { animation: none; }
+
+/* Counter-rock echo of the hero hat: same brim pivot and keyframe. The outer
+   ring leans opposite the hat at both extremes while the glow swells on a
+   half-beat offset. Footer selectors place [data-art] on the canvas inside
+   .close-mark to outrank the hero rules above without !important. */
+.close-mark [data-art] .orbit__mark {
+  transform-box: view-box;
+  transform-origin: 50% 84%;
+  animation: mark-rock var(--close-beat) var(--ease-float) infinite;
+}
+.close-mark [data-art] .orbit__core-glow {
+  animation: orbit-breathe var(--close-beat) var(--ease-float) infinite;
+  animation-delay: calc(var(--close-beat) * -0.5);
+}
+.close-mark [data-art] .orbit__ring--outer {
+  animation: close-ring-drift var(--close-beat) var(--ease-float) infinite;
+}
+
+@keyframes close-ring-drift {
+  0%, 100% { transform: rotate(calc(-16deg + 2.3deg * var(--mark-swing))); }
+  50% { transform: rotate(calc(-16deg - 2.3deg * var(--mark-swing))); }
+}
 
