@@ -1,13 +1,15 @@
 import { defineNestedSurface, type NestedElement } from '@merlin/surface/source';
-import { repo } from '../../data/project.ts';
+import { repo, spotListDiscountPercent } from '../../data/project.ts';
 import { DOCUMENTS } from '../../docs/plan.ts';
 
-/* Why: the homepage tells one story in four beats — deadline slack spent
-   on batch pricing and fleet density, zero standing secrets, and transparent compatibility
+/* Why: the homepage tells one story in five beats — deadline slack spent
+   on batch pricing and fleet density, disposable hosts under a checkpoint
+   that outlives them, zero standing secrets, and transparent compatibility
    with the reader's harness and Docker image — then opens and closes on the
    same GitHub-star and docs pair. It names no "Kubernetes" or "orchestrator":
    the reader gets the shape without the jargon. Detail lives on /runtime/; numbers come from the one
-   cost model so the home cannot drift from the routing & cost page. */
+   cost model and the shared Spot list constants in data/project.ts, so the home
+   cannot drift from the routing & cost or durability pages. */
 
 const header = (
   id: string,
@@ -70,7 +72,7 @@ export const home = defineNestedSurface({
               children: [
                 header('top-header', 1, {
                   title: 'Turn deadline slack into lower cost per job.',
-                  lead: 'Merlin is the control plane for non-interactive agent factories: deferrable inference at Batch prices, fleets larger than RAM, and live credentials kept outside the sandbox — your harnesses and images unchanged.',
+                  lead: 'Merlin is the control plane for non-interactive agent factories: deferrable inference at Batch prices, fleets larger than RAM on hosts you can afford to lose, and live credentials kept outside the sandbox — your harnesses and images unchanged.',
                 }),
                 actions('top-actions'),
               ],
@@ -89,9 +91,18 @@ export const home = defineNestedSurface({
         [{ id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] }],
       ),
       section(
+        'durability',
+        {
+          eyebrow: '02 · Disposable hosts',
+          title: 'Lose the host. Keep the agent.',
+          lead: `Run factories on Spot — up to ${spotListDiscountPercent.aws}% off.* When a host is reclaimed, Merlin resumes the agent elsewhere: no re-runs, no lost turns.`,
+        },
+        [{ id: 'durability-figure', type: 'Mount', props: { island: 'disposable-hosts' }, children: [] }],
+      ),
+      section(
         'security',
         {
-          eyebrow: '02 · Zero standing secrets',
+          eyebrow: '03 · Zero standing secrets',
           title: 'No live keys inside the agent.',
           lead: 'Factory agents run unattended and tool-using, so they carry no live credential. Each runs in its own microVM — own kernel, private writable storage — and the host swaps real keys in on the wire.',
         },
@@ -100,7 +111,7 @@ export const home = defineNestedSurface({
       section(
         'compat',
         {
-          eyebrow: '03 · Compatibility',
+          eyebrow: '04 · Compatibility',
           title: 'Your harness sees a live API.',
           lead: 'Bring your agent harnesses and container images unchanged. Merlin runs them in isolated environments and routes compatible model requests underneath — format and timing preserved, nothing to rebuild.',
         },

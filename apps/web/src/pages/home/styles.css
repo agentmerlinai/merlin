@@ -542,6 +542,161 @@
   }
 }
 
+/* Disposable hosts: a lifecycle track, deliberately not tiles — lockers and
+   compat own the bordered-tile grammar. Stations sit on one line; below,
+   a single storage block spans the track width and outlasts every host.
+   Every paint reads a token. */
+.hosts-frame {
+  display: grid;
+  max-inline-size: calc(var(--space-24) * 9.5);
+  margin-inline: auto;
+  min-inline-size: 0;
+  container-type: inline-size;
+  --art-frame-content-inset: clamp(var(--space-1), 1.6cqw, var(--space-3));
+  --art-frame-column: 100%;
+}
+.hosts-frame > figure { min-inline-size: 0; }
+.hosts-frame > figure > footer { display: grid; gap: var(--space-1); }
+.hosts__note,
+.hosts__fine {
+  margin: 0;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+}
+.hosts__note a {
+  color: var(--color-accent-fg);
+  text-underline-offset: var(--space-0_5);
+}
+[data-art] .hosts {
+  --hosts-pod: clamp(var(--space-8), 7cqw, var(--space-12));
+  --hosts-dot: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-4), 3cqw, var(--space-6));
+  padding-block: var(--space-3);
+  min-inline-size: 0;
+}
+[data-art] .hosts__track {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+}
+/* Every station centres on the line: nodes centre their glyph or dot in
+   the pod row, and the line centre is the pod centre (half line subtracted).
+   The mask trims the line at each robot's painted edge (icon box is 62% of
+   the pod, centred, so half is pod * 0.31) — the line meets the icons, it
+   never crosses them. Dot stations stay unmasked: the line runs through
+   their centres. */
+[data-art] .hosts__track::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--hosts-pod) / 2 - var(--border-width-strong) / 2);
+  inset-inline: 12.5%;
+  block-size: var(--border-width-strong);
+  background: var(--color-primary-fg);
+  mask-image: linear-gradient(90deg,
+    transparent 0,
+    transparent calc(12.5% - var(--hosts-pod) * 0.31 - var(--space-0_5)),
+    black calc(12.5% - var(--hosts-pod) * 0.31 - var(--space-0_5)),
+    black calc(87.5% + var(--hosts-pod) * 0.31 + var(--space-0_5)),
+    transparent calc(87.5% + var(--hosts-pod) * 0.31 + var(--space-0_5)));
+}
+[data-art] .hosts__step {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
+  text-align: center;
+}
+[data-art] .hosts__node {
+  display: grid;
+  place-items: center;
+  block-size: var(--hosts-pod);
+}
+[data-art] .hosts__dot {
+  inline-size: var(--hosts-dot);
+  block-size: var(--hosts-dot);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-fg);
+}
+/* Host lost: an empty ring on the line, strong border so the absence reads
+   at a glance. Hollow, never red — the host is gone, not breached. */
+[data-art] .hosts__step--lost .hosts__dot {
+  background: transparent;
+  border: var(--border-width-strong) solid var(--color-primary-fg);
+}
+[data-art] .hosts__agent {
+  display: grid;
+  place-items: center;
+  inline-size: var(--hosts-pod);
+  block-size: var(--hosts-pod);
+  color: var(--art-ink-contrast);
+}
+[data-art] .hosts__agent .icon {
+  width: 62%;
+  height: 62%;
+}
+[data-art] .hosts__step-label {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--art-ink-contrast);
+  text-wrap: balance;
+}
+[data-art] .hosts__step-detail {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+[data-art] .hosts__storage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-primary-fg);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+[data-art] .hosts__checkpoint {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: calc(var(--hosts-pod) * 0.72);
+  block-size: calc(var(--hosts-pod) * 0.72);
+  border: var(--border-width) solid var(--color-primary-fg);
+  border-radius: var(--radius-md);
+  color: var(--art-ink-accent);
+}
+[data-art] .hosts__checkpoint .icon {
+  width: 58%;
+  height: 58%;
+}
+[data-art] .hosts__storage-label {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--art-ink-contrast);
+}
+/* Reveal: resume waits for the checkpoint, then arrives once. */
+.hosts[data-phase='armed'] .hosts__step--resumes .hosts__agent {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+}
+.hosts[data-phase='shown'] .hosts__step--resumes .hosts__agent {
+  transition:
+    opacity var(--motion-base) var(--ease-entrance),
+    transform var(--motion-base) var(--ease-entrance);
+}
+@container (max-width: 480px) {
+  [data-art] .hosts { gap: var(--space-3); }
+  [data-art] .hosts__step { padding-inline: var(--space-0_5); }
+  [data-art] .hosts__storage { padding: var(--space-2); gap: var(--space-2); }
+}
+
 /* Compatibility wall: any harness that speaks to a local endpoint runs
    unchanged; the tiles show leading harnesses. The story band below carries
    Docker and traffic monitoring as prominent beats. Each frame repeats the

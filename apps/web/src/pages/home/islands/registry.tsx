@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { MarkOrbit } from '../../../islands/mark-orbit/MarkOrbit';
 import { CostCut } from './cost-cut/CostCut';
+import { DisposableHosts } from './disposable-hosts/DisposableHosts';
 import { SealedLockers } from './sealed-lockers/SealedLockers';
 import { CompatWall } from './compat-wall/CompatWall';
 import { CloseMark } from './close-mark/CloseMark';
@@ -13,6 +14,7 @@ export type { HomeIsland };
 export const HOME_ISLANDS = {
   'mark-orbit': MarkOrbit,
   'cost-cut': CostCut,
+  'disposable-hosts': DisposableHosts,
   'sealed-lockers': SealedLockers,
   'compat-wall': CompatWall,
   'close-mark': CloseMark,

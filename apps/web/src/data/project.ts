@@ -22,6 +22,16 @@ export const copilotDocsUrl = 'https://docs.github.com/en/copilot/concepts/agent
 export const firecrackerSnapshotUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md';
 export const firecrackerGettingStartedUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md';
 export const firecrackerCloneNetworkUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/network-for-clones.md';
+export const awsSpotTerminationUrl = 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html';
+export const awsSpotUrl = 'https://aws.amazon.com/ec2/spot/';
+/* Provider Spot list maxima ("many types"), compute only — home and Durability
+   read these so the advertised ceiling cannot drift between pages. Never a
+   Merlin saving: checkpoint, storage, replay and fallback costs sit outside. */
+export const spotListDiscountPercent = { aws: 90, gcp: 91 } as const;
+export const awsNestedVirtualizationUrl = 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html';
+export const gcpSpotUrl = 'https://docs.cloud.google.com/compute/docs/instances/spot';
+export const gcpNestedVirtualizationUrl = 'https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/overview';
+export const gcpRegionalDiskUrl = 'https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk';
 
 export const project = {
   teamUrl: 'https://goatdb.dev',

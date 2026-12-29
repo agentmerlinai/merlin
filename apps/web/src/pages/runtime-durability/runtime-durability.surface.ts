@@ -1,5 +1,5 @@
 import { linkRun } from '../../surfaces/inline';
-import { copilotDocsUrl, firecrackerCloneNetworkUrl, firecrackerGettingStartedUrl, firecrackerSnapshotUrl, piDurableUrl } from '../../data/project.ts';
+import { awsNestedVirtualizationUrl, awsSpotTerminationUrl, awsSpotUrl, copilotDocsUrl, firecrackerCloneNetworkUrl, firecrackerGettingStartedUrl, firecrackerSnapshotUrl, gcpNestedVirtualizationUrl, gcpRegionalDiskUrl, gcpSpotUrl, piDurableUrl, spotListDiscountPercent } from '../../data/project.ts';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { callout, paragraph, prose, section, table } from '../runtime-helpers';
 
@@ -28,7 +28,7 @@ export const runtimeDurability = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · durability',
           title: 'Crash the host. Keep the agent.',
-          lead: 'Freeze handles a planned wait: batch runs, the VM sleeps to disk, the reply arrives as if live. Durability handles the unplanned one: the host dies mid-turn. Merlin makes the resume point complete — the whole VM at the inference boundary, plus the recorded outbound call. The host decides how long that point survives. Put the state on storage that outlives the host, and a crashed agent resumes on another machine without re-running a tool or re-making a decision.',
+          lead: 'Freeze handles a planned wait: batch runs, the VM sleeps to disk, the reply arrives as if live. Durability handles the unplanned one: the host dies mid-turn. Merlin makes the resume point complete — the whole VM at the inference boundary, plus the recorded outbound call. The host decides how long that point survives. Put the state on storage that outlives the host, and a crashed agent resumes on another machine without re-running a tool or re-making a decision. Routine reclaim is the same event, expected (see Interruptible hosts).',
         },
         children: [],
       },
@@ -81,21 +81,37 @@ export const runtimeDurability = defineNestedSurface({
       ], undefined, 'arrows-horizontal'),
       section('tiers', 'Inherited durability', 'Merlin completes the point. The host tiers its survival.', [
         prose('tiers-prose', [
-          { kind: 'p', runs: ['A snapshot on the dying host’s local disk dies with it. Durability is therefore inherited from where the state sits, in three tiers. On EC2, microVMs run under KVM: on bare-metal instances by default, and on ', linkRun('https://aws.amazon.com/ec2/faqs/', 'selected Intel virtual instances'), ' with nested virtualization enabled — verify the feature and ', { code: '/dev/kvm' }, ' before relying on it (', linkRun(firecrackerGettingStartedUrl, 'Firecracker on EC2'), '). None of this lengthens survival by itself; the storage tier does.'] },
+          { kind: 'p', runs: ['A snapshot on the dying host’s local disk dies with it. Durability is therefore inherited from where the state sits, in three tiers. On EC2, microVMs run under KVM: on bare-metal instances by default, and on ', linkRun('https://aws.amazon.com/ec2/faqs/', 'selected Intel virtual instances'), ' with nested virtualization enabled — verify the feature and ', { code: '/dev/kvm' }, ' before relying on it (', linkRun(firecrackerGettingStartedUrl, 'Firecracker on EC2'), '). On GCP, microVMs likewise run under KVM, with nested virtualization on supported Linux machine types — verify the CPU flags before relying on it (', linkRun(gcpNestedVirtualizationUrl, 'GCP nested virtualization'), '). None of this lengthens survival by itself; the storage tier does.'] },
         ]),
         table('tiers-table', 'Survival by storage tier', ['State sits on', 'Survives', 'Restore'], [
           ['Local disk', 'Process crash and reboot only', 'Same host'],
           ['EBS volume, DeleteOnTermination=false', { runs: ['Instance termination and host loss, same Availability Zone (io2-class volumes rate ', linkRun('https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html', '99.999% durability'), ' against single-component failure)'] }, 'Same AZ — detach and reattach, then restore'],
           ['EBS snapshots of that volume', { runs: ['Availability Zone loss — snapshots are ', linkRun('https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html', 'incremental and replicated across AZs in S3')] }, 'Any AZ — restore a new volume, then restore the VM'],
+          ['GCP Persistent Disk or Hyperdisk', 'Instance termination (Spot defaults to STOP, so the disk persists)', 'Same zone — attach to a new VM, then restore'],
+          ['GCP Regional Persistent Disk or Hyperdisk', { runs: ['Loss of one replica zone — data is ', linkRun(gcpRegionalDiskUrl, 'replicated across two zones in one Region')] }, 'Replica-zone pair — detach and reattach, then restore'],
         ]),
         prose('tiers-sequence', [
-          { kind: 'p', runs: ['The cross-host sequence is strict: pause the VM, ', linkRun(firecrackerSnapshotUrl, 'snapshot it with synced files'), ', take the EBS snapshot before resuming, else state and disks diverge. Restore then requires a compatible CPU family, kernel direction, hypervisor version and rootfs/kernel image; recorded requests replay with ', linkRun(firecrackerSnapshotUrl, 'drive overrides'), ' pointing at the same disk contents. ', linkRun(firecrackerCloneNetworkUrl, 'Networking is re-established, never preserved.'), ' Compute stays disposable; state stays anchored to block storage.'] },
+          { kind: 'p', runs: ['The cross-host sequence is strict: pause the VM, ', linkRun(firecrackerSnapshotUrl, 'snapshot it with synced files'), ', take the volume snapshot — EBS snapshot on AWS, disk snapshot on GCP — before resuming, else state and disks diverge. Same-volume resume stays inside its limit: one AZ on AWS, the replica-zone pair on GCP. Restore then requires a compatible CPU family, kernel direction, hypervisor version and rootfs/kernel image; recorded requests replay with ', linkRun(firecrackerSnapshotUrl, 'drive overrides'), ' pointing at the same disk contents. ', linkRun(firecrackerCloneNetworkUrl, 'Networking is re-established, never preserved.'), ' Compute stays disposable; state stays anchored to block storage.'] },
         ]),
       ], undefined, 'database'),
+      section('interruptible', 'Interruptible hosts', 'Reclaim is a pause, not a failure.', [
+        prose('interruptible-prose', [
+          { kind: 'p', runs: ['Spot and preemptible instances are the cheapest capacity precisely because the cloud may reclaim them. ', linkRun(awsSpotUrl, `AWS lists EC2 Spot at up to ${spotListDiscountPercent.aws}% off On-Demand`), ' and ', linkRun(gcpSpotUrl, `GCP lists Spot at up to ${spotListDiscountPercent.gcp}% off standard VMs`), ' for many machine types — compute list prices, before checkpoint, storage, replay and fallback costs, so the realized saving depends on pool, Region and workload. For most agents that reclaim is loss. For Merlin it is this page’s host loss, expected and warned: the resume point already sits on storage that outlives the host, so a replacement host restores the agent and the turn continues. No live migration is claimed or needed — the VM never moves; it is restored elsewhere from the snapshot.'] },
+        ]),
+        table('interruptible-table', 'Reclaim, by cloud', ['Host', 'Warning', 'State survives on', 'Resume'], [
+          ['AWS EC2 Spot', { runs: ['2-minute ', linkRun(awsSpotTerminationUrl, 'termination notice'), ' — poll IMDS or EventBridge'] }, 'EBS volume or EBS snapshot — volume in the same AZ, snapshot in any AZ', 'Replacement host reattaches or restores the volume, then restores the VM'],
+          ['GCP Spot', { runs: ['Configure a ', linkRun(gcpSpotUrl, '120-second notice'), ' (0 seconds is the default); shutdown after it is best-effort'] }, { runs: ['Persistent Disk or Hyperdisk; ', linkRun(gcpRegionalDiskUrl, 'Regional disk'), ' across its two replica zones'] }, 'New VM attaches the disk — the replica pair on Regional — then restores the VM; termination defaults to STOP, so the disk persists'],
+        ]),
+        prose('interruptible-nested', [
+          { kind: 'p', runs: ['Nested virtualization is the gate, on both clouds: selected Intel virtual families on AWS (', linkRun(awsNestedVirtualizationUrl, 'verify the feature and /dev/kvm'), '), supported Linux types on GCP (', linkRun(gcpNestedVirtualizationUrl, 'verify the CPU flags'), '). Whether Spot plus nested is eligible for a given instance type and Region must be verified by launch test — this page does not assert it.'] },
+          paragraph('Use the warning to pause, sync and snapshot. Miss it — no notice configured, or notice missed — and resume falls back to the last inference-boundary snapshot: work done in the guest since then is lost, and unrecorded external effects stay UNKNOWN (see Guarantees and limits).'),
+        ]),
+      ], undefined, 'arrow-clockwise'),
       section('limits', 'Guarantees and limits', 'No re-run, no re-decision. Not exactly-once.', [
         prose('limits-prose', [
           paragraph('Claimed: after a host crash, the agent resumes from its last inference-boundary snapshot and receives the recorded reply or a verbatim replay of the pending call. No completed tool re-runs. No decision is re-made with different inputs.'),
           paragraph('Not claimed: exactly-once external effects. If a tool called an outside service before the crash and the outcome was never recorded, that outcome is UNKNOWN — it may have happened, partially or in full. Restoring the guest cannot undo the outside world, and Merlin does not pretend otherwise. Idempotency belongs to the external service; Merlin guarantees the agent’s own state, not the world’s.'),
+          paragraph('Interruptible hosts add no new guarantee. Reclaim uses this same resume point and the same limits: no live migration, no exactly-once external effects, and no resume past the last checkpoint. The warning only decides whether the pause is tidy or abrupt.')
         ]),
         callout('limits-callout', 'Waiting moves cost; it does not erase it.', [
           paragraph('Snapshots consume disk, and each restore takes work on a compatible host. Short waits may be cheaper to keep live. Storage tier, capacity and restore overhead decide how much durability a deployment actually buys.'),
@@ -103,7 +119,7 @@ export const runtimeDurability = defineNestedSurface({
       ], undefined, 'shield-check'),
       section('next', 'Next: isolation', 'A complete resume point, sealed properly.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['Durability needs the snapshot to be sealed, private and credential-free to be worth restoring anywhere — that boundary is ', linkRun('/runtime/isolation/', 'Isolation'), '. Freeze handles the planned batch wait (', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '); routing decides live versus batch (', linkRun('/runtime/routing/', 'Routing & cost'), '); and the clocks a crash carries across a restore are owned by ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
+          { kind: 'p', runs: ['Between turns, a reclaimed host loses nothing queued — the queue reassigns the turn-job (see Queueing). Durability needs the snapshot to be sealed, private and credential-free to be worth restoring anywhere — that boundary is ', linkRun('/runtime/isolation/', 'Isolation'), '. Freeze handles the planned batch wait (', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '); routing decides live versus batch (', linkRun('/runtime/routing/', 'Routing & cost'), '); and the clocks a crash carries across a restore are owned by ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
         ]),
       ], undefined, 'arrow-right'),
     ],

@@ -29,6 +29,7 @@ export const RUNTIME_DURABILITY_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'crash', label: 'Host crash' },
   { id: 'compare', label: 'Comparison' },
   { id: 'tiers', label: 'Inherited durability' },
+  { id: 'interruptible', label: 'Interruptible hosts' },
   { id: 'limits', label: 'Guarantees and limits' },
   { id: 'next', label: 'Next: isolation' },
 ];

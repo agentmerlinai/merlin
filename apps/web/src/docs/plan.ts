@@ -73,7 +73,7 @@ export const HOME: Home = {
   kind: 'home',
   title: 'Merlin — Turn deadline slack into lower cost per job.',
   description:
-    'Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM, and zero standing secrets in the sandbox.',
+    'Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM on hosts you can afford to lose, and zero standing secrets in the sandbox.',
 };
 
 export type DocumentNode = {
