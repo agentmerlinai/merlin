@@ -10,8 +10,8 @@
       "/src/styles/base.css",
       "/src/pages/home/styles.css"
     ],
-    "title": "Merlin — Turn deadline slack into lower cost per job.",
-    "description": "Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM on hosts you can afford to lose, and zero standing secrets in the sandbox.",
+    "title": "Merlin — Cheaper agents. Sealed sandboxes. Factory magic.",
+    "description": "Agent factory runtime that never switches your model: warm cache stays Live, cold work uses Batch. Spot hosts, zero standing secrets.",
     "canonical": "https://agentmerlin.ai/"
   },
   {
@@ -25,7 +25,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — architecture",
-    "description": "Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
+    "description": "Your model never changes: warm cache on Live, Batch when waiting pays, paused agents while waiting, Spot hosts, no keys inside.",
     "canonical": "https://agentmerlin.ai/runtime/",
     "redirect": "/runtime/"
   },
@@ -44,7 +44,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — architecture",
-    "description": "Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
+    "description": "Your model never changes: warm cache on Live, Batch when waiting pays, paused agents while waiting, Spot hosts, no keys inside.",
     "canonical": "https://agentmerlin.ai/runtime/"
   },
   {
@@ -61,7 +61,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — freeze and resume",
-    "description": "Why batch needs freeze and resume: harnesses assume live timing and would time out on a batch wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.",
+    "description": "Why deferred calls need freeze and resume: harnesses assume live timing and would time out on a deferred wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.",
     "canonical": "https://agentmerlin.ai/runtime/freeze-and-resume/"
   },
   {
@@ -78,7 +78,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — durability",
-    "description": "Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.",
+    "description": "Freeze handles a planned deferred wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.",
     "canonical": "https://agentmerlin.ai/runtime/durability/"
   },
   {
@@ -112,7 +112,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — routing & cost",
-    "description": "One agent, two clocks: fast tool loops keep the live cache warm and stay live; long suites outlive the TTL and move to batch. The per-turn route decision, the dated rates, and the estimator exposed in the open.",
+    "description": "Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.",
     "canonical": "https://agentmerlin.ai/runtime/routing/"
   },
   {
@@ -790,6 +790,48 @@
     "title": "Select — Merlin design system",
     "description": "Choose one option from a closed set.",
     "canonical": "https://agentmerlin.ai/design-system/components/select/"
+  },
+  {
+    "id": "design-system-components-math",
+    "nav": {
+      "label": "Math",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/math/",
+    "out": "design-system/components/math/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "math"
+    },
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Math — Merlin design system",
+    "description": "An equation with real structure: fractions, sums, integrals, cases, or stacked limits.",
+    "canonical": "https://agentmerlin.ai/design-system/components/math/"
+  },
+  {
+    "id": "design-system-components-time",
+    "nav": {
+      "label": "Time",
+      "parent": "design-system-components-blocks"
+    },
+    "path": "/design-system/components/time/",
+    "out": "design-system/components/time/index.html",
+    "kind": "catalog-component",
+    "params": {
+      "component": "time"
+    },
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css",
+      "/src/pages/design-system/styles.css"
+    ],
+    "title": "Time — Merlin design system",
+    "description": "Render a duration, a signed time difference, or a calendar date with consistent unit symbols and machine-readable datetime.",
+    "canonical": "https://agentmerlin.ai/design-system/components/time/"
   },
   {
     "id": "design-system-components-structures",

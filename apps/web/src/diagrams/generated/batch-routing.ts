@@ -8,18 +8,18 @@ export const readings: DiagramDrawing['readings'] = [
     "direction": "DOWN",
     "bounds": {
       "width": 416,
-      "height": 958.83
+      "height": 742.83
     },
     "groups": [],
     "nodes": [
       {
-        "id": "sees",
-        "title": "Host sees it all",
-        "meta": "calls + cache traffic",
-        "icon": "database",
+        "id": "wire",
+        "title": "Request on wire",
+        "meta": "Model unchanged",
+        "icon": "lightning",
         "size": "md",
         "shape": "card",
-        "role": "control",
+        "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
@@ -29,10 +29,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "bounds",
-        "title": "Hard bounds",
-        "meta": "policy · deadline",
-        "icon": "shield-check",
+        "id": "feat",
+        "title": "Read the pause",
+        "meta": "3 simple bands",
+        "icon": "database",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -45,10 +45,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "context",
-        "title": "Context length",
-        "meta": "long input → batch",
-        "icon": "file-text",
+        "id": "pools",
+        "title": "Price each option",
+        "meta": "Pool life & cost",
+        "icon": "hard-drive",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -61,10 +61,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "warmth",
-        "title": "Measured warmth",
-        "meta": "warm on live → live",
-        "icon": "magnifying-glass",
+        "id": "mu",
+        "title": "Simulate ahead",
+        "meta": "12 turns · μ 6t",
+        "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -77,40 +77,8 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "time",
-        "title": "Tool time vs TTL",
-        "meta": "long suite → expires",
-        "icon": "clock-countdown",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 116,
-        "y": 448,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "ratio",
-        "title": "I : O ratio",
-        "meta": "output-heavy → batch",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 116,
-        "y": 556,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "choose",
-        "title": "Batch cheaper?",
+        "id": "gate",
+        "title": "Switch gate",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -119,15 +87,15 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 150,
-        "y": 664,
+        "y": 448,
         "width": 116,
         "height": 116
       },
       {
-        "id": "live",
-        "title": "Send live now",
-        "meta": "warm cache wins",
-        "icon": "lightning",
+        "id": "stay",
+        "title": "Stay on pool",
+        "meta": "Best on pool",
+        "icon": "shield-check",
         "size": "md",
         "shape": "card",
         "role": "product",
@@ -135,23 +103,23 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 16,
-        "y": 874.83,
+        "y": 658.83,
         "width": 184,
         "height": 68
       },
       {
-        "id": "wait",
-        "title": "Freeze & batch",
-        "meta": "this agent only",
-        "icon": "hard-drive",
+        "id": "move",
+        "title": "Switch pool",
+        "meta": "Commit turn 1",
+        "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
-        "role": "control",
+        "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
         "x": 216,
-        "y": 874.83,
+        "y": 658.83,
         "width": 184,
         "height": 68
       }
@@ -159,8 +127,8 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "sees",
-        "to": "bounds",
+        "from": "wire",
+        "to": "feat",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -177,8 +145,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-1",
-        "from": "bounds",
-        "to": "context",
+        "from": "feat",
+        "to": "pools",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -195,8 +163,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-2",
-        "from": "context",
-        "to": "warmth",
+        "from": "pools",
+        "to": "mu",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -213,8 +181,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-3",
-        "from": "warmth",
-        "to": "time",
+        "from": "mu",
+        "to": "gate",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -231,135 +199,92 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-4",
-        "from": "time",
-        "to": "ratio",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            208,
-            516
-          ],
-          [
-            208,
-            556
-          ]
-        ]
-      },
-      {
-        "id": "edge-5",
-        "from": "ratio",
-        "to": "choose",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            208,
-            624
-          ],
-          [
-            208,
-            664
-          ]
-        ]
-      },
-      {
-        "id": "edge-6",
-        "from": "choose",
-        "to": "live",
+        "from": "gate",
+        "to": "stay",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             188.67,
-            760.67
+            544.67
           ],
           [
             188.67,
-            790
+            574
           ],
           [
-            186.9,
-            790
+            196.63,
+            574
           ],
           [
-            186.9,
-            844.83
-          ],
-          [
-            108,
-            844.83
+            196.63,
+            628.83
           ],
           [
             108,
-            874.83
+            628.83
+          ],
+          [
+            108,
+            658.83
           ]
         ],
-        "label": "live wins or tied",
+        "label": "below margin",
         "labelBox": {
-          "x": 69.5,
-          "y": 820,
-          "width": 115.4,
+          "x": 113.02,
+          "y": 604,
+          "width": 81.61,
           "height": 14.83
         }
       },
       {
-        "id": "edge-7",
-        "from": "choose",
-        "to": "wait",
+        "id": "edge-5",
+        "from": "gate",
+        "to": "move",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             227.33,
-            760.67
+            544.67
           ],
           [
             227.33,
-            790
+            574
           ],
           [
-            201.9,
-            790
+            211.63,
+            574
           ],
           [
-            201.9,
-            844.83
-          ],
-          [
-            308,
-            844.83
+            211.63,
+            628.83
           ],
           [
             308,
-            874.83
+            628.83
+          ],
+          [
+            308,
+            658.83
           ]
         ],
-        "label": "batch — clear saving",
+        "label": "clears margin",
         "labelBox": {
-          "x": 204.9,
-          "y": 820,
-          "width": 141.61,
+          "x": 214.63,
+          "y": 604,
+          "width": 88.36,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
+      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
       "legend": [
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
         {
           "mark": "role",
           "role": "product",
@@ -368,29 +293,32 @@ export const readings: DiagramDrawing['readings'] = [
           "label": "Product system"
         },
         {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
           "mark": "shape",
           "shape": "diamond",
           "label": "Decision"
         }
       ],
       "structure": [
-        "Deterministic control plane — Host sees it all: calls + cache traffic",
-        "Deterministic control plane — Hard bounds: policy · deadline",
-        "Deterministic control plane — Context length: long input → batch",
-        "Deterministic control plane — Measured warmth: warm on live → live",
-        "Deterministic control plane — Tool time vs TTL: long suite → expires",
-        "Deterministic control plane — I : O ratio: output-heavy → batch",
-        "Decision — Deterministic control plane — Batch cheaper?",
-        "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: this agent only",
-        "Host sees it all → Hard bounds",
-        "Hard bounds → Context length",
-        "Context length → Measured warmth",
-        "Measured warmth → Tool time vs TTL",
-        "Tool time vs TTL → I : O ratio",
-        "I : O ratio → Batch cheaper?",
-        "Batch cheaper? → Send live now (live wins or tied)",
-        "Batch cheaper? → Freeze & batch (batch — clear saving)"
+        "Product system — Request on wire: Model unchanged",
+        "Deterministic control plane — Read the pause: 3 simple bands",
+        "Deterministic control plane — Price each option: Pool life & cost",
+        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
+        "Decision — Deterministic control plane — Switch gate",
+        "Product system — Stay on pool: Best on pool",
+        "Product system — Switch pool: Commit turn 1",
+        "Request on wire → Read the pause",
+        "Read the pause → Price each option",
+        "Price each option → Simulate ahead",
+        "Simulate ahead → Switch gate",
+        "Switch gate → Stay on pool (below margin)",
+        "Switch gate → Switch pool (clears margin)"
       ]
     }
   },
@@ -399,19 +327,19 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 694,
+      "width": 460,
       "height": 474
     },
     "groups": [],
     "nodes": [
       {
-        "id": "sees",
-        "title": "Host sees it all",
-        "meta": "calls + cache traffic",
-        "icon": "database",
+        "id": "wire",
+        "title": "Request on wire",
+        "meta": "Model unchanged",
+        "icon": "lightning",
         "size": "md",
         "shape": "card",
-        "role": "control",
+        "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
@@ -421,10 +349,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "bounds",
-        "title": "Hard bounds",
-        "meta": "policy · deadline",
-        "icon": "shield-check",
+        "id": "feat",
+        "title": "Read the pause",
+        "meta": "3 simple bands",
+        "icon": "database",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -437,26 +365,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "context",
-        "title": "Context length",
-        "meta": "long input → batch",
-        "icon": "file-text",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 484,
-        "y": 111,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "warmth",
-        "title": "Measured warmth",
-        "meta": "warm on live → live",
-        "icon": "magnifying-glass",
+        "id": "pools",
+        "title": "Price each option",
+        "meta": "Pool life & cost",
+        "icon": "hard-drive",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -469,9 +381,9 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "time",
-        "title": "Tool time vs TTL",
-        "meta": "long suite → expires",
+        "id": "mu",
+        "title": "Simulate ahead",
+        "meta": "12 turns · μ 6t",
         "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
@@ -485,24 +397,8 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "ratio",
-        "title": "I : O ratio",
-        "meta": "output-heavy → batch",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 484,
-        "y": 256,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "choose",
-        "title": "Batch cheaper?",
+        "id": "gate",
+        "title": "Switch gate",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -516,10 +412,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 116
       },
       {
-        "id": "live",
-        "title": "Send live now",
-        "meta": "warm cache wins",
-        "icon": "lightning",
+        "id": "stay",
+        "title": "Stay on pool",
+        "meta": "Best on pool",
+        "icon": "shield-check",
         "size": "md",
         "shape": "card",
         "role": "product",
@@ -532,13 +428,13 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "wait",
-        "title": "Freeze & batch",
-        "meta": "this agent only",
-        "icon": "hard-drive",
+        "id": "move",
+        "title": "Switch pool",
+        "meta": "Commit turn 1",
+        "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
-        "role": "control",
+        "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
@@ -551,8 +447,8 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "sees",
-        "to": "bounds",
+        "from": "wire",
+        "to": "feat",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -577,8 +473,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-1",
-        "from": "bounds",
-        "to": "context",
+        "from": "feat",
+        "to": "pools",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -588,45 +484,11 @@ export const readings: DiagramDrawing['readings'] = [
             50
           ],
           [
-            474,
+            444,
             50
           ],
           [
-            474,
-            145
-          ],
-          [
-            484,
-            145
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "context",
-        "to": "warmth",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            668,
-            145
-          ],
-          [
-            678,
-            145
-          ],
-          [
-            678,
-            217
-          ],
-          [
-            464,
-            217
-          ],
-          [
-            464,
+            444,
             122
           ],
           [
@@ -652,9 +514,9 @@ export const readings: DiagramDrawing['readings'] = [
         ]
       },
       {
-        "id": "edge-3",
-        "from": "warmth",
-        "to": "time",
+        "id": "edge-2",
+        "from": "pools",
+        "to": "mu",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -678,9 +540,9 @@ export const readings: DiagramDrawing['readings'] = [
         ]
       },
       {
-        "id": "edge-4",
-        "from": "time",
-        "to": "ratio",
+        "id": "edge-3",
+        "from": "mu",
+        "to": "gate",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -690,42 +552,8 @@ export const readings: DiagramDrawing['readings'] = [
             195
           ],
           [
-            454,
-            195
-          ],
-          [
-            454,
-            290
-          ],
-          [
-            484,
-            290
-          ]
-        ]
-      },
-      {
-        "id": "edge-5",
-        "from": "ratio",
-        "to": "choose",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            668,
-            290
-          ],
-          [
-            678,
-            290
-          ],
-          [
-            678,
-            362
-          ],
-          [
             444,
-            362
+            195
           ],
           [
             444,
@@ -754,9 +582,9 @@ export const readings: DiagramDrawing['readings'] = [
         ]
       },
       {
-        "id": "edge-6",
-        "from": "choose",
-        "to": "live",
+        "id": "edge-4",
+        "from": "gate",
+        "to": "stay",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -778,18 +606,18 @@ export const readings: DiagramDrawing['readings'] = [
             340
           ]
         ],
-        "label": "live wins or tied",
+        "label": "below margin",
         "labelBox": {
           "x": 210,
           "y": 374,
-          "width": 115.4,
+          "width": 81.61,
           "height": 14.83
         }
       },
       {
-        "id": "edge-7",
-        "from": "choose",
-        "to": "wait",
+        "id": "edge-5",
+        "from": "gate",
+        "to": "move",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -811,27 +639,20 @@ export const readings: DiagramDrawing['readings'] = [
             424
           ]
         ],
-        "label": "batch — clear saving",
+        "label": "clears margin",
         "labelBox": {
-          "x": 80,
+          "x": 132,
           "y": 440,
-          "width": 141.61,
+          "width": 88.36,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
+      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
       "legend": [
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
         {
           "mark": "role",
           "role": "product",
@@ -840,29 +661,384 @@ export const readings: DiagramDrawing['readings'] = [
           "label": "Product system"
         },
         {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
           "mark": "shape",
           "shape": "diamond",
           "label": "Decision"
         }
       ],
       "structure": [
-        "Deterministic control plane — Host sees it all: calls + cache traffic",
-        "Deterministic control plane — Hard bounds: policy · deadline",
-        "Deterministic control plane — Context length: long input → batch",
-        "Deterministic control plane — Measured warmth: warm on live → live",
-        "Deterministic control plane — Tool time vs TTL: long suite → expires",
-        "Deterministic control plane — I : O ratio: output-heavy → batch",
-        "Decision — Deterministic control plane — Batch cheaper?",
-        "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: this agent only",
-        "Host sees it all → Hard bounds",
-        "Hard bounds → Context length",
-        "Context length → Measured warmth",
-        "Measured warmth → Tool time vs TTL",
-        "Tool time vs TTL → I : O ratio",
-        "I : O ratio → Batch cheaper?",
-        "Batch cheaper? → Send live now (live wins or tied)",
-        "Batch cheaper? → Freeze & batch (batch — clear saving)"
+        "Product system — Request on wire: Model unchanged",
+        "Deterministic control plane — Read the pause: 3 simple bands",
+        "Deterministic control plane — Price each option: Pool life & cost",
+        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
+        "Decision — Deterministic control plane — Switch gate",
+        "Product system — Stay on pool: Best on pool",
+        "Product system — Switch pool: Commit turn 1",
+        "Request on wire → Read the pause",
+        "Read the pause → Price each option",
+        "Price each option → Simulate ahead",
+        "Simulate ahead → Switch gate",
+        "Switch gate → Stay on pool (below margin)",
+        "Switch gate → Switch pool (clears margin)"
+      ]
+    }
+  },
+  {
+    "id": "batch-routing",
+    "kind": "flow",
+    "direction": "DOWN",
+    "bounds": {
+      "width": 677,
+      "height": 384
+    },
+    "groups": [],
+    "nodes": [
+      {
+        "id": "wire",
+        "title": "Request on wire",
+        "meta": "Model unchanged",
+        "icon": "lightning",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 116,
+        "y": 26,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "feat",
+        "title": "Read the pause",
+        "meta": "3 simple bands",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 150,
+        "y": 158,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "pools",
+        "title": "Price each option",
+        "meta": "Pool life & cost",
+        "icon": "hard-drive",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 16,
+        "y": 290,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "mu",
+        "title": "Simulate ahead",
+        "meta": "12 turns · μ 6t",
+        "icon": "clock-countdown",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 377,
+        "y": 26,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "gate",
+        "title": "Switch gate",
+        "icon": "git-fork",
+        "size": "md",
+        "shape": "diamond",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 411,
+        "y": 134,
+        "width": 116,
+        "height": 116
+      },
+      {
+        "id": "stay",
+        "title": "Stay on pool",
+        "meta": "Best on pool",
+        "icon": "shield-check",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 277,
+        "y": 290,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "move",
+        "title": "Switch pool",
+        "meta": "Commit turn 1",
+        "icon": "arrows-horizontal",
+        "size": "md",
+        "shape": "card",
+        "role": "product",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 477,
+        "y": 290,
+        "width": 184,
+        "height": 68
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "from": "wire",
+        "to": "feat",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            208,
+            94
+          ],
+          [
+            208,
+            104
+          ],
+          [
+            242,
+            104
+          ],
+          [
+            242,
+            158
+          ]
+        ]
+      },
+      {
+        "id": "edge-1",
+        "from": "feat",
+        "to": "pools",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            242,
+            226
+          ],
+          [
+            242,
+            260
+          ],
+          [
+            108,
+            260
+          ],
+          [
+            108,
+            290
+          ]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "from": "pools",
+        "to": "mu",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            108,
+            358
+          ],
+          [
+            108,
+            368
+          ],
+          [
+            238,
+            368
+          ],
+          [
+            238,
+            270
+          ],
+          [
+            372,
+            270
+          ],
+          [
+            372,
+            104
+          ],
+          [
+            338,
+            104
+          ],
+          [
+            338,
+            16
+          ],
+          [
+            469,
+            16
+          ],
+          [
+            469,
+            26
+          ]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "from": "mu",
+        "to": "gate",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            469,
+            94
+          ],
+          [
+            469,
+            134
+          ]
+        ]
+      },
+      {
+        "id": "edge-4",
+        "from": "gate",
+        "to": "stay",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            449.67,
+            230.67
+          ],
+          [
+            449.67,
+            280
+          ],
+          [
+            369,
+            280
+          ],
+          [
+            369,
+            290
+          ]
+        ],
+        "label": "below margin",
+        "labelBox": {
+          "x": 450,
+          "y": 266,
+          "width": 81.61,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-5",
+        "from": "gate",
+        "to": "move",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            488.33,
+            230.67
+          ],
+          [
+            488.33,
+            260
+          ],
+          [
+            569,
+            260
+          ],
+          [
+            569,
+            290
+          ]
+        ],
+        "label": "clears margin",
+        "labelBox": {
+          "x": 570,
+          "y": 246,
+          "width": 88.36,
+          "height": 14.83
+        }
+      }
+    ],
+    "stops": [],
+    "text": {
+      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
+      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
+      "legend": [
+        {
+          "mark": "role",
+          "role": "product",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Product system"
+        },
+        {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
+          "mark": "shape",
+          "shape": "diamond",
+          "label": "Decision"
+        }
+      ],
+      "structure": [
+        "Product system — Request on wire: Model unchanged",
+        "Deterministic control plane — Read the pause: 3 simple bands",
+        "Deterministic control plane — Price each option: Pool life & cost",
+        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
+        "Decision — Deterministic control plane — Switch gate",
+        "Product system — Stay on pool: Best on pool",
+        "Product system — Switch pool: Commit turn 1",
+        "Request on wire → Read the pause",
+        "Read the pause → Price each option",
+        "Price each option → Simulate ahead",
+        "Simulate ahead → Switch gate",
+        "Switch gate → Stay on pool (below margin)",
+        "Switch gate → Switch pool (clears margin)"
       ]
     }
   },
@@ -871,19 +1047,19 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
-      "width": 908,
+      "width": 684,
       "height": 329
     },
     "groups": [],
     "nodes": [
       {
-        "id": "sees",
-        "title": "Host sees it all",
-        "meta": "calls + cache traffic",
-        "icon": "database",
+        "id": "wire",
+        "title": "Request on wire",
+        "meta": "Model unchanged",
+        "icon": "lightning",
         "size": "md",
         "shape": "card",
-        "role": "control",
+        "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
@@ -893,10 +1069,10 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "bounds",
-        "title": "Hard bounds",
-        "meta": "policy · deadline",
-        "icon": "shield-check",
+        "id": "feat",
+        "title": "Read the pause",
+        "meta": "3 simple bands",
+        "icon": "database",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -904,15 +1080,15 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 250,
-        "y": 58,
+        "y": 34,
         "width": 184,
         "height": 68
       },
       {
-        "id": "context",
-        "title": "Context length",
-        "meta": "long input → batch",
-        "icon": "file-text",
+        "id": "pools",
+        "title": "Price each option",
+        "meta": "Pool life & cost",
+        "icon": "hard-drive",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -920,30 +1096,14 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 474,
-        "y": 34,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "warmth",
-        "title": "Measured warmth",
-        "meta": "warm on live → live",
-        "icon": "magnifying-glass",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 698,
         "y": 16,
         "width": 184,
         "height": 68
       },
       {
-        "id": "time",
-        "title": "Tool time vs TTL",
-        "meta": "long suite → expires",
+        "id": "mu",
+        "title": "Simulate ahead",
+        "meta": "12 turns · μ 6t",
         "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
@@ -957,24 +1117,8 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "ratio",
-        "title": "I : O ratio",
-        "meta": "output-heavy → batch",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 250,
-        "y": 203,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "choose",
-        "title": "Batch cheaper?",
+        "id": "gate",
+        "title": "Switch gate",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -982,39 +1126,39 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 519.33,
+        "x": 295.33,
         "y": 179,
         "width": 116,
         "height": 116
       },
       {
-        "id": "live",
-        "title": "Send live now",
-        "meta": "warm cache wins",
-        "icon": "lightning",
+        "id": "stay",
+        "title": "Stay on pool",
+        "meta": "Best on pool",
+        "icon": "shield-check",
         "size": "md",
         "shape": "card",
         "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 698,
+        "x": 474,
         "y": 161,
         "width": 184,
         "height": 68
       },
       {
-        "id": "wait",
-        "title": "Freeze & batch",
-        "meta": "this agent only",
-        "icon": "hard-drive",
+        "id": "move",
+        "title": "Switch pool",
+        "meta": "Commit turn 1",
+        "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
-        "role": "control",
+        "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 698,
+        "x": 474,
         "y": 245,
         "width": 184,
         "height": 68
@@ -1023,8 +1167,8 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "sees",
-        "to": "bounds",
+        "from": "wire",
+        "to": "feat",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -1034,97 +1178,79 @@ export const readings: DiagramDrawing['readings'] = [
             92
           ],
           [
-            250,
+            220,
             92
+          ],
+          [
+            220,
+            68
+          ],
+          [
+            250,
+            68
           ]
         ]
       },
       {
         "id": "edge-1",
-        "from": "bounds",
-        "to": "context",
+        "from": "feat",
+        "to": "pools",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             434,
-            92
-          ],
-          [
-            444,
-            92
+            68
           ],
           [
             444,
             68
+          ],
+          [
+            444,
+            50
           ],
           [
             474,
-            68
+            50
           ]
         ]
       },
       {
         "id": "edge-2",
-        "from": "context",
-        "to": "warmth",
+        "from": "pools",
+        "to": "mu",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             658,
-            68
-          ],
-          [
-            668,
-            68
+            50
           ],
           [
             668,
             50
-          ],
-          [
-            698,
-            50
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "warmth",
-        "to": "time",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            882,
-            50
-          ],
-          [
-            892,
-            50
-          ],
-          [
-            892,
-            122
           ],
           [
             668,
             122
           ],
           [
-            668,
-            140
+            444,
+            122
           ],
           [
             444,
             140
           ],
           [
-            444,
+            220,
+            140
+          ],
+          [
+            220,
             164
           ],
           [
@@ -1142,9 +1268,9 @@ export const readings: DiagramDrawing['readings'] = [
         ]
       },
       {
-        "id": "edge-4",
-        "from": "time",
-        "to": "ratio",
+        "id": "edge-3",
+        "from": "mu",
+        "to": "gate",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -1154,580 +1280,83 @@ export const readings: DiagramDrawing['readings'] = [
             237
           ],
           [
-            250,
+            295.33,
             237
-          ]
-        ]
-      },
-      {
-        "id": "edge-5",
-        "from": "ratio",
-        "to": "choose",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            434,
-            237
-          ],
-          [
-            519.33,
-            237
-          ]
-        ]
-      },
-      {
-        "id": "edge-6",
-        "from": "choose",
-        "to": "live",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            616,
-            217.67
-          ],
-          [
-            668,
-            217.67
-          ],
-          [
-            668,
-            195
-          ],
-          [
-            698,
-            195
-          ]
-        ],
-        "label": "live wins or tied",
-        "labelBox": {
-          "x": 636,
-          "y": 230,
-          "width": 115.4,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-7",
-        "from": "choose",
-        "to": "wait",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            616,
-            256.33
-          ],
-          [
-            668,
-            256.33
-          ],
-          [
-            668,
-            279
-          ],
-          [
-            698,
-            279
-          ]
-        ],
-        "label": "batch — clear saving",
-        "labelBox": {
-          "x": 528,
-          "y": 296,
-          "width": 141.61,
-          "height": 14.83
-        }
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
-      "legend": [
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
-        {
-          "mark": "role",
-          "role": "product",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Product system"
-        },
-        {
-          "mark": "shape",
-          "shape": "diamond",
-          "label": "Decision"
-        }
-      ],
-      "structure": [
-        "Deterministic control plane — Host sees it all: calls + cache traffic",
-        "Deterministic control plane — Hard bounds: policy · deadline",
-        "Deterministic control plane — Context length: long input → batch",
-        "Deterministic control plane — Measured warmth: warm on live → live",
-        "Deterministic control plane — Tool time vs TTL: long suite → expires",
-        "Deterministic control plane — I : O ratio: output-heavy → batch",
-        "Decision — Deterministic control plane — Batch cheaper?",
-        "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: this agent only",
-        "Host sees it all → Hard bounds",
-        "Hard bounds → Context length",
-        "Context length → Measured warmth",
-        "Measured warmth → Tool time vs TTL",
-        "Tool time vs TTL → I : O ratio",
-        "I : O ratio → Batch cheaper?",
-        "Batch cheaper? → Send live now (live wins or tied)",
-        "Batch cheaper? → Freeze & batch (batch — clear saving)"
-      ]
-    }
-  },
-  {
-    "id": "batch-routing",
-    "kind": "flow",
-    "direction": "DOWN",
-    "bounds": {
-      "width": 938,
-      "height": 414
-    },
-    "groups": [],
-    "nodes": [
-      {
-        "id": "sees",
-        "title": "Host sees it all",
-        "meta": "calls + cache traffic",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 150,
-        "y": 74,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "bounds",
-        "title": "Hard bounds",
-        "meta": "policy · deadline",
-        "icon": "shield-check",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 16,
-        "y": 202,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "context",
-        "title": "Context length",
-        "meta": "long input → batch",
-        "icon": "file-text",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 227,
-        "y": 320,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "warmth",
-        "title": "Measured warmth",
-        "meta": "warm on live → live",
-        "icon": "magnifying-glass",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 411,
-        "y": 74,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "time",
-        "title": "Tool time vs TTL",
-        "meta": "long suite → expires",
-        "icon": "clock-countdown",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 277,
-        "y": 202,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "ratio",
-        "title": "I : O ratio",
-        "meta": "output-heavy → batch",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 488,
-        "y": 320,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "choose",
-        "title": "Batch cheaper?",
-        "icon": "git-fork",
-        "size": "md",
-        "shape": "diamond",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 672,
-        "y": 26,
-        "width": 116,
-        "height": 116
-      },
-      {
-        "id": "live",
-        "title": "Send live now",
-        "meta": "warm cache wins",
-        "icon": "lightning",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 538,
-        "y": 202,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "wait",
-        "title": "Freeze & batch",
-        "meta": "this agent only",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 738,
-        "y": 202,
-        "width": 184,
-        "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "sees",
-        "to": "bounds",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            242,
-            142
-          ],
-          [
-            242,
-            152
-          ],
-          [
-            108,
-            152
-          ],
-          [
-            108,
-            202
-          ]
-        ]
-      },
-      {
-        "id": "edge-1",
-        "from": "bounds",
-        "to": "context",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            108,
-            270
-          ],
-          [
-            108,
-            310
-          ],
-          [
-            319,
-            310
-          ],
-          [
-            319,
-            320
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "context",
-        "to": "warmth",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            319,
-            388
-          ],
-          [
-            319,
-            398
-          ],
-          [
-            449,
-            398
-          ],
-          [
-            449,
-            300
-          ],
-          [
-            238,
-            300
-          ],
-          [
-            238,
-            162
-          ],
-          [
-            372,
-            162
-          ],
-          [
-            372,
-            16
-          ],
-          [
-            503,
-            16
-          ],
-          [
-            503,
-            74
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "warmth",
-        "to": "time",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            503,
-            142
-          ],
-          [
-            503,
-            172
-          ],
-          [
-            369,
-            172
-          ],
-          [
-            369,
-            202
           ]
         ]
       },
       {
         "id": "edge-4",
-        "from": "time",
-        "to": "ratio",
+        "from": "gate",
+        "to": "stay",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            369,
-            270
+            392,
+            217.67
           ],
           [
-            369,
-            290
+            444,
+            217.67
           ],
           [
-            580,
-            290
+            444,
+            195
           ],
           [
-            580,
-            320
-          ]
-        ]
-      },
-      {
-        "id": "edge-5",
-        "from": "ratio",
-        "to": "choose",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            580,
-            388
-          ],
-          [
-            580,
-            398
-          ],
-          [
-            710,
-            398
-          ],
-          [
-            710,
-            280
-          ],
-          [
-            499,
-            280
-          ],
-          [
-            499,
-            182
-          ],
-          [
-            633,
-            182
-          ],
-          [
-            633,
-            16
-          ],
-          [
-            730,
-            16
-          ],
-          [
-            730,
-            26
-          ]
-        ]
-      },
-      {
-        "id": "edge-6",
-        "from": "choose",
-        "to": "live",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            710.67,
-            122.67
-          ],
-          [
-            710.67,
-            192
-          ],
-          [
-            630,
-            192
-          ],
-          [
-            630,
-            202
+            474,
+            195
           ]
         ],
-        "label": "live wins or tied",
+        "label": "below margin",
         "labelBox": {
-          "x": 514,
-          "y": 182,
-          "width": 115.4,
+          "x": 412,
+          "y": 230,
+          "width": 81.61,
           "height": 14.83
         }
       },
       {
-        "id": "edge-7",
-        "from": "choose",
-        "to": "wait",
+        "id": "edge-5",
+        "from": "gate",
+        "to": "move",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            749.33,
-            122.67
+            392,
+            256.33
           ],
           [
-            749.33,
-            152
+            444,
+            256.33
           ],
           [
-            830,
-            152
+            444,
+            279
           ],
           [
-            830,
-            202
+            474,
+            279
           ]
         ],
-        "label": "batch — clear saving",
+        "label": "clears margin",
         "labelBox": {
-          "x": 788,
-          "y": 136,
-          "width": 141.61,
+          "x": 356,
+          "y": 296,
+          "width": 88.36,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.",
-      "caption": "Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.",
+      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
+      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
       "legend": [
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
         {
           "mark": "role",
           "role": "product",
@@ -1736,29 +1365,32 @@ export const readings: DiagramDrawing['readings'] = [
           "label": "Product system"
         },
         {
+          "mark": "role",
+          "role": "control",
+          "channel": "solid",
+          "emphasis": "strong",
+          "label": "Deterministic control plane"
+        },
+        {
           "mark": "shape",
           "shape": "diamond",
           "label": "Decision"
         }
       ],
       "structure": [
-        "Deterministic control plane — Host sees it all: calls + cache traffic",
-        "Deterministic control plane — Hard bounds: policy · deadline",
-        "Deterministic control plane — Context length: long input → batch",
-        "Deterministic control plane — Measured warmth: warm on live → live",
-        "Deterministic control plane — Tool time vs TTL: long suite → expires",
-        "Deterministic control plane — I : O ratio: output-heavy → batch",
-        "Decision — Deterministic control plane — Batch cheaper?",
-        "Product system — Send live now: warm cache wins",
-        "Deterministic control plane — Freeze & batch: this agent only",
-        "Host sees it all → Hard bounds",
-        "Hard bounds → Context length",
-        "Context length → Measured warmth",
-        "Measured warmth → Tool time vs TTL",
-        "Tool time vs TTL → I : O ratio",
-        "I : O ratio → Batch cheaper?",
-        "Batch cheaper? → Send live now (live wins or tied)",
-        "Batch cheaper? → Freeze & batch (batch — clear saving)"
+        "Product system — Request on wire: Model unchanged",
+        "Deterministic control plane — Read the pause: 3 simple bands",
+        "Deterministic control plane — Price each option: Pool life & cost",
+        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
+        "Decision — Deterministic control plane — Switch gate",
+        "Product system — Stay on pool: Best on pool",
+        "Product system — Switch pool: Commit turn 1",
+        "Request on wire → Read the pause",
+        "Read the pause → Price each option",
+        "Price each option → Simulate ahead",
+        "Simulate ahead → Switch gate",
+        "Switch gate → Stay on pool (below margin)",
+        "Switch gate → Switch pool (clears margin)"
       ]
     }
   }

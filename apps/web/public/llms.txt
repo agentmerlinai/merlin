@@ -73,6 +73,7 @@ part-level table. For free text, pick an intent.
 | `meta` | `meta` | text | A machine-ish datum: a table header, an index, a timestamp. | A caption that reads as a sentence → `caption` |
 | `code` | `control` | code | A literal the reader could copy: an identifier, a command, a path. | Prose that mentions code → `body` |
 | `code-block` | `code-block` | code | A multi-line code block read in lines. | An inline literal → `code` |
+| `time` | `time` | code | A numeric time readout aligned in columns: a duration, TTL, wait, or clock value in a metric, control, table, or axis. | A copyable code literal or identifier → `code` |
 
 ## Recipes
 

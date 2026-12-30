@@ -311,6 +311,23 @@
         "size": "0.8125rem",
         "leading": "1.8",
         "weight": 400
+      },
+      "time": {
+        "scale": "time",
+        "voice": "code",
+        "when": "A numeric time readout aligned in columns: a duration, TTL, wait, or clock value in a metric, control, table, or axis.",
+        "avoid": [
+          "A copyable code literal or identifier",
+          "A duration inside a sentence"
+        ],
+        "instead": {
+          "copyable literal": "code",
+          "duration in a sentence": "body"
+        },
+        "family": "Source Code Pro",
+        "size": "0.75rem",
+        "leading": "1.4",
+        "weight": 400
       }
     },
     "intents": {
@@ -660,6 +677,7 @@
         "behavior": [
           "The scene renders one figure and one named canvas; the canvas box is the scene bounds the art.scene law reads.",
           "The scene owns one copy column under the canvas; legend, footer, and caption share the canvas content edge through the frame inset.",
+          "A framed scene owns its content inset unless it declares flush and its content carries its own clearance.",
           "Every content part carries `data-art-part`; every focal occluder carries `data-art-occluder`. Unmarked descendants are decoration.",
           "A marked part stays inside the scene bounds and does not intersect a marked occluder at rest, under reduced motion, or through its motion.",
           "A scene never holds an interactive control; link copy belongs in the footer slot, outside the named canvas.",
@@ -687,7 +705,8 @@
           ],
           "order": 7
         },
-        "overlap": "flow"
+        "overlap": "flow",
+        "inset": "frame"
       },
       "props": [
         {
@@ -733,10 +752,10 @@
           "description": "Hug the scene; a narrow slot still scrolls it."
         },
         {
-          "name": "padded",
+          "name": "flush",
           "type": "boolean | undefined",
           "optional": true,
-          "description": ""
+          "description": "Scene owns its internal clearance; the frame adds no default inset."
         },
         {
           "name": "framed",
@@ -766,7 +785,7 @@
       "defaults": {
         "align": "start",
         "fit": false,
-        "padded": false,
+        "flush": false,
         "framed": true
       },
       "required": [
@@ -1622,10 +1641,21 @@
           "The chart is one figure with one accessible name, one optional caption, one legend, and one footer.",
           "Series order is closed and fixed by the chart registry; a caller never maps a series to a raw color.",
           "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency.",
+          "Point marks use `ChartMarker`; its glyph, pattern, casing, and legend swatch come from the series registry.",
           "The legend is real text, never an aria-hidden color key.",
           "Plot geometry is SVG/DOM so marks stay stylable, focusable, and exposed to assistive technology.",
-          "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table."
+          "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table.",
+          "A framed chart owns its content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them."
         ],
+        "inset": "frame",
+        "typography": {
+          "parts": {
+            "caption": {
+              "style": "caption",
+              "when": "Optional figure caption naming the chart subject or time scale."
+            }
+          }
+        },
         "docs": {
           "tier": "blocks",
           "order": 13,
@@ -1702,6 +1732,51 @@
       "inherits": [],
       "parts": [
         {
+          "name": "ChartMarker",
+          "props": [
+            {
+              "name": "series",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "x",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "y",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "'sm' | 'md' | 'lg'",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "variants": {
+            "size": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "required": [
+            "series",
+            "x",
+            "y"
+          ],
+          "inherits": [],
+          "defaults": {
+            "size": "lg"
+          }
+        },
+        {
           "name": "ChartSeries",
           "props": [
             {
@@ -1753,9 +1828,14 @@
       ],
       "seams": {
         "public": [
+          "--chart-separator",
           "--figure-caption-gap",
           "--graphics-gap",
           "--graphics-gap-wide",
+          "--graphics-marker",
+          "--graphics-marker-lg",
+          "--graphics-marker-sm",
+          "--graphics-stroke-separator",
           "--icon-size-xl",
           "--radius-sm",
           "--text-caption",
@@ -1767,7 +1847,27 @@
       },
       "asChild": false,
       "sheet": "packages/ui/src/components/Chart/Chart.module.css",
-      "typeParts": []
+      "typeParts": [
+        {
+          "part": "caption",
+          "style": "caption",
+          "scale": "caption",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.6875rem",
+          "leading": "1.4",
+          "weight": 500,
+          "tracking": "0.04em",
+          "when": "Optional figure caption naming the chart subject or time scale.",
+          "avoid": [
+            "Body copy",
+            "A control label"
+          ],
+          "instead": {
+            "body copy": "body"
+          }
+        }
+      ]
     },
     {
       "name": "CodeBlock",
@@ -2359,6 +2459,7 @@
         },
         "behavior": [
           "The diagram renders compiler geometry; a page never supplies coordinates.",
+          "The drawing canvas stays flush because compiled geometry owns its internal clearance; the painted-perimeter law reads its marks.",
           "Abstract presentation is a styling layer over the same compiled geometry. It scales the drawing uniformly by the theme presentation token, hides node icons, titles, meta, items, labels, stops, and the derived key, paints cards and shape contours as flat role chips with no cast, drops group frames and labels, and paints the motif unframed and start-aligned so the page layout owns its placement; shape contours, junctions, routes, roles, channels, alt text, and the structure list remain. It is for decorative motifs and rejects nodeContent and inspector.",
           "Nodes are real HTML, so links, focus, and nested kit components survive.",
           "A node may declare an href. The whole tile becomes one link: the card fills its rect, and a shape fills its contour, so the whole outline is the target. A fragment href also declares aria-controls for the target element.",
@@ -2429,7 +2530,8 @@
           ],
           "order": 6
         },
-        "overlap": "flow"
+        "overlap": "flow",
+        "inset": "flush"
       },
       "props": [
         {
@@ -3241,7 +3343,8 @@
           "Figures, links, timeline marks, badges, washes, and copy share one composition grid: cells never overlap, bodies and link marks share one axis, badges reserve their top lane, timeline marks keep their lanes, and washes stay inside their figure cell.",
           "Icons derive from the reading-scale graphics unit per figure kind and hold at least 2u medallion air; link marks keep one viewBox scale; content carries no layout transform.",
           "Figure titles stay below the page section heading and keep hero, support, and artifact rank; link label and detail copy fit within two lines.",
-          "A marked figure stays inside the scene bounds under the art.scene law and every illustration holds the illustration.composition law."
+          "A marked figure stays inside the scene bounds under the art.scene law and every illustration holds the illustration.composition law.",
+          "The stage owns its content clearance, so a framed illustration canvas stays flush."
         ],
         "typography": {
           "parts": {
@@ -3264,7 +3367,8 @@
           ],
           "order": 9
         },
-        "overlap": "art"
+        "overlap": "art",
+        "inset": "flush"
       },
       "props": [
         {
@@ -3894,6 +3998,136 @@
       ]
     },
     {
+      "name": "Math",
+      "contract": {
+        "a11y": {
+          "roles": [
+            "generic"
+          ],
+          "keyboard": [],
+          "nameFrom": "content"
+        },
+        "behavior": [
+          "Math presents converter-generated markup only: visual HTML for sighted readers plus hidden MathML that assistive technology speaks as mathematics. It ships no math JavaScript and runs no converter.",
+          "A display equation centres on its own line and scrolls horizontally inside its box when wider than the slot; the page never wraps an equation mid-expression.",
+          "Colour inherits from the surrounding ink, so the equation follows light and dark mode with no variant. The label, when present, is an eyebrow naming the block.",
+          "Inline math flows inside prose as a typeset span on the text baseline, with the same hidden MathML; it never breaks the paragraph into blocks. A run wider than its measure scrolls inside its own box instead of widening the page, so wide expressions belong in prose measure, never in a narrow term."
+        ],
+        "typography": {
+          "parts": {
+            "math": {
+              "style": "note",
+              "when": "The equation body; glyph metrics belong to the renderer sheet."
+            },
+            "meta": {
+              "style": "meta",
+              "when": "The label naming the equation block."
+            }
+          }
+        },
+        "docs": {
+          "tier": "blocks",
+          "order": 18,
+          "when": "An equation with real structure: fractions, sums, integrals, cases, or stacked limits.",
+          "instead": "Use prose with Unicode symbols for one or two glyphs inline (κ, μ, G alone). A structured inline expression — superscripts, subscripts, expectations, inequalities — is an inline math run, never code. Use CodeBlock for literal code and pseudocode lines, not equations.",
+          "a11y": "The markup carries hidden MathML, so a screen reader speaks the expression as math instead of reading glyph spans.",
+          "related": [
+            "code-block",
+            "prose"
+          ]
+        },
+        "overlap": "flow"
+      },
+      "props": [
+        {
+          "name": "markup",
+          "type": "string",
+          "optional": false,
+          "description": "Converter output (KaTeX HTML + hidden MathML), produced at generate time by the surface compiler. Never author-supplied HTML: the only path from a surface to this prop is the compiled artifact keyed by TeX source."
+        },
+        {
+          "name": "display",
+          "type": "boolean",
+          "optional": true,
+          "description": "Display equations centre on their own line; inline math flows in prose. The converter bakes the choice into the markup; this states it for layout."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "description": "Eyebrow naming the equation block, read from the surface's label."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "variants": {},
+      "defaults": {
+        "display": true
+      },
+      "required": [
+        "markup"
+      ],
+      "inherits": [],
+      "parts": [],
+      "seams": {
+        "public": [
+          "--definition-item-gap",
+          "--text-meta",
+          "--text-meta-tracking",
+          "--text-muted",
+          "--text-note",
+          "--text-note-tracking",
+          "--text-primary"
+        ],
+        "private": []
+      },
+      "asChild": false,
+      "sheet": "packages/ui/src/components/Math/Math.module.css",
+      "typeParts": [
+        {
+          "part": "math",
+          "style": "note",
+          "scale": "prose",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.875rem",
+          "leading": "1.6",
+          "weight": 400,
+          "when": "The equation body; glyph metrics belong to the renderer sheet.",
+          "avoid": [
+            "An argument",
+            "A lead"
+          ],
+          "instead": {
+            "argument": "body",
+            "lead": "lede"
+          }
+        },
+        {
+          "part": "meta",
+          "style": "meta",
+          "scale": "meta",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.64rem",
+          "leading": "1.35",
+          "weight": 500,
+          "tracking": "0.04em",
+          "when": "The label naming the equation block.",
+          "avoid": [
+            "A caption that reads as a sentence"
+          ],
+          "instead": {
+            "caption": "caption"
+          }
+        }
+      ]
+    },
+    {
       "name": "NestedList",
       "contract": {
         "a11y": {
@@ -4337,7 +4571,7 @@
         "spacing": "collapse",
         "behavior": [
           "Every block renders a semantic element: p, h3, ul, ol, or blockquote.",
-          "A run is text, an inline code literal, or a link with its own text.",
+          "A run is text, an inline code literal, a link with its own text, or a rendered time or math node composed by the binding.",
           "The block grammar contains no HTML and no heading above h3.",
           "Prose owns a block-flow rhythm: adjacent margins collapse and flow-root keeps the edge margins inside.",
           "The note variant swaps the body voice to the note role; a heading keeps its subhead role.",
@@ -5847,6 +6081,321 @@
           ],
           "instead": {
             "sentence": "body"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Time",
+      "contract": {
+        "a11y": {
+          "roles": [
+            "generic"
+          ],
+          "keyboard": [],
+          "nameFrom": "content"
+        },
+        "behavior": [
+          "The inline variant inherits the surrounding font through font: inherit and adds tabular-nums plus nowrap so a value never breaks across lines or shifts column width.",
+          "A non-breaking space (U+00A0) joins every number to its unit symbol, and a normal space separates multi-part values. The minute unit is always min, never a bare m.",
+          "Durations and instants render a semantic time element with datetime: an unsigned ISO duration (PT...) for duration and the authored ISO date or date-time for instant.",
+          "Signed deltas render a span without datetime because WHATWG durations are unsigned, painting an explicit + or minus sign (U+2212); zero carries no sign. Kind 'instant' rejects unit and digits with an explicit error rather than ignoring them, and every kind throws when its required value (seconds or iso) is missing.",
+          "unitDisplay 'none' omits unit symbols for numeric columns whose header names the unit; it is intended for durations and deltas pinned to one shared unit via unit so the column header stays truthful."
+        ],
+        "typography": {
+          "parts": {
+            "value": {
+              "style": [
+                "prose",
+                "note",
+                "body",
+                "label",
+                "control",
+                "field",
+                "caption",
+                "subhead"
+              ],
+              "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style."
+            },
+            "readout": {
+              "style": "time",
+              "when": "A numeric time value aligned in columns or standing alone as a metric, axis tick, or slider readout."
+            }
+          }
+        },
+        "docs": {
+          "tier": "blocks",
+          "order": 19,
+          "when": "Render a duration, a signed time difference, or a calendar date with consistent unit symbols and machine-readable datetime.",
+          "instead": "Use InlineCode for literal cache-class IDs (5m, 1h) or API values (completion_window=\"2h\"), and CodeBlock for literal code. Never hand-format strings like 5m or 1.5h.",
+          "a11y": "A semantic time element with datetime for durations and instants, and a plain span for signed deltas; the visible text is the accessible content.",
+          "related": [
+            "prose",
+            "table",
+            "inline-code"
+          ]
+        },
+        "overlap": "flow"
+      },
+      "props": [
+        {
+          "name": "kind",
+          "type": "'duration' | 'delta' | 'instant'",
+          "optional": true,
+          "description": "Meaning of the value: a nonnegative span, a signed difference, or a calendar point."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "optional": true,
+          "description": "Seconds for kind 'duration' (>= 0) or 'delta' (signed)."
+        },
+        {
+          "name": "iso",
+          "type": "string",
+          "optional": true,
+          "description": "ISO date (YYYY-MM-DD) or date-time with Z/offset for kind 'instant'."
+        },
+        {
+          "name": "unit",
+          "type": "'ms' | 's' | 'min' | 'h'",
+          "optional": true,
+          "description": "Pinned unit. Omit for automatic unit selection by magnitude."
+        },
+        {
+          "name": "digits",
+          "type": "number",
+          "optional": true,
+          "description": "Fractional digits 0-2 for a pinned unit (default 0 for ms/s, 1 for min/h)."
+        },
+        {
+          "name": "variant",
+          "type": "'inline' | 'readout'",
+          "optional": true,
+          "description": "'inline' inherits surrounding text; 'readout' paints the time style."
+        },
+        {
+          "name": "unitDisplay",
+          "type": "'symbol' | 'none'",
+          "optional": true,
+          "description": "'symbol' prints units after numbers; 'none' leaves units to a header."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "variants": {
+        "kind": [
+          "duration",
+          "delta",
+          "instant"
+        ],
+        "unit": [
+          "ms",
+          "s",
+          "min",
+          "h"
+        ],
+        "variant": [
+          "inline",
+          "readout"
+        ],
+        "unitDisplay": [
+          "symbol",
+          "none"
+        ]
+      },
+      "defaults": {
+        "kind": "duration",
+        "variant": "inline",
+        "unitDisplay": "symbol"
+      },
+      "required": [],
+      "inherits": [],
+      "parts": [],
+      "seams": {
+        "public": [
+          "--text-primary",
+          "--text-secondary",
+          "--text-time",
+          "--text-time-tracking"
+        ],
+        "private": []
+      },
+      "asChild": false,
+      "sheet": "packages/ui/src/components/Time/Time.module.css",
+      "typeParts": [
+        {
+          "part": "value",
+          "style": "prose",
+          "scale": "body",
+          "voice": "prose",
+          "family": "Source Serif 4",
+          "size": "1rem",
+          "leading": "1.6",
+          "weight": 400,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "UI copy inside a control",
+            "A caption",
+            "A datum"
+          ],
+          "instead": {
+            "UI copy": "body",
+            "caption": "caption"
+          }
+        },
+        {
+          "part": "value",
+          "style": "note",
+          "scale": "prose",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.875rem",
+          "leading": "1.6",
+          "weight": 400,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "An argument",
+            "A lead"
+          ],
+          "instead": {
+            "argument": "body",
+            "lead": "lede"
+          }
+        },
+        {
+          "part": "value",
+          "style": "body",
+          "scale": "body",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "1rem",
+          "leading": "1.6",
+          "weight": 400,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "A control label",
+            "A dense table note",
+            "A literal"
+          ],
+          "instead": {
+            "control label": "label",
+            "dense note": "note",
+            "literal": "code"
+          }
+        },
+        {
+          "part": "value",
+          "style": "label",
+          "scale": "label",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.8rem",
+          "leading": "1.45",
+          "weight": 600,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "A sentence",
+            "A heading"
+          ],
+          "instead": {
+            "sentence": "body"
+          }
+        },
+        {
+          "part": "value",
+          "style": "control",
+          "scale": "control",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.8125rem",
+          "leading": "1.4",
+          "weight": 600,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "Body copy",
+            "A heading"
+          ],
+          "instead": {
+            "body copy": "body"
+          }
+        },
+        {
+          "part": "value",
+          "style": "field",
+          "scale": "field",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.8125rem",
+          "leading": "1.4",
+          "weight": 400,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "A button label",
+            "Body copy"
+          ],
+          "instead": {
+            "button label": "control",
+            "body copy": "body"
+          }
+        },
+        {
+          "part": "value",
+          "style": "caption",
+          "scale": "caption",
+          "voice": "text",
+          "family": "Source Sans 3",
+          "size": "0.6875rem",
+          "leading": "1.4",
+          "weight": 500,
+          "tracking": "0.04em",
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "Body copy",
+            "A control label"
+          ],
+          "instead": {
+            "body copy": "body"
+          }
+        },
+        {
+          "part": "value",
+          "style": "subhead",
+          "scale": "subhead",
+          "voice": "display",
+          "family": "Source Serif 4",
+          "size": "1.25rem",
+          "leading": "1.4",
+          "weight": 600,
+          "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style.",
+          "avoid": [
+            "A page or section heading"
+          ],
+          "instead": {
+            "section heading": "heading"
+          }
+        },
+        {
+          "part": "readout",
+          "style": "time",
+          "scale": "time",
+          "voice": "code",
+          "family": "Source Code Pro",
+          "size": "0.75rem",
+          "leading": "1.4",
+          "weight": 400,
+          "when": "A numeric time value aligned in columns or standing alone as a metric, axis tick, or slider readout.",
+          "avoid": [
+            "A copyable code literal or identifier",
+            "A duration inside a sentence"
+          ],
+          "instead": {
+            "copyable literal": "code",
+            "duration in a sentence": "body"
           }
         }
       ]

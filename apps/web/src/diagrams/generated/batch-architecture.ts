@@ -201,7 +201,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "router",
         "parent": "host",
-        "title": "Cost router",
+        "title": "Traffic optimizer",
         "meta": "trap · price · choose",
         "icon": "arrows-horizontal",
         "size": "md",
@@ -807,11 +807,11 @@ export const readings: DiagramDrawing['readings'] = [
             1711.66
           ]
         ],
-        "label": "batch",
+        "label": "deferred",
         "labelBox": {
-          "x": 520.09,
+          "x": 499.82,
           "y": 1629.86,
-          "width": 34.3,
+          "width": 54.57,
           "height": 14.83
         }
       },
@@ -1023,8 +1023,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "Merlin spends deadline slack on Batch pricing, fleet density beyond RAM, and host-side credentials. Harnesses are built for the live API, so batch is hidden underneath: the agent VM freezes while batch runs and resumes delivering the reply as if live — format and timing match, and the harness never learns. Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
-      "caption": "The harness sees a live API. Batch runs underneath, inside frozen time.",
+      "alt": "Merlin keeps your model — never switches it — and spends slack on the cheapest safe path per turn, agent density beyond RAM, host-side credentials. Harnesses expect live timing, so deferred calls hide under a frozen VM: freeze, run, resume as if live. Model unchanged; only the path moves. Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host traffic optimizer, which chooses the live API or a deferred path (Batch or Flex) and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
+      "caption": "The harness sees a live API. Deferral runs underneath, inside frozen time.",
       "legend": [
         {
           "mark": "role",
@@ -1062,7 +1062,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — Localhost proxy: endpoint · control",
         "Deterministic control plane — Your registry: any OCI registry",
         "Deterministic control plane — Image cache: pinned by digest",
-        "Deterministic control plane — Cost router: trap · price · choose",
+        "Deterministic control plane — Traffic optimizer: trap · price · choose",
         "Deterministic control plane — Credential proxy: host-only secrets",
         "Deterministic control plane — Agent broker: spawn · wait · cancel",
         "Product system — Live API: immediate",
@@ -1078,12 +1078,12 @@ export const readings: DiagramDrawing['readings'] = [
         "Agent loop → Proxy tools (tool call)",
         "Proxy tools → Localhost proxy (control call)",
         "Agent loop → Localhost proxy (placeholder credential)",
-        "Localhost proxy → Cost router (compatible call)",
+        "Localhost proxy → Traffic optimizer (compatible call)",
         "Localhost proxy → Credential proxy (substitution)",
         "Credential proxy → External services (real credential)",
-        "Cost router → Live API (live)",
-        "Cost router → Batch API (batch)",
-        "Cost router → Snapshot store (suspend) — Provisional transfer",
+        "Traffic optimizer → Live API (live)",
+        "Traffic optimizer → Batch API (deferred)",
+        "Traffic optimizer → Snapshot store (suspend) — Provisional transfer",
         "Localhost proxy → Agent broker (spawn / wait / cancel)",
         "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
         "Agent broker → Snapshot store (freeze parent) — Provisional transfer",
@@ -1290,7 +1290,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "router",
         "parent": "host",
-        "title": "Cost router",
+        "title": "Traffic optimizer",
         "meta": "trap · price · choose",
         "icon": "arrows-horizontal",
         "size": "md",
@@ -1810,11 +1810,11 @@ export const readings: DiagramDrawing['readings'] = [
             1235.32
           ],
           [
-            557.12,
+            546.99,
             1235.32
           ],
           [
-            557.12,
+            546.99,
             1290.15
           ],
           [
@@ -1832,7 +1832,7 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "real credential",
         "labelBox": {
-          "x": 453.24,
+          "x": 443.11,
           "y": 1255.32,
           "width": 101.88,
           "height": 14.83
@@ -1859,11 +1859,11 @@ export const readings: DiagramDrawing['readings'] = [
             1215.32
           ],
           [
-            688.23,
+            698.37,
             1215.32
           ],
           [
-            688.23,
+            698.37,
             1290.15
           ],
           [
@@ -1881,7 +1881,7 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "live",
         "labelBox": {
-          "x": 691.23,
+          "x": 701.37,
           "y": 1255.32,
           "width": 27.54,
           "height": 14.83
@@ -1905,14 +1905,14 @@ export const readings: DiagramDrawing['readings'] = [
           ],
           [
             665.89,
-            1215.32
+            1225.32
           ],
           [
-            673.23,
-            1215.32
+            683.37,
+            1225.32
           ],
           [
-            673.23,
+            683.37,
             1280.15
           ],
           [
@@ -1928,11 +1928,11 @@ export const readings: DiagramDrawing['readings'] = [
             1460.15
           ]
         ],
-        "label": "batch",
+        "label": "deferred",
         "labelBox": {
-          "x": 636.93,
+          "x": 626.8,
           "y": 1255.32,
-          "width": 34.3,
+          "width": 54.57,
           "height": 14.83
         }
       },
@@ -1957,11 +1957,11 @@ export const readings: DiagramDrawing['readings'] = [
             1245.32
           ],
           [
-            621.93,
+            611.8,
             1245.32
           ],
           [
-            621.93,
+            611.8,
             1300.15
           ],
           [
@@ -1979,7 +1979,7 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "suspend",
         "labelBox": {
-          "x": 572.12,
+          "x": 561.99,
           "y": 1255.32,
           "width": 47.81,
           "height": 14.83
@@ -2104,11 +2104,11 @@ export const readings: DiagramDrawing['readings'] = [
             1225.32
           ],
           [
-            438.24,
+            428.11,
             1225.32
           ],
           [
-            438.24,
+            428.11,
             1280.15
           ],
           [
@@ -2126,7 +2126,7 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "freeze parent",
         "labelBox": {
-          "x": 347.88,
+          "x": 337.75,
           "y": 1255.32,
           "width": 88.36,
           "height": 14.83
@@ -2153,11 +2153,11 @@ export const readings: DiagramDrawing['readings'] = [
             1215.32
           ],
           [
-            332.88,
+            322.75,
             1215.32
           ],
           [
-            332.88,
+            322.75,
             1280.15
           ],
           [
@@ -2175,7 +2175,7 @@ export const readings: DiagramDrawing['readings'] = [
         ],
         "label": "lifecycle hooks",
         "labelBox": {
-          "x": 229,
+          "x": 218.87,
           "y": 1255.32,
           "width": 101.88,
           "height": 14.83
@@ -2184,8 +2184,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "Merlin spends deadline slack on Batch pricing, fleet density beyond RAM, and host-side credentials. Harnesses are built for the live API, so batch is hidden underneath: the agent VM freezes while batch runs and resumes delivering the reply as if live — format and timing match, and the harness never learns. Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host cost router, which chooses the live API or the batch API and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
-      "caption": "The harness sees a live API. Batch runs underneath, inside frozen time.",
+      "alt": "Merlin keeps your model — never switches it — and spends slack on the cheapest safe path per turn, agent density beyond RAM, host-side credentials. Harnesses expect live timing, so deferred calls hide under a frozen VM: freeze, run, resume as if live. Model unchanged; only the path moves. Your external OCI registry is the source of the image. The host pulls it by digest into its image cache, converted once and pinned. A microVM, from the per-OS backend driver on the host, runs that image on a shared read-only root in its guest OS — home fully writable, temp capped — beside an agent loop and a localhost proxy. The image config blocks the built-in spawner of the harness and registers orchestrator MCP tools instead, named by a per-image profile. The proxy sends compatible requests to the host traffic optimizer, which chooses the live API or a deferred path (Batch or Flex) and suspends the VM to the snapshot store as a snapshot sealed with its private home disk; the shared read-only root is never duplicated into the snapshot. Scale is a fleet pulling one queue: idle hosts claim turn-jobs from one shared queue, materialise each agent locally from the cached root plus the home delta fetched by digest, run to the turn boundary, publish the new delta, and ack — the queue owns leases and retries, workers coordinate nothing. Dependencies are desired-state records ensured idempotently: root cached, credential minted, external environment prepared. A tool call crosses the same proxy over the control channel to the host agent broker, which spins up a full VM per child, freezes a waiting parent, and stores the exit record before the parent resumes. The guest carries placeholder credentials only; the host credential proxy replaces them with operator-configured credentials for configured external services. External environments sit outside Merlin entirely: the API server sends lifecycle hooks — prepare, pause, resume, drain, teardown — as the managed agent lifecycle changes, and the environment’s owner acts on them in its own systems. Merlin keeps no knowledge of what runs there; a child inherits declared environments narrow-only, and a turn-job that needs one is claimable only once it reports prepared.",
+      "caption": "The harness sees a live API. Deferral runs underneath, inside frozen time.",
       "legend": [
         {
           "mark": "role",
@@ -2223,7 +2223,7 @@ export const readings: DiagramDrawing['readings'] = [
         "Deterministic control plane — Localhost proxy: endpoint · control",
         "Deterministic control plane — Your registry: any OCI registry",
         "Deterministic control plane — Image cache: pinned by digest",
-        "Deterministic control plane — Cost router: trap · price · choose",
+        "Deterministic control plane — Traffic optimizer: trap · price · choose",
         "Deterministic control plane — Credential proxy: host-only secrets",
         "Deterministic control plane — Agent broker: spawn · wait · cancel",
         "Product system — Live API: immediate",
@@ -2239,12 +2239,12 @@ export const readings: DiagramDrawing['readings'] = [
         "Agent loop → Proxy tools (tool call)",
         "Proxy tools → Localhost proxy (control call)",
         "Agent loop → Localhost proxy (placeholder credential)",
-        "Localhost proxy → Cost router (compatible call)",
+        "Localhost proxy → Traffic optimizer (compatible call)",
         "Localhost proxy → Credential proxy (substitution)",
         "Credential proxy → External services (real credential)",
-        "Cost router → Live API (live)",
-        "Cost router → Batch API (batch)",
-        "Cost router → Snapshot store (suspend) — Provisional transfer",
+        "Traffic optimizer → Live API (live)",
+        "Traffic optimizer → Batch API (deferred)",
+        "Traffic optimizer → Snapshot store (suspend) — Provisional transfer",
         "Localhost proxy → Agent broker (spawn / wait / cancel)",
         "Agent broker → Your Docker image (new VM per child) — Provisional transfer",
         "Agent broker → Snapshot store (freeze parent) — Provisional transfer",

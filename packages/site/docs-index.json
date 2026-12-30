@@ -5,8 +5,8 @@
       "id": "home",
       "path": "/",
       "kind": "home",
-      "title": "Merlin — Turn deadline slack into lower cost per job.",
-      "description": "Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM on hosts you can afford to lose, and zero standing secrets in the sandbox.",
+      "title": "Merlin — Cheaper agents. Sealed sandboxes. Factory magic.",
+      "description": "Agent factory runtime that never switches your model: warm cache stays Live, cold work uses Batch. Spot hosts, zero standing secrets.",
       "sections": []
     },
     {
@@ -14,7 +14,7 @@
       "path": "/runtime/",
       "kind": "runtime-overview",
       "title": "Merlin runtime — architecture",
-      "description": "Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.",
+      "description": "Your model never changes: warm cache on Live, Batch when waiting pays, paused agents while waiting, Spot hosts, no keys inside.",
       "sections": [
         {
           "id": "freeze-and-resume",
@@ -55,7 +55,7 @@
       "path": "/runtime/freeze-and-resume/",
       "kind": "runtime-freeze-and-resume",
       "title": "Merlin runtime — freeze and resume",
-      "description": "Why batch needs freeze and resume: harnesses assume live timing and would time out on a batch wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.",
+      "description": "Why deferred calls need freeze and resume: harnesses assume live timing and would time out on a deferred wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.",
       "sections": [
         {
           "id": "cycle",
@@ -80,7 +80,7 @@
       "path": "/runtime/durability/",
       "kind": "runtime-durability",
       "title": "Merlin runtime — durability",
-      "description": "Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.",
+      "description": "Freeze handles a planned deferred wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.",
       "sections": [
         {
           "id": "halves",
@@ -150,19 +150,35 @@
       "path": "/runtime/routing/",
       "kind": "runtime-routing",
       "title": "Merlin runtime — routing & cost",
-      "description": "One agent, two clocks: fast tool loops keep the live cache warm and stay live; long suites outlive the TTL and move to batch. The per-turn route decision, the dated rates, and the estimator exposed in the open.",
+      "description": "Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.",
       "sections": [
         {
           "id": "same-agent",
-          "label": "Same agent, two afternoons"
+          "label": "Why Batch traps routers"
         },
         {
           "id": "routing",
-          "label": "The route"
+          "label": "How a decision works"
+        },
+        {
+          "id": "gap-model",
+          "label": "Predicting idle gaps"
+        },
+        {
+          "id": "candidates",
+          "label": "Pricing the options"
+        },
+        {
+          "id": "rollout-hysteresis",
+          "label": "Rollout and switch gate"
+        },
+        {
+          "id": "lab",
+          "label": "Interactive lab"
         },
         {
           "id": "cost-results",
-          "label": "Your workload"
+          "label": "Results and limits"
         }
       ]
     },
@@ -604,6 +620,14 @@
         {
           "id": "select",
           "label": "Select"
+        },
+        {
+          "id": "math",
+          "label": "Math"
+        },
+        {
+          "id": "time",
+          "label": "Time"
         }
       ]
     },
@@ -1141,6 +1165,72 @@
       "kind": "catalog-component",
       "title": "Select — Merlin design system",
       "description": "Choose one option from a closed set.",
+      "sections": [
+        {
+          "id": "overview",
+          "label": "Specimen"
+        },
+        {
+          "id": "props",
+          "label": "Props"
+        },
+        {
+          "id": "parts",
+          "label": "Parts"
+        },
+        {
+          "id": "seams",
+          "label": "Seams"
+        },
+        {
+          "id": "accessibility",
+          "label": "Accessibility"
+        },
+        {
+          "id": "related",
+          "label": "Related"
+        }
+      ]
+    },
+    {
+      "id": "design-system-components-math",
+      "path": "/design-system/components/math/",
+      "kind": "catalog-component",
+      "title": "Math — Merlin design system",
+      "description": "An equation with real structure: fractions, sums, integrals, cases, or stacked limits.",
+      "sections": [
+        {
+          "id": "overview",
+          "label": "Specimen"
+        },
+        {
+          "id": "props",
+          "label": "Props"
+        },
+        {
+          "id": "parts",
+          "label": "Parts"
+        },
+        {
+          "id": "seams",
+          "label": "Seams"
+        },
+        {
+          "id": "accessibility",
+          "label": "Accessibility"
+        },
+        {
+          "id": "related",
+          "label": "Related"
+        }
+      ]
+    },
+    {
+      "id": "design-system-components-time",
+      "path": "/design-system/components/time/",
+      "kind": "catalog-component",
+      "title": "Time — Merlin design system",
+      "description": "Render a duration, a signed time difference, or a calendar date with consistent unit symbols and machine-readable datetime.",
       "sections": [
         {
           "id": "overview",

@@ -637,6 +637,42 @@
       ]
     },
     {
+      "name": "math",
+      "type": "registry:ui",
+      "title": "Math",
+      "description": "An equation with real structure: fractions, sums, integrals, cases, or stacked limits.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Math/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/math/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Math/Math.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/math/Math.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Math/Math.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/math/Math.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Math/types.ts",
+          "type": "registry:component",
+          "target": "components/merlin/math/types.ts"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "code-block",
+        "prose"
+      ]
+    },
+    {
       "name": "nested-list",
       "type": "registry:ui",
       "title": "NestedList",
@@ -1009,6 +1045,48 @@
         "disclosure",
         "table",
         "surface"
+      ]
+    },
+    {
+      "name": "time",
+      "type": "registry:ui",
+      "title": "Time",
+      "description": "Render a duration, a signed time difference, or a calendar date with consistent unit symbols and machine-readable datetime.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/Time/contract.json",
+          "type": "registry:file",
+          "target": "components/merlin/time/contract.json"
+        },
+        {
+          "path": "packages/ui/src/components/Time/format.ts",
+          "type": "registry:component",
+          "target": "components/merlin/time/format.ts"
+        },
+        {
+          "path": "packages/ui/src/components/Time/Time.module.css",
+          "type": "registry:file",
+          "target": "components/merlin/time/Time.module.css"
+        },
+        {
+          "path": "packages/ui/src/components/Time/Time.tsx",
+          "type": "registry:component",
+          "target": "components/merlin/time/Time.tsx"
+        },
+        {
+          "path": "packages/ui/src/components/Time/types.ts",
+          "type": "registry:component",
+          "target": "components/merlin/time/types.ts"
+        }
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "registryDependencies": [
+        "theme",
+        "prose",
+        "table",
+        "inline-code"
       ]
     },
     {

@@ -19,12 +19,12 @@
   },
   "counts": {
     "axes": 18,
-    "primitives": 247,
+    "primitives": 254,
     "semantic": {
       "light": 110,
       "dark": 110
     },
-    "components": 33
+    "components": 35
   },
   "axes": [
     {
@@ -223,6 +223,11 @@
             "leading": "1.35",
             "weight": 500,
             "tracking": "0.04em"
+          },
+          "time": {
+            "size": "0.75rem",
+            "leading": "1.4",
+            "weight": 400
           }
         },
         "range": [
@@ -693,7 +698,7 @@
         "law: every route holds the type, panel, and chrome law at every viewport"
       ],
       "statement": "A painted frame keeps its rendered content clear of its painted perimeter. An edge-sharing child declares `surface=\"none\"`; a seam belongs to the frame.",
-      "bound": "Visible text and media clear every painted border and outline edge (>0px, ±1px tolerance) inside any frame on every route and guarded viewport."
+      "bound": "Visible text, media, and chart marks clear every painted border and outline edge (>0px, ±1px tolerance) inside any frame on every route and guarded viewport."
     },
     "composition.boundary": {
       "gate": [
@@ -1132,6 +1137,23 @@
         "family": "Source Code Pro",
         "size": "0.8125rem",
         "leading": "1.8",
+        "weight": 400
+      },
+      "time": {
+        "scale": "time",
+        "voice": "code",
+        "when": "A numeric time readout aligned in columns: a duration, TTL, wait, or clock value in a metric, control, table, or axis.",
+        "avoid": [
+          "A copyable code literal or identifier",
+          "A duration inside a sentence"
+        ],
+        "instead": {
+          "copyable literal": "code",
+          "duration in a sentence": "body"
+        },
+        "family": "Source Code Pro",
+        "size": "0.75rem",
+        "leading": "1.4",
         "weight": 400
       }
     },

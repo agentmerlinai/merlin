@@ -3031,6 +3031,56 @@
           "cssValue": "500"
         }
       }
+    },
+    "size-time": {
+      "$type": "string",
+      "$value": "calc(0.75rem * var(--type-density, 1))",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-size-time",
+          "cssValue": "calc(0.75rem * var(--type-density, 1))"
+        }
+      }
+    },
+    "leading-time": {
+      "$type": "number",
+      "$value": 1.4,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-leading-time",
+          "cssValue": "1.4"
+        }
+      }
+    },
+    "metrics-time": {
+      "$type": "string",
+      "$value": "calc(0.75rem * var(--type-density, 1))/1.4",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-metrics-time",
+          "cssValue": "calc(0.75rem * var(--type-density, 1))/1.4"
+        }
+      }
+    },
+    "tracking-time": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-tracking-time",
+          "cssValue": "0"
+        }
+      }
+    },
+    "weight-time": {
+      "$type": "number",
+      "$value": 400,
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--font-weight-time",
+          "cssValue": "400"
+        }
+      }
     }
   },
   "text": {
@@ -3331,6 +3381,26 @@
         "dev.merlin": {
           "cssVar": "--text-code-block-tracking",
           "cssValue": "var(--font-tracking-code-block)"
+        }
+      }
+    },
+    "time": {
+      "$type": "string",
+      "$value": "var(--font-weight-time) var(--font-metrics-time) var(--font-code)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-time",
+          "cssValue": "var(--font-weight-time) var(--font-metrics-time) var(--font-code)"
+        }
+      }
+    },
+    "time-tracking": {
+      "$type": "string",
+      "$value": "var(--font-tracking-time)",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--text-time-tracking",
+          "cssValue": "var(--font-tracking-time)"
         }
       }
     },
