@@ -14,6 +14,14 @@
   initial-value: 0deg;
 }
 
+/* Closing dot rests at the top of the outer ring (270deg); the landing
+   keyframe sweeps it from the lower-left and back to this same angle. */
+@property --close-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 270deg;
+}
+
 /* The art fills its whole column and takes its height from that width. Wide
    columns get a shallower ellipse; narrow columns keep a taller one. Geometry
    reads the canvas box through container units, so every ring grows with it. */
@@ -268,9 +276,11 @@
   [data-art] .orbit .orbit__mark-rock,
   [data-art] .orbit .orbit__mark-m,
   [data-art] .orbit .orbit__mark-ornament,
-  .close-mark [data-art] .orbit__mark,
-  .close-mark [data-art] .orbit__core-glow,
-  .close-mark [data-art] .orbit__ring--outer { animation: none !important; }
+  .close-mark .close-mark__dot,
+  .close-mark .close-mark__hat,
+  .close-mark .close-mark__m,
+  .close-mark .close-mark__ornament,
+  .close-mark [data-art] .orbit__core-glow { animation: none !important; }
 }
 
 
@@ -548,10 +558,11 @@
   }
 }
 
-/* Disposable hosts: a lifecycle track, deliberately not tiles — lockers and
-   compat own the bordered-tile grammar. Stations sit on one line; below,
-   a single storage block spans the track width and outlasts every host.
-   Every paint reads a token. */
+/* Disposable hosts: live handoff. Two host bays sit side by side over one
+   shared Merlin band. Left bay is dashed and empty (reclaimed); four robots
+   arc left to right across the stream with motion trails while dashes drift
+   under them; two have landed on the solid new host bay. Reclaim takes no
+   red ink — red is breach-only in the lockers figure. Tokens only. */
 .hosts-frame {
   display: grid;
   max-inline-size: calc(var(--space-24) * 9.5);
@@ -575,132 +586,278 @@
   text-underline-offset: var(--space-0_5);
 }
 [data-art] .hosts {
-  --hosts-pod: clamp(var(--space-8), 7cqw, var(--space-12));
-  --hosts-dot: var(--space-4);
+  --hosts-bay: 28%;
   display: flex;
   flex-direction: column;
-  gap: clamp(var(--space-4), 3cqw, var(--space-6));
   padding-block: var(--space-3);
   min-inline-size: 0;
 }
-[data-art] .hosts__track {
-  position: relative;
+[data-art] .hosts__crossing {
   display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--space-2);
   min-inline-size: 0;
 }
-/* Every station centres on the line: nodes centre their glyph or dot in
-   the pod row, and the line centre is the pod centre (half line subtracted).
-   The mask trims the line at each robot's painted edge (icon box is 62% of
-   the pod, centred, so half is pod * 0.31) — the line meets the icons, it
-   never crosses them. Dot stations stay unmasked: the line runs through
-   their centres. */
-[data-art] .hosts__track::before {
-  content: '';
-  position: absolute;
-  inset-block-start: calc(var(--hosts-pod) / 2 - var(--border-width-strong) / 2);
-  inset-inline: 12.5%;
-  block-size: var(--border-width-strong);
-  background: var(--color-primary-fg);
-  mask-image: linear-gradient(90deg,
-    transparent 0,
-    transparent calc(12.5% - var(--hosts-pod) * 0.31 - var(--space-0_5)),
-    black calc(12.5% - var(--hosts-pod) * 0.31 - var(--space-0_5)),
-    black calc(87.5% + var(--hosts-pod) * 0.31 + var(--space-0_5)),
-    transparent calc(87.5% + var(--hosts-pod) * 0.31 + var(--space-0_5)));
-}
-[data-art] .hosts__step {
-  position: relative;
+[data-art] .hosts__side {
+  flex: 0 0 var(--hosts-bay);
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+}
+[data-art] .hosts__bay {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+[data-art] .hosts__bay--reclaimed {
+  border: var(--border-width-strong) dashed var(--text-secondary);
+}
+[data-art] .hosts__bay--new {
+  background: var(--art-wash-primary);
+  border: var(--border-width-strong) solid var(--color-primary-fg);
+}
+[data-art] .hosts__bay-label {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  text-align: center;
+  min-inline-size: 0;
+}
+[data-art] .hosts__bay--reclaimed .hosts__bay-label { color: var(--text-secondary); }
+[data-art] .hosts__bay--new .hosts__bay-label {
+  color: var(--art-ink-contrast);
+  font-weight: var(--weight-semibold);
+}
+/* Short struts bridge each bay's bottom straight into the shared band. */
+[data-art] .hosts__strut {
+  block-size: var(--space-3);
+  border-inline-start: var(--border-width-strong) solid var(--art-ink-primary);
+}
+[data-art] .hosts__seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+[data-art] .hosts__slot {
+  display: grid;
+  place-items: center;
+  flex: 0 0 calc((100% - var(--space-1) * 2) / 3);
+  block-size: var(--space-8);
+  border: var(--border-width) dashed var(--text-secondary);
+  border-radius: var(--radius-sm);
+  color: var(--art-ink-contrast);
+  min-inline-size: 0;
+}
+[data-art] .hosts__bay--new .hosts__slot {
+  border-color: var(--art-ink-primary);
+}
+[data-art] .hosts__slot .icon {
+  width: var(--icon-size-7xl);
+  height: var(--icon-size-7xl);
+}
+
+/* The Merlin band carries the checkpoint and never moves: it is the tier
+   that outlives every host. */
+[data-art] .hosts__merlin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--art-wash-primary);
+  border: var(--border-width) solid var(--color-primary-fg);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+[data-art] .hosts__merlin-label,
+[data-art] .hosts__checkpoint {
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--art-ink-contrast);
+}
+[data-art] .hosts__merlin-label {
+  font-weight: var(--weight-semibold);
+}
+[data-art] .hosts__checkpoint {
+  display: flex;
   align-items: center;
   gap: var(--space-1);
   min-inline-size: 0;
-  padding-inline: var(--space-1);
-  text-align: center;
-}
-[data-art] .hosts__node {
-  display: grid;
-  place-items: center;
-  block-size: var(--hosts-pod);
-}
-[data-art] .hosts__dot {
-  inline-size: var(--hosts-dot);
-  block-size: var(--hosts-dot);
-  border-radius: var(--radius-full);
-  background: var(--color-accent-fg);
-}
-/* Host lost: an empty ring on the line, strong border so the absence reads
-   at a glance. Hollow, never red — the host is gone, not breached. */
-[data-art] .hosts__step--lost .hosts__dot {
-  background: transparent;
-  border: var(--border-width-strong) solid var(--color-primary-fg);
-}
-[data-art] .hosts__agent {
-  display: grid;
-  place-items: center;
-  inline-size: var(--hosts-pod);
-  block-size: var(--hosts-pod);
-  color: var(--art-ink-contrast);
-}
-[data-art] .hosts__agent .icon {
-  width: 62%;
-  height: 62%;
-}
-[data-art] .hosts__step-label {
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--art-ink-contrast);
-  text-wrap: balance;
-}
-[data-art] .hosts__step-detail {
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
-  color: var(--text-secondary);
-  text-wrap: balance;
-}
-[data-art] .hosts__storage {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: var(--border-width) solid var(--color-primary-fg);
-  border-radius: var(--radius-md);
-  min-inline-size: 0;
-}
-[data-art] .hosts__checkpoint {
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: calc(var(--hosts-pod) * 0.72);
-  block-size: calc(var(--hosts-pod) * 0.72);
-  border: var(--border-width) solid var(--color-primary-fg);
-  border-radius: var(--radius-md);
-  color: var(--art-ink-accent);
 }
 [data-art] .hosts__checkpoint .icon {
-  width: 58%;
-  height: 58%;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  color: var(--art-ink-accent);
 }
-[data-art] .hosts__storage-label {
-  font: var(--text-caption);
-  letter-spacing: var(--text-caption-tracking);
+
+/* The horizontal transfer stream: dashed conduit + terminal arrow below a
+   shallow four-robot arc, each flyer trailing two motion streaks. */
+[data-art] .hosts__stream {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+[data-art] .hosts__beam {
+  position: absolute;
+  /* Stops at the arrowhead's left base (clipped icon edge sits 47% from the
+     icon's right edge) so dashes never cross the arrowhead or reach the bay. */
+  inset-inline-start: 0;
+  inset-inline-end: calc(var(--icon-size-7xl) * 0.47);
+  /* Half a bar above 66% so the bar's centre (not its top edge) meets the
+     arrow centre on one vertical axis; scaleX still drives the reveal. */
+  inset-block-start: calc(66% - var(--border-width-strong) / 2);
+  block-size: var(--border-width-strong);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+[data-art] .hosts__dashes {
+  position: absolute;
+  inset-block: 0;
+  /* Tile origin locked one period past the right clip edge: dash tips reach the
+     beam end at exactly 50% of each flow cycle, whatever the stream width. */
+  inset-inline-end: calc(-1 * var(--space-4));
+  inline-size: calc(100% + var(--space-4));
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--art-ink-primary) 0 var(--space-2),
+    transparent var(--space-2) var(--space-4)
+  );
+  background-size: var(--space-4) 100%;
+  background-position: right center;
+}
+[data-art] .hosts__arrow {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 66%;
+  translate: 0 -50%;
+  color: var(--art-ink-primary);
+}
+[data-art] .hosts__arrow .icon {
+  width: var(--icon-size-7xl);
+  height: var(--icon-size-7xl);
+  /* Drop Phosphor's built-in shaft (x < 136 of 256 = 53.125%): the dashed
+     conduit is the shaft, and its clip edge meets the beam end at 47% from right. */
+  clip-path: inset(0 0 0 53%);
+}
+[data-art] .hosts__flight {
+  position: absolute;
+  /* Wide enough that each flyer's trailing streaks stay inside the stream and
+     never reach the bay borders. */
+  inset-inline: var(--space-6);
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+[data-art] .hosts__flyer {
+  position: relative;
+  inset-block-start: var(--lift, 0);
+  display: grid;
+  place-items: center;
   color: var(--art-ink-contrast);
 }
-/* Reveal: resume waits for the checkpoint, then arrives once. */
-.hosts[data-phase='armed'] .hosts__step--resumes .hosts__agent {
-  opacity: 0;
-  transform: translateY(var(--space-2));
+[data-art] .hosts__flyer .icon {
+  width: var(--icon-size-8xl);
+  height: var(--icon-size-8xl);
 }
-.hosts[data-phase='shown'] .hosts__step--resumes .hosts__agent {
+/* Two staggered speed streaks trail each flyer to the left. Kept outside the
+   flyer box plus a token gap so tips never touch the robot's left outline
+   (Phosphor robot stroke starts at x=24/256 = 9.4% of the icon box). */
+[data-art] .hosts__flyer::before,
+[data-art] .hosts__flyer::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: calc(100% + var(--space-1));
+  border-radius: var(--radius-full);
+  background: var(--art-ink-primary);
+}
+[data-art] .hosts__flyer::before {
+  inset-block-start: 38%;
+  inline-size: var(--space-5);
+  block-size: var(--border-width-strong);
+}
+[data-art] .hosts__flyer::after {
+  inset-block-start: 68%;
+  inline-size: var(--space-3);
+  block-size: var(--border-width);
+}
+/* Shallow arch above the conduit: outer flyers sit lower, middle two higher. */
+[data-art] .hosts__flyer:nth-child(1) { --lift: calc(-1 * var(--space-2)); --stagger: 0; }
+[data-art] .hosts__flyer:nth-child(2) { --lift: calc(-1 * var(--space-5)); --stagger: 1; }
+[data-art] .hosts__flyer:nth-child(3) { --lift: calc(-1 * var(--space-5)); --stagger: 2; }
+[data-art] .hosts__flyer:nth-child(4) { --lift: calc(-1 * var(--space-2)); --stagger: 3; }
+
+/* Reveal: conduit draws left to right, flyers enter along the arc from the
+   reclaimed side, landed robots settle into their seats. Final pose (and
+   no-JS / reduced motion) holds this mid-crossing snapshot. */
+.hosts[data-phase='armed'] .hosts__beam { transform: scaleX(0); }
+.hosts[data-phase='armed'] .hosts__arrow { opacity: 0; }
+.hosts[data-phase='armed'] .hosts__flyer {
+  opacity: 0;
+  translate: calc(-1 * var(--space-10)) var(--space-2);
+}
+.hosts[data-phase='armed'] .hosts__slot .icon {
+  opacity: 0;
+  translate: calc(-1 * var(--space-5)) calc(-1 * var(--space-3));
+}
+.hosts[data-phase='shown'] .hosts__beam {
+  transition: transform var(--motion-base) var(--ease-entrance);
+}
+.hosts[data-phase='shown'] .hosts__arrow {
+  transition: opacity var(--motion-base) var(--ease-entrance) var(--motion-fast);
+  animation: hosts-arrow-pulse calc(var(--motion-slow) * 3) var(--ease-standard) infinite;
+}
+.hosts[data-phase='shown'] .hosts__flyer {
   transition:
     opacity var(--motion-base) var(--ease-entrance),
-    transform var(--motion-base) var(--ease-entrance);
+    translate var(--motion-base) var(--ease-entrance);
+  transition-delay: calc(var(--motion-instant) * var(--stagger, 0));
 }
+.hosts[data-phase='shown'] .hosts__slot .icon {
+  transition:
+    opacity var(--motion-base) var(--ease-entrance),
+    translate var(--motion-base) var(--ease-entrance);
+  transition-delay: calc(var(--motion-base) + var(--motion-instant));
+}
+.hosts[data-phase='shown'] .hosts__dashes {
+  animation: hosts-stream-flow calc(var(--motion-slow) * 3) linear infinite;
+}
+
+@keyframes hosts-stream-flow {
+  from { transform: translateX(calc(-1 * var(--space-4))); }
+  to { transform: translateX(0); }
+}
+
+/* Same period and start time as hosts-stream-flow: peaks at 50%, when each dash
+   tip reaches the arrowhead base, and rests through the trailing gap. */
+@keyframes hosts-arrow-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-art] .hosts .hosts__dashes,
+  [data-art] .hosts .hosts__arrow { animation: none !important; }
+}
+
 @container (max-width: 480px) {
-  [data-art] .hosts { gap: var(--space-3); }
-  [data-art] .hosts__step { padding-inline: var(--space-0_5); }
-  [data-art] .hosts__storage { padding: var(--space-2); gap: var(--space-2); }
+  [data-art] .hosts { --hosts-bay: 30%; }
+  [data-art] .hosts__crossing { gap: var(--space-1); }
+  [data-art] .hosts__bay { padding: var(--space-1); gap: var(--space-1); }
+  [data-art] .hosts__slot { flex-basis: calc((100% - var(--space-1)) / 2); block-size: var(--space-8); }
+  [data-art] .hosts__flyer::before { inline-size: var(--space-3); }
+  [data-art] .hosts__flyer::after { inline-size: var(--space-2); }
+  [data-art] .hosts__flyer .icon { width: var(--icon-size-7xl); height: var(--icon-size-7xl); }
 }
 
 /* Compatibility wall: any harness that speaks to a local endpoint runs
@@ -853,8 +1010,13 @@
   color: var(--text-secondary);
 }
 
-/* Close band bookend: the hero orbit returns as a still ring around the mark.
-   The aside owns the width; the art scales with its container like the hero. */
+/* Close band bookend: the hero orbit ends here instead of looping. One
+   orbiter finishes its arc on the outer ring, the rings align into one
+   emblem, the hat tips once on landing, then everything rests still.
+   Base styles are the final pose, so no-JS and reduced motion (the shared
+   reveal never arms) show the finished emblem directly. Footer selectors
+   place [data-art] inside .close-mark to outrank hero rules without
+   !important. The aside owns the width; the art scales with its container. */
 /* The Mount wrapper is the flex item; it shrinks to the aside column and the
    bookend fills it, capped by the shared orbit-frame measure. */
 .page-header__aside > [data-island] {
@@ -863,7 +1025,7 @@
 }
 .close-mark { inline-size: 100%; }
 /* The bookend has no orbiter chips, so the hero's chip rim is dead air. The
-   emblem is one square canvas with a small vertical rim; the static ring tilt
+   emblem is one square canvas with a small vertical rim; the ring tilt
    needs that square height so the rotated stroke cannot outgrow the box. */
 .close-mark .orbit-frame {
   inline-size: min(100%, calc(var(--space-24) * 2));
@@ -876,34 +1038,93 @@
 .close-mark .orbit {
   --orbit-rim-x: var(--space-2);
   --orbit-rim-y: var(--space-6);
-  /* One clock drives the hat rock, glow swell and ring drift so the three
-     stay in phase across the whole loop. Matches the hero mark-rock tempo. */
-  --close-beat: calc(var(--motion-drift) * 0.6);
-  /* The footer mark is ~1/3 the hero's width (19.5cqw cap), so matching the
-     hero hat-tip travel needs a larger angle. Scales the shared mark-rock. */
-  --mark-swing: 2.4;
+  /* Larger core than the hero ratio: at aside width the hat is the gesture,
+     so the mark must stay readable inside the rings. Inner radii inset the
+     outer ones by the same step, so aligned rings read as one emblem
+     instead of crossing ellipses. */
+  --orbit-core: min(calc(var(--space-24) * 2), 46cqw);
+  --orbit-inner-x: calc(var(--orbit-outer-x) - var(--space-6));
+  --orbit-inner-y: calc(var(--orbit-outer-y) - var(--space-6));
+  /* The landing moment: dot arc and ring convergence take this long; hat
+     tip, glow swell and ornament flare fire on landing, then rest. */
+  --close-beat: calc(var(--motion-slow) * 6);
 }
-.close-mark .orbit__core { animation: none; }
-
-/* Counter-rock echo of the hero hat: same brim pivot and keyframe. The outer
-   ring leans opposite the hat at both extremes while the glow swells on a
-   half-beat offset. Footer selectors place [data-art] on the canvas inside
-   .close-mark to outrank the hero rules above without !important. */
+.close-mark [data-art] .orbit__core { animation: none; }
+/* Final pose: rings aligned, glow still, mark enlarged for the tip. */
+.close-mark [data-art] .orbit__ring--inner { transform: rotate(-16deg); }
+.close-mark [data-art] .orbit__core-glow { animation: none; }
 .close-mark [data-art] .orbit__mark {
+  inline-size: min(calc(var(--space-24) * 1.75), 34cqw);
+  block-size: min(calc(var(--space-24) * 1.75), 34cqw);
+}
+/* The returning orbiter rides the outer ellipse exactly like a hero unit
+   (same tilt, same radii); only its one-shot sweep is new. */
+.close-mark__dot {
+  --close-angle: 270deg;
+  transform:
+    rotate(-16deg)
+    translate(
+      calc(cos(var(--close-angle)) * var(--orbit-outer-x)),
+      calc(sin(var(--close-angle)) * var(--orbit-outer-y))
+    )
+    rotate(16deg);
+}
+/* Hat pivot sits on the brim contact line, as in the hero mark-rock. */
+.close-mark__hat {
   transform-box: view-box;
-  transform-origin: 50% 84%;
-  animation: mark-rock var(--close-beat) var(--ease-float) infinite;
+  transform-origin: 50% 76%;
 }
-.close-mark [data-art] .orbit__core-glow {
-  animation: orbit-breathe var(--close-beat) var(--ease-float) infinite;
-  animation-delay: calc(var(--close-beat) * -0.5);
+.close-mark__ornament {
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.close-mark [data-art] .orbit__ring--outer {
-  animation: close-ring-drift var(--close-beat) var(--ease-float) infinite;
+/* Armed: pre-gesture pose at the hero ring tilts, dot offstage. */
+.close-mark[data-phase='armed'] [data-art] .orbit__ring--inner { transform: rotate(22deg); }
+.close-mark[data-phase='armed'] .close-mark__dot { opacity: 0; }
+/* Shown: converge, land, tip, flare — each once, ending at the base pose. */
+.close-mark[data-phase='shown'] [data-art] .orbit__ring--inner {
+  transform: rotate(-16deg);
+  transition: transform var(--close-beat) var(--ease-float);
+}
+.close-mark[data-phase='shown'] .close-mark__dot {
+  animation: close-dot-land var(--close-beat) var(--ease-float) both;
+}
+.close-mark[data-phase='shown'] .close-mark__hat {
+  animation: close-hat-tip calc(var(--motion-slow) * 3) var(--ease-float) var(--close-beat) both;
+}
+.close-mark[data-phase='shown'] [data-art] .orbit__core-glow {
+  animation: orbit-breathe calc(var(--motion-slow) * 3) var(--ease-standard) var(--close-beat) both;
+}
+.close-mark[data-phase='shown'] .close-mark__m {
+  animation: mark-m-pulse calc(var(--motion-slow) * 3) var(--ease-float) var(--close-beat) both;
+}
+.close-mark[data-phase='shown'] .close-mark__ornament {
+  animation: close-ornament-flare calc(var(--motion-slow) * 3) var(--ease-float) var(--close-beat) both;
+}
+.close-mark[data-phase='shown'] .close-mark__ornament--crescent-1,
+.close-mark[data-phase='shown'] .close-mark__ornament--crescent-2 {
+  animation-delay: calc(var(--close-beat) + var(--motion-fast));
 }
 
-@keyframes close-ring-drift {
-  0%, 100% { transform: rotate(calc(-16deg + 2.3deg * var(--mark-swing))); }
-  50% { transform: rotate(calc(-16deg - 2.3deg * var(--mark-swing))); }
+@keyframes close-dot-land {
+  0% { --close-angle: 140deg; opacity: 0; }
+  12% { opacity: 1; }
+  100% { --close-angle: 270deg; opacity: 1; }
+}
+
+/* One farewell tip toward the fold side, overshoot, back to upright rest.
+   The 100% frame equals the base pose, so fill-mode holds rest, not a loop. */
+@keyframes close-hat-tip {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-9deg); }
+  60% { transform: rotate(2deg); }
+  80% { transform: rotate(-1deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes close-ornament-flare {
+  0% { opacity: 1; transform: scale(1); }
+  40% { opacity: 0.35; transform: scale(1.4); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
