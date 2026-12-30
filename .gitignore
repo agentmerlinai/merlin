@@ -168,3 +168,6 @@ playwright-report/
 
 # Packed publish artifacts
 .pack/
+
+# Python bytecode
+__pycache__/
