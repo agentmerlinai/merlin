@@ -167,24 +167,22 @@ export function llmsTxt(theme: Theme) {
     .join('\n');
   return `# Merlin design system
 
-> The presentation-layer contract for the Merlin agent runtime: every
-> value has one owner; the JSON contract and the pages are generated. Read
-> \`design-system.json\`.
+> Merlin presentation contract: one owner per value; JSON and pages are
+> generated. Read \`design-system.json\`.
 
 Base: https://agentmerlin.ai/
 
 ## Contract
 
 - [design-system.json](/design-system.json): axes, rules, layers, grid, counts, file paths, token contracts.
-- Layers: \`design-system.json\` → \`layers\`. A box names a role; it never names a z-index.
+- Layers: \`design-system.json\` → \`layers\` (roles, never z-index).
 - [tokens.json](/design-system/tokens.json): resolved values by group.
 - [components.json](/design-system/components.json): props, defaults, parts, seams.
-- [model.json](/design-system/model.json): page facts; component selection guidance (\`when\`, \`instead\`, \`relation\`).
+- [model.json](/design-system/model.json): page facts; selection guidance (\`when\`/\`instead\`/\`relation\`).
 - [doc-impact.json](/design-system/doc-impact.json): source refs and facts mapped to doctrine topics.
 - [surfaces.json](/design-system/surfaces.json): the L3 composition catalog and schema.
 - [surfaces.md](/design-system/surfaces.md): the generated agent prompt for composing surfaces.
-- [dtcg.json](/design-system/dtcg.json): DTCG 2025.10 light tokens.
-- [dtcg.dark.json](/design-system/dtcg.dark.json): DTCG 2025.10 dark tokens.
+- [dtcg.json](/design-system/dtcg.json) / [dtcg.dark.json](/design-system/dtcg.dark.json): DTCG 2025.10 tokens.
 - [engine](/engine/): docs engine protocol, providers, and renderers.
 
 ## Axes
@@ -201,9 +199,7 @@ ${SYSTEM.constraints.map((line, index) => `${String(index + 1)}. ${line}`).join(
 
 ## Type
 
-Posture: \`${theme.typography.posture}\`. A style is one composite token. A
-component part binds a style; read \`design-system/components.json\` for the
-part-level table. For free text, pick an intent.
+Posture: \`${theme.typography.posture}\`. One composite token per style; parts bind a style (see \`design-system/components.json\`). Free text: pick an intent.
 
 | style | scale | voice | when | never |
 |---|---|---|---|---|
@@ -211,29 +207,18 @@ ${styles}
 
 ## Recipes
 
-- Re-hue the theme: \`{ "primaryHue": 210, "accentHue": 25 }\` in the config.
-- Retune one ramp step: \`palette.primary.500\`.
-- Change a face: \`families.preset\` or \`families.overrides.heading\`.
-- Point the action at ink: \`action: "primary"\` + the primary CTA pinned to the ink.
+- Re-hue: \`{ "primaryHue": 210, "accentHue": 25 }\` in the config; retune a step: \`palette.primary.500\`.
+- Face: \`families.preset\` or \`families.overrides.heading\`.
+- Ink action: \`action: "primary"\` + the primary CTA pinned to the ink.
 - Corners: \`radius: "sharp"\`, or \`radius.control\` / \`radius.field\` rungs.
-- Respace the page: \`sizing.base\`, \`sizing.density\`, \`sizing.typeDensity\`.
-- Rebuild the grid: \`layout.columns\`, \`layout.gridGap\`, \`layout.stackBelow\`, \`layout.responsive\`.
-- Opt a block into the reading cap: \`measure.reading\` (\`none\` or a positive ch, em, or rem length).
-- Move one role: \`semantic.light\` / \`semantic.dark\`; one metric: \`components\`.
-- Match a brand's control: \`scale.roles.control\`; focus ring and outline
-  border component tokens. Verify with \`npm run test:pages\`.
+- Page: \`sizing.base\` / \`sizing.density\` / \`sizing.typeDensity\`; grid: \`layout.columns\`, \`layout.gridGap\`, \`layout.stackBelow\`, \`layout.responsive\`.
+- Reading cap: \`measure.reading\` (\`none\` or a positive ch, em, or rem length).
+- Role/metric: \`semantic.light\` / \`semantic.dark\`; \`components\`.
+- Brand control: \`scale.roles.control\` + the focus-ring/outline border tokens. Verify with \`npm run test:pages\`.
 
 ## Where each fact lives
 
-- Values: \`design-system/tokens.json\`.
-- Contract index: \`design-system.json\`.
-- Component contracts and seams: \`design-system/components.json\`.
-- DTCG 2025.10: \`design-system/dtcg.json\` and \`design-system/dtcg.dark.json\`.
-- Axes, precedence, guards: \`/design-system/reference/rules/\`.
-- Design rules: \`design-system.json\` → \`rules\` (${ruleIds}).
-- Prose: \`DESIGN_SYSTEM.md\`.
-- Agent skill: \`.agents/skills/merlin-design-system/SKILL.md\`.
-- Build and verification: \`/design-system/reference/operating/#workflow\`.
+Values/components/DTCG: \`design-system/{tokens,components,dtcg,dtcg.dark}.json\`; index + rules: \`design-system.json\` → \`rules\` (${ruleIds}). Axes/precedence/guards: \`/design-system/reference/rules/\`. Prose: \`DESIGN_SYSTEM.md\`; skill: \`.agents/skills/merlin-design-system/SKILL.md\`; build/verify: \`/design-system/reference/operating/#workflow\`.
 `;
 }
 
