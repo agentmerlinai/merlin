@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { InlineCode } from '../InlineCode/InlineCode';
 import styles from './Prose.module.css';
 import { measureAttrs, type MeasureRole } from '../../measure';
 
 /* Inline runs and blocks are a closed grammar, not HTML. The agent writes the
    same shape it writes everywhere else: data, never markup. A run is text, an
-   inline code literal, or a link with its own text. */
-export type Run = string | { code: string } | { link: { href: string; text: string } };
+   inline code literal, a link with its own text, or a rendered time or math
+   node the binding composed — prose never formats times or TeX itself. */
+export type Run = string | { code: string } | { link: { href: string; text: string } } | { time: ReactNode } | { math: ReactNode };
 
 export type Block =
   | { kind: 'p'; runs: Run[] }
@@ -30,6 +31,8 @@ function Runs({ runs }: { runs: Run[] }) {
       {runs.map((run, index) => {
         if (typeof run === 'string') return run;
         if ('code' in run) return <InlineCode key={index}>{run.code}</InlineCode>;
+        if ('math' in run) return <Fragment key={index}>{run.math}</Fragment>;
+        if ('time' in run) return <Fragment key={index}>{run.time}</Fragment>;
         return (
           <a className={styles['link']} href={run.link.href} key={index}>
             {run.link.text}

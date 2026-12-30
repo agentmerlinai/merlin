@@ -1,0 +1,50 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "The inline variant inherits the surrounding font through font: inherit and adds tabular-nums plus nowrap so a value never breaks across lines or shifts column width.",
+    "A non-breaking space (U+00A0) joins every number to its unit symbol, and a normal space separates multi-part values. The minute unit is always min, never a bare m.",
+    "Durations and instants render a semantic time element with datetime: an unsigned ISO duration (PT...) for duration and the authored ISO date or date-time for instant.",
+    "Signed deltas render a span without datetime because WHATWG durations are unsigned, painting an explicit + or minus sign (U+2212); zero carries no sign. Kind 'instant' rejects unit and digits with an explicit error rather than ignoring them, and every kind throws when its required value (seconds or iso) is missing.",
+    "unitDisplay 'none' omits unit symbols for numeric columns whose header names the unit; it is intended for durations and deltas pinned to one shared unit via unit so the column header stays truthful."
+  ],
+  "typography": {
+    "parts": {
+      "value": {
+        "style": [
+          "prose",
+          "note",
+          "body",
+          "label",
+          "control",
+          "field",
+          "caption",
+          "subhead"
+        ],
+        "when": "A duration, signed delta, or date inside a sentence, table cell, definition, or control label; inherits the surrounding style."
+      },
+      "readout": {
+        "style": "time",
+        "when": "A numeric time value aligned in columns or standing alone as a metric, axis tick, or slider readout."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "order": 19,
+    "when": "Render a duration, a signed time difference, or a calendar date with consistent unit symbols and machine-readable datetime.",
+    "instead": "Use InlineCode for literal cache-class IDs (5m, 1h) or API values (completion_window=\"2h\"), and CodeBlock for literal code. Never hand-format strings like 5m or 1.5h.",
+    "a11y": "A semantic time element with datetime for durations and instants, and a plain span for signed deltas; the visible text is the accessible content.",
+    "related": [
+      "prose",
+      "table",
+      "inline-code"
+    ]
+  },
+  "overlap": "flow"
+}

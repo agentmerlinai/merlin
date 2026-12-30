@@ -38,5 +38,8 @@ export default {
     'packages/theme/measure.css',
     'packages/theme/layers.css',
     'apps/web/src/diagrams/generated/**',
+    /* Vendored KaTeX renderer sheet: scoped under .merlin-math, colour inherits;
+       its em metrics are renderer geometry, not theme spacing. See the sheet header. */
+    'packages/ui/src/internal/katex.module.css',
   ],
 };

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AgentCard, Badge, Button, Card, Disclosure, Header, Icon, InlineCode, Prose, RailItem, RailList, Surface } from '@merlin/ui';
+import { AgentCard, Badge, Button, Card, Disclosure, Header, Icon, InlineCode, Prose, RailItem, RailList, Surface, formatTimeText } from '@merlin/ui';
 import { MERLIN } from '../../../docs/model.ts';
 
 /* Design-system samples are the one place a page still writes a visual recipe:
@@ -190,7 +190,7 @@ export function CompositionsPreview() {
       <AgentCard.Header title="Merlin" status={<Badge variant="success" dot>live</Badge>} />
       <AgentCard.Body>
         <AgentCard.Steps>
-          <AgentCard.Step status="done" meta="0.8s">read · launch-plan</AgentCard.Step>
+          <AgentCard.Step status="done" meta={formatTimeText({ kind: 'duration', seconds: 0.8 })}>read · launch-plan</AgentCard.Step>
           <AgentCard.Step status="active" meta="now">check · access</AgentCard.Step>
         </AgentCard.Steps>
       </AgentCard.Body>

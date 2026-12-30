@@ -72,7 +72,7 @@ is the order `axis-spec.ts` lists them in.
 | `action` | Picks the role that supplies the fill a reader clicks. Accent carries the brand hue; primary carries an ink action. | accent, primary | accent | `axisChoice` | `{ "action": "primary" }` |
 | `families` | Selects a preset, then optionally one family per role. A preset declares a posture; the voice projection is fixed in `typography.ts`. | presets source; per-role families 3 bundled | the source preset | `resolveFonts / resolveCode` | `{ "families": { "preset": "source" } }` |
 | `weights` | Names the four weights components read, so no sheet hardcodes a number. | regular, medium, semibold, bold; each 100–900 | regular 400, medium 500, semibold 600, bold 700 | `resolveWeights` | `{ "weights": { "semibold": 650 } }` |
-| `scale` | The whole type scale. A fluid role interpolates between two endpoints across the viewport range with a rem term; extras are free. | roles: required display, title, heading, body, label, control, meta; each { size, leading, tracking?, weight?, fluid? }; range?: [min, max] | the default twelve roles | `resolveScale` | `{ "scale": { "roles": { "display": { "size": "4rem", "leading": "1", "fluid": ["2.5rem", "4.5rem"] } } } }` |
+| `scale` | The whole type scale. A fluid role interpolates between two endpoints across the viewport range with a rem term; extras are free. | roles: required display, title, heading, body, label, control, meta; each { size, leading, tracking?, weight?, fluid? }; range?: [min, max] | the default scale roles | `resolveScale` | `{ "scale": { "roles": { "display": { "size": "4rem", "leading": "1", "fluid": ["2.5rem", "4.5rem"] } } } }` |
 | `radius` | Chooses a corner preset or replaces individual radius steps. A control and a field each pick their own rung. | soft, sharp, round, or a scale object (none, sm, md, lg, xl, full + dot + control/field rungs) | soft | `radiusVars` | `{ "radius": { "control": "full" } }` |
 | `sizing` | Moves the space base, the step list, and both density multipliers. | base, steps, density, typeDensity | the default space scale | `resolveSizing` | `{ "sizing": { "base": 4.5, "density": 0.9 } }` |
 | `layout` | Owns the container, the gutters, the column count, the grid rungs, and the per-breakpoint ladder. It owns placement, not text width. | maxWidth, gutter, gutterCompact, columns, breakpoints, stackBelow, gridGap, responsive | the default layout | `resolveLayout` | `{ "layout": { "columns": 4, "responsive": { "lg": { "columns": 8 } } } }` |
@@ -92,8 +92,8 @@ One scale for the whole product. A component asks for a role name, never a rung
 index or a control-specific size tier: a second tier is how a brand ends up half
 restyled.
 
-Thirteen roles ship: `display`, `title`, `heading`, `subhead`, `lede`, `body`,
-`prose`, `code-block`, `control`, `field`, `label`, `caption`, and `meta`. Seven are required — `display`, `title`,
+The scale ships these roles: `display`, `title`, `heading`, `subhead`, `lede`, `body`,
+`prose`, `code-block`, `control`, `field`, `label`, `caption`, `meta`, and `time`. Seven are required — `display`, `title`,
 `heading`, `body`, `label`, `control`, `meta` — because a component that reads an
 absent size paints at the browser default and nothing else notices. A brand may
 add roles; extras cost nothing and no component depends on them.

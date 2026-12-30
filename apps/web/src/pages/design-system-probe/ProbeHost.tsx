@@ -73,6 +73,11 @@ const FIXTURES: Record<string, Record<string, unknown>> = {
       { label: 'Beta', series: 2 },
     ],
   },
+  /* seconds only (no unit) so kind/unit variants inherit a valid span; kind
+     and unitDisplay=none pin their required companions in VARIANT_FIXTURES. */
+  Time: {
+    seconds: 95,
+  },
   CTAGroup: {
     primary: { label: 'Primary action', href: '#' },
   },
@@ -100,6 +105,9 @@ const FIXTURES: Record<string, Record<string, unknown>> = {
    presentation forbids an inspector, while `bands` alignment requires one with
    a matching count). Per-variant overrides let each instance stay valid. */
 const VARIANT_FIXTURES: Record<string, Record<string, unknown>> = {
+  'Time:kind=delta': { seconds: -95 },
+  'Time:kind=instant': { iso: '2026-12-23', seconds: undefined },
+  'Time:unitDisplay=none': { unit: 'min' },
   'Diagram:presentation=abstract': {
     inspector: undefined,
     nodeContent: undefined,

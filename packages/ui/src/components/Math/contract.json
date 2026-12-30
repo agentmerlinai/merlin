@@ -1,0 +1,39 @@
+{
+  "a11y": {
+    "roles": [
+      "generic"
+    ],
+    "keyboard": [],
+    "nameFrom": "content"
+  },
+  "behavior": [
+    "Math presents converter-generated markup only: visual HTML for sighted readers plus hidden MathML that assistive technology speaks as mathematics. It ships no math JavaScript and runs no converter.",
+    "A display equation centres on its own line and scrolls horizontally inside its box when wider than the slot; the page never wraps an equation mid-expression.",
+    "Colour inherits from the surrounding ink, so the equation follows light and dark mode with no variant. The label, when present, is an eyebrow naming the block.",
+    "Inline math flows inside prose as a typeset span on the text baseline, with the same hidden MathML; it never breaks the paragraph into blocks. A run wider than its measure scrolls inside its own box instead of widening the page, so wide expressions belong in prose measure, never in a narrow term."
+  ],
+  "typography": {
+    "parts": {
+      "math": {
+        "style": "note",
+        "when": "The equation body; glyph metrics belong to the renderer sheet."
+      },
+      "meta": {
+        "style": "meta",
+        "when": "The label naming the equation block."
+      }
+    }
+  },
+  "docs": {
+    "tier": "blocks",
+    "order": 18,
+    "when": "An equation with real structure: fractions, sums, integrals, cases, or stacked limits.",
+    "instead": "Use prose with Unicode symbols for one or two glyphs inline (\u03ba, \u03bc, G alone). A structured inline expression \u2014 superscripts, subscripts, expectations, inequalities \u2014 is an inline math run, never code. Use CodeBlock for literal code and pseudocode lines, not equations.",
+    "a11y": "The markup carries hidden MathML, so a screen reader speaks the expression as math instead of reading glyph spans.",
+    "related": [
+      "code-block",
+      "prose"
+    ]
+  },
+  "overlap": "flow"
+}

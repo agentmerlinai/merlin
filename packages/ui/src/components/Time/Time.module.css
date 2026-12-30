@@ -1,0 +1,17 @@
+.inline {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readout {
+  font: var(--text-time);
+  letter-spacing: var(--text-time-tracking);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readout .unit {
+  color: var(--text-secondary);
+}

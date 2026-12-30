@@ -9,7 +9,7 @@
   "spacing": "collapse",
   "behavior": [
     "Every block renders a semantic element: p, h3, ul, ol, or blockquote.",
-    "A run is text, an inline code literal, or a link with its own text.",
+    "A run is text, an inline code literal, a link with its own text, or a rendered time or math node composed by the binding.",
     "The block grammar contains no HTML and no heading above h3.",
     "Prose owns a block-flow rhythm: adjacent margins collapse and flow-root keeps the edge margins inside.",
     "The note variant swaps the body voice to the note role; a heading keeps its subhead role.",

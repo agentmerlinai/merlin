@@ -45,7 +45,7 @@ export const REQUIRED_ROLES = Object.freeze([
 /* The UI family. A control paints text in these roles; a prose role (`lede`,
    `body`, the display ladder) carries paragraph leading and must never decide
    a control's box. The lint gate reads this list, not a copy of it. */
-export const UI_ROLES: readonly string[] = Object.freeze(['control', 'field', 'label', 'caption', 'meta']);
+export const UI_ROLES: readonly string[] = Object.freeze(['control', 'field', 'label', 'caption', 'meta', 'time']);
 
 /* Sizes are rem so a reader's browser font size still wins. `tracking` is
    omitted on purpose: it derives from the heading family's category, so a
@@ -76,6 +76,9 @@ export const DEFAULT_SCALE: Readonly<Record<string, ScaleRole>> = Object.freeze(
      eyebrow is the defect this value closes. */
   caption: Object.freeze({ size: '0.6875rem', leading: '1.4',  weight: 500, tracking: '0.04em' }),
   meta:    Object.freeze({ size: '0.64rem',   leading: '1.35', weight: 500, tracking: '0.04em' }),
+  /* Regular-weight code-voice readout: digits align in columns without the
+     600 weight of a copyable literal. */
+  time:    Object.freeze({ size: '0.75rem',   leading: '1.4',  weight: 400 }),
 });
 
 export const SCALE_FIELDS = ['size', 'leading', 'tracking', 'weight', 'fluid'] as const;

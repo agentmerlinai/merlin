@@ -1,0 +1,42 @@
+{
+  "name": "time",
+  "type": "registry:ui",
+  "title": "Time",
+  "description": "Render a duration, a signed time difference, or a calendar date with consistent unit symbols and machine-readable datetime.",
+  "files": [
+    {
+      "path": "packages/ui/src/components/Time/contract.json",
+      "type": "registry:file",
+      "target": "components/merlin/time/contract.json"
+    },
+    {
+      "path": "packages/ui/src/components/Time/format.ts",
+      "type": "registry:component",
+      "target": "components/merlin/time/format.ts"
+    },
+    {
+      "path": "packages/ui/src/components/Time/Time.module.css",
+      "type": "registry:file",
+      "target": "components/merlin/time/Time.module.css"
+    },
+    {
+      "path": "packages/ui/src/components/Time/Time.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/time/Time.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Time/types.ts",
+      "type": "registry:component",
+      "target": "components/merlin/time/types.ts"
+    }
+  ],
+  "dependencies": [
+    "react"
+  ],
+  "registryDependencies": [
+    "theme",
+    "prose",
+    "table",
+    "inline-code"
+  ]
+}

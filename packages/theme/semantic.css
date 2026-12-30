@@ -162,6 +162,8 @@
   --text-code-tracking: var(--font-tracking-control);
   --text-code-block: var(--font-weight-code-block) var(--font-metrics-code-block) var(--font-code);
   --text-code-block-tracking: var(--font-tracking-code-block);
+  --text-time: var(--font-weight-time) var(--font-metrics-time) var(--font-code);
+  --text-time-tracking: var(--font-tracking-time);
   --page-u: calc(var(--space-1) * 0.25);
   --border-width: 1px;
   --border-width-strong: 2px;
@@ -231,6 +233,11 @@
   --font-metrics-meta: calc(0.64rem * var(--type-density, 1))/1.35;
   --font-tracking-meta: 0.04em;
   --font-weight-meta: 500;
+  --font-size-time: calc(0.75rem * var(--type-density, 1));
+  --font-leading-time: 1.4;
+  --font-metrics-time: calc(0.75rem * var(--type-density, 1))/1.4;
+  --font-tracking-time: 0;
+  --font-weight-time: 400;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;

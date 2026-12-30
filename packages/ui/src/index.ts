@@ -5,6 +5,7 @@ export * from './components/Select/Select';
 export * from './components/Slider/Slider';
 export * from './components/SearchTrigger/SearchTrigger';
 export * from './components/CodeBlock/CodeBlock';
+export * from './components/Math/Math';
 export * from './components/InlineCode/InlineCode';
 export * from './components/AgentCard/AgentCard';
 export * from './components/Rail/Rail';
@@ -42,4 +43,6 @@ export * from './components/Tabs/Tabs';
 /* A foundation primitive, not a catalogued composition: one icon recipe for
    every component and page. Foundations documents the kit axis. */
 export { Icon } from './internal/Icon';
+export * from './components/Time/Time';
+export { formatTimeModel, formatTimeText, resolveGroupTimeFormat } from './components/Time/format';
 export * from './layouts/index';

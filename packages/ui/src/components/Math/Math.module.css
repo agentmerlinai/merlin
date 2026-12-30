@@ -1,0 +1,36 @@
+/* The equation owns its line; the renderer sheet (katex.css) owns the glyph
+   metrics inside .body. This sheet carries only the kit type role and ink:
+   colour inherits into the markup, so dark mode needs no second pass. */
+.root {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Inline pose: the run sits on the prose baseline inside a box capped at
+   the measure, scrolling horizontally when wider — the same containment
+   the display pose uses, so one long expression can never widen the page. */
+.inline {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: var(--text-primary);
+  vertical-align: baseline;
+}
+
+.label {
+  font: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-muted);
+  margin: 0 0 var(--definition-item-gap);
+}
+
+.body {
+  font: var(--text-note);
+  letter-spacing: var(--text-note-tracking);
+  color: var(--text-primary);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--definition-item-gap);
+  text-align: center;
+}

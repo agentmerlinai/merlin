@@ -1,4 +1,4 @@
-import { AgentCard, Badge } from '@merlin/ui';
+import { AgentCard, Badge, formatTimeText } from '@merlin/ui';
 
 export const agentCardShowcase = {
   id: 'agent-card',
@@ -13,7 +13,7 @@ export const agentCardShowcase = {
       <AgentCard.Body>
         <AgentCard.Note>Reading the launch plan and checking access.</AgentCard.Note>
         <AgentCard.Steps>
-          <AgentCard.Step status="done" meta="0.8s">read · launch-plan.docx</AgentCard.Step>
+          <AgentCard.Step status="done" meta={formatTimeText({ kind: 'duration', seconds: 0.8 })}>read · launch-plan.docx</AgentCard.Step>
           <AgentCard.Step status="active" meta="now">check · team access</AgentCard.Step>
           <AgentCard.Step status="pending">draft · rollout</AgentCard.Step>
         </AgentCard.Steps>

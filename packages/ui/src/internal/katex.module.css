@@ -1,0 +1,1186 @@
+/* KaTeX 0.19.5 renderer sheet, vendored from the katex npm package (MIT).
+   CSS module so the kit graph carries it: every selector wrapped in :global() and scoped under .merlin-math, font urls
+   repointed at ./fonts (woff2 only, font-display: swap), and @font-face
+   rules outside the vendored core set dropped. Colour inherits
+   (currentColor throughout upstream); the px lengths and the one
+   !important below are upstream renderer geometry (the 1px vlist strut
+   anchors KaTeX's em metrics), exempt from the authored-sheet contract
+   tests by name. Never hand-edit metrics here — upgrade the copy instead. */
+/* stylelint-disable font-family-no-missing-generic-family-keyword */
+@font-face {
+  font-family: "KaTeX_AMS";
+  src: url(./fonts/KaTeX_AMS-Regular.woff2) format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Main";
+  src: url(./fonts/KaTeX_Main-Bold.woff2) format("woff2");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Main";
+  src: url(./fonts/KaTeX_Main-BoldItalic.woff2) format("woff2");
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Main";
+  src: url(./fonts/KaTeX_Main-Italic.woff2) format("woff2");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Main";
+  src: url(./fonts/KaTeX_Main-Regular.woff2) format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Math";
+  src: url(./fonts/KaTeX_Math-BoldItalic.woff2) format("woff2");
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Math";
+  src: url(./fonts/KaTeX_Math-Italic.woff2) format("woff2");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Size1";
+  src: url(./fonts/KaTeX_Size1-Regular.woff2) format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Size2";
+  src: url(./fonts/KaTeX_Size2-Regular.woff2) format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Size3";
+  src: url(./fonts/KaTeX_Size3-Regular.woff2) format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KaTeX_Size4";
+  src: url(./fonts/KaTeX_Size4-Regular.woff2) format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+/* stylelint-disable font-family-no-missing-generic-family-keyword */
+:global(.merlin-math .katex) {
+  font: normal 1.21em KaTeX_Main, math, Times New Roman, serif;
+  line-height: 1.2;
+  position: relative;
+  text-indent: 0;
+  text-rendering: auto;
+}
+:global(.merlin-math .katex *) {
+  -ms-high-contrast-adjust: none !important;
+}
+:global(.merlin-math .katex *) {
+  border-color: currentColor;
+}
+:global(.merlin-math .katex .katex-version::after) {
+  content: "0.19.5";
+}
+:global(.merlin-math .katex .katex-mathml) {
+  /* Accessibility hack to only show to screen readers
+   Found at: http://a11yproject.com/posts/how-to-hide-content/ */
+  position: absolute;
+  -webkit-clip-path: inset(50%);
+          clip-path: inset(50%);
+  padding: 0;
+  border: 0;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .katex-html) {
+  /* \newline is an empty block at top level, between .katex-base elements */
+}
+:global(.merlin-math .katex .katex-html > .katex-newline) {
+  display: block;
+}
+:global(.merlin-math .katex .katex-base) {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  width: -webkit-min-content;
+  width: -moz-min-content;
+  width: min-content;
+}
+:global(.merlin-math .katex .katex-strut) {
+  display: inline-block;
+}
+:global(.merlin-math .katex .textbf) {
+  font-weight: bold;
+}
+:global(.merlin-math .katex .textit) {
+  font-style: italic;
+}
+:global(.merlin-math .katex .textrm) {
+  font-family: KaTeX_Main;
+}
+:global(.merlin-math .katex .textsf) {
+  font-family: KaTeX_SansSerif;
+}
+:global(.merlin-math .katex .texttt) {
+  font-family: KaTeX_Typewriter;
+}
+:global(.merlin-math .katex .mathnormal) {
+  font-family: KaTeX_Math;
+  font-style: italic;
+}
+:global(.merlin-math .katex .mathit) {
+  font-family: KaTeX_Main;
+  font-style: italic;
+}
+:global(.merlin-math .katex .mathrm) {
+  font-style: normal;
+}
+:global(.merlin-math .katex .mathbf) {
+  font-family: KaTeX_Main;
+  font-weight: bold;
+}
+:global(.merlin-math .katex .boldsymbol) {
+  font-family: KaTeX_Math;
+  font-weight: bold;
+  font-style: italic;
+}
+:global(.merlin-math .katex .amsrm) {
+  font-family: KaTeX_AMS;
+}
+:global(.merlin-math .katex .mathbb),
+:global(.merlin-math .katex .textbb) {
+  font-family: KaTeX_AMS;
+}
+:global(.merlin-math .katex .mathcal) {
+  font-family: KaTeX_Caligraphic;
+}
+:global(.merlin-math .katex .mathfrak),
+:global(.merlin-math .katex .textfrak) {
+  font-family: KaTeX_Fraktur;
+}
+:global(.merlin-math .katex .mathboldfrak),
+:global(.merlin-math .katex .textboldfrak) {
+  font-family: KaTeX_Fraktur;
+  font-weight: bold;
+}
+:global(.merlin-math .katex .mathtt) {
+  font-family: KaTeX_Typewriter;
+}
+:global(.merlin-math .katex .mathscr),
+:global(.merlin-math .katex .textscr) {
+  font-family: KaTeX_Script;
+}
+:global(.merlin-math .katex .mathsf),
+:global(.merlin-math .katex .textsf) {
+  font-family: KaTeX_SansSerif;
+}
+:global(.merlin-math .katex .mathboldsf),
+:global(.merlin-math .katex .textboldsf) {
+  font-family: KaTeX_SansSerif;
+  font-weight: bold;
+}
+:global(.merlin-math .katex .mathsfit),
+:global(.merlin-math .katex .mathitsf),
+:global(.merlin-math .katex .textitsf) {
+  font-family: KaTeX_SansSerif;
+  font-style: italic;
+}
+:global(.merlin-math .katex .mainrm) {
+  font-family: KaTeX_Main;
+  font-style: normal;
+}
+:global(.merlin-math .katex .vlist-t) {
+  display: inline-table;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+:global(.merlin-math .katex .vlist-r) {
+  display: table-row;
+}
+:global(.merlin-math .katex .vlist) {
+  display: table-cell;
+  vertical-align: bottom;
+  position: relative;
+}
+:global(.merlin-math .katex .vlist > span) {
+  display: block;
+  height: 0;
+  position: relative;
+}
+:global(.merlin-math .katex .vlist > span > span) {
+  display: inline-block;
+}
+:global(.merlin-math .katex .vlist > span > .pstrut) {
+  overflow: hidden;
+  width: 0;
+}
+:global(.merlin-math .katex .vlist-t2) {
+  margin-right: -2px;
+}
+:global(.merlin-math .katex .vlist-s) {
+  display: table-cell;
+  vertical-align: bottom;
+  font-size: 1px;
+  width: 2px;
+  min-width: 2px;
+}
+:global(.merlin-math .katex .katex-vbox) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: baseline;
+}
+:global(.merlin-math .katex .katex-thinbox) {
+  display: inline-flex;
+  flex-direction: row;
+  width: 0;
+  max-width: 0;
+}
+:global(.merlin-math .katex .msupsub) {
+  text-align: left;
+}
+:global(.merlin-math .katex .mfrac > span > span) {
+  text-align: center;
+}
+:global(.merlin-math .katex .mfrac .frac-line) {
+  display: inline-block;
+  width: 100%;
+  border-bottom-style: solid;
+}
+:global(.merlin-math .katex .mfrac .frac-line),
+:global(.merlin-math .katex .katex-overline .overline-line),
+:global(.merlin-math .katex .katex-underline .underline-line),
+:global(.merlin-math .katex .katex-hline),
+:global(.merlin-math .katex .katex-hdashline),
+:global(.merlin-math .katex .katex-rule) {
+  min-height: 1px;
+}
+:global(.merlin-math .katex .mspace) {
+  display: inline-block;
+}
+:global(.merlin-math .katex .katex-smash) {
+  display: inline;
+  line-height: 0;
+}
+:global(.merlin-math .katex .llap),
+:global(.merlin-math .katex .rlap),
+:global(.merlin-math .katex .clap) {
+  width: 0;
+  position: relative;
+}
+:global(.merlin-math .katex .llap > .katex-inner),
+:global(.merlin-math .katex .rlap > .katex-inner),
+:global(.merlin-math .katex .clap > .katex-inner) {
+  position: absolute;
+}
+:global(.merlin-math .katex .llap > .katex-fix),
+:global(.merlin-math .katex .rlap > .katex-fix),
+:global(.merlin-math .katex .clap > .katex-fix) {
+  display: inline-block;
+}
+:global(.merlin-math .katex .llap > .katex-inner) {
+  right: 0;
+}
+:global(.merlin-math .katex .rlap > .katex-inner),
+:global(.merlin-math .katex .clap > .katex-inner) {
+  left: 0;
+}
+:global(.merlin-math .katex .clap > .katex-inner > span) {
+  margin-left: -50%;
+  margin-right: 50%;
+}
+:global(.merlin-math .katex .katex-rule) {
+  display: inline-block;
+  border: solid 0;
+  position: relative;
+}
+:global(.merlin-math .katex .katex-overline .overline-line),
+:global(.merlin-math .katex .katex-underline .underline-line),
+:global(.merlin-math .katex .katex-hline) {
+  display: inline-block;
+  width: 100%;
+  border-bottom-style: solid;
+}
+:global(.merlin-math .katex .katex-hdashline) {
+  display: inline-block;
+  width: 100%;
+  border-bottom-style: dashed;
+}
+:global(.merlin-math .katex .sqrt > .katex-root) {
+  /* These values are taken from the definition of `\r@@t`,
+   `\mkern 5mu` and `\mkern -10mu`. */
+  /* stylelint-disable-next-line declaration-property-value-no-unknown */
+  margin-left: 0.2777777778em;
+  /* stylelint-disable-next-line declaration-property-value-no-unknown */
+  margin-right: -0.5555555556em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 1.2em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 1.4em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 1.6em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 1.8em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 2em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 2.4em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 2.88em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 3.456em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 4.148em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size1.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size1.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 4.976em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8333333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 1.1666666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 1.3333333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 1.5em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 1.6666666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 2em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 2.4em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 2.88em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 3.4566666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size2.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size2.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 4.1466666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.7142857143em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8571428571em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 1.1428571429em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 1.2857142857em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 1.4285714286em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 1.7142857143em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 2.0571428571em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 2.4685714286em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 2.9628571429em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size3.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size3.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 3.5542857143em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.625em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.75em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.875em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 1.125em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 1.25em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 1.5em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 1.8em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 2.16em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 2.5925em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size4.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size4.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 3.11em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5555555556em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6666666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.7777777778em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8888888889em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 1.1111111111em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 1.3333333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 1.6em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 1.92em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 2.3044444444em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size5.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size5.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 2.7644444444em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.7em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 0.9em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 1.2em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 1.44em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 1.728em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 2.074em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size6.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size6.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 2.488em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4166666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5833333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6666666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 0.75em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8333333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 1.2em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 1.44em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 1.7283333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size7.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size7.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 2.0733333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.3472222222em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4166666667em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4861111111em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5555555556em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 0.625em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6944444444em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8333333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 1.2em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 1.4402777778em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size8.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size8.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 1.7277777778em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.2893518519em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.3472222222em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4050925926em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.462962963em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5208333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5787037037em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6944444444em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8333333333em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 1.2002314815em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size9.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size9.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 1.4398148148em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.2410800386em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.2892960463em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.337512054em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.3857280617em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4339440694em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4821600771em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 0.5785920926em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6943105111em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8331726133em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size10.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size10.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 1.1996142719em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size1),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size1) {
+  /* stylelint-disable-next-line */
+  font-size: 0.2009646302em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size2),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size2) {
+  /* stylelint-disable-next-line */
+  font-size: 0.2411575563em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size3),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size3) {
+  /* stylelint-disable-next-line */
+  font-size: 0.2813504823em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size4),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size4) {
+  /* stylelint-disable-next-line */
+  font-size: 0.3215434084em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size5),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size5) {
+  /* stylelint-disable-next-line */
+  font-size: 0.3617363344em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size6),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size6) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4019292605em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size7),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size7) {
+  /* stylelint-disable-next-line */
+  font-size: 0.4823151125em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size8),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size8) {
+  /* stylelint-disable-next-line */
+  font-size: 0.578778135em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size9),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size9) {
+  /* stylelint-disable-next-line */
+  font-size: 0.6945337621em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size10),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size10) {
+  /* stylelint-disable-next-line */
+  font-size: 0.8336012862em;
+}
+:global(.merlin-math .katex .katex-sizing.reset-size11.size11),
+:global(.merlin-math .katex .fontsize-ensurer.reset-size11.size11) {
+  /* stylelint-disable-next-line */
+  font-size: 1em;
+}
+:global(.merlin-math .katex .delimsizing.size1) {
+  font-family: KaTeX_Size1;
+}
+:global(.merlin-math .katex .delimsizing.size2) {
+  font-family: KaTeX_Size2;
+}
+:global(.merlin-math .katex .delimsizing.size3) {
+  font-family: KaTeX_Size3;
+}
+:global(.merlin-math .katex .delimsizing.size4) {
+  font-family: KaTeX_Size4;
+}
+:global(.merlin-math .katex .delimsizing.mult .delim-size1 > span) {
+  font-family: KaTeX_Size1;
+}
+:global(.merlin-math .katex .delimsizing.mult .delim-size4 > span) {
+  font-family: KaTeX_Size4;
+}
+:global(.merlin-math .katex .nulldelimiter) {
+  display: inline-block;
+  width: 0.12em;
+}
+:global(.merlin-math .katex .delimcenter) {
+  position: relative;
+}
+:global(.merlin-math .katex .op-symbol) {
+  position: relative;
+}
+:global(.merlin-math .katex .op-symbol.small-op) {
+  font-family: KaTeX_Size1;
+}
+:global(.merlin-math .katex .op-symbol.large-op) {
+  font-family: KaTeX_Size2;
+}
+:global(.merlin-math .katex .op-limits > .vlist-t) {
+  text-align: center;
+}
+:global(.merlin-math .katex .katex-accent > .vlist-t) {
+  text-align: center;
+}
+:global(.merlin-math .katex .katex-accent .accent-body) {
+  position: relative;
+}
+:global(.merlin-math .katex .katex-accent .accent-body:not(.accent-full)) {
+  width: 0;
+}
+:global(.merlin-math .katex .katex-overlay) {
+  display: block;
+}
+:global(.merlin-math .katex .mtable .vertical-separator) {
+  display: inline-block;
+  min-width: 1px;
+}
+:global(.merlin-math .katex .mtable .arraycolsep) {
+  display: inline-block;
+}
+:global(.merlin-math .katex .mtable .col-align-c > .vlist-t) {
+  text-align: center;
+}
+:global(.merlin-math .katex .mtable .col-align-l > .vlist-t) {
+  text-align: left;
+}
+:global(.merlin-math .katex .mtable .col-align-r > .vlist-t) {
+  text-align: right;
+}
+:global(.merlin-math .katex .svg-align) {
+  text-align: left;
+}
+:global(.merlin-math .katex svg) {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: inherit;
+  fill: currentColor;
+  stroke: currentColor;
+}
+:global(.merlin-math .katex svg path) {
+  stroke: none;
+}
+:global(.merlin-math .katex svg) {
+  fill-rule: nonzero;
+  fill-opacity: 1;
+  stroke-width: 1;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 4;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  stroke-opacity: 1;
+}
+:global(.merlin-math .katex img) {
+  border-style: none;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+}
+:global(.merlin-math .katex .katex-stretchy) {
+  width: 100%;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .katex-stretchy::before),
+:global(.merlin-math .katex .katex-stretchy::after) {
+  content: "";
+}
+:global(.merlin-math .katex .hide-tail) {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .halfarrow-left) {
+  position: absolute;
+  left: 0;
+  width: 50.2%;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .halfarrow-right) {
+  position: absolute;
+  right: 0;
+  width: 50.2%;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .brace-left) {
+  position: absolute;
+  left: 0;
+  width: 25.1%;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .brace-center) {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .brace-right) {
+  position: absolute;
+  right: 0;
+  width: 25.1%;
+  overflow: hidden;
+}
+:global(.merlin-math .katex .x-arrow-pad) {
+  padding: 0 0.5em;
+}
+:global(.merlin-math .katex .cd-arrow-pad) {
+  padding: 0 0.55556em 0 0.27778em;
+}
+:global(.merlin-math .katex .x-arrow),
+:global(.merlin-math .katex .mover),
+:global(.merlin-math .katex .munder) {
+  text-align: center;
+}
+:global(.merlin-math .katex .boxpad) {
+  padding: 0 0.3em;
+}
+:global(.merlin-math .katex .fbox),
+:global(.merlin-math .katex .fcolorbox) {
+  box-sizing: border-box;
+  border: 0.04em solid;
+}
+:global(.merlin-math .katex .cancel-pad) {
+  padding: 0 0.2em;
+}
+:global(.merlin-math .katex .cancel-lap) {
+  margin-left: -0.2em;
+  margin-right: -0.2em;
+}
+:global(.merlin-math .katex .katex-sout) {
+  border-bottom-style: solid;
+  border-bottom-width: 0.08em;
+}
+:global(.merlin-math .katex .angl) {
+  box-sizing: border-box;
+  border-top: 0.049em solid;
+  border-right: 0.049em solid;
+  margin-right: 0.03889em;
+}
+:global(.merlin-math .katex .anglpad) {
+  padding: 0 0.03889em;
+}
+:global(.merlin-math .katex .reflectbox) {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+:global(.merlin-math .katex .eqn-num::before) {
+  counter-increment: katexEqnNo;
+  content: "(" counter(katexEqnNo) ")";
+}
+:global(.merlin-math .katex .mml-eqn-num::before) {
+  counter-increment: mmlEqnNo;
+  content: "(" counter(mmlEqnNo) ")";
+}
+:global(.merlin-math .katex .mtr-glue) {
+  width: 50%;
+}
+:global(.merlin-math .katex .cd-vert-arrow) {
+  display: inline-block;
+  position: relative;
+}
+:global(.merlin-math .katex .cd-label-left) {
+  display: inline-block;
+  position: absolute;
+  right: calc(50% + 0.3em);
+  text-align: left;
+}
+:global(.merlin-math .katex .cd-label-right) {
+  display: inline-block;
+  position: absolute;
+  left: calc(50% + 0.3em);
+  text-align: right;
+}
+
+:global(.merlin-math .katex-display) {
+  display: block;
+  margin: 1em 0;
+  text-align: center;
+}
+:global(.merlin-math .katex-display > .katex) {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+}
+:global(.merlin-math .katex-display > .katex > .katex-html) {
+  display: block;
+  position: relative;
+}
+:global(.merlin-math .katex-display > .katex > .katex-html > .katex-tag) {
+  position: absolute;
+  right: 0;
+}
+
+:global(.merlin-math .katex-display.leqno > .katex > .katex-html > .katex-tag) {
+  left: 0;
+  right: auto;
+}
+
+:global(.merlin-math .katex-display.fleqn > .katex) {
+  text-align: left;
+  padding-left: 2em;
+}
+
+body {
+  counter-reset: katexEqnNo mmlEqnNo;
+}

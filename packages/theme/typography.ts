@@ -195,6 +195,12 @@ export const TYPE_STYLES = Object.freeze({
     avoid: ['An inline literal', 'A sentence'],
     instead: { 'inline literal': 'code' },
   },
+  time: {
+    scale: 'time', voice: 'code',
+    when: 'A numeric time readout aligned in columns: a duration, TTL, wait, or clock value in a metric, control, table, or axis.',
+    avoid: ['A copyable code literal or identifier', 'A duration inside a sentence'],
+    instead: { 'copyable literal': 'code', 'duration in a sentence': 'body' },
+  },
 } satisfies Record<string, TypeStyle>);
 
 /* The concrete ink a slot may carry. Intent names the content job; the compiler
