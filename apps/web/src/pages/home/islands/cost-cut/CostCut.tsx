@@ -33,11 +33,11 @@ export function CostCut() {
         </p>
         <div className="cost-cut__plot">
           <span className="cost-cut__track">
-            <span className="chart-bar chart-bar--1 cost-cut__fill cost-cut__fill--live" />
+            <span className="chart-bar chart-bar--1 cost-cut__fill cost-cut__fill--live" data-chart-mark="" />
           </span>
           <span className="cost-cut__track">
-            <span className="chart-bar chart-bar--2 cost-cut__fill cost-cut__fill--auto" style={{ inlineSize: `${String(KEPT * 100)}%` }} />
-            <span className="chart-bar chart-bar--3 cost-cut__cut" style={{ inlineSize: `calc(${String(SAVING * 100)}% - var(--space-2))` }} />
+            <span className="chart-bar chart-bar--2 cost-cut__fill cost-cut__fill--auto" data-chart-mark="" style={{ inlineSize: `${String(KEPT * 100)}%` }} />
+            <span className="chart-bar chart-bar--3 cost-cut__cut" data-chart-mark="" style={{ inlineSize: `calc(${String(SAVING * 100)}% - var(--space-2))` }} />
           </span>
         </div>
       </div>

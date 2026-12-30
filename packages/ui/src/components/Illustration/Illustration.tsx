@@ -743,6 +743,7 @@ export function Illustration({ drawing, className, framed = true }: Illustration
       className={[styles['scene'], className].filter(Boolean).join(' ')}
       label={drawing.alt}
       caption={drawing.caption}
+      flush
       framed={framed}
     >
       <div className={styles['stage']} data-illustration-stage>

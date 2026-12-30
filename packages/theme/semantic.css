@@ -521,8 +521,8 @@
   --graphics-gap: calc(4 * var(--graphics-unit));
   --graphics-gap-wide: calc(8 * var(--graphics-unit));
   --graphics-marker-sm: calc(3 * var(--graphics-unit));
-  --graphics-marker: calc(4 * var(--graphics-unit));
-  --graphics-marker-lg: calc(6 * var(--graphics-unit));
+  --graphics-marker: calc(5 * var(--graphics-unit));
+  --graphics-marker-lg: calc(8 * var(--graphics-unit));
   --graphics-shadow-gutter: 20px;
   --diagram-icon: calc(20 * var(--graphics-unit));
   --diagram-shape-icon: calc(16 * var(--graphics-unit));

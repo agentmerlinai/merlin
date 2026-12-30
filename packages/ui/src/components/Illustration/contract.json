@@ -22,7 +22,8 @@
     "Figures, links, timeline marks, badges, washes, and copy share one composition grid: cells never overlap, bodies and link marks share one axis, badges reserve their top lane, timeline marks keep their lanes, and washes stay inside their figure cell.",
     "Icons derive from the reading-scale graphics unit per figure kind and hold at least 2u medallion air; link marks keep one viewBox scale; content carries no layout transform.",
     "Figure titles stay below the page section heading and keep hero, support, and artifact rank; link label and detail copy fit within two lines.",
-    "A marked figure stays inside the scene bounds under the art.scene law and every illustration holds the illustration.composition law."
+    "A marked figure stays inside the scene bounds under the art.scene law and every illustration holds the illustration.composition law.",
+    "The stage owns its content clearance, so a framed illustration canvas stays flush."
   ],
   "typography": {
     "parts": {
@@ -45,5 +46,6 @@
     ],
     "order": 9
   },
-  "overlap": "art"
+  "overlap": "art",
+  "inset": "flush"
 }

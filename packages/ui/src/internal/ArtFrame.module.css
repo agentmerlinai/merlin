@@ -43,8 +43,10 @@
   border-radius: 0;
 }
 
-.padded {
-  padding: var(--figure-pad);
+/* A framed canvas owns clearance. A drawing that carries its own bounds inset
+   declares flush so the frame adds no second inset. */
+.framed {
+  padding: var(--art-frame-content-inset, var(--figure-pad));
 }
 
 /* A page-art scene paints its own surface or none, and must not clip motion

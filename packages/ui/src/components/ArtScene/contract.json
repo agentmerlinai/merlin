@@ -9,6 +9,7 @@
   "behavior": [
     "The scene renders one figure and one named canvas; the canvas box is the scene bounds the art.scene law reads.",
     "The scene owns one copy column under the canvas; legend, footer, and caption share the canvas content edge through the frame inset.",
+    "A framed scene owns its content inset unless it declares flush and its content carries its own clearance.",
     "Every content part carries `data-art-part`; every focal occluder carries `data-art-occluder`. Unmarked descendants are decoration.",
     "A marked part stays inside the scene bounds and does not intersect a marked occluder at rest, under reduced motion, or through its motion.",
     "A scene never holds an interactive control; link copy belongs in the footer slot, outside the named canvas.",
@@ -36,5 +37,6 @@
     ],
     "order": 7
   },
-  "overlap": "flow"
+  "overlap": "flow",
+  "inset": "frame"
 }

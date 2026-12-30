@@ -146,6 +146,7 @@ function Frame({ geometry, reading, scope, caption, footer, nodeContent, classNa
       className={className}
       align={abstract ? 'start' : 'center'}
       framed={!abstract}
+      flush
       embedded={embedded}
       iconRole="chrome"
       data-diagram-reading={String(reading)}

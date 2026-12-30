@@ -30,10 +30,12 @@ export const GRAPHICS = Object.freeze({
     base: 4,
     wide: 8,
   }),
+  /* Rungs stay legible inside long-viewBox plots where chart units scale
+     down; larger rungs overpower lines at screen size. */
   marker: Object.freeze({
     sm: 3,
-    md: 4,
-    lg: 6,
+    md: 5,
+    lg: 8,
   }),
   shadow: Object.freeze({ gutter: 20 }),
 } satisfies {

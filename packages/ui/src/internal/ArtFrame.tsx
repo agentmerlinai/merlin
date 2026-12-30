@@ -17,7 +17,8 @@ export type ArtFrameProps = HTMLAttributes<HTMLElement> & {
   /** Page copy under the canvas, before the caption. Shares the legend and caption width. */
   footer?: ReactNode;
   describedBy?: string | undefined;
-  padded?: boolean | undefined;
+  /** Drawing owns its internal clearance; the frame adds no default inset. */
+  flush?: boolean | undefined;
   /** Hug the drawing; a narrow slot still scrolls it. */
   fit?: boolean | undefined;
   /** Place the drawing at the start of the slot or centre it; the caption follows. */
@@ -41,7 +42,7 @@ export function ArtFrame({
   legend,
   footer,
   describedBy,
-  padded = false,
+  flush = false,
   fit = false,
   align = 'start',
   scene = false,
@@ -54,7 +55,7 @@ export function ArtFrame({
 }: ArtFrameProps) {
   const canvas = [
     styles['canvas'],
-    padded ? styles['padded'] : null,
+    framed && !embedded && !flush ? styles['framed'] : null,
     fit ? styles['fit'] : null,
     embedded ? styles['embedded'] : null,
     framed ? null : styles['bare'],

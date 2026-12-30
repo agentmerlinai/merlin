@@ -18,7 +18,8 @@ export type ArtSceneProps = {
   align?: 'start' | 'center' | undefined;
   /** Hug the scene; a narrow slot still scrolls it. */
   fit?: boolean | undefined;
-  padded?: boolean | undefined;
+  /** Scene owns its internal clearance; the frame adds no default inset. */
+  flush?: boolean | undefined;
   /** Paint the panel surface and scrollport. False keeps a bare page-art canvas. */
   framed?: boolean | undefined;
   className?: string | undefined;
@@ -33,7 +34,7 @@ export function ArtScene({
   footer,
   align = 'start',
   fit = false,
-  padded = false,
+  flush = false,
   framed = true,
   className,
   children,
@@ -49,7 +50,7 @@ export function ArtScene({
       footer={footer}
       align={align}
       fit={fit}
-      padded={padded}
+      flush={flush}
       framed={framed}
       scene
       iconRole="art"

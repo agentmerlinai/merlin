@@ -194,7 +194,7 @@ export const DESIGN_RULES = {
     statement:
       'A painted frame keeps its rendered content clear of its painted perimeter. An edge-sharing child declares `surface="none"`; a seam belongs to the frame.',
     bound:
-      'Visible text and media clear every painted border and outline edge (>0px, ±1px tolerance) inside any frame on every route and guarded viewport.',
+      'Visible text, media, and chart marks clear every painted border and outline edge (>0px, ±1px tolerance) inside any frame on every route and guarded viewport.',
   },
   /* A boundary belongs to the painted edge, not to the box that declares it.
      The row-gap case is the visible one; a child that reaches its

@@ -44,3 +44,25 @@
   border-radius: var(--radius-sm);
 }
 
+
+/* Point marks. The glyph box is sized in graphics units; its nested viewBox
+   scales the 16-unit shape set while pattern coordinates stay local. */
+.markerBox { color: var(--text-primary); }
+.sm { --_marker-size: var(--graphics-marker-sm); }
+.md { --_marker-size: var(--graphics-marker); }
+.lg { --_marker-size: var(--graphics-marker-lg); }
+
+.marker { overflow: visible; }
+
+.shape {
+  fill: currentColor;
+  stroke: var(--chart-separator);
+  stroke-width: var(--graphics-stroke-separator);
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+.overlay {
+  stroke: none;
+  pointer-events: none;
+}

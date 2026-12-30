@@ -9,6 +9,7 @@
   },
   "behavior": [
     "The diagram renders compiler geometry; a page never supplies coordinates.",
+    "The drawing canvas stays flush because compiled geometry owns its internal clearance; the painted-perimeter law reads its marks.",
     "Abstract presentation is a styling layer over the same compiled geometry. It scales the drawing uniformly by the theme presentation token, hides node icons, titles, meta, items, labels, stops, and the derived key, paints cards and shape contours as flat role chips with no cast, drops group frames and labels, and paints the motif unframed and start-aligned so the page layout owns its placement; shape contours, junctions, routes, roles, channels, alt text, and the structure list remain. It is for decorative motifs and rejects nodeContent and inspector.",
     "Nodes are real HTML, so links, focus, and nested kit components survive.",
     "A node may declare an href. The whole tile becomes one link: the card fills its rect, and a shape fills its contour, so the whole outline is the target. A fragment href also declares aria-controls for the target element.",
@@ -79,5 +80,6 @@
     ],
     "order": 6
   },
-  "overlap": "flow"
+  "overlap": "flow",
+  "inset": "flush"
 }

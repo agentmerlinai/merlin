@@ -28,10 +28,13 @@ export type TypographyPart = { style: string | string[]; when?: string };
 
 /* Mirrors every field `contractProblems` validates, so a consumer can type the
    published manifest without a second local copy. */
+export type ArtInset = 'frame' | 'flush';
+
 export type Contract = {
   a11y: { roles: string[]; keyboard: string[]; nameFrom: string };
   behavior: string[];
   overlap: string;
+  inset?: ArtInset;
   relation?: Relation;
   spacing?: 'gap' | 'collapse';
   variants?: Record<string, string>;
@@ -234,6 +237,9 @@ export function contractProblems(contract: unknown): string[] {
 
   if (contract['spacing'] !== undefined && !includesText(['gap', 'collapse'], contract['spacing'])) {
     problems.push('spacing must be "gap" or "collapse"');
+  }
+  if (contract['inset'] !== undefined && !includesText(['frame', 'flush'], contract['inset'])) {
+    problems.push('inset must be "frame" or "flush"');
   }
 
   /* A component names the role it paints as. It never sets a position or a

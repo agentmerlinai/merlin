@@ -11,10 +11,21 @@
     "The chart is one figure with one accessible name, one optional caption, one legend, and one footer.",
     "Series order is closed and fixed by the chart registry; a caller never maps a series to a raw color.",
     "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency.",
+    "Point marks use `ChartMarker`; its glyph, pattern, casing, and legend swatch come from the series registry.",
     "The legend is real text, never an aria-hidden color key.",
     "Plot geometry is SVG/DOM so marks stay stylable, focusable, and exposed to assistive technology.",
-    "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table."
+    "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table.",
+    "A framed chart owns its content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them."
   ],
+  "inset": "frame",
+  "typography": {
+    "parts": {
+      "caption": {
+        "style": "caption",
+        "when": "Optional figure caption naming the chart subject or time scale."
+      }
+    }
+  },
   "docs": {
     "tier": "blocks",
     "order": 13,

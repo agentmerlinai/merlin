@@ -124,8 +124,21 @@ function analyzeDir({
   if (entry.props.length === 0 && entry.inherits.length === 0) {
     throw new Error(`${dir}: ${dir}Props resolved to no props and no base type`);
   }
+  assertInset(entry, dir, files);
   assertTypography(entry, dir);
   return { dirPath, entry };
+}
+
+/* A component that composes an art frame declares who owns content clearance:
+   the frame inset or a flush drawing that carries its own bounds. */
+function assertInset(entry: ManifestEntry, dir: string, files: readonly ts.SourceFile[]): void {
+  const usesFrame = files.some((file) => {
+    const text = file.getFullText();
+    return text.includes('internal/ArtFrame') || text.includes('<ArtScene');
+  });
+  if (usesFrame && entry.contract.inset === undefined) {
+    throw new Error(`${dir}: contract.inset must be "frame" or "flush"`);
+  }
 }
 
 /* The contract names the type role each size paints. The manifest is the one
