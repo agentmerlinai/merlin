@@ -4,10 +4,15 @@
 
    Token and cache columns on Step are MEASURED values from the workload
    trace: liveCache/batchCache are measured cache-read shares, newTokenShare
-   is the measured default write share. All forecasting (prefix reuse, TTL
-   survival, write selection, clock/fee pricing) happens in the estimator. */
+   is the measured default write share. No cache share is assumed anywhere:
+   estimated mode consumes per-step predictions fitted on actual traffic
+   (prefixShare/liveCacheSd/slackQuantiles are caller-supplied observations). */
 
 export type WorkloadId = 'triage' | 'documentation' | 'code-review' | 'tests' | 'migration';
+
+/* Fitted slack quantile grid [p10, p25, p50, p75, p90] in seconds to the
+   next interactive deadline; the estimator interpolates P(slack >= need). */
+export type SlackQuantiles = readonly [number, number, number, number, number];
 
 export type Workload = { readonly id: WorkloadId; readonly label: string };
 
@@ -22,10 +27,26 @@ export type Step = {
   readonly liveCache: number;
   /* Measured cache-read share on freeze tiers (batch, background). */
   readonly batchCache: number;
-  /* Default NEW-token write share; the estimator's forecast mode may
-     override it via writeShare. Written tokens are capped at uncached input. */
+  /* Default NEW-token write share; the estimator's writeShare input may
+     override it. Written tokens are capped at uncached input. */
   readonly newTokenShare: number;
   readonly toolSeconds: number;
+  /* Estimated mode (optional): eligible reusable-prefix share of input.
+     Absent = no prefix estimate; the estimator falls back to direct shares. */
+  readonly prefixShare?: number;
+  /* Estimated mode: standard deviation of the live/batch cache-read share. */
+  readonly liveCacheSd?: number;
+  readonly batchCacheSd?: number;
+  /* Estimated mode: written share of input per TTL class id
+     ('5m' | '1h' | '30m' | '12h' | 'implicit'). Each class is priced at
+     its own catalog write multiplier. */
+  readonly writeSharesByClass?: Readonly<Partial<Record<string, number>>>;
+  /* Slack quantiles [p10, p25, p50, p75, p90] in seconds to the next
+     interactive deadline; absent = deadline feasibility is the caller's rule. */
+  readonly slackQuantiles?: SlackQuantiles;
+  /* Optional task-boundary flag: cross-profile routing is locked to task
+     boundaries when EstimationInputs.sessionLocked is true (default). */
+  readonly taskBoundary?: boolean;
 };
 
 export const WORKLOADS: readonly Workload[] = [

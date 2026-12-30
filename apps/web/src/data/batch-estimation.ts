@@ -11,8 +11,11 @@
      total at seed turns. Adaptive scaling changes tokens/tool only; REQUEST
      COUNT is weighted full per-turn (weight x turns), never scaled.
    - Measured cache mode reads liveCache/batchCache/newTokenShare unchanged
-     (no TTL decay, no survival). Forecast mode applies prefix reuse, TTL
-     survival, write share, and per-route wait decay as labeled assumptions.
+     (no TTL decay, no survival). Estimated mode consumes caller predictions
+     fitted on actual traffic: eligible prefix share + survival resolver
+     (or direct read shares + sd), with written tokens priced per TTL
+     class. Hit rates are observations, never assumed constants; the
+     estimator never fits survival itself.
    - A frozen turn (batch/background) incurs one provider wait + one snapshot
      cycle (suspend + restore visits) PER ATTEMPT, OR a hold-resident variant:
      the slot stays occupied through the wait and pays wait x slot-rate x
@@ -24,7 +27,7 @@
      visits, snapshot disk and slot load scale by familySize; completion
      is the per-member critical path (members run in parallel, desynced).
      Per-turn tool time (toolSecondsPerJob) is unchanged per member and
-     remains the TTL-survival driver in forecast mode. Auto chooses per
+     drives fitted-survival age in estimated mode. Auto chooses per
      step among live / freeze / hold by expected cost. Snapshot $ is derived
      (freeze/restore seconds at the host slot rate + snapshot GiB write and
      wait storage), never a bare constant, unless an override is set.
@@ -77,6 +80,7 @@ import {
   TIE_MARGIN,
   WORKLOADS,
   sizingJobs,
+  type SlackQuantiles,
   type Step,
   type WorkloadId,
 } from './batch-workloads.ts';
@@ -93,7 +97,15 @@ export const CUSTOM_SEED_TURNS = 9;
 
 export type RetryPolicy = 'live' | 'resubmit';
 export type Payment = 'card' | 'crypto' | 'business' | 'byok';
-export type CacheMode = 'measured' | 'forecast';
+export type CacheMode = 'measured' | 'estimated';
+
+/* Fitted cache-survival lookup supplied by the caller (gateway estimator or
+   history-replay fit). The estimator owns arithmetic only; the resolver owns
+   every fitted probability. Null resolver = no fitted evidence, no hits:
+   hit rates are observations, never assumed. */
+export type CacheSurvivalQuery = { tierId: Route; ttlClass: string; ageSec: number };
+export type CacheSurvivalEstimate = { p: number; sd: number; n: number };
+export type CacheSurvivalResolver = (q: CacheSurvivalQuery) => CacheSurvivalEstimate | undefined;
 
 export type EstimationInputs = {
   jobsPerHour: number;
@@ -104,7 +116,6 @@ export type EstimationInputs = {
   machineRamGiB: number;
   machineDiskGiB: number;
   toolScale: number;
-  toolVariance: number;
   serviceVariation: number;
   arrivalVariation: number;
   liveTokensPerSecond: number;
@@ -119,10 +130,8 @@ export type EstimationInputs = {
   tierWaitSeconds: Partial<Record<Route, number>>;
   deadlineSeconds: number | null;
   cacheMode: CacheMode;
-  /* Forecast write share; null uses the measured step.newTokenShare seed. */
+  /* Write-share override; null uses the measured step.newTokenShare seed. */
   writeShare: number | null;
-  /* Forecast reusable prefix share of input (0..1). */
-  prefixShare: number;
   /* Children per parent (1:fanoutChildren); 0 = solo agent. */
   fanoutChildren: number;
   /* Affinity shards partitioning the fleet queue; 1 = single pool. */
@@ -157,6 +166,17 @@ export type EstimationInputs = {
   /* Multiplier on measured batchCache for frozen/hold tiers (0..1):
      sensitivity dial for realized batch cache degradation. */
   batchCacheScale: number;
+  /* Fitted survival resolver for estimated mode; null = no evidence, no hits. */
+  survival: CacheSurvivalResolver | null;
+  /* Multiplier on cache-cost sd for the uncertainty margin in chooseEval:
+     a discounted tier must beat live by max(TIE_MARGIN, z·sd). */
+  cacheMarginZ: number;
+  /* Cross-profile routing stays within the session's provider/model lineage
+     unless the switch cost is paid (additive; default inert). */
+  sessionLocked: boolean;
+  /* Lateness penalty (USD) for a frozen tier that misses the interactive
+     deadline (expected-cost deadline rule; additive, default 0 inert). */
+  deadlinePenaltyUsd: number;
 };
 
 export const ESTIMATION_DEFAULTS: EstimationInputs = {
@@ -170,7 +190,6 @@ export const ESTIMATION_DEFAULTS: EstimationInputs = {
   // example is a feasible, fitting plan rather than a screened-out one.
   machineDiskGiB: 512,
   toolScale: 1,
-  toolVariance: 0.5,
   serviceVariation: 1.7,
   arrivalVariation: 1,
   liveTokensPerSecond: HARDWARE.tokensPerSecond,
@@ -188,7 +207,6 @@ export const ESTIMATION_DEFAULTS: EstimationInputs = {
   deadlineSeconds: null,
   cacheMode: 'measured',
   writeShare: null,
-  prefixShare: 0.8,
   cacheWriteIds: {},
   pricingDate: CATALOG_DATE,
   expiryRate: 0,
@@ -205,6 +223,10 @@ export const ESTIMATION_DEFAULTS: EstimationInputs = {
   storageUsdPerGiBMonth: 0.02,
   snapshotCostOverrideUsd: null,
   batchCacheScale: 1,
+  survival: null,
+  cacheMarginZ: 1,
+  sessionLocked: true,
+  deadlinePenaltyUsd: 0,
 };
 
 export type WorkloadSelection = 'mixed' | WorkloadId | 'custom';
@@ -327,17 +349,9 @@ export const WORKLOAD_AGGREGATES: Record<WorkloadSelection, WorkloadAggregates> 
   tests: perTurnAggregates('tests', stepsOf('tests')),
   migration: perTurnAggregates('migration', stepsOf('migration')),
   // Custom seed is trace-median-like: 9 turns, small per-turn input/tool so
-  // the default load stays stable. The step IS the per-turn aggregate.
-  custom: { inputTokensPerJob: 12_000, inputPerOutput: 20, toolSecondsPerJob: 2, turnsPerJob: CUSTOM_SEED_TURNS, liveCache: 0.5, batchCache: 0.3 },
-};
-
-/* Uniform tool time survives when its request starts before the cache TTL
-   expires. Forecast-only; measured mode never calls this. */
-export const cacheSurvival = (meanToolSeconds: number, variance: number, ttl: number): number => {
-  if (ttl <= 0) return 0;
-  if (meanToolSeconds <= 0) return 1;
-  if (variance <= 0) return meanToolSeconds < ttl ? 1 : 0;
-  return clamp01((ttl - meanToolSeconds * (1 - variance)) / (2 * meanToolSeconds * variance));
+  // the default load stays stable. No trace => no assumed hits (shares 0);
+  // the user supplies measured shares via the calculator sliders.
+  custom: { inputTokensPerJob: 12_000, inputPerOutput: 20, toolSecondsPerJob: 2, turnsPerJob: CUSTOM_SEED_TURNS, liveCache: 0, batchCache: 0 },
 };
 
 const scaleSteps = (selection: WorkloadSelection, templates: readonly Step[], aggregates: WorkloadAggregates): readonly Step[] => {
@@ -394,40 +408,70 @@ const MIXED_WORKLOAD = workloadSteps('mixed', WORKLOAD_AGGREGATES.mixed);
 
 const effectiveSnapshot = (input: EstimationInputs): number => Math.min(input.snapshotMiB, input.vmMiB);
 
-/* Survival gap for slot-occupied forecast caching: tool + generation + fixed
-   overhead. TTL comes from the selected write (or the tier retention). */
+/* Survival gap for slot-occupied tiers: tool + generation + fixed overhead;
+   the fitted resolver maps this age to a survival probability. */
 const survivalGap = (step: Step, input: EstimationInputs): number =>
   step.toolSeconds * input.toolScale + step.outputTokens / input.liveTokensPerSecond + input.liveFixedSeconds;
 
 const tierWait = (tier: Tier, input: EstimationInputs): number =>
   input.tierWaitSeconds[tier.id] ?? tier.typicalWaitSeconds;
 
+/* Catalog writes with an active futureWrite multiplier/TTL applied (e.g.
+   Gemini implicit 1.25x/300s from 2027-01-12). Single place future writes
+   are honoured; writePriceFor and classWritePrice both read from here. */
+const effectiveWrites = (tier: Tier, input: EstimationInputs): readonly CacheWrite[] => {
+  const future = tier.cache.futureWrite;
+  if (!future || input.pricingDate < future.effectiveDate) return tier.cache.writes;
+  return tier.cache.writes.map((w) => (w.id === 'implicit'
+    ? { ...w, multiplier: future.multiplier, ttlSeconds: future.ttlSeconds ?? w.ttlSeconds }
+    : w));
+};
+
 /* Selected cache write for a route. Empty cacheWriteIds falls back to the
    tier's FIRST listed write (its default); an explicit id must exist. */
 const selectedWrite = (tier: Tier, input: EstimationInputs): CacheWrite | undefined => {
+  const writes = effectiveWrites(tier, input);
   const id = input.cacheWriteIds[tier.id];
   if (id) {
-    const write = tier.cache.writes.find((w) => w.id === id);
+    const write = writes.find((w) => w.id === id);
     if (!write) throw new Error(`cache write '${id}' not found on ${tier.id}`);
     return write;
   }
-  return tier.cache.writes[0];
+  return writes[0];
 };
-
-const selectedWriteTtl = (tier: Tier, input: EstimationInputs): number =>
-  (selectedWrite(tier, input)?.ttlSeconds ?? tier.cache.retentionSeconds ?? 0);
 
 const retentionHours = (tier: Tier, input: EstimationInputs): number =>
   Math.max(0, tier.cache.retentionSeconds ?? selectedWrite(tier, input)?.ttlSeconds ?? 0) / 3600;
 
-/* Unknown retention forecasts no hits. A frozen tier uses TTL/wait as a planning assumption, not a vendor rule. */
-const forecastSurvival = (tier: Tier, step: Step, input: EstimationInputs): number => {
-  const ttl = selectedWriteTtl(tier, input);
-  if (ttl <= 0) return 0;
-  const wait = tierWait(tier, input);
-  if (tier.freezeWhileWaiting) return wait > 0 ? Math.min(1, ttl / wait) : 1;
-  return cacheSurvival(survivalGap(step, input) + wait, input.toolVariance, ttl);
+/* P(slack ≥ need) from fitted [p10, p25, p50, p75, p90] quantiles by
+   monotone linear interpolation through (0,1) and each (q_f, 1-f), then 0
+   beyond 2·p90. */
+export const slackFeasibleProbability = (quantiles: SlackQuantiles, needSec: number): number => {
+  const [p10, p25, p50, p75, p90] = [...quantiles].sort((a, b) => a - b) as unknown as SlackQuantiles;
+  const pts: readonly (readonly [number, number])[] = [
+    [0, 1], [p10, 0.9], [p25, 0.75], [p50, 0.5], [p75, 0.25], [p90, 0.1],
+    [Math.max(p90 * 2, p90 + 1), 0],
+  ];
+  for (let i = 1; i < pts.length; i += 1) {
+    const [x1, y1] = pts[i];
+    if (needSec <= x1) {
+      const [x0, y0] = pts[i - 1];
+      return x1 > x0 ? clamp01(y0 + ((y1 - y0) * (needSec - x0)) / (x1 - x0)) : clamp01(y1);
+    }
+  }
+  return 0;
 };
+
+/* Age at execution: previous request start to this execution start —
+   local gap (tool+generation+fixed) PLUS provider wait for frozen tiers.
+   Execution cannot start before submission, so frozen tiers age through
+   both. One age definition for the fitted survival lookup. */
+const survivalAge = (tier: Tier, step: Step, input: EstimationInputs): number =>
+  survivalGap(step, input) + tierWait(tier, input);
+
+/* Fitted survival wins when the caller supplies a resolver. */
+const survivalEstimate = (tier: Tier, step: Step, input: EstimationInputs): CacheSurvivalEstimate | undefined =>
+  input.survival?.({ tierId: tier.id, ttlClass: selectedWrite(tier, input)?.id ?? 'implicit', ageSec: survivalAge(tier, step, input) });
 
 /* OpenRouter payment fee RATE applied to API token cost (per order). Card
    minimum amortizes over creditPurchaseUsd; BYOK is free up to the monthly
@@ -453,10 +497,19 @@ export const feeRateFor = (input: EstimationInputs, profile: ProviderProfile): n
 
 const writePriceFor = (tier: Tier, price: { input: number; cacheWrite: number }, input: EstimationInputs): number => {
   const selected = selectedWrite(tier, input);
-  let writePrice = selected ? price.input * selected.multiplier : price.cacheWrite;
-  const future = tier.cache.futureWrite;
-  if (future && input.pricingDate >= future.effectiveDate) writePrice = price.input * future.multiplier;
-  return writePrice;
+  return selected ? price.input * selected.multiplier : price.cacheWrite;
+};
+
+/* Per-class write price (USD per 1M tokens) for estimated mode: request
+   intent picks the TTL class, so each class pays its catalog multiplier.
+   An active futureWrite overrides non-implicit classes, as in
+   writePriceFor. Unknown non-implicit class throws — a misspelled TTL id
+   must never silently price at the default write. */
+const classWritePrice = (tier: Tier, price: ReturnType<typeof priceFor>, input: EstimationInputs, classId: string): number => {
+  const write = effectiveWrites(tier, input).find((w) => w.id === classId);
+  if (write) return price.input * write.multiplier;
+  if (classId === 'implicit') return writePriceFor(tier, price, input);
+  throw new Error(`unknown cache write class '${classId}' on tier ${tier.id}`);
 };
 
 /* offPeakShare is the share of DISCOUNTED token spend occurring off-peak
@@ -471,7 +524,7 @@ export const clockFactorFor = (profile: ProviderProfile, input: EstimationInputs
   return 1 / (1 - s + s / m);
 };
 
-type TurnEval = {
+export type TurnEval = {
   tier: Tier;
   /* Hold-resident variant of a frozen tier: slot stays occupied through
      the wait, no snapshot. Only generated for freezeWhileWaiting tiers. */
@@ -488,12 +541,21 @@ type TurnEval = {
   segment: number;
   queueVisits: number;
   frozenVisits: number;
+  /* Cache-prediction sd in USD (delta method on the read-vs-ordinary
+     price gap); zero when the step carries no cache uncertainty. */
+  expectedCostSd: number;
   /* Expected provider-wait latency (frozen wait / expiry wait) and other
      non-slot latency (retry delays). */
   latency: number;
   latencyExtra: number;
   /* Worst-case frozen attempts for expiry-bound sizing. */
   boundFrozenVisits: number;
+  /* Joint candidate identity: profile x tier x write class x effort x context. */
+  profileId: string;
+  tierId: Route;
+  cacheWriteId: string | undefined;
+  effort: number;
+  contextPolicy: ContextPolicy;
 };
 
 const breakdownSum = (b: CostBreakdown): number =>
@@ -511,30 +573,316 @@ const addScaled = (target: CostBreakdown, source: CostBreakdown, scale: number):
   target.holding += source.holding * scale;
 };
 
+/* Written tokens priced per TTL class (estimated mode). Shares are of
+   input; the total caps at the uncached remainder, scaled pro-rata. The
+   token-weighted average write price keeps downstream arithmetic
+   single-priced. Null when the step carries no per-class shares. */
+const classWriteSplit = (tier: Tier, step: Step, input: EstimationInputs, price: ReturnType<typeof priceFor>, cap: number) => {
+  const shares = step.writeSharesByClass;
+  if (!shares) return null;
+  const entries: { id: string; tokens: number }[] = [];
+  for (const [id, s] of Object.entries(shares)) {
+    if (s !== undefined && s > 0) entries.push({ id, tokens: step.inputTokens * s });
+  }
+  const total = entries.reduce((sum, e) => sum + e.tokens, 0);
+  if (total <= 0) return { written: 0, writePrice: writePriceFor(tier, price, input) };
+  const scale = Math.min(1, Math.max(0, cap) / total);
+  const writePrice = entries.reduce((sum, e) => sum + e.tokens * classWritePrice(tier, price, input, e.id), 0) / total;
+  return { written: total * scale, writePrice };
+};
+
+/* Cacheable read tokens for a matched prefix: below the catalog minimum
+   nothing is cacheable; Gemini-style trailing recompute is repaid at
+   ordinary rate unless the turn already adds >= recomputeTokens new
+   tokens past the matched prefix. Shared by estimated mode and the
+   stateful replay API so both apply identical gate/recompute rules. */
+const cacheableReadTokens = (tier: Tier, matchedTokens: number, deltaTokens: number): number => {
+  if (matchedTokens < tier.cache.minTokens) return 0;
+  const recompute = Math.max(0, tier.cache.recomputeTokens);
+  const penalty = deltaTokens >= recompute ? 0 : Math.min(recompute, matchedTokens);
+  return Math.max(0, matchedTokens - penalty);
+};
+
+/* Estimated mode: the caller predicts the eligible prefix share and
+   supplies a fitted survival resolver, or predicts read shares directly.
+   Sd travels with the prediction so chooseEval prices uncertainty. A
+   resolver miss on the prefix path means no resident prefix: zero hits,
+   never the heuristic. */
+const estimatedSplit = (tier: Tier, step: Step, input: EstimationInputs, price: ReturnType<typeof priceFor>) => {
+  let cached = 0;
+  let cachedSd = 0;
+  if (input.survival && step.prefixShare !== undefined) {
+    const prefix = step.inputTokens * clamp01(step.prefixShare);
+    const cacheable = cacheableReadTokens(tier, prefix, step.inputTokens - prefix);
+    if (cacheable > 0) {
+      const est = survivalEstimate(tier, step, input);
+      if (est) {
+        cached = cacheable * clamp01(est.p);
+        cachedSd = cacheable * Math.max(0, est.sd);
+      }
+    }
+  } else {
+    const frozen = tier.freezeWhileWaiting;
+    const share = clamp01(frozen ? step.batchCache * clamp01(input.batchCacheScale) : step.liveCache);
+    cached = step.inputTokens * share;
+    cachedSd = step.inputTokens * Math.max(0, frozen ? (step.batchCacheSd ?? 0) : (step.liveCacheSd ?? 0));
+  }
+  const uncached = Math.max(0, step.inputTokens - cached);
+  const byClass = classWriteSplit(tier, step, input, price, uncached);
+  const written = byClass?.written ?? Math.min(uncached, step.inputTokens * clamp01(input.writeShare ?? step.newTokenShare));
+  const writePrice = byClass?.writePrice ?? writePriceFor(tier, price, input);
+  return { price, cached, cachedSd, written, writePrice, ordinary: Math.max(0, step.inputTokens - cached - written) };
+};
+
 /* Cache token split for one turn.
    Measured: the observed read/write shares ARE the tokens; no minimum gate
    and no recompute cap are applied a second time to actual hits.
-   Forecast: eligibility gates on the reusable PREFIX length (not total
-   input); reads come from the prefix minus the trailing recompute tokens;
-   the same uncached remainder drives prefill time in evalTurn. */
+   Estimated: caller-predicted prefix/read shares (see estimatedSplit). */
 const cacheSplit = (tier: Tier, step: Step, input: EstimationInputs, profile: ProviderProfile) => {
   const price = priceFor(profile, tier.id, step.inputTokens);
+  if (input.cacheMode === 'estimated') return estimatedSplit(tier, step, input, price);
   const writeShare = clamp01(input.writeShare ?? step.newTokenShare);
-  let cached = 0;
-  let written = 0;
-  if (input.cacheMode === 'measured') {
-    const fraction = clamp01(tier.freezeWhileWaiting ? step.batchCache * clamp01(input.batchCacheScale) : step.liveCache);
-    cached = step.inputTokens * fraction;
-    written = Math.min(Math.max(0, step.inputTokens - cached), step.inputTokens * writeShare);
-  } else {
-    const prefix = step.inputTokens * clamp01(input.prefixShare);
-    if (prefix >= tier.cache.minTokens) {
-      const cacheable = Math.max(0, prefix - Math.max(0, tier.cache.recomputeTokens));
-      cached = cacheable * forecastSurvival(tier, step, input);
-      written = Math.min(Math.max(0, step.inputTokens - cached), step.inputTokens * writeShare);
+  const fraction = clamp01(tier.freezeWhileWaiting ? step.batchCache * clamp01(input.batchCacheScale) : step.liveCache);
+  const cached = step.inputTokens * fraction;
+  const rawWritten = Math.min(Math.max(0, step.inputTokens - cached), step.inputTokens * writeShare);
+  const byClass = classWriteSplit(tier, step, input, price, rawWritten);
+  const written = byClass?.written ?? rawWritten;
+  return { price, cached, cachedSd: 0, written, writePrice: byClass?.writePrice ?? writePriceFor(tier, price, input), ordinary: Math.max(0, step.inputTokens - cached - written) };
+};
+
+/* ---- Stateful cache replay: the model owns cache semantics; simulation
+   drivers supply only factual turn inputs and price the outcome. TTL
+   clocks run from request START; entries become readable at createdMs
+   (execStartMs + availabilityDelayMs) and never before. A read refreshes
+   an explicit entry to max(expiry, now + refreshFloorMs); a '12h' entry
+   read extends only by the tier's 30m floor — the 12h clock never restarts.
+   Entries are namespaced per (profile, cache pool, key): cross-model and
+   cross-pool cache is never shared. ---- */
+export type CacheTurnFacts = {
+  readonly submittedStartMs: number;
+  readonly inputTokens: number;
+  /* Longest common prefix (tokens) with any prior request: caps the
+     matchable cached prefix. Distinct from the write target below. */
+  readonly prefixTokens: number;
+  /* Cache breakpoint position this turn (tokens newly eligible to be
+     written). Defaults to inputTokens (end-of-prompt breakpoint). */
+  readonly writeTargetTokens?: number;
+  readonly prefixKey: string;
+  readonly staticPrefixTokens?: number;
+  readonly staticPrefixKey?: string;
+  readonly compaction?: boolean;
+  readonly warmerTouchesMs?: readonly number[];
+  readonly writeId?: string;
+  /* Optional distinct write class for the static breakpoint (e.g. '12h'
+     static + '30m' conversation tail). */
+  readonly staticWriteId?: string;
+  /* False disables NEW writes while still allowing reads/refresh of live
+     entries (Gemini cache_control mode=off semantics). Default true. */
+  readonly writeEnabled?: boolean;
+  /* Uncached tail after the last breakpoint (e.g. GPT-6.2+ top-level
+     instructions): counted in inputTokens for band pricing, never read or
+     written. */
+  readonly trailingUncachedTokens?: number;
+  /* Delay before a written entry becomes readable. Default 0. */
+  readonly availabilityDelayMs?: number;
+  /* Bracket TTL (seconds) for best-effort 'implicit' classes. */
+  readonly implicitTtlSeconds?: number;
+};
+export type CacheWriteSlice = { readonly classId: string; readonly tokens: number };
+export type CacheTurnOutcome = {
+  readonly readTokens: number;
+  readonly writeTokens: number;
+  readonly writeClasses: readonly CacheWriteSlice[];
+  readonly writeClassId: string | undefined;
+  readonly ordinaryTokens: number;
+  readonly matchedTokens: number;
+  readonly hit: boolean;
+  readonly execStartMs: number;
+};
+export type CacheEntryState = {
+  prefixTokens: number;
+  classId: string;
+  ttlSeconds: number;
+  expiryMs: number;
+  createdMs: number;
+  refreshFloorMs: number;
+};
+export type CacheState = Map<string, CacheEntryState[]>;
+
+export const createCacheState = (): CacheState => new Map();
+
+const REFRESH_12H_FLOOR_MS = 1_800_000;
+const MAX_ENTRIES_PER_KEY = 16;
+const cacheEntryKey = (profileId: string, pool: string, key: string): string => `${profileId}|${pool}|${key}`;
+const refreshFloorMsFor = (classId: string, ttlSeconds: number): number =>
+  classId === '12h' ? REFRESH_12H_FLOOR_MS : ttlSeconds * 1000;
+const refreshCacheEntry = (entry: CacheEntryState, atMs: number): void => {
+  entry.expiryMs = Math.max(entry.expiryMs, atMs + entry.refreshFloorMs);
+};
+const applyCacheTouches = (entries: readonly CacheEntryState[], touches: readonly number[]): void => {
+  for (const atMs of [...touches].sort((a, b) => a - b)) {
+    for (const entry of entries) {
+      if (entry.createdMs <= atMs && atMs < entry.expiryMs) refreshCacheEntry(entry, atMs);
     }
   }
-  return { price, cached, written, ordinary: Math.max(0, step.inputTokens - cached - written) };
+};
+const bestCacheEntry = (entries: readonly CacheEntryState[], capTokens: number, atMs: number): CacheEntryState | undefined =>
+  entries
+    .filter((e) => e.createdMs <= atMs && atMs < e.expiryMs && e.prefixTokens <= capTokens)
+    .sort((a, b) => b.prefixTokens - a.prefixTokens)[0];
+const pruneCacheEntries = (state: CacheState, key: string, atMs: number): CacheEntryState[] => {
+  const kept = (state.get(key) ?? []).filter((e) => atMs < e.expiryMs);
+  if (kept.length > 0) state.set(key, kept); else state.delete(key);
+  return kept;
+};
+/* Drop entries expired at atMs and remove empty keys; called by drivers
+   once per committed turn so clones stay cheap. */
+export const pruneCacheState = (state: CacheState, atMs: number): void => {
+  for (const key of [...state.keys()]) pruneCacheEntries(state, key, atMs);
+};
+const resolveWriteById = (
+  tier: Tier, id: string | undefined, input: EstimationInputs, implicitTtlSeconds?: number,
+): CacheWrite => {
+  const writes = effectiveWrites(tier, input);
+  const targetId = id ?? writes[0]?.id;
+  const write = writes.find((w) => w.id === targetId);
+  if (!write) throw new Error(`cache write '${targetId}' not found on ${tier.id}`);
+  return write.id === 'implicit' && implicitTtlSeconds ? { ...write, ttlSeconds: implicitTtlSeconds } : write;
+};
+const resolveStatefulWrite = (tier: Tier, facts: CacheTurnFacts, input: EstimationInputs): CacheWrite =>
+  resolveWriteById(tier, facts.writeId, input, facts.implicitTtlSeconds);
+/* Refresh floor of a candidate's write class: single source for the 12h 30m floor. */
+export const cacheWriteRefreshFloorMs = (
+  tier: Tier, id: string | undefined, input: EstimationInputs, implicitTtlSeconds?: number,
+): number => {
+  const write = resolveWriteById(tier, id, input, implicitTtlSeconds);
+  return refreshFloorMsFor(write.id, write.ttlSeconds);
+};
+const makeCacheEntry = (
+  prefixTokens: number, write: CacheWrite, execStartMs: number, availabilityDelayMs: number,
+): CacheEntryState => ({
+  prefixTokens, classId: write.id, ttlSeconds: write.ttlSeconds,
+  expiryMs: execStartMs + write.ttlSeconds * 1000,
+  createdMs: execStartMs + availabilityDelayMs,
+  refreshFloorMs: refreshFloorMsFor(write.id, write.ttlSeconds),
+});
+const storeCacheEntry = (state: CacheState, key: string, entry: CacheEntryState): void => {
+  if (entry.expiryMs <= entry.createdMs) return;
+  const list = (state.get(key) ?? []).filter((e) => e.expiryMs > entry.createdMs);
+  list.push(entry);
+  state.set(key, list.slice(-MAX_ENTRIES_PER_KEY));
+};
+const addWriteSlice = (slices: CacheWriteSlice[], classId: string, tokens: number): void => {
+  if (tokens <= 0) return;
+  const prior = slices.find((s) => s.classId === classId);
+  if (prior) slices[slices.indexOf(prior)] = { classId, tokens: prior.tokens + tokens };
+  else slices.push({ classId, tokens });
+};
+const staticBreakpointCovered = (
+  staticTokens: number, convMatch: CacheEntryState | undefined, statMatch: CacheEntryState | undefined,
+): boolean =>
+  (statMatch !== undefined && statMatch.prefixTokens >= staticTokens)
+  || (convMatch !== undefined && convMatch.classId === '12h' && convMatch.prefixTokens >= staticTokens);
+const mixedWriteCounts = (
+  tier: Tier, writeEnabled: boolean, staticTokens: number, staticCovered: boolean,
+  effectiveTarget: number, matchedTokens: number,
+): { staticTokens: number; tailTokens: number } => {
+  if (!writeEnabled || effectiveTarget < tier.cache.minTokens) return { staticTokens: 0, tailTokens: 0 };
+  const staticEligible = staticTokens >= tier.cache.minTokens && !staticCovered;
+  const staticWrite = staticEligible ? Math.max(0, Math.min(staticTokens, effectiveTarget) - matchedTokens) : 0;
+  return { staticTokens: staticWrite, tailTokens: Math.max(0, effectiveTarget - (matchedTokens + staticWrite)) };
+};
+
+type MatchedEntries = {
+  matched: CacheEntryState | undefined;
+  convMatch: CacheEntryState | undefined;
+  statMatch: CacheEntryState | undefined;
+  matchedTokens: number;
+};
+
+const matchCacheEntries = (
+  state: CacheState, profile: ProviderProfile, tier: Tier, facts: CacheTurnFacts,
+  execStartMs: number, trailing: number,
+): { convKey: string; statKey: string; found: MatchedEntries } => {
+  const pool = tier.cachePool ?? 'shared';
+  const convKey = cacheEntryKey(profile.id, pool, facts.prefixKey);
+  const statKey = facts.staticPrefixKey ? cacheEntryKey(profile.id, pool, facts.staticPrefixKey) : convKey;
+  if (facts.compaction) state.delete(convKey);
+  const touches = facts.warmerTouchesMs ?? [];
+  applyCacheTouches(state.get(convKey) ?? [], touches);
+  if (statKey !== convKey) applyCacheTouches(state.get(statKey) ?? [], touches);
+  const conv = pruneCacheEntries(state, convKey, execStartMs);
+  const stat = statKey === convKey ? conv : pruneCacheEntries(state, statKey, execStartMs);
+  const staticTokens = Math.min(facts.staticPrefixTokens ?? 0, Math.max(0, facts.inputTokens - trailing));
+  const capTokens = Math.max(0, facts.prefixTokens - trailing);
+  const convMatch = facts.compaction ? undefined : bestCacheEntry(conv, capTokens, execStartMs);
+  const statMatch = bestCacheEntry(stat, staticTokens, execStartMs);
+  const matched = statMatch && (!convMatch || statMatch.prefixTokens > convMatch.prefixTokens) ? statMatch : convMatch;
+  const matchedTokens = matched && matched.prefixTokens >= tier.cache.minTokens ? matched.prefixTokens : 0;
+  return { convKey, statKey, found: { matched, convMatch, statMatch, matchedTokens } };
+};
+
+export const advanceCacheTurn = (
+  state: CacheState, profile: ProviderProfile, tier: Tier, facts: CacheTurnFacts, input: EstimationInputs,
+): CacheTurnOutcome => {
+  const execStartMs = facts.submittedStartMs + (tier.freezeWhileWaiting ? tierWait(tier, input) * 1000 : 0);
+  const trailing = Math.min(facts.inputTokens, Math.max(0, facts.trailingUncachedTokens ?? 0));
+  const { convKey, statKey, found } = matchCacheEntries(state, profile, tier, facts, execStartMs, trailing);
+  const { matched, convMatch, statMatch, matchedTokens } = found;
+  const readTokens = matchedTokens > 0 ? cacheableReadTokens(tier, matchedTokens, facts.inputTokens - matchedTokens) : 0;
+  const writeClass = resolveStatefulWrite(tier, facts, input);
+  const staticWriteClass = facts.staticWriteId === undefined
+    ? writeClass : resolveWriteById(tier, facts.staticWriteId, input, facts.implicitTtlSeconds);
+  const writeEnabled = facts.writeEnabled !== false;
+  const staticTokens = Math.min(facts.staticPrefixTokens ?? 0, Math.max(0, facts.inputTokens - trailing));
+  const effectiveTarget = Math.min(facts.writeTargetTokens ?? facts.inputTokens, Math.max(0, facts.inputTokens - trailing));
+  const mixed = facts.staticWriteId !== undefined;
+  const counts = mixed
+    ? mixedWriteCounts(tier, writeEnabled, staticTokens, staticBreakpointCovered(staticTokens, convMatch, statMatch), effectiveTarget, matchedTokens)
+    : { staticTokens: 0, tailTokens: writeEnabled && effectiveTarget >= tier.cache.minTokens ? Math.max(0, effectiveTarget - matchedTokens) : 0 };
+  const writeClasses: CacheWriteSlice[] = [];
+  if (mixed) addWriteSlice(writeClasses, staticWriteClass.id, counts.staticTokens);
+  addWriteSlice(writeClasses, writeClass.id, counts.tailTokens);
+  const writeTokens = writeClasses.reduce((total, slice) => total + slice.tokens, 0);
+  if (matchedTokens > 0) {
+    if (matched) refreshCacheEntry(matched, execStartMs);
+    if (statMatch && statMatch !== matched && statMatch.prefixTokens >= tier.cache.minTokens) {
+      refreshCacheEntry(statMatch, execStartMs);
+    }
+  }
+  const store = (key: string, prefixTokens: number, write: CacheWrite): void =>
+    storeCacheEntry(state, key, makeCacheEntry(prefixTokens, write, execStartMs, facts.availabilityDelayMs ?? 0));
+  if (writeEnabled) {
+    if (counts.tailTokens > 0) store(convKey, effectiveTarget, writeClass);
+    if (counts.staticTokens > 0) store(statKey, staticTokens, staticWriteClass);
+    if (!mixed && counts.tailTokens > 0 && statKey !== convKey
+      && staticTokens >= tier.cache.minTokens && staticTokens < effectiveTarget) {
+      store(statKey, staticTokens, writeClass);
+    }
+  }
+  const writeClassId = writeClasses.reduce<CacheWriteSlice | undefined>(
+    (largest, slice) => (!largest || slice.tokens > largest.tokens ? slice : largest), undefined,
+  )?.classId;
+  const ordinaryTokens = Math.max(0, facts.inputTokens - readTokens - writeTokens);
+  return {
+    readTokens, writeTokens, writeClasses, writeClassId, ordinaryTokens,
+    matchedTokens, hit: readTokens > 0, execStartMs,
+  };
+};
+
+/* Measured-mode Step carrying a stateful outcome's exact token split. */
+export const cacheOutcomeStep = (base: Step, outcome: CacheTurnOutcome): Step => {
+  const inputTokens = outcome.readTokens + outcome.writeTokens + outcome.ordinaryTokens;
+  const share = (n: number): number => (inputTokens > 0 ? n / inputTokens : 0);
+  const classes = outcome.writeClasses ?? [];
+  const writeSharesByClass = classes.length > 0
+    ? Object.fromEntries(classes.filter((slice) => slice.tokens > 0).map((slice) => [slice.classId, share(slice.tokens)]))
+    : outcome.writeTokens > 0 && outcome.writeClassId ? { [outcome.writeClassId]: share(outcome.writeTokens) } : undefined;
+  return {
+    ...base, inputTokens, liveCache: share(outcome.readTokens), batchCache: share(outcome.readTokens),
+    newTokenShare: share(outcome.writeTokens), liveCacheSd: 0, batchCacheSd: 0,
+    writeSharesByClass,
+  };
 };
 
 /* Derived $ for one suspend+restore cycle: machine time for both edges at
@@ -584,7 +932,7 @@ const snapshotCostForAttempt = (input: EstimationInputs, waitSeconds: number): n
    holding instead). */
 const successBreakdown = (tier: Tier, step: Step, input: EstimationInputs, profile: ProviderProfile, split: ReturnType<typeof cacheSplit>, snapshotUsd: number): CostBreakdown => {
   const f = clockFactorFor(profile, input);
-  const writePrice = writePriceFor(tier, split.price, input);
+  const writePrice = split.writePrice;
   const api = {
     ordinary: (split.ordinary * split.price.input * f) / 1_000_000,
     cacheRead: (split.cached * split.price.cacheRead * f) / 1_000_000,
@@ -696,26 +1044,279 @@ const evalTurn = (tier: Tier, step: Step, input: EstimationInputs, profile: Prov
   }
 
   const boundFrozenVisits = !frozen || hold ? 0 : (p > 0 && input.retryPolicy === 'resubmit' ? n + 1 : 1);
+  /* Cache sd at face prices; retry blending keeps the single-attempt sd
+     as the planning uncertainty (conservative at small expiry rates). */
+  const expectedCostSd = (split.cachedSd * Math.max(0, split.price.input - split.price.cacheRead) * clockFactorFor(profile, input)) / 1_000_000;
   return {
     tier, hold, cost, face,
     faceCost: breakdownSum(face),
     expectedCost: breakdownSum(cost),
+    expectedCostSd,
     failureProb, segment, queueVisits, frozenVisits, latency, latencyExtra,
     boundFrozenVisits,
+    profileId: profile.id, tierId: tier.id, cacheWriteId: selectedWrite(tier, input)?.id,
+    effort: 1, contextPolicy: { kind: 'full' },
   };
 };
 
-const chooseEval = (evals: readonly TurnEval[]): TurnEval => {
-  const live = evals.find((e) => e.tier.id === 'live') ?? evals[0];
-  let best = live;
-  for (const e of evals) {
-    if (e.tier.id === 'live') continue;
-    if (e.expectedCost < best.expectedCost) best = e;
-  }
-  return best !== live && best.expectedCost < (1 - TIE_MARGIN) * live.expectedCost ? best : live;
+/* Per-turn public pricing for replay/simulation. Same arithmetic as
+   estimateQueue's per-turn eval; callers pass the hold rate (host slot
+   rate x baseline utilization) because utilization is queue-wide. */
+export type TurnPrice = {
+  breakdown: CostBreakdown;
+  face: CostBreakdown;
+  expectedCost: number;
+  expectedCostSd: number;
+  faceCost: number;
+  tier: Tier;
+  /* Hold-resident variant of a frozen tier (no snapshot, pays holding). */
+  hold: boolean;
+  /* Provider wait for this tier (tierWaitSeconds override or catalog seed). */
+  waitSeconds: number;
 };
 
-const dominates = (a: TurnEval, b: TurnEval): boolean =>
+export const priceTurn = (
+  profile: ProviderProfile,
+  route: Route,
+  step: Step,
+  input: EstimationInputs,
+  hold = false,
+  holdRatePerSecond = 0,
+): TurnPrice => {
+  const tier = tierById(profile, route);
+  const liveIdx = Math.max(0, profile.tiers.findIndex((t) => t.id === 'live'));
+  const liveEv = route !== 'live' && input.retryPolicy === 'live'
+    ? evalTurn(profile.tiers[liveIdx], step, input, profile, null)
+    : null;
+  const ev = evalTurn(tier, step, input, profile, liveEv, hold, holdRatePerSecond);
+  return { breakdown: ev.cost, face: ev.face, expectedCost: ev.expectedCost, expectedCostSd: ev.expectedCostSd, faceCost: ev.faceCost, tier, hold, waitSeconds: tierWait(tier, input) };
+};
+
+export const cloneCacheState = (state: CacheState): CacheState =>
+  new Map([...state.entries()].map(([k, v]) => [k, v.map((e) => ({ ...e }))]));
+
+/* Advance a stateful cache turn and price it in measured mode. Advances
+   the GIVEN state: callers evaluating alternative routes for one turn
+   pass cloneCacheState copies and commit only the chosen copy. */
+export const priceStatefulTurn = (
+  state: CacheState, profile: ProviderProfile, route: Route, baseStep: Step,
+  facts: CacheTurnFacts, input: EstimationInputs, hold = false, holdRatePerSecond = 0,
+): { outcome: CacheTurnOutcome; priced: TurnPrice } => {
+  const tier = tierById(profile, route);
+  const outcome = advanceCacheTurn(state, profile, tier, facts, input);
+  const shaped: EstimationInputs = {
+    ...input, profileId: profile.id, cacheMode: 'measured',
+    cacheWriteIds: outcome.writeClassId ? { ...input.cacheWriteIds, [route]: outcome.writeClassId } : input.cacheWriteIds,
+  };
+  const priced = priceTurn(profile, route, cacheOutcomeStep(baseStep, outcome), shaped, hold, holdRatePerSecond);
+  return { outcome, priced };
+};
+
+type Priceable = { tier: Tier; expectedCost: number; expectedCostSd: number };
+
+/* Single pure Auto picker shared by estimateQueue and replay/simulation:
+   choose the cheapest non-live candidate that beats the live baseline by
+   max(TIE_MARGIN·live, z·sd of the saving). */
+export const chooseTurn = <T extends Priceable>(cands: readonly T[], live: T, cacheMarginZ = 1): T => {
+  let best = live;
+  for (const e of cands) {
+    if (e === live) continue;
+    if (e.expectedCost < best.expectedCost) best = e;
+  }
+  if (best === live) return live;
+  const margin = Math.max(TIE_MARGIN * live.expectedCost, Math.max(0, cacheMarginZ) * Math.hypot(best.expectedCostSd, live.expectedCostSd));
+  return best.expectedCost < live.expectedCost - margin ? best : live;
+};
+
+/* Interactive deadline gate: a candidate meets the deadline when it is live
+   or its provider wait fits in the turn's slack. */
+export const meetsDeadline = (price: Pick<TurnPrice, 'tier' | 'waitSeconds'>, slackSec: number): boolean =>
+  price.tier.id === 'live' || price.waitSeconds <= slackSec;
+
+/* Expected cost of freezing a turn: if slack misses the wait, the turn falls
+   back to live and pays the lateness penalty. */
+export const expectedFrozenCost = (
+  frozenExpectedCost: number,
+  liveExpectedCost: number,
+  feasibleProb: number,
+  deadlinePenaltyUsd = 0,
+): number => {
+  const p = clamp01(feasibleProb);
+  return p * frozenExpectedCost + (1 - p) * (liveExpectedCost + Math.max(0, deadlinePenaltyUsd));
+};
+
+/* Break-even feasibility probability: freezing wins when p exceeds this. */
+export const deadlineThresholdProbability = (
+  frozenExpectedCost: number,
+  liveExpectedCost: number,
+  marginUsd: number,
+  deadlinePenaltyUsd = 0,
+): number => {
+  const denom = liveExpectedCost + Math.max(0, deadlinePenaltyUsd) - frozenExpectedCost;
+  if (denom <= 0) return 1;
+  return clamp01((Math.max(0, deadlinePenaltyUsd) + Math.max(0, marginUsd)) / denom);
+};
+
+/* Cost of switching provider/model mid-session: the cached prefix is read at
+   ordinary input instead of cache-read price, plus any cache-write premium
+   to re-establish the prefix on the next provider's live tier. */
+export const switchCostUsd = (
+  prev: ProviderProfile,
+  next: ProviderProfile,
+  cachedPrefixTokens: number,
+  input: EstimationInputs = ESTIMATION_DEFAULTS,
+): number => {
+  const tokens = Math.max(0, cachedPrefixTokens);
+  if (prev.id === next.id || tokens === 0) return 0;
+  const tier = next.tiers.find((t) => t.id === 'live') ?? next.tiers[0];
+  const price = priceFor(next, tier.id, tokens);
+  const writePrice = writePriceFor(tier, price, input);
+  const lostRead = tokens * Math.max(0, price.input - price.cacheRead);
+  const writePremium = tokens * Math.max(0, writePrice - price.input);
+  return (lostRead + writePremium) / 1_000_000;
+};
+
+/* Routing candidate: model x tier x cache-write class x effort x context
+   policy. Defaults (no cacheWriteId, effort 1, full context) are the
+   status-quo single-profile behavior. */
+export type ContextPolicy =
+  | { readonly kind: 'full' }
+  | { readonly kind: 'tail-masking'; readonly keepShare: number }
+  | { readonly kind: 'prefix-compaction'; readonly keepShare: number };
+export type Candidate = {
+  readonly profileId: string;
+  readonly tierId: Route;
+  readonly cacheWriteId?: string;
+  readonly effort?: number;
+  readonly contextPolicy?: ContextPolicy;
+};
+
+/* Context shaping: tail-masking shrinks the uncached tail and keeps the
+   cached prefix; prefix-compaction shrinks input inside the prefix and
+   therefore invalidates its cache (no reads). */
+export const applyContextPolicy = (step: Step, policy: ContextPolicy = { kind: 'full' }): Step => {
+  if (policy.kind === 'full') return step;
+  const keep = clamp01(policy.keepShare);
+  if (policy.kind === 'tail-masking') {
+    const prefix = step.prefixShare !== undefined
+      ? step.inputTokens * clamp01(step.prefixShare)
+      : step.inputTokens * clamp01(step.liveCache);
+    const tail = Math.max(0, step.inputTokens - prefix);
+    const inputTokens = prefix + tail * keep;
+    return {
+      ...step, inputTokens,
+      prefixShare: step.prefixShare !== undefined && inputTokens > 0 ? clamp01(prefix / inputTokens) : step.prefixShare,
+      newTokenShare: inputTokens > 0 ? Math.min(1, (step.newTokenShare * step.inputTokens) / inputTokens) : step.newTokenShare,
+    };
+  }
+  return {
+    ...step, inputTokens: step.inputTokens * keep,
+    liveCache: 0, batchCache: 0, prefixShare: 0, liveCacheSd: 0, batchCacheSd: 0, writeSharesByClass: undefined,
+  };
+};
+
+export const applyCandidate = (step: Step, candidate: Candidate): Step => {
+  const shaped = applyContextPolicy(step, candidate.contextPolicy ?? { kind: 'full' });
+  const effort = Math.max(0, candidate.effort ?? 1);
+  return effort === 1 ? shaped : { ...shaped, outputTokens: shaped.outputTokens * effort };
+};
+
+/* Cross-profile candidate eval: shapes the step, prices its own profile, and
+   adds the cache-switch cost when the baseline profile differs. Cross-profile
+   switches are locked to task boundaries unless sessionLocked is false. */
+export const evaluateCandidate = (
+  candidate: Candidate,
+  step: Step,
+  input: EstimationInputs,
+  baseline?: { profile: ProviderProfile; cachedPrefixTokens: number },
+): TurnEval => {
+  const profile = profileById(candidate.profileId);
+  const shaped = applyCandidate(step, candidate);
+  const shapedInput: EstimationInputs = {
+    ...input, profileId: profile.id,
+    cacheWriteIds: candidate.cacheWriteId
+      ? { ...input.cacheWriteIds, [candidate.tierId]: candidate.cacheWriteId }
+      : input.cacheWriteIds,
+  };
+  const tier = tierById(profile, candidate.tierId);
+  const liveTier = profile.tiers.find((t) => t.id === 'live') ?? profile.tiers[0];
+  const liveEv = candidate.tierId !== 'live' && input.retryPolicy === 'live'
+    ? evalTurn(liveTier, shaped, shapedInput, profile, null) : null;
+  const ev = evalTurn(tier, shaped, shapedInput, profile, liveEv);
+  const switchUsd = baseline && baseline.profile.id !== profile.id
+    ? switchCostUsd(baseline.profile, profile, baseline.cachedPrefixTokens, shapedInput) : 0;
+  return {
+    ...ev,
+    profileId: profile.id, tierId: tier.id,
+    cacheWriteId: candidate.cacheWriteId ?? selectedWrite(tier, shapedInput)?.id,
+    effort: candidate.effort ?? 1, contextPolicy: candidate.contextPolicy ?? { kind: 'full' },
+    expectedCost: ev.expectedCost + switchUsd,
+  };
+};
+
+/* Joint Auto chooser over candidates: baseline is the status-quo candidate;
+   another candidate must beat it by max(TIE_MARGIN·baseline, z·sd). */
+export const chooseCandidate = (
+  candidates: readonly Candidate[],
+  baseline: Candidate,
+  step: Step,
+  input: EstimationInputs,
+): { chosen: TurnEval; evals: TurnEval[] } => {
+  const baselineProfile = profileById(baseline.profileId);
+  const cachedPrefixTokens = step.inputTokens * (step.prefixShare !== undefined
+    ? clamp01(step.prefixShare) : clamp01(step.liveCache));
+  const baseEv = evaluateCandidate(baseline, step, input);
+  const warm = step.liveCache > 0 || step.prefixShare !== undefined;
+  const allowed = (c: Candidate): boolean => {
+    if (c.profileId === baseline.profileId) return true;
+    if (input.sessionLocked && !step.taskBoundary) return false;
+    const next = profileById(c.profileId);
+    // Provider affinity: a cross-provider switch while cache-warm is only
+    // priced when the switch cost is included (evaluateCandidate does).
+    return next.provider === baselineProfile.provider || warm || step.taskBoundary === true;
+  };
+  const evals = [
+    baseEv,
+    ...candidates
+      .filter((c) => c.profileId !== baseline.profileId && c.tierId === baseline.tierId && allowed(c))
+      .map((c) => evaluateCandidate(c, step, input, { profile: baselineProfile, cachedPrefixTokens })),
+  ];
+  return { chosen: chooseTurn(evals, baseEv, input.cacheMarginZ), evals };
+};
+
+/* Per-step TTL choice from gap survival: pay the write premium only when the
+   expected next-turn read saving (survival at the gap) exceeds it. */
+export const chooseCacheWrite = (
+  tier: Tier,
+  price: ReturnType<typeof priceFor>,
+  input: EstimationInputs,
+  cachedPrefixTokens: number,
+  nextReadTokens: number,
+  gapSec: number,
+  survivalAt: (ttlClass: string, ageSec: number) => number,
+): CacheWrite | undefined => {
+  const tokens = Math.max(0, cachedPrefixTokens);
+  const reads = Math.max(0, nextReadTokens);
+  if (tier.cache.writes.length <= 1) return tier.cache.writes[0];
+  const readGap = Math.max(0, price.input - price.cacheRead) / 1_000_000;
+  let best = tier.cache.writes[0];
+  let bestCost = Number.POSITIVE_INFINITY;
+  for (const write of tier.cache.writes) {
+    const writePrice = price.input * write.multiplier;
+    const premium = (tokens * Math.max(0, writePrice - price.input)) / 1_000_000;
+    const p = write.ttlSeconds >= gapSec ? clamp01(survivalAt(write.id, gapSec)) : 0;
+    const cost = premium - p * reads * readGap;
+    if (cost < bestCost - 1e-15) { best = write; bestCost = cost; }
+  }
+  return best;
+};
+
+export const chooseEval = (evals: readonly TurnEval[], cacheMarginZ = 1, baseline?: TurnEval): TurnEval => {
+  const live = baseline ?? evals.find((e) => e.tier.id === 'live' && e.profileId === evals[0]?.profileId) ?? evals.find((e) => e.tier.id === 'live') ?? evals[0];
+  return chooseTurn(evals, live, cacheMarginZ);
+};
+
+export const dominates = (a: TurnEval, b: TurnEval): boolean =>
   a.expectedCost <= b.expectedCost + 1e-12
   && a.segment <= b.segment + 1e-12
   && a.queueVisits <= b.queueVisits + 1e-12
@@ -727,7 +1328,7 @@ const dominates = (a: TurnEval, b: TurnEval): boolean =>
 
 /* Nondominated per-step tiers: a tier that costs more and uses at least as
    much of every resource can never improve a feasible or violation-minimal mix. */
-const candidateTiers = (evals: readonly TurnEval[], liveIdx: number): number[] => {
+export const candidateTiers = (evals: readonly TurnEval[], liveIdx: number): number[] => {
   const indices = evals.map((_, i) => i).filter((i) => {
     const e = evals[i];
     return !evals.some((other, j) => j !== i && dominates(other, e)
@@ -957,7 +1558,7 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
       const idx = optIdxOf(i, input.mode, false);
       return idx >= 0 ? idx : liveOptIdx[i];
     }
-    return matrix[i].indexOf(chooseEval(matrix[i]));
+    return matrix[i].indexOf(chooseEval(matrix[i], input.cacheMarginZ));
   });
 
   let finalMix = aggregate(preferred);
@@ -1031,7 +1632,7 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
   else notes.push('batchExpectedCostPer1000: null — profile offers no batch API');
   notes.push(input.cacheMode === 'measured'
     ? 'cacheMode measured: liveCache/batchCache/newTokenShare read as measured — no TTL decay, no second minimum/recompute gate on actual hits'
-    : `cacheMode forecast: prefix share ${Math.round(input.prefixShare * 100)}% gated on prefix length, TTL survival, trailing recompute removed, write ${input.writeShare === null ? 'seed' : String(input.writeShare)}`);
+    : 'cacheMode estimated: caller-predicted prefix/read shares with fitted survival and per-class write pricing; auto margin adds z·sd cache uncertainty to the flat tie margin');
   notes.push(`payment ${input.payment}: fee ${(feeRateFor(input, mix.profile) * 100).toFixed(2)}% on discounted API token cost`);
   if (mix.profile.clock) notes.push(`offPeakShare ${input.offPeakShare.toFixed(4)}: share of discounted token spend at ${mix.profile.clock.offPeakMultiplier}x (harmonic factor ${clockFactorFor(mix.profile, input).toFixed(4)})`);
   if (mix.hasFrozen && !mix.allFrozenBounded) notes.push('windowFrozen*: null — not every frozen turn has a hard expiry bound (no extrapolation from mixed tiers)');

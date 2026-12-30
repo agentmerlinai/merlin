@@ -1,4 +1,4 @@
-export type Route = 'live' | 'batch' | 'background2h' | 'background8h' | 'priority' | 'ultrafast';
+export type Route = 'live' | 'batch' | 'background2h' | 'background8h' | 'priority' | 'ultrafast' | 'flex';
 /** USD per million tokens. cacheWrite is the actual default; options multiply current band input. */
 export type Price = { input: number; cacheRead: number; cacheWrite: number; output: number };
 export type CacheWrite = { id: string; label: string; ttlSeconds: number; multiplier: number };
@@ -8,7 +8,7 @@ export type Cache = {
   retentionSeconds: number | null;
   writes: readonly CacheWrite[];
   storageUsdPerMillionTokenHour?: number;
-  futureWrite?: { effectiveDate: string; multiplier: number };
+  futureWrite?: { effectiveDate: string; multiplier: number; ttlSeconds?: number };
   note: string;
 };
 export type Tier = {
@@ -28,15 +28,34 @@ export type Tier = {
   freezeWhileWaiting: boolean;
   /** Billing for unfinished expired work; completed work can still be billed. */
   expiredBilling: 'unbilled' | 'unknown';
+  /** Cache pool namespace; entries are never shared across pools. */
+  readonly cachePool?: string;
   note?: string;
 };
+export type Clock = { offPeakMultiplier: number; offPeakShareAt?: (ts: number) => number };
 export type ProviderProfile = {
   id: string;
   provider: string;
   model: string;
   modelId: string;
   tiers: readonly Tier[];
-  clock?: { offPeakMultiplier: number };
+  clock?: Clock;
+};
+
+/* DeepSeek off-peak clock: UTC weekday windows 01:00-04:00 and 06:00-10:00
+   bill at peak; all other hours are off-peak (share 1). */
+export const deepseekOffPeakShareAt = (ts: number): number => {
+  const d = new Date(ts);
+  const day = d.getUTCDay();
+  const h = d.getUTCHours();
+  return day >= 1 && day <= 5 && ((h >= 1 && h < 4) || (h >= 6 && h < 10)) ? 0 : 1;
+};
+
+/* Off-peak share of a profile's clock at timestamp ts (1 when the profile has
+   no time-varying clock predicate). */
+export const offPeakShareAt = (profile: ProviderProfile, ts: number): number => {
+  const f = profile.clock?.offPeakShareAt ? profile.clock.offPeakShareAt(ts) : 1;
+  return Math.min(1, Math.max(0, f));
 };
 
 export type TierOptions = Partial<Omit<Tier, 'id' | 'endpoint' | 'sources' | 'bands' | 'cache'>>;
@@ -74,6 +93,7 @@ export const CATALOG_SOURCES = {
   geminiCaching: 'https://ai.google.dev/gemini-api/docs/caching.md',
   geminiBatch: 'https://ai.google.dev/gemini-api/docs/batch-api.md',
   geminiPriority: 'https://ai.google.dev/gemini-api/docs/priority-inference.md',
+  geminiFlex: 'https://ai.google.dev/gemini-api/docs/flex-inference.md',
   deepseekPricing: 'https://api-docs.deepseek.com/quick_start/pricing/#model-details',
   deepseekCaching: 'https://api-docs.deepseek.com/guides/kv_cache/',
   openrouterPricing: OPENROUTER_PRICING_URL,
@@ -123,18 +143,53 @@ export const makeCache = (
 ): Cache => ({ minTokens, recomputeTokens, retentionSeconds, writes, note, ...options });
 
 export const withCacheNote = (cache: Cache, note: string): Cache => ({ ...cache, note });
-export const withFutureWrite = (cache: Cache, effectiveDate: string, multiplier: number): Cache =>
-  ({ ...cache, futureWrite: { effectiveDate, multiplier } });
+export const withFutureWrite = (
+  cache: Cache, effectiveDate: string, multiplier: number, ttlSeconds?: number,
+): Cache => ({ ...cache, futureWrite: { effectiveDate, multiplier, ...(ttlSeconds === undefined ? {} : { ttlSeconds }) } });
 
-export const ANTHROPIC_CACHE = makeCache(512, 0, 300, [
+export const anthropicCache = (minTokens: number): Cache => makeCache(minTokens, 0, 300, [
   cacheWrite('5m', '5-minute write (default)', 300, 1.25),
   cacheWrite('1h', '1-hour write', 3_600, 2),
-], '512-token minimum. Reads refresh the TTL; batch cache hits are best-effort because requests run concurrently.');
+], `${minTokens}-token minimum. Reads refresh the TTL; batch cache hits are best-effort because requests run concurrently.`);
+
+export const ANTHROPIC_CACHE = anthropicCache(512);
+
+// Anthropic prompt-caching minimums by model family/version (prompt-caching.md).
+// 512: Fable/Mythos 5.x, Opus 5/5.5/5.6, Sonnet 5.5/5.6, Haiku 5.5. 1024: Opus 4.8/4.1,
+// Sonnet 5/4.6. 2048: Opus 4.7. 4096: Opus 4.6/4.5, Haiku 4.5. Unknown models keep the 512 default.
+export const anthropicMinTokens = (modelId: string): number => {
+  const m = modelId.toLowerCase().match(/(opus|sonnet|haiku|fable|mythos)[-.](\d+)(?:[-.](\d+))?/);
+  if (!m) return 512;
+  const [, family, majorText, minorText] = m;
+  const major = Number(majorText);
+  const minor = minorText === undefined ? 0 : Number(minorText);
+  if (major >= 5) return family === 'sonnet' && major === 5 && minor === 0 ? 1_024 : 512;
+  if (family === 'opus' && minor === 7) return 2_048;
+  if ((family === 'opus' && (minor === 6 || minor === 5)) || (family === 'haiku' && minor === 5)) return 4_096;
+  return 1_024;
+};
+
+export const anthropicCacheForModel = (modelId: string): Cache => anthropicCache(anthropicMinTokens(modelId));
 
 export const OPENAI_CACHE = makeCache(1_024, 0, 1_800, [
   cacheWrite('30m', '30-minute minimum (default)', 1_800, 1.25),
   cacheWrite('12h', '12-hour minimum', 43_200, 2.5),
 ], '1,024 visible-token minimum. Lifetimes are minimums; a 30m read does not restart a 12h entry.');
+
+// Pre-GPT-5.6 OpenAI: implicit caching only, no write surcharge; retention menu is 24h (~30m-24h)
+// or in_memory (~5-10m idle, up to 1h). 86,400s ttlSeconds is the 24h menu ceiling, not a guarantee.
+export const OPENAI_LEGACY_CACHE = makeCache(1_024, 0, 86_400, [
+  cacheWrite('implicit', 'Implicit (default)', 86_400, 1),
+], '1,024-token minimum. Legacy implicit caching has no write surcharge; retention menu is 24h or in_memory, so 86,400s is a ceiling, not a guaranteed lifetime.');
+
+// GPT-5.6+ bills explicit writes (30m@1.25x / 12h@2.5x); earlier models use legacy implicit caching.
+export const openaiCacheForModel = (modelId: string): Cache => {
+  const m = modelId.toLowerCase().match(/gpt-(\d+)(?:[.](\d+))?/);
+  if (!m) return OPENAI_LEGACY_CACHE;
+  const major = Number(m[1]);
+  const minor = m[2] === undefined ? 0 : Number(m[2]);
+  return major > 5 || (major === 5 && minor >= 6) ? OPENAI_CACHE : OPENAI_LEGACY_CACHE;
+};
 
 export const GEMINI_CACHE = makeCache(4_096, 2_050, null, [
   cacheWrite('implicit', 'Implicit (default)', 86_400, 1),
@@ -149,7 +204,7 @@ export const OPENAI_ULTRAFAST_PROMO_NOTE = 'Rates pinned 2026-12-23 (USD/M). Pro
 
 const ROUTE_LABELS: Record<Route, string> = {
   live: 'Live', batch: 'Batch', background2h: 'Background 2h',
-  background8h: 'Background 8h', priority: 'Priority', ultrafast: 'Ultrafast',
+  background8h: 'Background 8h', priority: 'Priority', ultrafast: 'Ultrafast', flex: 'Flex',
 };
 
 export const makeTier = (
@@ -180,5 +235,5 @@ export const makeProfile = (
   model: string,
   modelId: string,
   tiers: readonly Tier[],
-  clock?: { offPeakMultiplier: number },
+  clock?: Clock,
 ): ProviderProfile => ({ id, provider, model, modelId, tiers, ...(clock ? { clock } : {}) });

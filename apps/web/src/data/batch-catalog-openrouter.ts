@@ -1,5 +1,5 @@
 import {
-  ANTHROPIC_CACHE, CATALOG_SOURCES as S, GEMINI_CACHE, OPENAI_CACHE, OPENAI_ULTRAFAST_PROMO_NOTE, automaticCache,
+  CATALOG_SOURCES as S, GEMINI_CACHE, OPENAI_ULTRAFAST_PROMO_NOTE, anthropicCacheForModel, automaticCache, openaiCacheForModel,
   makeProfile, makeTier, meteredPrice, rateBands, scaleBands, usdPrice, withCacheNote,
   type Cache, type ProviderProfile, type Route, type Tier, type TierOptions,
 } from './batch-catalog-shared.ts';
@@ -34,51 +34,57 @@ const orTier = (
   { ...options, note: orNote(tag, bands, options.note ?? '') },
 );
 
-const orAnthropicBatch = (modelId: string, bands: Tier['bands']): Tier => orTier(
-  'batch', modelId, 'anthropic', '/v1/messages', scaleBands(bands, 0.5), ANTHROPIC_CACHE,
+const orAnthropicBatch = (modelId: string, bands: Tier['bands'], cache: Cache): Tier => orTier(
+  'batch', modelId, 'anthropic', '/v1/messages', scaleBands(bands, 0.5), cache,
   [S.anthropicPricing, S.anthropicBatch, S.anthropicCaching],
   {
     typicalWaitSeconds: 1_920, expirySeconds: 86_400, freezeWhileWaiting: true,
     note: 'The pinned Anthropic :batch tag has a 24h hard expiry. OpenRouter generic expired-request billing is not established; 1,920s is a planning seed, not a target.',
   },
 );
-const orAnthropicPriority = (modelId: string, bands: Tier['bands']): Tier => orTier(
-  'priority', modelId, 'anthropic/fast', '/v1/messages', scaleBands(bands, 2), ANTHROPIC_CACHE,
+const orAnthropicPriority = (modelId: string, bands: Tier['bands'], cache: Cache): Tier => orTier(
+  'priority', modelId, 'anthropic/fast', '/v1/messages', scaleBands(bands, 2), cache,
   [S.anthropicPricing, S.anthropicFast, S.anthropicCaching],
   { note: 'The actual endpoint tag is anthropic/fast with service_tier=priority; it is not a standard-tag price.' },
 );
-const orAnthropicTiers = (modelId: string, bands: Tier['bands'], fast = false): readonly Tier[] => [
-  orTier('live', modelId, 'anthropic', '/v1/messages', bands, ANTHROPIC_CACHE,
-    [S.anthropicPricing, S.anthropicCaching], { note: 'Standard tag pinned with service_tier=default.' }),
-  orAnthropicBatch(modelId, bands),
-  ...(fast ? [orAnthropicPriority(modelId, bands)] : []),
-];
+const orAnthropicTiers = (modelId: string, bands: Tier['bands'], fast = false): readonly Tier[] => {
+  const cache = anthropicCacheForModel(modelId);
+  return [
+    orTier('live', modelId, 'anthropic', '/v1/messages', bands, cache,
+      [S.anthropicPricing, S.anthropicCaching], { note: 'Standard tag pinned with service_tier=default.' }),
+    orAnthropicBatch(modelId, bands, cache),
+    ...(fast ? [orAnthropicPriority(modelId, bands, cache)] : []),
+  ];
+};
 
-const orOpenAIBatch = (modelId: string, bands: Tier['bands']): Tier => orTier(
-  'batch', modelId, 'openai', '/v1/responses', scaleBands(bands, 0.5), OPENAI_CACHE,
+const orOpenAIBatch = (modelId: string, bands: Tier['bands'], cache: Cache): Tier => orTier(
+  'batch', modelId, 'openai', '/v1/responses', scaleBands(bands, 0.5), cache,
   [S.openaiPricing, S.openaiBatch, S.openaiCaching],
   {
     typicalWaitSeconds: 1_920, expirySeconds: 86_400, freezeWhileWaiting: true,
     note: 'The pinned OpenAI :batch tag has a 24h hard expiry. OpenRouter generic expired-request billing is not established; 1,920s is a planning seed, not a target.',
   },
 );
-const orOpenAIPriority = (modelId: string, bands: Tier['bands']): Tier => orTier(
-  'priority', modelId, 'openai/fast', '/v1/responses', scaleBands(bands, 2), OPENAI_CACHE,
+const orOpenAIPriority = (modelId: string, bands: Tier['bands'], cache: Cache): Tier => orTier(
+  'priority', modelId, 'openai/fast', '/v1/responses', scaleBands(bands, 2), cache,
   [S.openaiPricing, S.openaiFast, S.openaiCaching],
   { note: 'The actual tag is openai/fast with service_tier=priority. Ultrafast is a distinct verified tier on Sol/Astra and is not folded into this route.' },
 );
-const orOpenAIUltrafast = (modelId: string, bands: Tier['bands']): Tier => orTier(
-  'ultrafast', modelId, 'openai/ultrafast', '/v1/responses', scaleBands(bands, 3), OPENAI_CACHE,
+const orOpenAIUltrafast = (modelId: string, bands: Tier['bands'], cache: Cache): Tier => orTier(
+  'ultrafast', modelId, 'openai/ultrafast', '/v1/responses', scaleBands(bands, 3), cache,
   [S.openaiPricing, S.openaiUltrafast, S.openaiCaching],
   { note: `Endpoint rates match OpenAI promotional Ultrafast pricing. ${OPENAI_ULTRAFAST_PROMO_NOTE} No future OpenRouter rate is extrapolated.` },
 );
-const orOpenAITiers = (modelId: string, bands: Tier['bands'], ultrafast = false): readonly Tier[] => [
-  orTier('live', modelId, 'openai', '/v1/responses', bands, OPENAI_CACHE,
-    [S.openaiPricing, S.openaiCaching], { note: 'Standard tag pinned with service_tier=default; no Background tag is inferred for OpenRouter.' }),
-  orOpenAIBatch(modelId, bands),
-  orOpenAIPriority(modelId, bands),
-  ...(ultrafast ? [orOpenAIUltrafast(modelId, bands)] : []),
-];
+const orOpenAITiers = (modelId: string, bands: Tier['bands'], ultrafast = false): readonly Tier[] => {
+  const cache = openaiCacheForModel(modelId);
+  return [
+    orTier('live', modelId, 'openai', '/v1/responses', bands, cache,
+      [S.openaiPricing, S.openaiCaching], { note: 'Standard tag pinned with service_tier=default; no Background tag is inferred for OpenRouter.' }),
+    orOpenAIBatch(modelId, bands, cache),
+    orOpenAIPriority(modelId, bands, cache),
+    ...(ultrafast ? [orOpenAIUltrafast(modelId, bands, cache)] : []),
+  ];
+};
 
 const OR_GEMINI_TIER_FACTS = {
   live: {
@@ -127,7 +133,7 @@ const orDeepseekProfile = makeProfile(
   'deepseek/deepseek-v4.1-flash-1214',
   [
     orTier('live', 'deepseek/deepseek-v4.1-flash-1214', 'morph/fp8', '/v1/chat/completions',
-      rateBands(usdPrice(0.047, 0.002, 0.047, 0.176)), orDeepseekCache, [S.deepseekPricing, S.deepseekCaching],
+      rateBands(usdPrice(0.075, 0.004, 0.075, 0.27)), orDeepseekCache, [S.deepseekPricing, S.deepseekCaching],
       { note: 'Morph standard is pinned, not DeepSeek direct or Auto. Batch uses the same supplier tag with independent :batch rates.' }),
     orTier('priority', 'deepseek/deepseek-v4.1-flash-1214', 'morph/fast', '/v1/chat/completions',
       rateBands(usdPrice(0.585, 0.045, 0.585, 2.365)), orDeepseekCache, [S.openrouterServiceTiers],
@@ -136,7 +142,7 @@ const orDeepseekProfile = makeProfile(
       rateBands(usdPrice(0.375, 0.0075, 0.375, 1.5)), orDeepseekCache, [S.openrouterServiceTiers],
       { note: 'Fireworks ultrafast is pinned (2026-12-23, USD/M); no cache-write SKU is published, so ordinary input is the write rate. Distinct supplier from Morph live/Batch.' }),
     orTier('batch', 'deepseek/deepseek-v4.1-flash-1214', 'morph/fp8', '/v1/chat/completions',
-      rateBands(usdPrice(0.024, 0.001, 0.024, 0.088)), orDeepseekCache, [S.deepseekPricing, S.deepseekCaching],
+      rateBands(usdPrice(0.038, 0.002, 0.038, 0.135)), orDeepseekCache, [S.deepseekPricing, S.deepseekCaching],
       {
         typicalWaitSeconds: 1_920, freezeWhileWaiting: true,
         note: 'Only Morph :batch is pinned; Sail Research publishes different rates. Live is Morph standard. Morph/Sail hard expiry and expired-request billing are not established, so both remain null/unknown. 1,920s is a planning seed.',
