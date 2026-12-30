@@ -458,6 +458,26 @@ test('law canary: the figure copy gate catches a drifted note', async () => {
   assert.ok(drifted.some((v) => v.rule === 'art.copy' && v.slot === 'footer' && v.side === 'start'), 'outdented copy fails');
 });
 
+test('law canary: the inset gate reads scrollports and chart marks', async () => {
+  const page = await canaryPage();
+  const draw = (body: string, frameStyle = ''): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>html,body{margin:0}.frame{width:240px;height:80px;margin:20px;outline:1px solid #888;outline-offset:-1px;overflow-x:auto;box-sizing:border-box;${frameStyle}}</style><div class="frame" data-component="Chart">${body}</div>`));
+
+  await draw('<span>Flush label</span>');
+  const flushText = await page.evaluate<SpacingProbe>(SPACING_PROBE);
+  assert.ok(flushText.perimeter.some((v) => v.component === 'Chart' && v.side === 'left'),
+    'the frame scrollport does not hide flush text');
+
+  await draw('<span>Inset label</span>', 'padding:16px');
+  const insetText = await page.evaluate<SpacingProbe>(SPACING_PROBE);
+  assert.equal(insetText.perimeter.filter((v) => v.component === 'Chart').length, 0, 'a padded frame clears text');
+
+  await draw('<span data-chart-mark="" style="display:block;height:10px;background:#888"></span>');
+  const flushMark = await page.evaluate<SpacingProbe>(SPACING_PROBE);
+  assert.ok(flushMark.perimeter.some((v) => v.component === 'Chart' && v.side === 'right'),
+    'a flush chart mark is reported');
+});
+
 test('law canary: the overlap gate catches every declared role rule', async () => {
   const page = await canaryPage();
   const inject = (html: string): Promise<unknown> =>

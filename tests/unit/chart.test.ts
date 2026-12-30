@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { computeTheme } from '../../packages/theme/tokens.ts';
 import { tokenClass } from '../../packages/theme/roles.ts';
@@ -59,6 +59,29 @@ test('chart: sheets read chart and graphics tokens, never raw colors', () => {
   assert.match(connector, /var\(--graphics-dash-short\)/);
   assert.match(shape, /var\(--graphics-stroke-hair\)/);
   assert.match(connector, /var\(--graphics-stroke-hair\)/);
+});
+
+
+const filledSeriesBlocks = (source: string): string[] =>
+  [...source.matchAll(/<ChartSeries\b[\s\S]*?<\/ChartSeries>/g)]
+    .map((match) => match[0])
+    .filter((block) => /fill=["']currentColor["']/.test(block))
+    .filter((block) => !block.includes('data-chart-pattern') && !block.includes('<ChartMarker'));
+
+test('chart: page chart marks use the marker primitive or a pattern overlay', () => {
+  assert.equal(filledSeriesBlocks('<ChartSeries series={2}><rect fill="currentColor" /></ChartSeries>').length, 1,
+    'guard misses a raw filled chart mark');
+  assert.equal(filledSeriesBlocks('<ChartSeries series={2}><rect fill="currentColor" /><rect data-chart-pattern="" /></ChartSeries>').length, 0,
+    'guard rejects a patterned mark');
+  assert.equal(filledSeriesBlocks('<ChartSeries series={2}><ChartMarker series={2} x={1} y={1} /></ChartSeries>').length, 0,
+    'guard rejects the marker primitive');
+  const pages = path.join(ROOT, 'apps/web/src');
+  const files = readdirSync(pages, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith('.tsx'))
+    .map((file) => path.join(pages, file));
+  const offenders = files.filter((file) => filledSeriesBlocks(readFileSync(file, 'utf8')).length > 0);
+  assert.deepEqual(offenders, [], 'page chart marks paint a filled shape without a pattern or ChartMarker');
 });
 
 test('chart: the series legend is real text and pattern swatches are decorative', () => {

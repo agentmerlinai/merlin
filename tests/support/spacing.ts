@@ -133,37 +133,59 @@ export const SPACING_PROBE = `(() => {
       right: r.right - Math.max(border.right, outlineIn),
       bottom: r.bottom - Math.max(border.bottom, outlineIn),
     };
+    /* Content that overflows the frame's scrollport is clipped at an edge by
+       the scrollport; it is not a zero-inset placement. Content inside the
+       frame is measured even when the frame owns the overflow container. */
+    const frameInner = {
+      top: r.top + border.top, left: r.left + border.left,
+      right: r.right - border.right, bottom: r.bottom - border.bottom,
+    };
+    const overflowsFrame = (rect) => rect.left < frameInner.left - 0.5 || rect.right > frameInner.right + 0.5
+      || rect.top < frameInner.top - 0.5 || rect.bottom > frameInner.bottom + 0.5;
+    /* Intervening scrollports and clip boxes trim content to its visible rect.
+       The inspected frame is the boundary, not a clipper: its own overflow
+       must not hide its content from the law. */
+    const clippedRect = (rect, start) => {
+      let top = rect.top, left = rect.left, right = rect.right, bottom = rect.bottom;
+      for (let p = start; p; p = p.parentElement) {
+        const ps = getComputedStyle(p);
+        const scrollX = ps.overflowX !== 'visible' && p.scrollWidth > p.clientWidth + 0.5;
+        const scrollY = ps.overflowY !== 'visible' && p.scrollHeight > p.clientHeight + 0.5;
+        if (scrollX || scrollY) return null;
+        if (p === el) break;
+        const clipX = ps.overflowX !== 'visible';
+        const clipY = ps.overflowY !== 'visible';
+        if (!clipX && !clipY) continue;
+        const b = p.getBoundingClientRect();
+        if (clipX) { left = Math.max(left, b.left); right = Math.min(right, b.right); }
+        if (clipY) { top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
+      }
+      return { top, left, right, bottom };
+    };
     const content = [];
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.nodeValue || !node.nodeValue.trim()) continue;
       const parent = node.parentElement;
-      if (!parent || !visible(parent) || parent.closest('[data-art]')) continue;
-      let clipped = false;
-      for (let p = parent; p; p = p.parentElement) {
-        const ps = getComputedStyle(p);
-        if (ps.overflowX !== 'visible' || ps.overflowY !== 'visible') { clipped = true; break; }
-        if (p === el) break;
-      }
-      if (clipped) continue;
+      if (!parent || !visible(parent)) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
-        if (rect.width <= 0.5 || rect.height <= 0.5) continue;
-        content.push({ text: node.nodeValue.trim().slice(0, 48), top: rect.top, left: rect.left, right: rect.right, bottom: rect.bottom });
+      for (const raw of range.getClientRects()) {
+        if (raw.width <= 0.5 || raw.height <= 0.5) continue;
+        if (overflowsFrame(raw)) continue;
+        const rect = clippedRect(raw, parent);
+        if (!rect || rect.right - rect.left <= 0.5 || rect.bottom - rect.top <= 0.5) continue;
+        content.push({ text: node.nodeValue.trim().slice(0, 48), ...rect });
       }
     }
-    for (const media of el.querySelectorAll('img, canvas, video, iframe')) {
-      if (!visible(media) || media.closest('[data-art]')) continue;
-      let clipped = false;
-      for (let p = media; p; p = p.parentElement) {
-        const ps = getComputedStyle(p);
-        if (ps.overflowX !== 'visible' || ps.overflowY !== 'visible') { clipped = true; break; }
-        if (p === el) break;
-      }
-      if (clipped) continue;
-      const b = media.getBoundingClientRect();
-      content.push({ text: media.getAttribute('alt')?.slice(0, 48) || '', top: b.top, left: b.left, right: b.right, bottom: b.bottom });
+    for (const media of el.querySelectorAll('img, canvas, video, iframe, [data-chart-mark]')) {
+      if (!visible(media)) continue;
+      const raw = media.getBoundingClientRect();
+      if (overflowsFrame(raw)) continue;
+      const rect = clippedRect(raw, media);
+      if (!rect || rect.right - rect.left <= 0.5 || rect.bottom - rect.top <= 0.5) continue;
+      const name = media.getAttribute('alt') || media.getAttribute('aria-label') || media.tagName.toLowerCase();
+      content.push({ text: name.slice(0, 48), ...rect });
     }
     if (content.length === 0) continue;
     const clearance = {

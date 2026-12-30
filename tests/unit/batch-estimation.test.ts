@@ -1,6 +1,6 @@
 /* External-contract tests for the batch estimator and queue math. These
    tests exercise only public invariants: catalog roster and throwing,
-   feasibility gating, measured-vs-forecast cache behavior, full per-turn
+   feasibility gating, measured-vs-estimated cache behavior, full per-turn
    request weighting, retry exhaustion, fee rules, and that costs/queue
    outputs are consistent with the catalog's own price functions. They are
    decoupled from implementation details and survive provider repricing. */
@@ -10,9 +10,23 @@ import assert from 'node:assert/strict';
 import {
   ESTIMATION_DEFAULTS,
   WORKLOAD_AGGREGATES,
-  cacheSurvival,
   estimateQueue,
   feeRateFor,
+  applyCandidate,
+  applyContextPolicy,
+  candidateTiers,
+  chooseCacheWrite,
+  chooseCandidate,
+  chooseEval,
+  chooseTurn,
+  deadlineThresholdProbability,
+  dominates,
+  evaluateCandidate,
+  expectedFrozenCost,
+  meetsDeadline,
+  priceTurn,
+  slackFeasibleProbability,
+  switchCostUsd,
   workloadSteps,
   type EstimationInputs,
 } from '../../apps/web/src/data/batch-estimation.ts';
@@ -25,7 +39,8 @@ import {
   type ProviderProfile,
   type Tier,
 } from '../../apps/web/src/data/batch-catalog.ts';
-import { STEPS, suspendCostFor } from '../../apps/web/src/data/batch-workloads.ts';
+import { STEPS, TIE_MARGIN, suspendCostFor } from '../../apps/web/src/data/batch-workloads.ts';
+import { deepseekOffPeakShareAt, offPeakShareAt } from '../../apps/web/src/data/batch-catalog-shared.ts';
 import { erlangC, meanWaitPerVisit, little } from '../../apps/web/src/data/batch-queue.ts';
 import {
   BREAK_EVEN, COLD_COMPARISON, COST_TOTALS, PUBLISHED_RUNS, WORKLOAD_RESULTS, breakEvenBatchCache,
@@ -272,19 +287,19 @@ test('measured mode does NOT decay cache with tier wait', () => {
   assert.ok((long.meanCompletionSeconds ?? 0) > (base.meanCompletionSeconds ?? 0));
 });
 
-test('forecast mode decays frozen cache when wait exceeds TTL', () => {
-  const fc = { cacheMode: 'forecast' as const, prefixShare: 0.9, writeShare: 0 };
-  const short = singleTurnCustom({ mode: 'batch', ...fc, tierWaitSeconds: { batch: 60 } });
-  const long = singleTurnCustom({ mode: 'batch', ...fc, tierWaitSeconds: { batch: 10_000 } });
-  assert.ok(long.expectedCostPer1000! > short.expectedCostPer1000!);
-});
-
-test('cache survival covers deterministic and uniform limits', () => {
-  assert.equal(cacheSurvival(0, 0.5, 300), 1);
-  assert.equal(cacheSurvival(200, 0, 300), 1);
-  assert.equal(cacheSurvival(400, 0, 300), 0);
-  assert.equal(cacheSurvival(300, 0.5, 300), 0.5);
-  assert.equal(cacheSurvival(10, 0.5, 0), 0);
+test('estimated mode decays frozen cache only as fitted survival does', () => {
+  // Fitted stand-in: survival 1 below 300s age, 0 above. Frozen age = wait.
+  const profile = profileById('anthropic-sonnet-5.6');
+  const step = { ...customStep(), prefixShare: 0.9 };
+  const base = {
+    ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const,
+    writeShare: 0, survival: (q: { ageSec: number }) => ({ p: q.ageSec <= 300 ? 1 : 0, sd: 0, n: 10 }),
+  };
+  const short = priceTurn(profile, 'batch', step, { ...base, tierWaitSeconds: { batch: 60 } });
+  const long = priceTurn(profile, 'batch', step, { ...base, tierWaitSeconds: { batch: 10_000 } });
+  assert.ok(short.face.cacheRead > 0);
+  assert.equal(long.face.cacheRead, 0);
+  assert.ok(long.expectedCost > short.expectedCost);
 });
 
 test('measured single-turn face cost matches a manual catalog-price computation', () => {
@@ -556,31 +571,30 @@ test('zero retries never attempt the selected fallback', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Forecast cache eligibility
+// Estimated cache eligibility (per-step traffic-derived prefix share)
 // ---------------------------------------------------------------------------
 
-test('forecast gates on prefix length, not total input', () => {
-  const tiny = singleTurnCustom(
-    { mode: 'live', cacheMode: 'forecast', prefixShare: 0.01, writeShare: 0, jobsPerHour: 10 },
-    { liveCache: 0.9, batchCache: 0 },
-  );
-  // Prefix = 120 tokens < 1024 minimum (OpenAI) for a 12k input: no reads.
-  assert.equal(tiny.costsPer1000!.cacheRead, 0);
-  const warm = singleTurnCustom(
-    { mode: 'live', cacheMode: 'forecast', prefixShare: 0.9, writeShare: 0, jobsPerHour: 10, profileId: 'openai-gpt-6-luna' },
-    { liveCache: 0.9, batchCache: 0 },
-  );
-  assert.ok(warm.costsPer1000!.cacheRead > 0);
+test('estimated gates on prefix length, not total input', () => {
+  const profile = profileById('openai-gpt-6-luna');
+  const input = {
+    ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const,
+    writeShare: 0, survival: () => ({ p: 1, sd: 0, n: 10 }),
+  };
+  // Prefix = 120 tokens < 1024 minimum for a 12k input: no reads.
+  assert.equal(priceTurn(profile, 'live', { ...customStep(), prefixShare: 0.01 }, input).face.cacheRead, 0);
+  assert.ok(priceTurn(profile, 'live', { ...customStep(), prefixShare: 0.9 }, input).face.cacheRead > 0);
 });
 
-test('forecast Gemini reads exclude trailing recompute tokens', () => {
-  const r = singleTurnCustom(
-    { profileId: 'gemini-helium', mode: 'batch', cacheMode: 'forecast', prefixShare: 1, writeShare: 0, jobsPerHour: 10 },
-    { liveCache: 0, batchCache: 0 },
-  );
-  const price = priceFor(profileById('gemini-helium'), 'batch', 12_000);
-  const expectedRead = (12_000 - 2_050) / 1_000_000 * price.cacheRead * 1000;
-  assert.ok(Math.abs(r.costsPer1000!.cacheRead - expectedRead) < 1e-6);
+test('estimated Gemini reads exclude trailing recompute tokens', () => {
+  const profile = profileById('gemini-helium');
+  const input = {
+    ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const,
+    writeShare: 0, survival: () => ({ p: 1, sd: 0, n: 10 }),
+  };
+  const priced = priceTurn(profile, 'batch', { ...customStep(), prefixShare: 1 }, input);
+  const price = priceFor(profile, 'batch', 12_000);
+  const expectedRead = (12_000 - 2_050) / 1_000_000 * price.cacheRead;
+  assert.ok(Math.abs(priced.face.cacheRead - expectedRead) < 1e-9);
 });
 
 // ---------------------------------------------------------------------------
@@ -751,4 +765,279 @@ test('the token-only threshold equates posted Live and Batch token charges', () 
     return inputTokens * ((1 - readShare) * rate.input + readShare * rate.cacheRead) + outputTokens * rate.output;
   };
   near(charge('live', liveCache), charge('batch', breakEvenBatchCache()));
+});
+
+// ---------------------------------------------------------------------------
+// Per-turn pricing (priceTurn) for replay
+// ---------------------------------------------------------------------------
+
+const customStep = () => workloadSteps('custom', WORKLOAD_AGGREGATES.custom).steps[0];
+
+test('priceTurn matches an independent catalog-price face calculation for live and batch', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const step = customStep();
+  const agg = {
+    input: step.inputTokens, inputPerOutput: step.inputTokens / step.outputTokens,
+    liveCache: step.liveCache, batchCache: step.batchCache, newTokenShare: step.newTokenShare,
+  };
+  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, snapshotCostOverrideUsd: 0.001 };
+  for (const route of ['live', 'batch'] as const) {
+    const priced = priceTurn(profile, route, step, input);
+    const expected = manualTurnFace(profile, route, agg) / 1000;
+    assert.ok(Math.abs(priced.faceCost - expected) < 1e-12, route);
+    assert.ok(Math.abs(priced.expectedCost - expected) < 1e-12, route);
+    const parts = priced.breakdown;
+    const total = parts.ordinary + parts.cacheRead + parts.cacheWrite + parts.output
+      + parts.storage + parts.fee + parts.snapshot + parts.holding;
+    assert.ok(Math.abs(total - priced.expectedCost) < 1e-12, route);
+  }
+});
+
+test('priceTurn throws for an unoffered route', () => {
+  const profile = profileById('deepseek-flash');
+  assert.throws(
+    () => priceTurn(profile, 'batch', customStep(), { ...ESTIMATION_DEFAULTS, profileId: profile.id }),
+    /not priced/,
+  );
+});
+
+test('priceTurn DeepSeek clock halves every token component at offPeakShare 1', () => {
+  const profile = profileById('deepseek-flash');
+  // Explicit measured shares: the custom seed assumes no hits (shares 0).
+  const step = { ...customStep(), liveCache: 0.5, newTokenShare: 0.05 };
+  const base = { ...ESTIMATION_DEFAULTS, profileId: profile.id };
+  const peak = priceTurn(profile, 'live', step, { ...base, offPeakShare: 0 });
+  const off = priceTurn(profile, 'live', step, { ...base, offPeakShare: 1 });
+  for (const key of ['ordinary', 'cacheRead', 'cacheWrite', 'output'] as const) {
+    assert.ok(peak.face[key] > 0, key);
+    assert.ok(Math.abs(off.face[key] - 0.5 * peak.face[key]) < 1e-15, key);
+  }
+  assert.ok(Math.abs(off.expectedCost - 0.5 * peak.expectedCost) < 1e-15);
+  assert.ok(Math.abs(off.faceCost - 0.5 * peak.faceCost) < 1e-15);
+});
+
+test('priceTurn estimated keeps Anthropic live cache warm at zero tool time and drops it at huge tool time', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const base = { ...customStep(), prefixShare: 0.9 };
+  const input = {
+    ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const,
+    writeShare: 0, cacheWriteIds: { live: '5m' }, jobsPerHour: 10,
+    survival: (q: { ageSec: number }) => ({ p: q.ageSec <= 300 ? 1 : 0, sd: 0, n: 10 }),
+  };
+  assert.ok(priceTurn(profile, 'live', { ...base, toolSeconds: 0 }, input).face.cacheRead > 0);
+  assert.equal(priceTurn(profile, 'live', { ...base, toolSeconds: 100_000 }, input).face.cacheRead, 0);
+});
+
+test('defaults assume no hit rate: no share constants, custom seed reads nothing', () => {
+  assert.equal('prefixShare' in ESTIMATION_DEFAULTS, false);
+  assert.equal('toolVariance' in ESTIMATION_DEFAULTS, false);
+  assert.equal(WORKLOAD_AGGREGATES.custom.liveCache, 0);
+  assert.equal(WORKLOAD_AGGREGATES.custom.batchCache, 0);
+});
+
+// ---------------------------------------------------------------------------
+// Estimated cache mode: caller predictions, per-class writes, sd, resolver
+// ---------------------------------------------------------------------------
+
+test('priceTurn estimated prices prefix hits at fitted survival and writes per TTL class', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const base = customStep();
+  const price = priceFor(profile, 'live', base.inputTokens);
+  const step = {
+    ...base, prefixShare: 0.9,
+    writeSharesByClass: { '5m': 0.05, '1h': 0.02 },
+  };
+  const input = {
+    ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const,
+    survival: () => ({ p: 1, sd: 0.1, n: 500 }),
+  };
+  const priced = priceTurn(profile, 'live', step, input);
+  const readUsd = (base.inputTokens * 0.9 * price.cacheRead) / 1_000_000;
+  const writeUsd = (base.inputTokens * (0.05 * 1.25 + 0.02 * 2) * price.input) / 1_000_000;
+  const ordinaryUsd = (base.inputTokens * 0.03 * price.input) / 1_000_000;
+  assert.ok(Math.abs(priced.face.cacheRead - readUsd) < 1e-12);
+  assert.ok(Math.abs(priced.face.cacheWrite - writeUsd) < 1e-12);
+  assert.ok(Math.abs(priced.face.ordinary - ordinaryUsd) < 1e-12);
+  const expectedSd = (base.inputTokens * 0.9 * 0.1 * (price.input - price.cacheRead)) / 1_000_000;
+  assert.ok(Math.abs(priced.expectedCostSd - expectedSd) < 1e-12);
+});
+
+test('priceTurn estimated resolver miss predicts zero hits, never an assumed heuristic', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const step = { ...customStep(), prefixShare: 0.9 };
+  const input = {
+    ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const,
+    survival: () => undefined,
+  };
+  assert.equal(priceTurn(profile, 'live', step, input).face.cacheRead, 0);
+});
+
+test('slackFeasibleProbability decreases with need and spans the 5-point quantile grid', () => {
+  const q = [100, 250, 400, 800, 1600] as const;
+  assert.equal(slackFeasibleProbability(q, 0), 1);
+  assert.ok(Math.abs(slackFeasibleProbability(q, 100) - 0.9) < 1e-12);
+  assert.ok(Math.abs(slackFeasibleProbability(q, 250) - 0.75) < 1e-12);
+  assert.ok(Math.abs(slackFeasibleProbability(q, 400) - 0.5) < 1e-12);
+  assert.ok(Math.abs(slackFeasibleProbability(q, 800) - 0.25) < 1e-12);
+  assert.ok(Math.abs(slackFeasibleProbability(q, 1600) - 0.1) < 1e-12);
+  assert.ok(slackFeasibleProbability(q, 100) > slackFeasibleProbability(q, 1600));
+  assert.equal(slackFeasibleProbability(q, 3200), 0);
+  // Unordered input is sorted; duplicate quantiles stay bounded and monotone.
+  const dup = [400, 400, 400, 400, 400] as const;
+  assert.ok(slackFeasibleProbability(dup, 399) >= slackFeasibleProbability(dup, 401));
+  assert.ok(slackFeasibleProbability(dup, 401) >= 0 && slackFeasibleProbability(dup, 401) <= 1);
+});
+
+// ---------------------------------------------------------------------------
+// Phase 0 corrections: one picker, deadline gate, clock metadata, switch cost
+// ---------------------------------------------------------------------------
+
+test('chooseTurn picks a discounted candidate only when it beats live by the margin', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const step = { ...customStep(), inputTokens: 100_000, outputTokens: 2_000, liveCache: 0.85, batchCache: 0.85, newTokenShare: 0.02 };
+  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, snapshotCostOverrideUsd: 0, jobsPerHour: 10 };
+  const live = priceTurn(profile, 'live', step, input);
+  const batch = priceTurn(profile, 'batch', step, input);
+  assert.ok(batch.expectedCost < live.expectedCost);
+  assert.equal(chooseTurn([live, batch], live, 1).tier.id, 'batch');
+  // Raising sd beyond the saving must keep live.
+  const noisy = { ...batch, expectedCostSd: live.expectedCost };
+  assert.equal(chooseTurn([live, noisy], live, 1).tier.id, 'live');
+  // Equal-cost ties stay live (flat margin gate).
+  assert.equal(chooseTurn([live, { ...batch, expectedCost: live.expectedCost }], live, 1).tier.id, 'live');
+  // Defaults keep the margin z at 1; session lock and penalty are inert by default.
+  assert.equal(ESTIMATION_DEFAULTS.cacheMarginZ, 1);
+  assert.equal(ESTIMATION_DEFAULTS.sessionLocked, true);
+  assert.equal(ESTIMATION_DEFAULTS.deadlinePenaltyUsd, 0);
+  assert.equal(TIE_MARGIN, 0.02);
+});
+
+test('priceTurn waitSeconds and meetsDeadline respect tierWaitSeconds overrides', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, tierWaitSeconds: { batch: 50 } };
+  const live = priceTurn(profile, 'live', customStep(), input);
+  const batch = priceTurn(profile, 'batch', customStep(), input);
+  assert.equal(batch.waitSeconds, 50);
+  assert.equal(live.waitSeconds, 0);
+  assert.equal(meetsDeadline(live, 0), true);
+  assert.equal(meetsDeadline(batch, 60), true);
+  assert.equal(meetsDeadline(batch, 40), false);
+});
+
+test('expected-cost deadline rule: threshold derives from cost and penalty', () => {
+  const frozen = 0.01;
+  const live = 0.02;
+  assert.equal(expectedFrozenCost(frozen, live, 1, 0.5), frozen);
+  assert.equal(expectedFrozenCost(frozen, live, 0, 0.5), live + 0.5);
+  const pStar = deadlineThresholdProbability(frozen, live, 0, 0.5);
+  assert.ok(Math.abs(pStar - 0.5 / 0.51) < 1e-12);
+  assert.ok(Math.abs(expectedFrozenCost(frozen, live, pStar, 0.5) - live) < 1e-12);
+  assert.ok(deadlineThresholdProbability(frozen, live, 0.01, 0.5) > pStar);
+  assert.equal(deadlineThresholdProbability(frozen, live, 0, 0), 0);
+});
+
+test('switchCostUsd prices lost cache reads plus write premium across profiles', () => {
+  const a = profileById('anthropic-sonnet-5.6');
+  const b = profileById('openai-gpt-6.2-sol');
+  const input = { ...ESTIMATION_DEFAULTS, snapshotCostOverrideUsd: 0 };
+  assert.equal(switchCostUsd(a, a, 10_000, input), 0);
+  assert.equal(switchCostUsd(a, b, 0, input), 0);
+  const small = switchCostUsd(a, b, 10_000, input);
+  const large = switchCostUsd(a, b, 20_000, input);
+  assert.ok(small > 0);
+  assert.ok(Math.abs(large - 2 * small) < 1e-15);
+  const price = priceFor(b, 'live', 10_000);
+  const tier = tierById(b, 'live');
+  const writePrice = price.input * tier.cache.writes[0].multiplier;
+  const expected = (10_000 * (price.input - price.cacheRead) + 10_000 * Math.max(0, writePrice - price.input)) / 1_000_000;
+  assert.ok(Math.abs(small - expected) < 1e-15);
+});
+
+test('offPeakShareAt uses the DeepSeek UTC weekday peak clock from the catalog', () => {
+  const deepseek = profileById('deepseek-flash');
+  const wednesdayPeak = Date.UTC(2026, 5, 3, 2, 0);
+  const wednesdayOff = Date.UTC(2026, 5, 3, 5, 0);
+  const sunday = Date.UTC(2026, 5, 7, 2, 0);
+  assert.equal(offPeakShareAt(deepseek, wednesdayPeak), 0);
+  assert.equal(offPeakShareAt(deepseek, wednesdayOff), 1);
+  assert.equal(offPeakShareAt(deepseek, sunday), 1);
+  assert.equal(deepseekOffPeakShareAt(wednesdayOff), 1);
+  assert.equal(offPeakShareAt(profileById('anthropic-sonnet-5.6'), wednesdayPeak), 1);
+});
+
+// ---------------------------------------------------------------------------
+// Phase 3: candidate plane (model x tier x effort x context), TTL, affinity
+// ---------------------------------------------------------------------------
+
+test('context policies shape tokens: tail-masking keeps prefix, prefix-compaction invalidates cache', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const, survival: () => ({ p: 1, sd: 0, n: 100 }) };
+  const base = { ...customStep(), inputTokens: 100_000, prefixShare: 0.8 };
+  const masked = applyContextPolicy(base, { kind: 'tail-masking', keepShare: 0.5 });
+  assert.equal(masked.inputTokens, 90_000);
+  assert.ok(Math.abs((masked.prefixShare ?? 0) - 80_000 / 90_000) < 1e-12);
+  assert.ok(priceTurn(profile, 'live', masked, input).face.cacheRead > 0);
+  const compacted = applyContextPolicy(base, { kind: 'prefix-compaction', keepShare: 0.5 });
+  assert.equal(compacted.inputTokens, 50_000);
+  assert.equal(compacted.prefixShare, 0);
+  assert.equal(priceTurn(profile, 'live', compacted, input).face.cacheRead, 0);
+  const effort = applyCandidate(base, { profileId: profile.id, tierId: 'live', effort: 0.5 });
+  assert.equal(effort.outputTokens, base.outputTokens * 0.5);
+  assert.equal(applyCandidate(base, { profileId: profile.id, tierId: 'live', effort: 1 }).outputTokens, base.outputTokens);
+});
+
+test('cross-profile candidate chooser is locked to task boundaries, prices switch cost, and preserves defaults', () => {
+  const sonnet = profileById('anthropic-sonnet-5.6');
+  const haiku = profileById('anthropic-haiku-5.5');
+  const step = { ...customStep(), inputTokens: 50_000, outputTokens: 2_000, liveCache: 0.5, newTokenShare: 0.02 };
+  const input = { ...ESTIMATION_DEFAULTS, profileId: sonnet.id, cacheMode: 'measured' as const };
+  const baseline = { profileId: sonnet.id, tierId: 'live' as const };
+  const cheaper = { profileId: haiku.id, tierId: 'live' as const };
+  const locked = chooseCandidate([cheaper], baseline, step, input);
+  assert.equal(locked.chosen.profileId, sonnet.id);
+  assert.equal(locked.evals.length, 1);
+  const open = chooseCandidate([cheaper], baseline, { ...step, taskBoundary: true }, input);
+  assert.equal(open.evals.length, 2);
+  assert.equal(open.chosen.profileId, haiku.id);
+  const plain = evaluateCandidate(cheaper, step, input);
+  const withSwitch = evaluateCandidate(cheaper, step, input, { profile: sonnet, cachedPrefixTokens: step.inputTokens * step.liveCache });
+  assert.ok(withSwitch.expectedCost > plain.expectedCost);
+  // Defaults: one candidate matching status quo equals priceTurn exactly.
+  const single = chooseCandidate([baseline], baseline, step, input);
+  assert.equal(single.chosen.expectedCost, priceTurn(sonnet, 'live', step, input).expectedCost);
+  assert.equal(single.chosen.effort, 1);
+  assert.equal(single.chosen.contextPolicy.kind, 'full');
+  // Joint picker + cross-profile dominance operate over one shared eval list.
+  const evals = open.evals;
+  assert.equal(chooseEval(evals, 1, evals[0]), open.chosen);
+  assert.ok(dominates(evals[0], evals[0]));
+  assert.ok(candidateTiers(evals, 0).includes(0));
+});
+
+test('provider affinity pays switch cost on cross-provider candidate at task boundary', () => {
+  const sonnet = profileById('anthropic-sonnet-5.6');
+  const sol = profileById('openai-gpt-6.2-sol');
+  const step = { ...customStep(), inputTokens: 40_000, outputTokens: 1_000, liveCache: 0.6, taskBoundary: true };
+  const input = { ...ESTIMATION_DEFAULTS, profileId: sonnet.id, cacheMode: 'measured' as const };
+  const baseline = { profileId: sonnet.id, tierId: 'live' as const };
+  const cand = { profileId: sol.id, tierId: 'live' as const };
+  const plain = evaluateCandidate(cand, step, input);
+  const priced = evaluateCandidate(cand, step, input, { profile: sonnet, cachedPrefixTokens: step.inputTokens * step.liveCache });
+  assert.ok(priced.expectedCost > plain.expectedCost);
+  const res = chooseCandidate([cand], baseline, step, input);
+  assert.ok(res.evals.length === 2);
+});
+
+test('chooseCacheWrite trades write premium against expected next-turn read saving', () => {
+  const profile = profileById('anthropic-sonnet-5.6');
+  const tier = tierById(profile, 'live');
+  const price = priceFor(profile, 'live', 100_000);
+  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id };
+  const tiny = chooseCacheWrite(tier, price, input, 1_000, 10, 60, () => 1);
+  assert.equal(tiny?.id, '5m');
+  const large = chooseCacheWrite(tier, price, input, 100_000, 1_000_000, 1_800, () => 1);
+  assert.equal(large?.id, '1h');
+  const longGap = chooseCacheWrite(tier, price, input, 100_000, 1_000_000, 3_600, () => 1);
+  assert.equal(longGap?.id, '1h');
+  assert.equal(chooseCacheWrite(tier, price, input, 100_000, 1_000_000, 3_601, () => 1), tier.cache.writes[0]);
 });

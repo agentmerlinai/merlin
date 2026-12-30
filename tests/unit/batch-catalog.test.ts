@@ -5,6 +5,9 @@ import {
   priceFor, profileById, tierById,
   type Price, type ProviderProfile, type Route,
 } from '../../apps/web/src/data/batch-catalog.ts';
+import {
+  OPENAI_CACHE, OPENAI_LEGACY_CACHE, anthropicCacheForModel, anthropicMinTokens, offPeakShareAt, openaiCacheForModel,
+} from '../../apps/web/src/data/batch-catalog-shared.ts';
 
 const EXPECTED_PROFILES: readonly (readonly [string, string, Price])[] = [
   ['anthropic-haiku-5.5', 'claude-haiku-5-5', { input: 0.1, cacheRead: 0.01, cacheWrite: 0.125, output: 0.5 }],
@@ -15,6 +18,7 @@ const EXPECTED_PROFILES: readonly (readonly [string, string, Price])[] = [
   ['openai-gpt-6.1-terra', 'gpt-6.1-terra', { input: 1, cacheRead: 0.05, cacheWrite: 1.25, output: 5 }],
   ['openai-gpt-6.2-sol', 'gpt-6.2-sol', { input: 2, cacheRead: 0.1, cacheWrite: 2.5, output: 10 }],
   ['openai-gpt-6.2-astra', 'gpt-6.2-astra', { input: 8, cacheRead: 0.4, cacheWrite: 10, output: 40 }],
+  ['openai-gpt-6.3-astra', 'gpt-6.3-astra', { input: 8, cacheRead: 0.4, cacheWrite: 10, output: 40 }],
   ['gemini-carbon', 'gemini-4-carbon', { input: 4, cacheRead: 0.2, cacheWrite: 4, output: 20 }],
   ['gemini-neon', 'gemini-4-neon', { input: 3, cacheRead: 0.15, cacheWrite: 3, output: 15 }],
   ['gemini-helium', 'gemini-helium', { input: 1.5, cacheRead: 0.075, cacheWrite: 1.5, output: 7.5 }],
@@ -30,7 +34,7 @@ const EXPECTED_PROFILES: readonly (readonly [string, string, Price])[] = [
   ['openrouter-gemini-carbon', 'google/gemini-4-carbon', { input: 4, cacheRead: 0.2, cacheWrite: 4, output: 20 }],
   ['openrouter-gemini-neon', 'google/gemini-4-neon', { input: 3, cacheRead: 0.15, cacheWrite: 3, output: 15 }],
   ['openrouter-gemini-helium', 'google/gemini-helium', { input: 1.5, cacheRead: 0.075, cacheWrite: 1.5, output: 7.5 }],
-  ['openrouter-deepseek-v4.1-flash-1214', 'deepseek/deepseek-v4.1-flash-1214', { input: 0.047, cacheRead: 0.002, cacheWrite: 0.047, output: 0.176 }],
+  ['openrouter-deepseek-v4.1-flash-1214', 'deepseek/deepseek-v4.1-flash-1214', { input: 0.075, cacheRead: 0.004, cacheWrite: 0.075, output: 0.27 }],
   ['openrouter-glm-5.4', 'z-ai/glm-5.4', { input: 1.4, cacheRead: 0.26, cacheWrite: 1.4, output: 4.4 }],
 ];
 const close = (actual: number, expected: number): void =>
@@ -70,10 +74,41 @@ test('every tier has ordered open-ended bands, sources, and a consistent default
   }
 });
 
-test('no profile offers the removed Flex route', () => {
+test('Flex is scoped to direct Gemini profiles with verified facts', () => {
   for (const profile of PROVIDER_PROFILES) {
-    assert.ok(profile.tiers.every((tier) => (tier.id as string) !== 'flex'), profile.id);
+    const geminiDirect = ['gemini-carbon', 'gemini-neon', 'gemini-helium'].includes(profile.id);
+    assert.equal(profile.tiers.some((tier) => tier.id === 'flex'), geminiDirect, profile.id);
   }
+  for (const id of ['gemini-carbon', 'gemini-neon', 'gemini-helium']) {
+    const profile = profileById(id);
+    const flex = tierById(profile, 'flex');
+    const live = priceFor(profile, 'live');
+    priceClose(priceFor(profile, 'flex'), { ...live, input: live.input * 0.5, cacheRead: live.cacheRead * 0.5, cacheWrite: live.cacheWrite * 0.5, output: live.output * 0.5 });
+    assert.equal(flex.label, 'Flex');
+    assert.equal(flex.freezeWhileWaiting, true);
+    assert.equal(flex.typicalWaitSeconds, 180);
+    assert.equal(flex.targetSeconds, 900);
+    assert.ok(flex.sources.includes('https://ai.google.dev/gemini-api/docs/flex-inference.md'));
+    assert.deepEqual(flex.cache.futureWrite, { effectiveDate: '2027-01-12', multiplier: 1.25, ttlSeconds: 300 });
+    assert.equal(tierById(profile, 'batch').cache.futureWrite, undefined);
+  }
+});
+
+test('OpenAI GPT-6.3 Astra pins official rates, pools, and omits Ultrafast/Flex', () => {
+  const profile = profileById('openai-gpt-6.3-astra');
+  assertRoutes(profile.id, ['live', 'background2h', 'background8h', 'batch', 'priority']);
+  priceClose(priceFor(profile, 'live'), { input: 8, cacheRead: 0.4, cacheWrite: 10, output: 40 });
+  priceClose(priceFor(profile, 'live', 272_001), { input: 16, cacheRead: 0.8, cacheWrite: 20, output: 60 });
+  priceClose(priceFor(profile, 'background2h'), { input: 5.6, cacheRead: 0.28, cacheWrite: 7, output: 28 });
+  priceClose(priceFor(profile, 'background8h'), { input: 4.8, cacheRead: 0.24, cacheWrite: 6, output: 24 });
+  priceClose(priceFor(profile, 'batch'), { input: 4, cacheRead: 0.2, cacheWrite: 5, output: 20 });
+  assert.equal(tierById(profile, 'live').cachePool, undefined);
+  assert.equal(tierById(profile, 'priority').cachePool, undefined);
+  assert.equal(tierById(profile, 'background2h').cachePool, 'openai-background');
+  assert.equal(tierById(profile, 'background8h').cachePool, 'openai-background');
+  assert.equal(tierById(profile, 'batch').cachePool, 'openai-batch');
+  assert.throws(() => tierById(profile, 'ultrafast'), /not priced/);
+  assert.throws(() => tierById(profile, 'flex'), /not priced/);
 });
 
 test('selectors reject unknown profiles/routes and priceFor rejects only unpriced bands', () => {
@@ -206,7 +241,7 @@ test('Gemini implicit cache is not given an unsupported explicit storage product
     assert.equal(live.cache.retentionSeconds, null);
     assert.deepEqual(live.cache.writes.map((write) => write.id), ['implicit']);
     assert.equal(live.cache.storageUsdPerMillionTokenHour, undefined);
-    assert.deepEqual(live.cache.futureWrite, { effectiveDate: '2027-01-12', multiplier: 1.25 });
+    assert.deepEqual(live.cache.futureWrite, { effectiveDate: '2027-01-12', multiplier: 1.25, ttlSeconds: 300 });
     assert.match(live.cache.note, /explicit cachedContent\/storage is unsupported/);
     assert.match(tierById(profile, 'batch').endpoint, new RegExp(`${profile.modelId}:batchGenerateContent`));
     assert.equal(tierById(profile, 'batch').cache.futureWrite, undefined);
@@ -214,10 +249,49 @@ test('Gemini implicit cache is not given an unsupported explicit storage product
   assert.equal(tierById(profileById('openrouter-gemini-helium'), 'live').cache.futureWrite, undefined);
 });
 
+test('Anthropic cache minimum is per-model, not a uniform 512', () => {
+  const expected: readonly (readonly [string, number])[] = [
+    ['claude-fable-5-2', 512], ['anthropic/claude-mythos-5.1', 512],
+    ['claude-opus-5', 512], ['anthropic/claude-opus-5.5', 512], ['claude-opus-5-6', 512],
+    ['claude-sonnet-5-5', 512], ['anthropic/claude-sonnet-5.6', 512], ['claude-haiku-5-5', 512],
+    ['claude-opus-4-8', 1_024], ['anthropic/claude-opus-4.1', 1_024],
+    ['claude-sonnet-5', 1_024], ['anthropic/claude-sonnet-4.6', 1_024],
+    ['claude-opus-4-7', 2_048],
+    ['claude-opus-4-6', 4_096], ['anthropic/claude-opus-4.5', 4_096], ['claude-haiku-4-5', 4_096],
+  ];
+  for (const [modelId, minTokens] of expected) {
+    assert.equal(anthropicMinTokens(modelId), minTokens, modelId);
+    assert.equal(anthropicCacheForModel(modelId).minTokens, minTokens, modelId);
+  }
+  // Every Anthropic model currently in the catalog is a 5.x model at the 512 minimum.
+  for (const profile of PROVIDER_PROFILES.filter((p) => p.modelId.includes('claude-'))) {
+    for (const tier of profile.tiers) assert.equal(tier.cache.minTokens, 512, `${profile.id}/${tier.id}`);
+  }
+});
+
+test('OpenAI cache era: legacy implicit pre-5.6, 30m/12h writes from 5.6', () => {
+  for (const modelId of ['openai/gpt-5.5', 'openai/gpt-5.4', 'gpt-4.1', 'gpt-4o']) {
+    assert.equal(openaiCacheForModel(modelId), OPENAI_LEGACY_CACHE, modelId);
+  }
+  assert.equal(OPENAI_LEGACY_CACHE.minTokens, 1_024);
+  assert.equal(OPENAI_LEGACY_CACHE.retentionSeconds, 86_400);
+  assert.deepEqual(OPENAI_LEGACY_CACHE.writes.map((w) => [w.id, w.ttlSeconds, w.multiplier]), [['implicit', 86_400, 1]]);
+  assert.match(OPENAI_LEGACY_CACHE.note, /24h or in_memory/);
+  for (const modelId of ['openai/gpt-5.6-sol', 'openai/gpt-6-luna', 'openai/gpt-6.2-sol']) {
+    assert.equal(openaiCacheForModel(modelId), OPENAI_CACHE, modelId);
+  }
+  // No pre-5.6 OpenAI model is in the catalog, so no catalog tier uses the legacy cache or its prices.
+  for (const profile of PROVIDER_PROFILES.filter((p) => p.provider === 'OpenAI' || p.id.includes('openai'))) {
+    for (const tier of profile.tiers) assert.deepEqual(tier.cache.writes.map((w) => w.id), ['30m', '12h'], `${profile.id}/${tier.id}`);
+  }
+});
+
 test('DeepSeek direct peak/cache clock and off-peak spend share are pinned', () => {
   const profile = profileById('deepseek-flash');
   priceClose(priceFor(profile, 'live'), { input: 0.3, cacheRead: 0.006, cacheWrite: 0.3, output: 1.2 });
-  assert.deepEqual(profile.clock, { offPeakMultiplier: 0.5 });
+  assert.equal(profile.clock?.offPeakMultiplier, 0.5);
+  assert.equal(offPeakShareAt(profile, Date.UTC(2026, 5, 3, 2)), 0);
+  assert.equal(offPeakShareAt(profile, Date.UTC(2026, 5, 3, 5)), 1);
   assert.equal(tierById(profile, 'live').cache.retentionSeconds, null);
   close(DEEPSEEK_OFF_PEAK_SHARE, 133 / 203);
 });
@@ -233,9 +307,9 @@ test('OpenRouter Gemini keeps AI Studio modes separate from Vertex Batch rates',
 
 test('OpenRouter DeepSeek uses actual independent standard/priority/batch tag rates', () => {
   const profile = profileById('openrouter-deepseek-v4.1-flash-1214');
-  priceClose(priceFor(profile, 'live'), { input: 0.047, cacheRead: 0.002, cacheWrite: 0.047, output: 0.176 });
+  priceClose(priceFor(profile, 'live'), { input: 0.075, cacheRead: 0.004, cacheWrite: 0.075, output: 0.27 });
   priceClose(priceFor(profile, 'priority'), { input: 0.585, cacheRead: 0.045, cacheWrite: 0.585, output: 2.365 });
-  priceClose(priceFor(profile, 'batch'), { input: 0.024, cacheRead: 0.001, cacheWrite: 0.024, output: 0.088 });
+  priceClose(priceFor(profile, 'batch'), { input: 0.038, cacheRead: 0.002, cacheWrite: 0.038, output: 0.135 });
   assert.match(tierById(profile, 'priority').endpoint, /morph\/fast/);
   assert.ok(tierById(profile, 'batch').sources.some((source) => source.includes(':batch/endpoints')));
   assert.equal(profile.clock, undefined);

@@ -114,9 +114,9 @@ test('render: home exposes one heading and its mounted story region', () => {
   for (const term of ['kubernetes', 'orchestrator', 'model your workload', 'how the fleet runs']) {
     assert.ok(!text.includes(term), `home copy names "${term}"`);
   }
-  /* Positioning: outcomes, not mechanisms — deadline slack, Batch pricing,
-     density beyond RAM, zero standing secrets. */
-  for (const term of ['deadline slack', 'zero standing secrets', 'lower cost per job']) {
+  /* Positioning: outcomes, not mechanisms — a model-preserving traffic
+     optimizer, density beyond RAM, zero standing secrets. */
+  for (const term of ['traffic optimizer', 'harness-agnostic runtime', 'sandbox boundary', 'never switches', 'cheapest safe path', 'zero standing secrets']) {
     assert.ok(text.includes(term), `home copy states "${term}"`);
   }
   assert.ok(!text.includes('work can wait'), 'home copy drops the waiting frame');
@@ -332,13 +332,13 @@ test('render: the story previews four tiers and catalogs every component', () =>
 
   const catalog = renderRoute('design-system-components');
   for (const name of ['Button', 'Badge', 'Input', 'Select', 'Slider', 'CodeBlock', 'InlineCode', 'Card', 'Table', 'DefinitionList',
-    'NumberedList', 'Rail', 'Disclosure', 'AgentCard', 'Header', 'Prose', 'Callout', 'FeatureGroup',
+    'NumberedList', 'Rail', 'Disclosure', 'AgentCard', 'Header', 'Prose', 'Callout', 'FeatureGroup', 'Math', 'Time',
     'CTAGroup', 'NestedList', 'SearchTrigger', 'Shape', 'Connector', 'WavyArrow', 'Chart', 'Diagram', 'Illustration', 'Inspector', 'TokenRow', 'Surface', 'Tabs', 'Pager']) {
     assert.match(catalog, new RegExp(`<h3[^>]*>${name}</h3>`), `missing ${name} catalog row`);
   }
-  assert.equal((catalog.match(/class="surface-card-link"/g) || []).length, 33);
+  assert.equal((catalog.match(/class="surface-card-link"/g) || []).length, 35);
 
-  const cardCounts: Array<[string, number]> = [['design-system-components-blocks', 17],
+  const cardCounts: Array<[string, number]> = [['design-system-components-blocks', 19],
     ['design-system-components-structures', 6], ['design-system-components-compositions', 4],
     ['design-system-components-page', 6]];
   for (const [route, count] of cardCounts) {

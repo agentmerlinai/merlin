@@ -71,6 +71,12 @@ test('density: clamps to the declared range', () => {
   assert.equal(clampDensity('nope'), 1);
 });
 
+/* The vendored KaTeX renderer sheet is upstream geometry, not an authored
+   sheet: its 1px vlist strut anchors the renderer's em metrics and it carries
+   one upstream !important. It is scoped under .merlin-math and exempt by
+   name; every authored sheet still answers to these laws. */
+const VENDORED_SHEETS = new Set(['katex.module.css']);
+
 function componentSheets(): Array<[string, string]> {
   const dir = join(ROOT, 'packages/ui/src/components');
   return readdirSync(dir, { withFileTypes: true })
@@ -78,7 +84,7 @@ function componentSheets(): Array<[string, string]> {
     .flatMap((entry) => {
       const base = join(dir, entry.name);
       return readdirSync(base)
-        .filter((file) => file.endsWith('.css'))
+        .filter((file) => file.endsWith('.css') && !VENDORED_SHEETS.has(file))
         .map((file): [string, string] => [join(base, file), readFileSync(join(base, file), 'utf8')]);
     });
 }
@@ -212,7 +218,7 @@ test('css: no system sheet uses !important', () => {
     for (const entry of readdirSync(path, { withFileTypes: true })) {
       const next = join(path, entry.name);
       if (entry.isDirectory()) walk(next);
-      else if (entry.name.endsWith('.css')) files.push(next);
+      else if (entry.name.endsWith('.css') && !VENDORED_SHEETS.has(entry.name)) files.push(next);
     }
   };
   dirs.forEach(walk);

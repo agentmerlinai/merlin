@@ -234,6 +234,8 @@ function contrastIllustrationSvgs() {
   const out = [];
   for (const svg of document.querySelectorAll('svg')) {
     if (svg.namespaceURI !== contrastSvgNS || !contrastVisible(svg)) continue;
+    /* A nested SVG is one part of its figure, not a second figure. */
+    if (svg.parentElement?.closest('svg')) continue;
     if (svg.closest('button, a[href], summary, label, [role="button"], input, select, textarea')) continue;
     /* Diagrams and kit Shape canvases are component geometry with their own
        gates, not page-owned freeform illustration. */
@@ -515,7 +517,12 @@ function contrastCheckSvgInk(el, out, undecided) {
   const undecidedPaints = [];
   /* The illustration is one figure: sibling shapes are not its backdrop.
      Skip the whole SVG root so nested layers composite only over the surface. */
-  const skipRoot = el.namespaceURI === contrastSvgNS ? (el.closest('svg') || el) : el;
+  let skipRoot = el.namespaceURI === contrastSvgNS ? (el.closest('svg') || el) : el;
+  if (el.namespaceURI === contrastSvgNS) {
+    for (let parent = skipRoot.parentElement; parent; parent = parent.parentElement) {
+      if (parent.namespaceURI === contrastSvgNS && parent.tagName.toLowerCase() === 'svg') skipRoot = parent;
+    }
+  }
   const checkPaint = (colorText, opacityExtra, kind) => {
     const localOut = [];
     const localUndecided = [];

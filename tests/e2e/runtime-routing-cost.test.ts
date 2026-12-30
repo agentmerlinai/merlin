@@ -73,8 +73,9 @@ test('default render hydrates with catalog defaults and no forbidden copy', asyn
   assert.equal(await page.locator('#batch-calc-model').inputValue(), ESTIMATION_DEFAULTS.profileId);
   assert.equal(await group('Route mode').locator('button[aria-pressed="true"]').textContent(),
     modeLabel(DEFAULT_PROFILE, ESTIMATION_DEFAULTS.mode));
-  assert.equal(await group('Cache model').locator('button[aria-pressed="true"]').textContent(),
-    ESTIMATION_DEFAULTS.cacheMode === 'measured' ? 'Measured' : 'Forecast');
+  // No cache-model choice exists: shares are measured, never assumed.
+  assert.equal(await group('Cache model').count(), 0);
+  assert.equal(await calculator().locator('button', { hasText: 'Forecast' }).count(), 0);
   const text = (await calculator().textContent()) ?? '';
   assert.match(text, /expected saving vs live-only at 1,000 runs\/h/i);
   assert.doesNotMatch(text, /Not feasible|undefined|NaN/);
@@ -133,18 +134,18 @@ test('OpenRouter payment choices show only relevant amount fields and fee terms'
   assert.ok(((await calculator().textContent()) ?? '').includes('API fees'));
 });
 
-test('cache model and write share disclose conditional controls; Anthropic expiry billing is unbilled', async () => {
+test('measured cache shares and write share disclose conditional controls; Anthropic expiry billing is unbilled', async () => {
   const page = activePage();
   assert.equal(await page.locator('#batch-calc-liveCache').count(), 1);
-  assert.equal(await page.locator('#batch-calc-prefixShare').count(), 0);
   assert.equal(await page.locator('#batch-calc-write-live').count(), 1);
   assert.equal(await page.locator('#batch-calc-expiryRate').count(), 1);
   assert.equal(await page.locator('#batch-calc-expiryBilledShare').count(), 0);
   await calculator().locator('summary', { hasText: 'Tune assumptions' }).click();
   await page.locator('#batch-calc-liveCache').waitFor({ state: 'visible' });
-  await group('Cache model').locator('button', { hasText: 'Forecast' }).click();
-  await page.locator('#batch-calc-prefixShare').waitFor();
-  assert.equal(await page.locator('#batch-calc-liveCache').count(), 0);
+  // No assumed hit rate anywhere in the calculator: no Forecast mode, no prefix-share slider.
+  assert.equal(await calculator().locator('button', { hasText: 'Forecast' }).count(), 0);
+  assert.equal(await page.locator('#batch-calc-prefixShare').count(), 0);
+  assert.equal(await page.locator('#batch-calc-liveCache').isVisible(), true);
   await group('Cache write share').locator('button', { hasText: 'Explicit share' }).click();
   await page.locator('#batch-calc-writeShare').waitFor();
   await group('Cache write share').locator('button', { hasText: 'Use measured seed' }).click();
@@ -231,7 +232,7 @@ test('catalog table names endpoints, dated bands, cache writes, bounds and sourc
     .getByRole('rowheader', { name: label, exact: true }).locator('..');
   assert.equal(await tierRow('Live').isVisible(), true);
   assert.equal(await tierRow('Batch').isVisible(), true);
-  assert.ok(((await catalog.textContent()) ?? '').includes('2026-12-23'));
+  assert.ok((await catalog.locator('time[datetime="2026-12-23"]').count()) >= 1);
 
   await catalog.locator('summary', { hasText: 'Live · rates, cache & bounds' }).click();
   const livePanel = catalog.locator('#catalog-tier-live');
@@ -252,7 +253,7 @@ test('catalog table names endpoints, dated bands, cache writes, bounds and sourc
   assert.equal(await batchPanel.isVisible(), true);
   assert.equal(await batchEndpoint.isVisible(), true);
   assert.ok(((await batchEndpoint.textContent()) ?? '').includes('https://api.anthropic.com/v1/messages/batches'));
-  assert.equal(await batchPanel.getByText('24.0 h', { exact: true }).isVisible(), true);
+  assert.equal(await batchPanel.locator('time[datetime="PT24H"]').first().isVisible(), true);
   assert.deepEqual(await stableHeadXs(), collapsedXs, 'expanding a second tier must not resize columns');
   assert.equal(await catalog.locator('details details').count(), 0);
 });
@@ -263,6 +264,116 @@ test('Gemini dates expose the documented change to non-Batch cache writes', asyn
   await calculator().locator('summary', { hasText: 'Tune assumptions' }).click();
   const writeCost = calculator().getByText('API cache write', { exact: true }).locator('+ dd');
   const initial = await writeCost.textContent();
-  await group('Cache write pricing date').getByRole('button', { name: '2027-01-12' }).click();
+  await group('Cache write pricing date').getByRole('button', { name: '12 Jan 2027' }).click();
   assert.notEqual(await writeCost.textContent(), initial);
+});
+
+test('wire-gap lab hydrates with default κ, re-prices on batch wait and profile change, and resets', async () => {
+  const page = activePage();
+  const lab = page.locator('[data-island="wire-gap-lab"]');
+  const kappaLabel = lab.locator('[data-wg-kappa]');
+  await kappaLabel.waitFor();
+  assert.equal(await kappaLabel.textContent(), '0.20');
+  assert.equal(await lab.locator('tr[data-wg-candidate-row][data-chosen="true"]').count(), 1);
+  assert.equal(await lab.locator('[data-wg-pool="openai-batch"]').count(), 1);
+  const chosenInitial = (await lab.locator('[data-wg-chosen]').textContent()) ?? '';
+  assert.ok(chosenInitial.length > 0);
+  assert.equal(await lab.locator('#wg-lab-batch-wait').inputValue(), '10800');
+
+  // Real keyboard input on the batch queue slider moves it to minimum (600s).
+  await lab.locator('#wg-lab-batch-wait').focus();
+  await page.keyboard.press('Home');
+  await page.waitForFunction(() => (document.querySelector('#wg-lab-batch-wait') as HTMLInputElement | null)?.value === '600');
+  await page.waitForFunction((initial) => document.querySelector('[data-wg-chosen]')?.textContent !== initial, chosenInitial);
+  assert.equal(await lab.locator('tr[data-wg-candidate-row][data-chosen="true"]').count(), 1);
+
+  await lab.locator('#wg-lab-profile').selectOption('anthropic-sonnet-5.6');
+  await page.waitForFunction(() => document.querySelectorAll('[data-wg-pool="openai-batch"]').length === 0);
+  assert.equal(await lab.locator('tr[data-wg-candidate-row][data-chosen="true"]').count(), 1);
+
+  await lab.getByRole('button', { name: 'Reset lab', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[data-wg-kappa]')?.textContent === '0.20'
+    && (document.querySelector('#wg-lab-profile') as HTMLSelectElement | null)?.value === 'openai-gpt-6.3-astra');
+  assert.equal(await lab.locator('[data-wg-pool="openai-batch"]').count(), 1);
+});
+
+test('wire-gap lab κ and advanced Schmitt margin controls drive real decision updates', async () => {
+  const page = activePage();
+  const lab = page.locator('[data-island="wire-gap-lab"]');
+  await lab.locator('summary', { hasText: 'Advanced: typical pause pace, token counts and switch margin' }).click();
+  await lab.locator('#wg-lab-margin').waitFor({ state: 'visible' });
+
+  const kappa = lab.locator('#wg-lab-kappa');
+  await kappa.focus();
+  await page.keyboard.press('Home');
+  await page.waitForFunction(() => document.querySelector('[data-wg-kappa]')?.textContent === '0.00');
+  assert.equal(await kappa.inputValue(), '0');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelector('[data-wg-kappa]')?.textContent === '0.20');
+
+  await lab.getByRole('button', { name: 'Reclaim live pool', exact: true }).click();
+  await page.waitForFunction(() => (document.querySelector('#wg-lab-batch-wait') as HTMLInputElement | null)?.value === '3000');
+  assert.equal(await lab.locator('tr[data-wg-candidate-row][data-chosen="true"]').count(), 1);
+});
+
+test('temporal readouts and V4 chart axes carry machine datetimes, real legend text, and non-overlapping ticks', async () => {
+  const page = activePage();
+  const lab = page.locator('[data-island="wire-gap-lab"]');
+  await lab.locator('[data-wg-pool]').first().waitFor();
+
+  const poolTimes = lab.locator('[data-wg-pool] dd time');
+  assert.ok((await poolTimes.count()) >= 3, 'pool cards render duration readouts as <time>');
+  const poolMeta = await poolTimes.evaluateAll((nodes) => nodes.map((node) => ({
+    datetime: node.getAttribute('datetime') ?? '',
+    text: node.textContent ?? '',
+  })));
+  for (const item of poolMeta) {
+    assert.match(item.datetime, /^PT/, `duration datetime is ISO: ${item.datetime}`);
+    assert.ok(!item.text.includes('NaN') && item.text.length > 0, `clean time text: ${item.text}`);
+  }
+
+  const horizonFigure = lab.locator('figure[data-component="Chart"]', { has: page.locator('.wg-lab-horizon-track') });
+  assert.equal(await horizonFigure.count(), 1);
+  const legendLabels = await horizonFigure.locator('ul li').allTextContents();
+  assert.equal(legendLabels.length, 3);
+  for (const label of legendLabels) assert.ok(label.trim().length > 0, 'legend label is real text');
+  assert.ok((await horizonFigure.locator('ul [data-chart-pattern]').count()) >= 3, 'legend swatches use pattern overlays');
+  const trackCount = await horizonFigure.locator('.wg-lab-horizon-track').count();
+  assert.ok(trackCount >= 1, 'pool horizon tracks render');
+  const bars = await horizonFigure.locator('.wg-lab-horizon-track .chart-bar[data-chart-mark]').evaluateAll((nodes) =>
+    nodes.map((node) => ({ cls: node.className, width: node.getBoundingClientRect().width })));
+  assert.ok(bars.length >= 1, 'rendered horizon marks exist');
+  for (const bar of bars) {
+    assert.match(bar.cls, /chart-bar--[123]/);
+    assert.ok(bar.width > 0, `rendered horizon segment has positive width (${bar.width})`);
+  }
+  /* Every track's segments must fit inside its own shared-domain track box. */
+  const overflow = await horizonFigure.locator('.wg-lab-horizon-track').evaluateAll((tracks) =>
+    tracks.filter((track) => {
+      const right = track.getBoundingClientRect().right;
+      return [...track.querySelectorAll('.chart-bar')].some((bar) => bar.getBoundingClientRect().right > right + 1);
+    }).length);
+  assert.equal(overflow, 0, 'horizon segments never overflow their shared-domain track');
+  assert.ok((await horizonFigure.locator('.wg-lab-horizon-track > time, .wg-lab-horizon-row time').count()) > 0, 'row readouts render <time>');
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const report = await page.evaluate(() => {
+      const axes = [...document.querySelectorAll('.wg-lab-tick-axis')];
+      return {
+        axisCount: axes.length,
+        overlaps: axes.map((axis) => {
+          const boxes = [...axis.querySelectorAll('.wg-lab-tick')].map((el) => el.getBoundingClientRect());
+          return boxes.some((box, index) => index > 0 && (boxes[index - 1]?.right ?? 0) > box.left + 0.5);
+        }),
+        tickTexts: [...document.querySelectorAll('.wg-lab-tick')].map((el) => el.textContent ?? ''),
+      };
+    });
+    assert.ok(report.axisCount >= 2, `tick axes render at ${width}px`);
+    assert.deepEqual(report.overlaps, report.overlaps.map(() => false), `tick labels never overlap at ${width}px`);
+    for (const text of report.tickTexts) assert.ok(!text.includes('NaN') && text.trim().length > 0, `clean tick text at ${width}px: ${text}`);
+  }
 });
