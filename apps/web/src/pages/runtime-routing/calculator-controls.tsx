@@ -1,4 +1,4 @@
-import { Button } from '@merlin/ui';
+import { Button, formatTimeModel, formatTimeText } from '@merlin/ui';
 import { WORKLOAD_AGGREGATES, type WorkloadSelection } from '../../data/batch-estimation.ts';
 import { formatNumber, formatPercent } from '../../data/batch-workloads.ts';
 import {
@@ -31,11 +31,6 @@ const FANOUT_OPTIONS = [
   { id: '3', label: '1 : 3' },
   { id: '10', label: '1 : 10' },
 ];
-
-const CACHE_MODES = [
-  { id: 'measured', label: 'Measured' },
-  { id: 'forecast', label: 'Forecast' },
-] as const;
 
 const tokenRange = (base: number) => ({
   min: base === 0 ? 1_000 : base * 0.1,
@@ -77,8 +72,8 @@ function TokenSliders({ selection, aggregates, aggregatePatch }: WorkloadFieldsP
         ariaText={`${Math.round(aggregates.turnsPerJob)} turns`}
         onChange={(turnsPerJob) => { aggregatePatch({ turnsPerJob }); }} />
       <SliderField idKey="toolSecondsPerJob" label="Tool time per turn" min={0} max={Math.max(300, base.toolSecondsPerJob * 4)} step={1}
-        value={aggregates.toolSecondsPerJob} display={`${Math.round(aggregates.toolSecondsPerJob)} s`}
-        ariaText={`${Math.round(aggregates.toolSecondsPerJob)} seconds`}
+        value={aggregates.toolSecondsPerJob} display={formatTimeText({ kind: 'duration', seconds: Math.round(aggregates.toolSecondsPerJob), unit: 's', digits: 0 })}
+        ariaText={formatTimeModel({ kind: 'duration', seconds: Math.round(aggregates.toolSecondsPerJob), unit: 's', digits: 0 }).aria}
         onChange={(toolSecondsPerJob) => { aggregatePatch({ toolSecondsPerJob }); }} />
     </>
   );
@@ -96,15 +91,6 @@ function MeasuredShareSliders({ aggregates, aggregatePatch }: WorkloadFieldsProp
         ariaText={formatPercent(aggregates.batchCache, 0)}
         onChange={(batchCache) => { aggregatePatch({ batchCache }); }} />
     </>
-  );
-}
-
-function ForecastPrefixSlider({ inputs, patch }: WorkloadFieldsProps) {
-  return (
-    <SliderField idKey="prefixShare" label="Reusable prefix share (forecast)" min={0} max={1} step={0.01}
-      value={inputs.prefixShare} display={pct(inputs.prefixShare, 0)}
-      ariaText={pct(inputs.prefixShare, 0)}
-      onChange={(prefixShare) => { patch({ prefixShare }); }} />
   );
 }
 
@@ -130,13 +116,11 @@ function WriteShareFields({ inputs, patch }: { inputs: CalculatorState['inputs']
 
 function CacheFields(props: WorkloadFieldsProps) {
   const { aggregates, inputs, patch, aggregatePatch } = props;
+  /* Measured only: the calculator has no traffic feed, so shares come from
+     the trace presets or the user's own measured values — never assumed. */
   return (
     <>
-      <ChoiceRow label="Cache model" options={CACHE_MODES} value={inputs.cacheMode}
-        onSelect={(id) => { patch({ cacheMode: id === 'forecast' ? 'forecast' : 'measured' }); }} />
-      {inputs.cacheMode === 'measured'
-        ? <MeasuredShareSliders selection={props.selection} aggregates={aggregates} inputs={inputs} patch={patch} aggregatePatch={aggregatePatch} />
-        : <ForecastPrefixSlider {...props} />}
+      <MeasuredShareSliders selection={props.selection} aggregates={aggregates} inputs={inputs} patch={patch} aggregatePatch={aggregatePatch} />
       <WriteShareFields inputs={inputs} patch={patch} />
     </>
   );

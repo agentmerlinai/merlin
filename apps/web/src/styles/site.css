@@ -221,7 +221,7 @@ button { font: inherit; }
   margin: var(--space-1) 0 0; font-family: var(--font-code); font-size: var(--font-size-label); line-height: var(--font-leading-label);
   color: var(--text-primary); font-variant-numeric: tabular-nums;
 }
-.batch-calc-status { margin: 0; font-size: var(--font-size-label); line-height: var(--font-leading-label); color: var(--text-primary); }
+.batch-calc-status { margin: 0; font: var(--text-note); letter-spacing: var(--text-note-tracking); color: var(--text-primary); }
 .batch-calc-details { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
 .batch-calc-summary {
   font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
@@ -280,5 +280,91 @@ button { font: inherit; }
 .surface-card-link > [data-component="Card"] { height: 100%; }
 .surface-card-link:hover h2, .surface-card-link:focus-visible h2,
 .surface-card-link:hover h3, .surface-card-link:focus-visible h3 { color: var(--color-primary-fg); }
+
+/* wire-gap Decision-A lab: flex-wrap layout only. Surfaces, tables, charts and
+   controls come from @merlin/ui; classes here own rhythm and wrapping alone. */
+.wg-lab { display: flex; flex-direction: column; gap: var(--space-6); }
+.wg-lab-section, .wg-lab-verdict, .wg-lab-fields-group, .wg-lab-trace-run {
+  display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
+}
+.wg-lab-verdict {
+  padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-muted);
+}
+.wg-lab-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);
+}
+.wg-lab-fields { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.wg-lab-fields > * { flex: 1 1 calc(var(--space-24) * 2.5); min-width: 0; }
+.wg-lab-trigger-group { display: flex; flex-direction: column; gap: var(--space-2); justify-content: flex-end; }
+.wg-lab-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.wg-lab-eyebrow {
+  margin: 0; font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.wg-lab-chosen {
+  margin: 0; font: var(--text-heading); letter-spacing: var(--text-heading-tracking); color: var(--text-primary);
+}
+.wg-lab-subhead {
+  margin: 0; font: var(--text-subhead); letter-spacing: var(--text-subhead-tracking); color: var(--text-primary);
+}
+.wg-lab-body {
+  margin: 0; font: var(--text-body); letter-spacing: var(--text-body-tracking); color: var(--text-primary);
+}
+.wg-lab-note {
+  margin: 0; font: var(--text-note); letter-spacing: var(--text-note-tracking); color: var(--text-muted);
+}
+.wg-lab-code {
+  font: var(--text-code); letter-spacing: var(--text-code-tracking); color: var(--text-secondary);
+}
+.wg-lab-chart-svg { display: block; width: 100%; height: auto; }
+.wg-lab-q-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.wg-lab-q-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.wg-lab-q-name {
+  flex: 1 1 calc(var(--space-24) * 2); min-width: 0;
+  font: var(--text-note); letter-spacing: var(--text-note-tracking); color: var(--text-primary);
+}
+.wg-lab-q-track {
+  flex: 2 1 calc(var(--space-24) * 4); min-width: 0; display: flex; align-items: stretch;
+  height: var(--space-4); background: var(--surface-2); border-radius: var(--radius-sm); overflow: hidden;
+}
+.wg-lab-q-value {
+  flex: 0 0 auto;
+  font: var(--text-note); letter-spacing: var(--text-note-tracking); color: var(--text-secondary); font-variant-numeric: tabular-nums;
+}
+.wg-lab-axis-ticks {
+  margin: 0; font: var(--text-meta); letter-spacing: var(--text-meta-tracking); color: var(--text-muted);
+}
+.wg-lab-pool-grid { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.wg-lab-pool {
+  flex: 1 1 calc(var(--space-24) * 2.5); min-width: 0; padding: var(--space-3);
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.wg-lab-pool-title {
+  margin: 0; font: var(--text-label); letter-spacing: var(--text-label-tracking); color: var(--text-primary);
+}
+.wg-lab-pool-stats { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.wg-lab-pool-stats > div {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2);
+}
+.wg-lab-pool-stats dt { font: var(--text-meta); letter-spacing: var(--text-meta-tracking); color: var(--text-secondary); }
+.wg-lab-pool-stats dd {
+  margin: 0; font: var(--text-label); letter-spacing: var(--text-label-tracking);
+  color: var(--text-primary); font-variant-numeric: tabular-nums;
+}
+.wg-lab-horizon-rows { display: flex; flex-direction: column; gap: var(--space-3); }
+.wg-lab-horizon-row { display: flex; flex-direction: column; gap: var(--space-1_5); }
+.wg-lab-horizon-rowhead {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);
+}
+.wg-lab-horizon-life { font: var(--text-note); letter-spacing: var(--text-note-tracking); color: var(--text-secondary); }
+.wg-lab-horizon-track {
+  display: flex; block-size: var(--space-4); overflow: hidden;
+  background: var(--chart-separator); gap: var(--border-width);
+}
+.wg-lab-horizon-track > .chart-bar { flex: none; }
+.wg-lab-tick-axis { position: relative; block-size: var(--space-6); }
+.wg-lab-tick { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.wg-lab-tick[data-edge="start"] { transform: translateX(0); }
+.wg-lab-tick[data-edge="end"] { transform: translateX(-100%); }
 
 

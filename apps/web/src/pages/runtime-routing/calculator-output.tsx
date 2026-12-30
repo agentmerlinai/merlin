@@ -1,8 +1,8 @@
-import { Button } from '@merlin/ui';
+import { Button, Time, formatTimeText, resolveGroupTimeFormat } from '@merlin/ui';
 import { CATALOG_DATE, type ProviderProfile } from '../../data/batch-catalog.ts';
 import { estimateQueue, type EstimationInputs } from '../../data/batch-estimation.ts';
 import { TIE_MARGIN, formatNumber } from '../../data/batch-workloads.ts';
-import { DASH, duration, int, pct, usd } from './calculator-format.ts';
+import { DASH, int, pct, usd } from './calculator-format.ts';
 import { Stat, Wrappable } from './calculator-fields.tsx';
 
 type Estimate = ReturnType<typeof estimateQueue>;
@@ -25,11 +25,22 @@ function PrimarySaving({ out, inputs }: { out: Estimate; inputs: EstimationInput
   );
 }
 
-const feasibleStatus = (out: Estimate, inputs: EstimationInputs, profile: ProviderProfile): string => {
+function FeasibleStatus({ out, inputs, profile }: {
+  out: Estimate;
+  inputs: EstimationInputs;
+  profile: ProviderProfile;
+}) {
   const mode = inputs.mode === 'auto' ? 'Auto' : profile.tiers.find((tier) => tier.id === inputs.mode)?.label;
-  const deadline = inputs.deadlineSeconds === null ? '' : ` Fits the ${duration(inputs.deadlineSeconds)} deadline.`;
-  return `Feasible — ${mode} schedule · mean completion ${duration(out.meanCompletionSeconds)} · peak RAM ${formatNumber(out.peakRamGiB, 1)} / ${int(inputs.machineRamGiB)} GiB · sizing snapshot disk ${disk(out.sizingFrozenDiskGiB)}.${deadline}`;
-};
+  const deadline = inputs.deadlineSeconds;
+  return (
+    <>
+      {'Feasible — '}{mode}{' schedule · mean completion '}
+      <Time seconds={out.meanCompletionSeconds ?? 0} />
+      {' · peak RAM '}{formatNumber(out.peakRamGiB, 1)}{' / '}{int(inputs.machineRamGiB)}{' GiB · sizing snapshot disk '}{disk(out.sizingFrozenDiskGiB)}.
+      {deadline === null ? null : <> Fits the <Time seconds={deadline} /> deadline.</>}
+    </>
+  );
+}
 
 function StatusLine({ out, inputs, profile }: {
   out: Estimate;
@@ -38,10 +49,13 @@ function StatusLine({ out, inputs, profile }: {
 }) {
   const liveNote = out.liveExpectedCostPer1000 === null ? ''
     : ` Live only would cost ${usd(perHour(out.liveExpectedCostPer1000, inputs.jobsPerHour))}/h at ${int(inputs.jobsPerHour)} runs/h. No saving claimed.`;
-  const text = out.feasible
-    ? feasibleStatus(out, inputs, profile)
-    : `Not feasible — ${out.reason ?? 'constraints not met'}.${liveNote}`;
-  return <p className="batch-calc-status" role="status">{text}</p>;
+  return (
+    <p className="batch-calc-status" role="status">
+      {out.feasible
+        ? <FeasibleStatus out={out} inputs={inputs} profile={profile} />
+        : `Not feasible — ${out.reason ?? 'constraints not met'}.${liveNote}`}
+    </p>
+  );
 }
 
 type TradeRow = { name: string; ariaName: string; series: number; value: number };
@@ -75,7 +89,7 @@ function TradeoffChart({ out, inputs, profile }: {
         <div key={row.series} className="batch-calc-trade-row">
           <span className="batch-calc-trade-name">{row.name}</span>
           <span className="batch-calc-trade-track">
-            <span className={`chart-bar chart-bar--${row.series}`}
+            <span className={`chart-bar chart-bar--${row.series}`} data-chart-mark=""
               style={{ inlineSize: `${(row.value / max) * 100}%` }} />
           </span>
           <span className="batch-calc-trade-value">{usd(row.value)}</span>
@@ -87,13 +101,19 @@ function TradeoffChart({ out, inputs, profile }: {
 }
 
 function QueueStats({ out }: { out: Estimate }) {
+  const values = [out.meanCompletionSeconds, out.meanSlotWaitSeconds].filter((v): v is number => v !== null);
+  const group = resolveGroupTimeFormat(values.length > 0 ? values : [0]);
+  const completion = out.feasible && out.meanCompletionSeconds !== null
+    ? <Time variant="readout" seconds={out.meanCompletionSeconds} unit={group.unit} digits={group.digits} />
+    : DASH;
   return (
     <dl className="batch-calc-stats">
-      <Stat label="Mean completion per workflow run" value={out.feasible ? duration(out.meanCompletionSeconds) : DASH} />
+      <Stat label="Mean completion per workflow run" value={completion} />
       <Stat label="Offered load" value={`${formatNumber(out.offeredLoad, 1)} of ${int(out.fleetSlots)} slots`} />
       {out.shards > 1 ? <Stat label="Queue shards" value={`${int(out.shards)} pools`} /> : null}
       <Stat label="Utilisation" value={pct(out.utilization, 1)} />
-      <Stat label="Mean slot wait per visit" value={duration(out.meanSlotWaitSeconds)} />
+      <Stat label="Mean slot wait per visit" value={out.meanSlotWaitSeconds === null ? DASH
+        : <Time variant="readout" seconds={out.meanSlotWaitSeconds} unit={group.unit} digits={group.digits} />} />
       <Stat label="Expected failed turns per job" value={formatNumber(out.failureRate, 4)} />
       {out.fanoutChildren > 0 ? (
         <Stat label="Agents per run" value={`1 : ${out.fanoutChildren} (${out.familySize})`} />
@@ -208,8 +228,8 @@ function RouteSchedule({ out, inputs, profile }: {
 
 const notesText = (inputs: EstimationInputs, profile: ProviderProfile): string => {
   const cacheNote = inputs.cacheMode === 'measured'
-    ? 'Measured cache reads use live/waiting shares as observed; no TTL decay.'
-    : 'Forecast uses the reusable prefix and estimated retention. It assumes no hits when retention is unknown.';
+    ? 'Cache reads use measured live/waiting shares from the trace or your sliders; no share is assumed, no TTL decay applied to observed hits.'
+    : 'Estimated mode uses prefix/read shares fitted on actual traffic with survival by age; no evidence means no hits.';
   const feeNote = profile.id.startsWith('openrouter') ? ' OpenRouter fees apply to API token cost only.' : '';
   const clockNote = profile.clock === undefined
     ? ''
@@ -222,8 +242,8 @@ function Notes({ inputs, profile }: { inputs: EstimationInputs; profile: Provide
 }
 
 function breakdownSynopsis(out: Estimate, jobsPerHour: number): string {
-  return out.feasible && out.expectedCostPer1000 !== null
-    ? `${duration(out.meanCompletionSeconds)} · ${usd(perHour(out.expectedCostPer1000, jobsPerHour))}/h at ${int(jobsPerHour)} runs/h`
+  return out.feasible && out.expectedCostPer1000 !== null && out.meanCompletionSeconds !== null
+    ? `${formatTimeText({ kind: 'duration', seconds: out.meanCompletionSeconds })} · ${usd(perHour(out.expectedCostPer1000, jobsPerHour))}/h at ${int(jobsPerHour)} runs/h`
     : `Not feasible — ${out.reason ?? 'constraints not met'}`;
 }
 

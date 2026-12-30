@@ -13,14 +13,6 @@ export const usd = (value: number | null | undefined): string =>
 export const pct = (value: number | null | undefined, digits = 1): string =>
   value === null || value === undefined ? DASH : formatPercent(value, digits);
 
-export const duration = (seconds: number | null | undefined): string => {
-  if (seconds === null || seconds === undefined) return DASH;
-  if (seconds === 0) return '0 s';
-  if (seconds < 60) return `${formatNumber(seconds, 1)} s`;
-  if (seconds < 3_600) return `${formatNumber(seconds / 60, 1)} min`;
-  return `${formatNumber(seconds / 3_600, 1)} h`;
-};
-
 export const rate = (value: number): string =>
   `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
 

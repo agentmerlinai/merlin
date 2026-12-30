@@ -1,9 +1,9 @@
-/* The router's decision surface, per agent. The host sees more than
-   inference calls: cache writes, reads and expiry pass through it too, so
-   warmth is measured traffic per agent. Hard bounds filter first; context
-   length, measured warmth and the input:output ratio then price that
-   agent; only a clear, sustained saving freezes that agent's VM for batch,
-   at its own turn boundary. One agent's traffic never moves another. */
+/* The wire-gap Decision-A pipeline on the wire. Model stays fixed. Wire features
+   condition a baked gap survival model; every candidate route + write TTL is
+   priced on turn 1 and rolled out under one common base policy mu over physical
+   cache-pool wall lives. A pool-switch charge plus margin gate against the best
+   candidate on the incumbent pool decides whether a pool change is justified.
+   Pure dollar objective: no warmer, no latency shadow price, no deadline penalty. */
 import type { DiagramSpec } from '@merlin/ui/diagram-contract';
 
 const spec: DiagramSpec = {
@@ -11,28 +11,24 @@ const spec: DiagramSpec = {
   kind: 'flow',
   direction: 'DOWN',
   size: 'md',
-  alt: 'The host sees every trapped call plus the full cache traffic per agent: writes that store a prefix, reads that hit it, and expiry as warmth decays. Hard bounds — declared policy or auto, deadline, provider limits — filter the paths first. Each agent is priced on its own measurements: context length favours batch as input grows, measured warmth favours live when prefixes stay warm on the live path, tool time against the cache TTL decides whether warmth survives to the next turn (a long test suite outlives it), and an output-heavy ratio favours batch. Live wins or ties keep that agent live now; a clear, sustained saving freezes only that agent at its own turn boundary, with any synchronously-waiting parent. Siblings and async branches stay live.',
-  caption: 'Long input, cold cache and output-heavy favour batch; measured warmth and fast tool turns favour live. Hard bounds filter first — a clear saving or the agent stays live.',
+  alt: 'A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.',
+  caption: 'What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.',
   nodes: [
-    { id: 'sees', title: 'Host sees it all', meta: 'calls + cache traffic', icon: 'database', role: 'control' },
-    { id: 'bounds', title: 'Hard bounds', meta: 'policy · deadline', icon: 'shield-check', role: 'control' },
-    { id: 'context', title: 'Context length', meta: 'long input → batch', icon: 'file-text', role: 'control' },
-    { id: 'warmth', title: 'Measured warmth', meta: 'warm on live → live', icon: 'magnifying-glass', role: 'control' },
-    { id: 'time', title: 'Tool time vs TTL', meta: 'long suite → expires', icon: 'clock-countdown', role: 'control' },
-    { id: 'ratio', title: 'I : O ratio', meta: 'output-heavy → batch', icon: 'arrows-horizontal', role: 'control' },
-    { id: 'choose', title: 'Batch cheaper?', shape: 'diamond', icon: 'git-fork', role: 'control' },
-    { id: 'live', title: 'Send live now', meta: 'warm cache wins', icon: 'lightning', role: 'product' },
-    { id: 'wait', title: 'Freeze & batch', meta: 'this agent only', icon: 'hard-drive', role: 'control' },
+    { id: 'wire', title: 'Request on wire', meta: 'Model unchanged', icon: 'lightning', role: 'product' },
+    { id: 'feat', title: 'Read the pause', meta: '3 simple bands', icon: 'database', role: 'control' },
+    { id: 'pools', title: 'Price each option', meta: 'Pool life & cost', icon: 'hard-drive', role: 'control' },
+    { id: 'mu', title: 'Simulate ahead', meta: '12 turns · μ 6t', icon: 'clock-countdown', role: 'control' },
+    { id: 'gate', title: 'Switch gate', shape: 'diamond', icon: 'git-fork', role: 'control' },
+    { id: 'stay', title: 'Stay on pool', meta: 'Best on pool', icon: 'shield-check', role: 'product' },
+    { id: 'move', title: 'Switch pool', meta: 'Commit turn 1', icon: 'arrows-horizontal', role: 'product' },
   ],
   edges: [
-    { from: 'sees', to: 'bounds' },
-    { from: 'bounds', to: 'context' },
-    { from: 'context', to: 'warmth' },
-    { from: 'warmth', to: 'time' },
-    { from: 'time', to: 'ratio' },
-    { from: 'ratio', to: 'choose' },
-    { from: 'choose', to: 'live', label: 'live wins or tied' },
-    { from: 'choose', to: 'wait', label: 'batch — clear saving' },
+    { from: 'wire', to: 'feat' },
+    { from: 'feat', to: 'pools' },
+    { from: 'pools', to: 'mu' },
+    { from: 'mu', to: 'gate' },
+    { from: 'gate', to: 'stay', label: 'below margin' },
+    { from: 'gate', to: 'move', label: 'clears margin' },
   ],
 };
 

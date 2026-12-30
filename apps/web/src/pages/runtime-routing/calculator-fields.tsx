@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { Button, Select, Slider } from '@merlin/ui';
 
-export type ChoiceOption = { id: string; label: string };
+export type ChoiceOption = { id: string; label: ReactNode };
 
 type SliderFieldProps = {
   idKey: string;

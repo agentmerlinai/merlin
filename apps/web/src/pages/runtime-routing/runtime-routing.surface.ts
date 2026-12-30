@@ -1,87 +1,135 @@
-import {
-  BREAK_EVEN,
-  COLD_COMPARISON,
-  COLD_REPAIR_SHARE,
-  COST_TOTALS,
-  PRICES,
-  PUBLISHED_BATCH,
-  PUBLISHED_MIX,
-  PUBLISHED_RUNS,
-  WORKLOAD_RESULTS,
-  breakEvenBatchCache,
-} from '../../data/batch-simulation';
-import { CATALOG_DATE, DEFAULT_PROFILE } from '../../data/batch-catalog';
-import { STEPS, TIE_MARGIN, formatCoeff, formatNumber, formatPercent, formatUsd } from '../../data/batch-workloads';
-import { linkRun } from '../../surfaces/inline';
+import type { SurfaceComponentProps } from '@merlin/surface/catalog';
 import { defineNestedSurface } from '@merlin/surface/source';
-import { paragraph, prose, section, table } from '../runtime-helpers';
+import {
+  COLD_COMPARISON, COLD_REPAIR_SHARE, COST_TOTALS, PRICES, PUBLISHED_BATCH, PUBLISHED_MIX, PUBLISHED_RUNS, WORKLOAD_RESULTS,
+} from '../../data/batch-simulation';
+import { CATALOG_DATE, DEFAULT_PROFILE, profileById, type ProviderProfile } from '../../data/batch-catalog';
+import { STEPS, formatCoeff, formatNumber, formatPercent, formatUsd } from '../../data/batch-workloads';
+import {
+  DEFAULT_WIRE_MIN_MARGIN, GAP_WINDOW, PRIOR_GAP_BAND_EDGES, CADENCE_BAND_EDGES,
+  WIRE_GAP_EDGES_SECONDS, WIRE_GAP_SCHEMA_VERSION, WIRE_POOL_SWITCH_KAPPA, WIRE_ROLLOUT_STEPS, WIRE_BASE_POLICY_HORIZON,
+  wireCandidates, type WireActionCandidate, type WireGapModelData,
+} from '../../data/wire-router';
+import { DEFAULT_PRIOR_STRENGTH } from '../../data/wire-gap-learn';
+import { tierOf } from '../../data/wire-eval';
+import { wireGapModelFromData } from '../../data/wire-router';
+import priorJson from '../../data/wire-gap-prior.json';
+import { dateRun, formatTimeModel, formatTimeText, linkRun, mathRun, timeRun, timeSeriesRuns, type Runs } from '../../surfaces/inline';
+import { callout, math, paragraph, prose, section, table, type TableRows } from '../runtime-helpers';
+import { benchmarkRow, meanSavingsPct, legacyKappa0OpenAi3hMean, type WireSliceId } from './wire-gap-benchmarks';
 
-/* Routing and cost as one argument: a recurring agent scenario (the TTL
-   story) states the decision once; the route mechanism follows; the dated
-   rates and calculator then prove it. Every figure is computed from the
-   batch data modules — no number is hard-coded in this surface. */
+/* Plain-language guide to wire-gap: problem and intuition first, then the full
+   math with a line-by-line reading, a runnable lab on the shared evaluator, and
+   zero-shot LODO results with negative cells disclosed. Algorithm constants come
+   from wire-router.ts; benchmark figures reduce wire-gap-benchmarks.ts rows. */
 
+type DetailEntry = NonNullable<SurfaceComponentProps['Diagram']['details']>[number];
+
+const OAI_ID = 'openai-gpt-6.3-astra';
+const ANT_ID = 'anthropic-sonnet-5.6';
+const GEM_ID = 'gemini-carbon';
+const BENCHMARK_IDS = [OAI_ID, ANT_ID, GEM_ID] as const;
+const BENCHMARK_PROFILES = BENCHMARK_IDS.map(profileById);
+const WIRE_SLICE_IDS: readonly WireSliceId[] = ['cc-fi16', 'codex-fi16', 'pi-fi16', 'pi-local'];
+
+const priorData = priorJson as unknown as WireGapModelData;
+const { model: PRIOR_MODEL, counts: PRIOR_COUNTS, config: PRIOR_CONFIG } = wireGapModelFromData(priorData);
+const SOURCE_GLOBAL_TERM_PCT = formatPercent(PRIOR_COUNTS.globalTerm / PRIOR_COUNTS.globalN, 2);
+
+const fmtInt = (n: number): string => n.toLocaleString('en-US');
+const signedPct = (v: number, digits = 2): string =>
+  `${v > 0.000001 ? '+' : v < -0.000001 ? '−' : ''}${Math.abs(v).toFixed(digits)}%`;
+const pairPct = (all: number, test: number): string => `${signedPct(all)} all / ${signedPct(test)} test`;
+const formatTtl = (sec: number): string => formatTimeText({ kind: 'duration', seconds: sec });
+
+const fullFeatureCells = 2 * (PRIOR_GAP_BAND_EDGES.length + 1) * (CADENCE_BAND_EDGES.length + 1);
+const allBackoffCells = fullFeatureCells + 2 * (PRIOR_GAP_BAND_EDGES.length + 1) + 2 + 1;
+
+const bandRangeRuns = (edges: readonly number[], index: number): Runs => {
+  if (index === 0) return ['under ', timeRun(edges[0]!)];
+  if (index >= edges.length) return [timeRun(edges[edges.length - 1]!), ' or more'];
+  return [timeRun(edges[index - 1]!), ' to ', timeRun(edges[index]!)];
+};
+const allBandMeaningRuns = (edges: readonly number[]) => ({
+  runs: Array.from({ length: edges.length + 1 }, (_, i) => i).flatMap((i) => [
+    ...(i > 0 ? [' · '] : []),
+    `${i}: `,
+    ...bandRangeRuns(edges, i),
+  ]),
+});
+
+const writeOf = (profile: ProviderProfile, c: WireActionCandidate) => {
+  const tier = tierOf(profile, c.route)!;
+  const w = tier.cache.writes.find((x) => x.id === c.writeId) ?? tier.cache.writes[0];
+  const s = c.staticWriteId ? tier.cache.writes.find((x) => x.id === c.staticWriteId) : undefined;
+  return { tier, write: w, staticWrite: s };
+};
+
+const candidateLabel = (profile: ProviderProfile, c: WireActionCandidate): string => {
+  const { tier, write, staticWrite } = writeOf(profile, c);
+  const base = tier.label;
+  if (!write) return base;
+  if (staticWrite && staticWrite.id !== write.id) return `${base} · static ${formatTtl(staticWrite.ttlSeconds)} + tail ${formatTtl(write.ttlSeconds)}`;
+  const short = tier.cache.writes[0];
+  const tag = write.id === short?.id ? `default ${formatTtl(write.ttlSeconds)}` : formatTtl(write.ttlSeconds);
+  return `${base} · ${tag} write`;
+};
+
+const candidateMatrixRows = BENCHMARK_PROFILES.flatMap((profile) =>
+  wireCandidates(profile, { includeStaticMixed: true }).candidates.map((c) => {
+    const { tier, write, staticWrite } = writeOf(profile, c);
+    const pool = tier.cachePool ?? 'shared';
+    const writeCell = staticWrite && staticWrite.id !== write?.id
+      ? { runs: ['static ', timeRun(staticWrite.ttlSeconds), ` at ${formatCoeff(staticWrite.multiplier)}× input / tail `, timeRun(write.ttlSeconds), ` at ${formatCoeff(write.multiplier)}×`] }
+      : write
+        ? { runs: [timeRun(write.ttlSeconds), ` at ${formatCoeff(write.multiplier)}× input`] }
+        : 'tier default';
+    return [
+      profile.model,
+      candidateLabel(profile, c),
+      { code: pool },
+      writeCell,
+      { runs: [timeRun(tier.typicalWaitSeconds), tier.freezeWhileWaiting ? ' (VM frozen)' : ' (live)'] },
+    ];
+  }),
+);
+
+const POOL_ROW_SPECS = [
+  { id: OAI_ID, pool: 'shared' }, { id: OAI_ID, pool: 'openai-batch' }, { id: OAI_ID, pool: 'openai-background' },
+  { id: ANT_ID, pool: 'shared' }, { id: GEM_ID, pool: 'shared' },
+];
+const POOL_TOPOLOGY_ROWS = POOL_ROW_SPECS.map(({ id, pool }) => {
+  const profile = profileById(id);
+  const cands = wireCandidates(profile, { includeStaticMixed: false }).candidates;
+  const routes = [...new Set(cands.filter((c) => (tierOf(profile, c.route)!.cachePool ?? 'shared') === pool).map((c) => tierOf(profile, c.route)!.label))];
+  const firstTier = profile.tiers.find((t) => (t.cachePool ?? 'shared') === pool)!;
+  const writeRuns: Runs = firstTier.cache.writes.flatMap((w, i) => [
+    ...(i > 0 ? [', '] : []),
+    timeRun(w.ttlSeconds),
+    ` at ${formatCoeff(w.multiplier)}× input`,
+  ]);
+  const batchTiers = profile.tiers.filter((t) => (t.cachePool ?? 'shared') === pool && t.freezeWhileWaiting);
+  const waits = batchTiers.map((t) => t.typicalWaitSeconds);
+  const minWait = Math.min(...waits);
+  const maxWait = Math.max(...waits);
+  const waitRuns: Runs = minWait === maxWait
+    ? [timeRun(minWait), ' (replay script overrides queue wait)']
+    : [timeRun(minWait), '–', timeRun(maxWait), ' (replay script overrides queue wait)'];
+  const waitCell = batchTiers.length > 0 ? { runs: waitRuns } : 'Synchronous live API';
+  return [profile.model, { code: pool }, routes.join(' · '), { runs: [...writeRuns, ` (min ${fmtInt(firstTier.cache.minTokens)} tokens)`] }, waitCell];
+});
+
+const STEP_BY_ID = (id: string) => STEPS.find((s) => s.id === id)!;
+const repair = STEP_BY_ID('repair-tests');
 const ESTIMATE = PUBLISHED_MIX;
 const taskCount = PUBLISHED_RUNS.toLocaleString('en-US');
-const example = BREAK_EVEN.example;
 
-const stepById = (id: string) => {
-  const step = STEPS.find((candidate) => candidate.id === id);
-  if (!step) throw new Error(`runtime-routing: no workload step "${id}"`);
-  return step;
-};
-const repair = stepById('repair-tests');
-const review = stepById('code-review');
-const docs = stepById('documentation');
-
-const range = (values: readonly number[], format: (value: number) => string): string => {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  return min === max ? format(min) : `${format(min)}–${format(max)}`;
-};
-const patternFor = (workloadId: string): string => {
-  const steps = STEPS.filter((step) => step.workload === workloadId);
-  const tool = range(steps.map((step) => step.toolSeconds), (value) => `${value}s`);
-  const cache = range(steps.map((step) => step.liveCache), (value) => formatPercent(value, 0));
-  return `tool ${tool} · live cache ${cache}`;
-};
-
-const SCENARIO_ROWS = [
-  [
-    'Fast loop',
-    `Tool returns quickly. Next turn re-reads the prefix: ${formatPercent(review.liveCache, 0)}–${formatPercent(repair.liveCache, 0)} live cache, measured.`,
-    'Live',
-    'A cache read costs less than a cold batch input. Warmth beats the discount.',
-  ],
-  [
-    'Long test suite',
-    `The suite runs past the TTL. The prefix expires; cold test logs are paid in full. Modelled stress: live cache share falls ${formatPercent(repair.liveCache, 0)} → ${formatPercent(COLD_REPAIR_SHARE, 0)}.`,
-    'Batch',
-    'Discounted cold tokens beat full live input plus a rewrite — and nothing warm survives to lose.',
-  ],
-  [
-    'Cold, large, output-heavy',
-    `${docs.label}: ${formatNumber(docs.inputTokens / 1000, 0)}k input tokens per turn, ${formatPercent(docs.liveCache, 0)} live cache. Little reuse to lose.`,
-    'Batch',
-    'The discount applies to every token, output included.',
-  ],
-  [
-    'Tight deadline',
-    'Cache state is irrelevant — price is never considered.',
-    'Live',
-    'Batch waits for size or time limits. No slack, no freeze, whatever the saving.',
-  ],
-];
-
-const COST_ROWS = WORKLOAD_RESULTS.map((row) => [
-  row.label,
-  patternFor(row.id),
-  formatUsd(row.liveOnly),
-  formatUsd(row.batchOnly),
-  formatUsd(row.automatic),
-  formatPercent(row.savingVsLive),
-]);
-
+const COST_ROWS = WORKLOAD_RESULTS.map((row) => {
+  const steps = STEPS.filter((step) => step.workload === row.id);
+  const tool = `${Math.min(...steps.map((s) => s.toolSeconds))}–${Math.max(...steps.map((s) => s.toolSeconds))}s`;
+  const cache = `${formatPercent(Math.min(...steps.map((s) => s.liveCache)), 0)}–${formatPercent(Math.max(...steps.map((s) => s.liveCache)), 0)}`;
+  return [row.label, `tool ${tool} · live cache ${cache}`, formatUsd(row.liveOnly), formatUsd(row.batchOnly), formatUsd(row.automatic), formatPercent(row.savingVsLive)];
+});
 const RATE_ROWS = [
   ['Ordinary input', formatUsd(PRICES.live.input), formatUsd(PRICES.batch.input)],
   ['Cache read', formatUsd(PRICES.live.cacheRead), formatUsd(PRICES.batch.cacheRead)],
@@ -89,11 +137,151 @@ const RATE_ROWS = [
   ['Output', formatUsd(PRICES.live.output), formatUsd(PRICES.batch.output)],
 ];
 
-const BREAK_EVEN_CODE = `C_live  = (1 - h_live) × P_i + h_live × P_r + (O/I) × P_o
-C_batch = ${formatCoeff(PRICES.batch.input / PRICES.live.input)} × ((1 - h_batch) × P_i + h_batch × P_r) + (O/I) × ${formatCoeff(PRICES.batch.output / PRICES.live.output)} × P_o
+/* TeX for the rollout math below. Constants interpolate from wire-router so
+   the typeset numbers cannot drift from the engine; the compiler renders
+   strict mode at generate time, so a bad expression fails the build. */
+const RECREATE_TEX = String.raw`\mathrm{recreatePremium} = \max(0,\ C_{\mathrm{miss\_base}} - C_{\mathrm{hit\_base}}) \qquad \text{[live baseline next-turn costs]}`;
+const SWITCH_TEX = String.raw`\mathit{s}(\mathrm{from}, \mathrm{to}) = \begin{cases} 0 & \text{if } \mathrm{from} = \mathrm{to} \\ \kappa \times \mathrm{recreatePremium} & \text{if } \mathrm{from} \neq \mathrm{to} \end{cases} \qquad \left[\kappa = ${WIRE_POOL_SWITCH_KAPPA}\right]`;
+const ECOST_TEX = String.raw`\mathbb{E}[C_{\mathrm{next}}(j)] = (1 - m_j) \times C_{\mathrm{hit}_j} + m_j \times C_{\mathrm{miss}_j}`;
+const MJ_TEX = String.raw`\text{where } m_j = P\left(G > \max(0,\ R_{\mathrm{pool}} - \mathrm{queueWait}_j)\right)`;
+const MU_TEX = String.raw`\mu(\mathrm{lives}, \mathrm{prev}) = \operatorname*{argmin}_j \left[ V_${WIRE_BASE_POLICY_HORIZON}(j,\ \mathrm{lives}[\mathrm{pool}_j]) + s(\mathrm{prev},\ \mathrm{pool}_j) \right]`;
+const V_TEX = String.raw`V_${WIRE_BASE_POLICY_HORIZON}(j, R) = \sum_{r=0}^{${WIRE_BASE_POLICY_HORIZON - 1}} (1 - p_{\mathrm{term}})^r \times \mathbb{E}[C_{\mathrm{next}}(j) \mid R \text{ after } r \text{ turns}]`;
+const Q_TEX = String.raw`Q(i) = \mathrm{costNow}_i + s(\mathrm{incumbentPool},\ \mathrm{pool}_i) + \sum_{r=1}^{${WIRE_ROLLOUT_STEPS}} (1 - p_{\mathrm{term}})^r \times C_{\mu}(r) + \left[ \frac{(1 - p_{\mathrm{term}})^{${WIRE_ROLLOUT_STEPS + 1}}}{\max(p_{\mathrm{term}},\ 0.01)} \right] \times C_{\mu}(\mathrm{end})`;
+const LIFE_USED_TEX = String.raw`\mathrm{life}_{\mathrm{next}}(\mathrm{pool}_a) = \begin{cases} (1 - m) \times \max(\mathrm{floorLife}_a,\ \mathrm{aged}) + m \times \max(\mathrm{freshLife}_a,\ \mathrm{aged}) & \text{pool } a \text{ used} \\ \max(0,\ R_{\mathrm{pool}} - \mathrm{wallAdvance}_a) & \text{other pool} \end{cases}`;
+const AGED_TEX = String.raw`\mathrm{aged} = R_{\mathrm{pool}} - \mathrm{wallAdvance}_a, \qquad \mathrm{wallAdvance}_a = \mathrm{queueWait}_a + \mathrm{durSec}_a + \mathbb{E}[G]`;
 
-Batch is cheaper when:
-h_live < ${formatCoeff(BREAK_EVEN.intercept)} + ${formatCoeff(BREAK_EVEN.batchCache)} × h_batch + ${formatCoeff(BREAK_EVEN.output)} × O/I`;
+const GATE_CODE = `const base = evals[opts.baselineIndex]!;
+let best = 0;
+for (let i = 1; i < scores.length; i += 1) if (scores[i]! < scores[best]!) best = i;
+const bLife = Math.max(0, base.poolLivesAfterSec[base.poolIndex]! - base.queueWaitSec);
+const turnCost = expectedTurnCostUsd(base, opts.missProbAtLife(bLife));
+const ref = bestOnPool(evals, scores, opts.incumbentPool, opts.baselineIndex);
+const gate = scores[ref]! - opts.margin * turnCost - 1e-12;
+return { scores: [...scores], bestIndex: best, refIndex: ref, turnCostUsd: turnCost, gateScoreUsd: gate, chosenIndex: best !== ref && scores[best]! < gate ? best : ref };`;
+
+const SURV_TEX = String.raw`S_c(k) = \frac{(\#\ \mathrm{gaps} \geq \mathrm{edge}_k\ \text{in cell } c)}{n_c} \qquad \text{[suffix sum, non-terminal gaps]}`;
+const SHRINK_TEX = String.raw`S_c(k) = \min_{j \leq k} \left[ \frac{n_c \times S_{\mathrm{raw}_c}(j) + N_{\mathrm{prior}} \times S_{\mathrm{parent}}(j)}{n_c + N_{\mathrm{prior}}} \right]`;
+const PRIOR_N_TEX = String.raw`N_{\mathrm{prior}} = ${PRIOR_CONFIG.priorN} \qquad \text{[the root cell uses its own histogram]}`;
+const MT_TEX = String.raw`\mathit{m}(t) = P(G > t), \qquad P(\mathrm{survive}) = P(G \leq t) \approx 1 - m(t)`;
+const EG_TEX = String.raw`\mathbb{E}[G] = \int P(G > t)\, dt \qquad \text{[trapezoid over the edges below, plus the tail rectangle]}`;
+/* The percent sign is a TeX comment; escape it for math mode only. */
+const GLOBAL_TERM_TEX = SOURCE_GLOBAL_TERM_PCT.replace('%', '\\%');
+const TERM_TEX = String.raw`p_{\mathrm{term}} = \frac{\mathrm{term}_{\mathrm{trigger}} + N_{\mathrm{prior}} \times g_{\mathrm{global}}}{\mathrm{n}_{\mathrm{trigger}} + N_{\mathrm{prior}}}, \qquad g_{\mathrm{global}} = ${GLOBAL_TERM_TEX}`;
+
+const AVG = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
+const meanWall = (scenario: 'b600' | '3h', profileId: string, key: 'liveDefault' | 'batchDefault' | 'wireGap') =>
+  AVG(WIRE_SLICE_IDS.map((sl) => benchmarkRow(scenario, sl, profileId)[key].meanWallHours));
+
+const MEAN_SUMMARY_ROWS = BENCHMARK_IDS.map((pid) => {
+  const label = pid === OAI_ID ? 'OpenAI · GPT-6.3 Astra' : pid === ANT_ID ? 'Anthropic · Sonnet 5.6' : 'Google · Gemini Carbon';
+  const b6w = pairPct(meanSavingsPct('b600', pid, 'wire-gap'), meanSavingsPct('b600', pid, 'wire-gap', 'test'));
+  const b6b = pairPct(meanSavingsPct('b600', pid, 'batch-default'), meanSavingsPct('b600', pid, 'batch-default', 'test'));
+  const h3w = pairPct(meanSavingsPct('3h', pid, 'wire-gap'), meanSavingsPct('3h', pid, 'wire-gap', 'test'));
+  const h3b = pairPct(meanSavingsPct('3h', pid, 'batch-default'), meanSavingsPct('3h', pid, 'batch-default', 'test'));
+  return [label, b6w, b6b, h3w, h3b];
+});
+
+const DETAIL_ROWS = (['b600', '3h'] as const).flatMap((scen) =>
+  BENCHMARK_IDS.flatMap((pid) =>
+    WIRE_SLICE_IDS.map((sl) => {
+      const r = benchmarkRow(scen, sl, pid);
+      const wg = r.wireGap;
+      const bd = r.batchDefault;
+      return [
+        timeRun(scen === 'b600' ? 600 : 10_800),
+        r.sliceLabel,
+        profileById(pid).model,
+        pairPct(wg.savingsAllPct, wg.savingsTestPct),
+        pairPct(bd.savingsAllPct, bd.savingsTestPct),
+        `${formatPercent(wg.hitRate, 1)} hit · ${formatNumber(wg.meanWallHours, 1)}h wall (live ${formatNumber(r.liveDefault.meanWallHours, 1)}h)`,
+      ];
+    })),
+);
+
+const sliceSavingsRange = (scenario: 'b600' | '3h', pid: string, policy: 'wireGap' | 'batchDefault'): string => {
+  const vals = WIRE_SLICE_IDS.map((sl) => benchmarkRow(scenario, sl, pid)[policy].savingsAllPct);
+  return `${signedPct(Math.min(...vals))} to ${signedPct(Math.max(...vals))}`;
+};
+
+const TRAP_MEAN_BD_ALL = meanSavingsPct('3h', OAI_ID, 'batch-default');
+const TRAP_MEAN_BD_TEST = meanSavingsPct('3h', OAI_ID, 'batch-default', 'test');
+const TRAP_MEAN_K0_ALL = legacyKappa0OpenAi3hMean('all');
+const TRAP_MEAN_K0_TEST = legacyKappa0OpenAi3hMean('test');
+const TRAP_MEAN_WG_ALL = meanSavingsPct('3h', OAI_ID, 'wire-gap');
+const TRAP_MEAN_WG_TEST = meanSavingsPct('3h', OAI_ID, 'wire-gap', 'test');
+const TRAP_LIVE_WALL = meanWall('3h', OAI_ID, 'liveDefault');
+const TRAP_BD_WALL = meanWall('3h', OAI_ID, 'batchDefault');
+const TRAP_WG_WALL = meanWall('3h', OAI_ID, 'wireGap');
+const LOCAL_PI_OAI_3H = benchmarkRow('3h', 'pi-local', OAI_ID).wireGap;
+const FI16_PI_OAI_3H = benchmarkRow('3h', 'pi-fi16', OAI_ID).wireGap;
+const GEM_3H = benchmarkRow('3h', 'cc-fi16', GEM_ID);
+const LOCAL_PI_LIVE_3H_WALL = benchmarkRow('3h', 'pi-local', OAI_ID).liveDefault.meanWallHours;
+
+const OAI_B6_WG_MEAN = meanSavingsPct('b600', OAI_ID, 'wire-gap');
+const OAI_B6_BD_MEAN = meanSavingsPct('b600', OAI_ID, 'batch-default');
+const ANT_B6_WG_MEAN = meanSavingsPct('b600', ANT_ID, 'wire-gap');
+const ANT_B6_BD_MEAN = meanSavingsPct('b600', ANT_ID, 'batch-default');
+const ANT_B6_WG_RANGE = sliceSavingsRange('b600', ANT_ID, 'wireGap');
+const GEM_B6_WG_MEAN = meanSavingsPct('b600', GEM_ID, 'wire-gap');
+const GEM_H3_WG_MEAN = meanSavingsPct('3h', GEM_ID, 'wire-gap');
+
+const DECISION_DETAILS: DetailEntry[] = [
+  {
+    key: 'wire', nodes: ['wire'],
+    blocks: [paragraph('A request arrives on the wire — the exact moment Merlin sends it to the model provider. wire-gap chooses two things for this request only: which API route to call (Live, Batch, Background, or Flex) and which cache write TTL to buy. The model itself never changes, and nothing is sent just to warm a cache.')],
+    fields: [
+      { term: 'Code entry', detail: [{ code: 'wireCandidates(profile, opts)' }, ' — index 0 is always live default write'] },
+      { term: 'Uses only wire facts', detail: 'Reads request timing and size; never peeks at future turn durations, outputs, or pauses' },
+    ],
+  },
+  {
+    key: 'feat', nodes: ['feat'],
+    blocks: [{ kind: 'p', runs: ['To guess whether a cache will still be warm later, wire-gap describes how this session pauses: is this a user message or a tool step (trigger), how long was the last pause (', { code: 'priorGapBand' }, '), and what is the typical pause over the last 8 turns (', { code: 'cadenceBand' }, ')? Those three buckets look up the chance the next pause exceeds any given cache lifetime.'] }],
+    fields: [
+      { term: 'Code entry', detail: [{ code: 'wireGapFeatures' }, ' and ', { code: 'lookupMissProb' }, ' on the compiled model (wire-router.ts)'] },
+      { term: 'Works out of the box', detail: 'Uses a baked prior trained offline; no training period on your own sessions required' },
+    ],
+  },
+  {
+    key: 'pools', nodes: ['pools'],
+    blocks: [{ kind: 'p', runs: ['State is one remaining cache lifetime per physical pool (', mathRun('R_p'), '), not one per route. Live and Anthropic Batch share a pool in the catalog; OpenAI Batch and Background have their own separate pools. If a route makes the request wait in a queue, subtract that queue wait from ', mathRun('R_p'), ' at read time: life left when read starts is ', mathRun('\\max(0, R_p - \\mathrm{queueWait})'), '.'] }],
+    fields: [
+      { term: 'After a turn', detail: 'A hit refreshes life to at least the floor lifetime; a miss writes fresh life; older longer entries never shrink' },
+      { term: 'Unchosen pools', detail: 'Simply age by wall-clock time elapsed: queue wait + turn duration + expected next pause' },
+    ],
+  },
+  {
+    key: 'mu', nodes: ['mu'],
+    blocks: [paragraph(`For each candidate, estimate total cost as: what it costs now, plus any pool-switch charge, plus what a fixed reference playbook (base policy μ) would spend over the next ${WIRE_ROLLOUT_STEPS} turns. Every candidate is judged by the same follow-up playbook — comparing futures under one policy is what makes the comparison fair. μ itself keeps a chosen route for up to ${WIRE_BASE_POLICY_HORIZON} turns per decision so long cache writes pay off inside the simulation.`)],
+    fields: [
+      { term: 'Horizon', detail: `${WIRE_ROLLOUT_STEPS} simulated turns plus a geometric tail (capped at 100 expected tail turns); μ decision horizon ${WIRE_BASE_POLICY_HORIZON} turns` },
+      { term: 'Survival weight', detail: ['Turn ', mathRun('r'), ' is weighted by ', mathRun('(1 - p_{\\mathrm{term}})^r'), ' — the chance the session has not ended yet'] },
+    ],
+  },
+  {
+    key: 'gate', nodes: ['gate'],
+    blocks: [paragraph('Even if another pool looks slightly cheaper on paper, moving costs a cold-cache rebuild. So the router compares the global cheapest option (`best`) against the best option on the pool you are already warm on (`ref`). It switches pools only if `best` beats `ref` after paying the pool-hop charge and clearing an extra margin equal to margin × one baseline turn cost.')],
+    fields: [
+      { term: 'Reference (ref)', detail: 'Best-scoring allowed candidate on the incumbent pool (falls back to live default baseline)' },
+      { term: 'Rule', detail: ['Pick best only when ', mathRun('\\mathrm{best} \\neq \\mathrm{ref} \\;\\wedge\\; \\mathrm{score}(\\mathrm{best}) < \\mathrm{score}(\\mathrm{ref}) - \\mathrm{margin} \\times \\mathrm{turnCost} - 10^{-12}')] },
+    ],
+  },
+  {
+    key: 'stay', nodes: ['stay'],
+    blocks: [paragraph('When no rival pool clears the gate, stay on the incumbent pool — with the best option ON that pool, not blindly the default write TTL. If a longer write on your current pool scored better, that write TTL runs. Commit this turn and restart the solver fresh on the next request.')],
+    fields: [
+      { term: 'Only turn 1 executes', detail: ['Simulated steps ', mathRun(`r = 1..${WIRE_ROLLOUT_STEPS}`), ' are throwaway forecast and are re-planned next arrival'] },
+    ],
+  },
+  {
+    key: 'move', nodes: ['move'],
+    blocks: [paragraph('When a rival pool clears the gate, run turn 1 on that route and write TTL, and record its pool as the new incumbent pool for the next decision. The κ switch charge is only a scoring penalty to prevent needless hops — providers never bill it. Because wire-gap optimizes dollars alone, it accepts long queue waits; the runtime freezes the VM to disk while waiting so the harness never times out.')],
+    fields: [
+      { term: 'Objective boundary', detail: 'Pure provider token/API dollars: no latency penalty, no deadline penalty (an optional session wait cap exists in the simulator only)' },
+      { term: 'Session memory', detail: 'Tracks current pool per session lineage, starting on the live pool at turn 1' },
+    ],
+  },
+];
 
 export const runtimeRouting = defineNestedSurface({
   id: 'runtime-routing',
@@ -111,96 +299,249 @@ export const runtimeRouting = defineNestedSurface({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'Runtime · routing & cost',
-          title: 'Trap it. Price it. Freeze only when waiting pays.',
-          lead: 'Batch tokens cost less, but waiting can cost more than it saves. Finish a call and start the next within seconds, and the prompt is still cached — re-reading it live beats the batch discount. Let a long test run outlive that cache, and the next call pays full price for a cold prompt plus a rewrite — then batch wins. Which case you are in changes turn by turn, so Merlin prices it turn by turn.',
+          eyebrow: 'Runtime · traffic optimization & cost',
+          title: 'wire-gap: cut token spend without losing your warm cache.',
+          lead: `For every model request, wire-gap picks two things: which API route to call (Live, Batch, Background, or Flex) and which cache write TTL to buy. It never changes your model. It estimates each choice's cost now plus over the next ${WIRE_ROLLOUT_STEPS} turns on the caches it leaves warm — and only moves you off your current cache pool when savings clearly beat the cost of a cold start.`,
         },
         children: [],
       },
-      section('same-agent', 'Runtime · the workload', 'Same agent, two afternoons.', [
+
+      section('same-agent', 'Why Batch traps routers', 'Caches live in separate pools, and they expire.', [
         prose('same-agent-prose', [
-          paragraph('The provider keeps a read prompt prefix in cache for a limited time — the TTL of the cache write the host chose, minutes to hours depending on the write (the calculator rate details list each one). A later turn that re-reads the prefix pays the cache-read price; a turn that arrives after expiry pays full ordinary input, plus a fresh write. Batch has its own separate cache, and hits there are best-effort — batch never preserves live warmth. It wins or loses on cold tokens alone.'),
+          paragraph('Think of a prompt cache as a warm workbench: reusing it (a cache read) is cheap, while setting it up again (a cache write) costs a surcharge on top of normal input. Different API routes can use separate workbenches — separate physical cache pools. Warming one pool does nothing for another. OpenAI keeps Live, Batch (`openai-batch`), and Background (`openai-background`) in three separate pools. Anthropic Live and Batch share one pool in the catalog, and Gemini Live, Flex, and Batch share implicit caching.'),
+          { kind: 'p', runs: ['Cache entries also expire on a timer (TTL), and longer lifetimes cost more upfront. On GPT-6.3 Astra class rates, a ', timeRun(1800), ' write costs 1.25× ordinary input and a ', timeRun(43_200), ' write costs 2.5×, while a cache read is a small fraction of input. Vendors refresh clocks differently: OpenAI lifetimes are minimums (reading a ', timeRun(43_200), ' entry with a ', timeRun(1800), ' write does not reset it to ', timeRun(43_200), '), Anthropic ', timeRun(300), ' and ', timeRun(3600), ' lifetimes slide on reads, and Gemini implicit retention is modelled with a ', timeRun(86_400), ' planning seed, not a vendor guarantee.'] },
+          paragraph('Combine separate pools with queue waits and a trap appears. With a 3-hour Batch queue and a 30-minute cache TTL, the cache expires long before the Batch job starts. Turn 1 looks cheap — Batch input and output are half price and no live write fee is paid. By turn 2 the Batch pool is cold again, and going back to Live means paying a cold live write fee. A router that only compares turn-1 prices falls in and keeps hopping or staying cold. The pool table shows which routes share which cache on the three benchmark models.'),
         ]),
-        table('same-agent-table', 'One agent, four afternoons', ['Pattern', 'Cache on the next turn', 'Path', 'Why'], SCENARIO_ROWS),
-        prose('same-agent-dynamic', [
-          paragraph(`Watch one agent across a day. Morning: a fast repair loop, warm prefix, live. Afternoon: it launches long test suites; each suite outlives the TTL, the log comes back cold, and the measured pattern — sustained, and cheaper by more than the ${formatPercent(TIE_MARGIN, 0)} tie margin — moves that agent to batch on its own schedule. Evening: the loop shortens again and it returns live. One slow tool call does not move it; the pattern does. A freeze happens only at that agent's own turn boundary; siblings and async branches stay live.`),
+        table('pool-topology-table', 'Physical cache pools across the three benchmark model profiles', ['Model', 'Cache pool id', 'Candidate routes in this pool', 'Write TTL options (cost vs input)', 'Queue wait model'], POOL_TOPOLOGY_ROWS),
+        prose('batch-trap-story', [
+          paragraph('wire-gap escapes with two safeguards. First, it scores each option by simulating the next 12 turns on that option\'s own cache clock, so rebuilding a durable live cache and reusing it is priced against future savings rather than judged on one turn. Second, it charges a switch penalty (κ) on every pool hop and demands a minimum extra margin before leaving a warm pool.'),
+          { kind: 'p', runs: [`On the four OpenAI 3-hour-queue slices below, fixed Batch-only routing saves ${pairPct(TRAP_MEAN_BD_ALL, TRAP_MEAN_BD_TEST)} against Live default — a negative number, so it costs roughly ${formatNumber(1 + Math.abs(TRAP_MEAN_BD_ALL) / 100, 2)}× as much — and stretches mean session wall time from ${formatNumber(TRAP_LIVE_WALL, 2)}h to ${formatNumber(TRAP_BD_WALL, 1)}h. Shipped wire-gap (`, mathRun(`\\kappa = ${WIRE_POOL_SWITCH_KAPPA}`), `) recovers to ${pairPct(TRAP_MEAN_WG_ALL, TRAP_MEAN_WG_TEST)} at ${formatNumber(TRAP_WG_WALL, 1)}h mean wall time, though some individual slices still lose (disclosed below).`] },
         ]),
-      ], 'Which upstream API serves the next call is not a property of the agent. It depends on how the agent behaved since its last turn.'),
-      section('routing', 'The route', 'The agent sees one endpoint.', [
-        { id: 'routing-figure', type: 'Diagram', props: { id: 'batch-routing' }, children: [] },
+        table('gpt-3h-trap-table', `OpenAI GPT-6.3 Astra, 3h Batch queue — mean of 4 LODO slices (pricing ${formatTimeModel({ kind: 'instant', iso: '2026-12-29' }).aria})`, ['Policy on OpenAI GPT-6.3 Astra (3h queue)', 'Savings vs live-default (all / test)', 'What happened'], [
+          ['live-default (30m write, live pool)', '0.00% all / 0.00% test', `Baseline; mean session wall ${formatNumber(TRAP_LIVE_WALL, 2)}h`],
+          ['batch-default (fixed Batch API)', pairPct(TRAP_MEAN_BD_ALL, TRAP_MEAN_BD_TEST), `Batch pool expires during each 3h wait; mean wall ${formatNumber(TRAP_BD_WALL, 1)}h`],
+          ['wire-gap with κ = 0 (historical reference)', pairPct(TRAP_MEAN_K0_ALL, TRAP_MEAN_K0_TEST), 'No switch charge inside the simulation: legacy runs still slid into cold-batch stretches'],
+          [`wire-gap with κ = ${WIRE_POOL_SWITCH_KAPPA} (shipped)`, pairPct(TRAP_MEAN_WG_ALL, TRAP_MEAN_WG_TEST), `Switch charge + pool-consistent rollout; mean wall ${formatNumber(TRAP_WG_WALL, 1)}h`],
+        ]),
+      ], 'A 50% Batch discount only helps if the cache in that Batch pool is still warm when your request runs.'),
+
+      section('routing', 'How a decision works', 'One decision point, six plain steps.', [
+        { id: 'routing-figure', type: 'Diagram', props: { id: 'batch-routing', details: DECISION_DETAILS }, children: [] },
         {
-          id: 'routing-steps',
+          id: 'routing-numbered',
           type: 'NumberedList',
           props: {
-            label: 'How each agent is routed',
+            label: 'What wire-gap does between request arrival and route commit',
             items: [
-              'Trap. Every call arrives at the same local endpoint. The agent never learns which upstream API served the call — format and timing match live either way.',
-              `Bound, then price the agent. Auto leaves both upstream paths (live and batch) open; a declared per-agent policy can narrow them first. The core measures each agent separately — cache reads, writes, expiry, tool time against the TTL (see Same agent, above) — then prices that agent's own next call. The clearly cheaper path wins for that agent; a near-tie stays live.`,
-              'Freeze one agent at its own turn boundary when waiting pays. Its VM goes to disk while the call waits; siblings and async branches stay live. A parent blocked in a synchronous delegation freezes with its child; an async parent does not. The reply puts the frozen agent back in the queue as a turn-job (see Queueing).',
+              'Read the wire. Take request type (user message vs tool step), how long the last pause was, and the median of the last 8 pauses, plus the remaining life of each cache pool and which pool you are currently warm on. No instrumentation inside tools or prompts is needed.',
+              'List the allowed options. Each option is one route plus cache write TTL settings: live default write (always index 0), live long write when distinct, a split static-prefix write when the prompt has a static prefix, and every deferred route on the profile (Batch, 2h/8h Background, Flex) plus a long-write Batch variant. Priority and Ultrafast tiers are excluded.',
+              ['Price turn 1 and next turn on that route\'s pool. Use the real stateful pricing engine (', { code: 'priceStatefulTurn' }, ') on a cloned cache state per option, including queue wait for deferred routes, and compute the expected cost of the next turn given a cache hit vs a cache miss.'],
+              [`Simulate one shared follow-up playbook (μ) ahead. For every option i, total score `, mathRun('Q(i)'), ` is cost now + pool-switch charge + a ${WIRE_ROLLOUT_STEPS}-turn simulation of μ weighted by session survival, plus a geometric tail. μ itself picks its next step by minimizing a ${WIRE_BASE_POLICY_HORIZON}-turn pinned cost plus switch charge.`],
+              ['Apply the switch gate (Schmitt trigger). Find ', mathRun('\\mathrm{ref}'), ', the best option on the pool you are already on. Only switch pools if the overall best option beats ', mathRun('\\mathrm{ref}'), ' after already paying κ × cold-cache rebuild premium AND an extra margin of ', { code: '0.02' }, ' × one baseline turn cost.'],
+              'Commit turn 1 only, then re-decide. Send the chosen route and write TTL, remember its pool as the incumbent pool, and throw away the simulated future turns. The next request arrival runs the whole calculation fresh.',
             ],
           },
           children: [],
         },
         {
-          id: 'routing-detail',
+          id: 'loop-metrics',
+          type: 'DefinitionList',
+          props: {
+            variant: 'metric',
+            label: 'Shipped constants and baked prior scale',
+            items: [
+              { term: ['Switch penalty ', mathRun(`\\kappa = ${WIRE_POOL_SWITCH_KAPPA}`)], detail: 'Every cross-pool move is charged 0.2 × the cost of rebuilding a cold live cache (a decision penalty, not a provider fee)' },
+              { term: `Lookahead ${WIRE_ROLLOUT_STEPS} + ${WIRE_BASE_POLICY_HORIZON} turns`, detail: `Outer simulation runs ${WIRE_ROLLOUT_STEPS} turns; inner playbook μ commits each choice for ${WIRE_BASE_POLICY_HORIZON} turns to amortize long writes` },
+              { term: ['Switch margin = ', { code: `${DEFAULT_WIRE_MIN_MARGIN}` }], detail: `Rival pool must beat best on current pool by ${formatPercent(DEFAULT_WIRE_MIN_MARGIN, 0)} of ONE baseline turn cost (horizon-invariant)` },
+              { term: `${fmtInt(PRIOR_COUNTS.globalN)} prior turns`, detail: `Baked survival prior (schema ${WIRE_GAP_SCHEMA_VERSION}), ${PRIOR_MODEL.cellsBuilt} feature cells, ${PRIOR_CONFIG.priorN} prior pseudo-samples per parent — runs zero-shot` },
+            ],
+          },
+          children: [],
+        },
+      ], 'Everything happens when a request arrives on the wire, using only facts already known. Click any step in the diagram for details.'),
+
+      section('gap-model', 'Predicting idle gaps', 'Will the cache still be warm at the next request?', [
+        prose('gap-model-intro', [
+          { kind: 'p', runs: ['Only one thing kills a cache entry: silence. Between two requests on the same session lineage there is an idle gap G — seconds from the previous response to the next request. Sometimes the next request never comes: that is a session end (terminal), counted separately from observed gaps. The model bins observed gaps into 16 edges from ', timeRun(0), ' to ', timeRun(43_200), ', placed on provider TTL boundaries (', timeRun(300), ', ', timeRun(1800), ', ', timeRun(3600), ') with fine resolution under a minute where tool steps cluster.'] },
+          { kind: 'p', runs: ['Rather than memorize exact timestamps, wire-gap groups sessions into three simple buckets (bands) — like sorting weather into "calm" and "windy" instead of recording wind speed to three decimals: trigger (user vs tool), ', { code: 'priorGapBand' }, ' (last pause bucketed at ', timeRun(15), ', ', timeRun(300), ', ', timeRun(1800), '), and ', { code: 'cadenceBand' }, ' (median of the last 8 pauses bucketed at ', timeRun(30), ', ', timeRun(300), ').'] },
+          { kind: 'p', runs: ['Here is the key distinction: ', { code: 'lookupMissProb(features, t)' }, ' returns the probability that a cache MISS happens — that is, that the next gap outlasts ', mathRun('t'), ' seconds of remaining cache life: ', mathRun('P(G > t)'), ', written ', mathRun('m'), '. It is NOT the chance of a cache hit. Cache hit probability is ', mathRun('1 - m'), '. If remaining life ', mathRun('t'), ' is zero or negative (cache already expired or killed by queue wait), ', mathRun('m = 1'), '. Longer life ', mathRun('t'), ' never increases ', mathRun('m'), '. Rare feature combinations borrow strength from broader buckets: if exact ', { code: 'trigger' }, ' + last-pause + ', { code: 'cadenceBand' }, ' was never seen in training, lookup falls back step by step to ', { code: 'trigger' }, ' + last-pause, then ', { code: 'trigger' }, ' alone, then the global curve.'] },
+        ]),
+        table('gap-feature-bands-table', 'The three pause features and their band thresholds', ['Feature', 'What it measures', 'Thresholds', 'Band meanings (index: range)', 'Band count'], [
+          [{ code: 'trigger' }, 'What started this request', 'user vs tool', 'User-initiated turn vs tool-continuation call', '2'],
+          [{ code: 'priorGapBand' }, 'Previous idle pause length', { runs: timeSeriesRuns(PRIOR_GAP_BAND_EDGES) }, allBandMeaningRuns(PRIOR_GAP_BAND_EDGES), String(PRIOR_GAP_BAND_EDGES.length + 1)],
+          [{ code: 'cadenceBand' }, `Median of last ${GAP_WINDOW} idle pauses`, { runs: timeSeriesRuns(CADENCE_BAND_EDGES) }, allBandMeaningRuns(CADENCE_BAND_EDGES), String(CADENCE_BAND_EDGES.length + 1)],
+          ['Combined lookup keys', 'Exact triple plus fallbacks', `${fullFeatureCells} exact combinations`, `${fullFeatureCells} full + ${2 * (PRIOR_GAP_BAND_EDGES.length + 1)} trigger-gap + 2 trigger + 1 global = ${allBackoffCells} total keys`, String(allBackoffCells)],
+        ]),
+        prose('gap-formula-edges', [{ kind: 'p', runs: ['Edges: ', ...timeSeriesRuns(WIRE_GAP_EDGES_SECONDS)] }]),
+        math('gap-model-formula', SURV_TEX, 'Full math: survival curve, parent shrinkage and miss lookup (wire-router.ts)'),
+        math('gap-math-shrink', SHRINK_TEX),
+        math('gap-math-prior', PRIOR_N_TEX),
+        prose('gap-formula-chain', [{ kind: 'p', runs: ['Backoff chain: full (', { code: 'trigger' }, ' | ', { code: 'priorGapBand' }, ' | ', { code: 'cadenceBand' }, ') → gap (', { code: 'trigger' }, ' | ', { code: 'priorGapBand' }, ') → tr (', { code: 'trigger' }, ') → all. Lookup: ', { code: 'interpEdge(survival[first existing key of the chain], t)' }, '; ', mathRun('t \\leq 0 \\to 1'), ', clamped to the curve range.'] }]),
+        math('gap-math-mt', MT_TEX),
+        math('gap-math-eg', EG_TEX),
+        math('gap-math-term', TERM_TEX),
+        {
+          id: 'gap-formula-plain',
+          type: 'DefinitionList',
+          props: {
+            variant: 'term',
+            label: 'How to read each line of the survival math',
+            items: [
+              { term: ['Raw survival ', mathRun('S_c(k)')], detail: 'In bucket c (n_c observed gaps), what fraction of gaps were at least edge k? Summing histogram bins from the longest edge backwards guarantees the curve never rises.' },
+              { term: ['Shrinkage (', mathRun(`N_{\\mathrm{prior}} = ${PRIOR_CONFIG.priorN}`), ')'], detail: `Before trusting a sparse bucket, blend in ${PRIOR_CONFIG.priorN} pseudo-observations from its parent bucket, and take a running minimum across edges. A bucket with 10 samples mostly follows its parent; one with 10,000 mostly trusts itself.` },
+              { term: 'Backoff chain: full → gap → tr → all', detail: ['Try exact (', { code: 'trigger' }, ', ', { code: 'priorGapBand' }, ', ', { code: 'cadenceBand' }, '); else (', { code: 'trigger' }, ', ', { code: 'priorGapBand' }, '); else trigger; else global all. Note fallback drops terms, while shrinkage blends each built cell toward its parent.'] },
+              { term: [{ code: 'missProbAtLife(t)' }, ' vs hit rate'], detail: [mathRun('m(t) = P(\\text{next pause} > t)'), '. At ', mathRun('t = 0'), ' m is 1 (always misses). Between edges the lookup uses straight-line interpolation, clamped to the curve ends. Expected cache hit probability is ', mathRun('1 - m(t)'), '.'] },
+              { term: ['Expected pause ', mathRun('\\mathbb{E}[G]'), ' and end rate ', mathRun('p_{\\mathrm{term}}')], detail: [mathRun('\\mathbb{E}[G]'), ` integrates the tail curve (area under `, mathRun('P(G > t)'), `). Terminal rate blends observed session ends for this trigger with the global rate (${fmtInt(PRIOR_COUNTS.globalTerm)} ends / ${fmtInt(PRIOR_COUNTS.globalN)} arrivals = ${SOURCE_GLOBAL_TERM_PCT}).`] },
+            ],
+          },
+          children: [],
+        },
+        table('gap-prior-provenance-table', 'Where the baked prior came from (wire-gap-prior.json)', ['Source id', 'Dataset label', 'Observed turns', 'Sessions', 'Role'], [
+          ...priorData.provenance.sources.map((s): TableRows[number] => [{ code: s.id }, s.label, fmtInt(s.turns), fmtInt(s.sessions), 'Offline pretraining input (deduplicated)']),
+          ['Baked prior totals', `schemaVersion ${WIRE_GAP_SCHEMA_VERSION} · split: ${priorData.provenance.split} · priorN ${PRIOR_CONFIG.priorN}`, fmtInt(PRIOR_COUNTS.globalN), `${fmtInt(PRIOR_MODEL.cellsBuilt)} cells`, `${fmtInt(PRIOR_COUNTS.globalTerm)} session ends (${SOURCE_GLOBAL_TERM_PCT} global); end rate by trigger: user ${formatPercent(PRIOR_COUNTS.termByTrigger.user.term / Math.max(1, PRIOR_COUNTS.termByTrigger.user.n), 2)}, tool ${formatPercent(PRIOR_COUNTS.termByTrigger.tool.term / Math.max(1, PRIOR_COUNTS.termByTrigger.tool.n), 2)}`],
+        ]),
+        {
+          id: 'gap-finetune-details',
           type: 'Disclosure',
-          props: { label: 'Signals and break-even, in detail', meta: 'signals · formula' },
+          props: { label: 'Optional local fine-tuning and schema version rule', meta: `priorStrength ${fmtInt(DEFAULT_PRIOR_STRENGTH)}` },
           children: [
-            table('routing-table', 'Route decision signals', ['Signal', 'Why it moves the route'], [
-              ['Tool time vs TTL', 'The turn returns before the prefix expires: warm, live. It returns after: cold, batch. Often decisive.'],
-              ['Context length', 'Input cost scales linearly; a longer prompt makes the batch discount larger in dollars.'],
-              ['Cache warmth', 'A live cache hit can outweigh the batch discount for repeated prefixes.'],
-              ['Deadline', 'Batch waits for size or time limits; a request with no slack stays live.'],
-              ['Policy and limits', 'The VM can declare its route; provider quotas and batch windows bound what the core may choose.'],
-              ['Cache TTL', 'A prefix that expires before the next turn is paid again as ordinary input, plus a rewrite.'],
+            prose('gap-finetune-prose', [
+              paragraph('The benchmark numbers on this page are zero-shot: no gap model is ever trained on the traffic it replays. The bundled wire-gap-prior.json pools FreeInference-16w and local Pi traces for production. For the cross-dataset test below, we instead use leave-one-dataset-out (LODO) priors: FreeInference slices are scored by a prior trained only on local Pi, and local Pi is scored by a prior trained only on FreeInference.'),
+              { kind: 'p', runs: ['To adapt to your own fleet, wire-gap-learn.ts provides an online learner (', { code: 'OnlineWireGapLearner' }, ') and ', { code: 'fineTuneWireGapModelData' }, '. A local pause is only counted once it is observed — either the next request arrives or the session ends — so open pauses never bias the curve. Fine-tuning scales the prior histograms down by ', { code: 'priorStrength / priorGlobalN' }, ` (priorStrength defaults to ${fmtInt(DEFAULT_PRIOR_STRENGTH)} pseudo-samples) and adds local counts, adjusting `, { code: 'priorN' }, ' by the same factor so a small local sample can influence the prior rather than being drowned out.'] },
+              { kind: 'p', runs: ['Changing the edge list, feature thresholds, or the 8-pause cadence window changes what the bins mean. That requires bumping ', { code: 'WIRE_GAP_SCHEMA_VERSION' }, ' (currently 1) and retraining the prior — loading a mismatched schema version is rejected by ', { code: 'wireGapModelDataProblems' }, '.'] },
             ]),
-            prose('routing-detail-prose', [
-              paragraph('Read the formula as a sentence. h is the share of input read from cache (live or batch), P_i the ordinary input price, P_r the cache-read price, P_o the output price, and O/I the output tokens per input token. Batch wins when live warmth h_live falls below the threshold the formula gives — which is why a long suite, by driving h_live down, moves the same agent to batch.'),
-              paragraph(`Auto screens mean completion and host capacity before it shows a saving. It keeps Live on near ties (less than ${formatPercent(TIE_MARGIN, 0)} cheaper). The token-only break-even excludes writes, storage, fees, snapshot cycles and retries; those enter the price separately below.`),
-              paragraph(`Worked example: at ${example.inputTokens.toLocaleString('en-US')} input tokens, ${example.outputTokens.toLocaleString('en-US')} output tokens, and a ${formatPercent(example.liveCache, 0)} live cache fraction, batch wins only when its cache fraction exceeds ${formatPercent(breakEvenBatchCache())}.`),
-            ]),
-            { id: 'routing-formula-code', type: 'CodeBlock', props: { code: BREAK_EVEN_CODE, language: 'text', surface: 'none' }, children: [] },
           ],
         },
-      ], 'Behind the one endpoint, the core decides per agent: auto prices each permitted upstream path for that agent and takes the cheaper, unless the agent has declared its path.'),
-      section('cost-results', 'Your workload', 'What deadline slack saves on your workload.', [
-        prose('calculator-prose', [
-          paragraph('Auto can beat both pure strategies — live-only and batch-only — because it picks per turn, not per workload. The table at the end of this section shows that per workload; the calculator lets you test your own.'),
-          paragraph(`Live and batch price the same token differently. On ${DEFAULT_PROFILE.model}, batch ordinary input costs ${formatCoeff(PRICES.batch.input / PRICES.live.input)}× the live rate and batch output ${formatCoeff(PRICES.batch.output / PRICES.live.output)}× — yet a warm live cache read is priced far below cold batch input (${formatUsd(PRICES.live.cacheRead)} vs ${formatUsd(PRICES.batch.input)} per million). That gap is the whole decision above.`),
+      ], 'A survival curve pre-trained on 1.75M turns answers one question: how likely is a pause to outlast a cache?'),
+
+      section('candidates', 'Pricing the options', 'Every option priced by the real cache engine.', [
+        prose('candidates-prose', [
+          { kind: 'p', runs: ['A candidate is simply a route plus cache write settings for this request: ', { code: 'writeId' }, ' (write TTL class for the whole prompt) and optionally ', { code: 'staticWriteId' }, ' (a separate TTL for a static prompt prefix, used by static-mixed caching). ', { code: 'wireCandidates' }, ' only offers routes that exist on the provider profile. Index 0 is always Live with default write — it is the baseline for both the switch margin and the rebuild premium.'] },
+          { kind: 'p', runs: ['To price an option without contaminating the other options, wire-gap clones the cache state and runs ', { code: 'priceStatefulTurn' }, ' on the clone. Deferred routes are priced at their actual start time after queue wait, because cache entries keep ageing while a request sits in a queue. After that turn, ', { code: 'nextCostHitUsd' }, ' prices one more turn assuming a cache hit and ', { code: 'nextCostMissUsd' }, ' assuming a cold miss. ', { code: 'freshLifeSec' }, ' is the life after a fresh write, and ', { code: 'floorLifeSec' }, ' is the refresh floor minus turn duration (for OpenAI 12h writes, a hit refreshes to at least 30 minutes rather than resetting 12 hours).'] },
+          paragraph('During rollout, each pool\'s life is tracked as one expected wall-clock number per pool rather than tracking every individual cache entry. That mean-field approximation keeps 12-turn rollouts fast — well under a millisecond per request — and uses max(remaining, refreshed) so writing a shorter TTL never pretends to erase a longer-lived entry already in the pool.'),
         ]),
-        table('cost-rates-table', `Token rates (${DEFAULT_PROFILE.model})`, ['Per million tokens', 'Live', 'Batch'], RATE_ROWS),
-        prose('calculator-experiment', [
-          paragraph('Try the flip yourself. Pick any workload preset, switch the cache model to Forecast, then raise Tool time per turn past the cache TTL (the calculator rate details list each write TTL). TTL survival falls, the cache shares drop, and the chosen route moves — the long-test-suite row above, reproduced live. It is a modelled stress case: no measured trace step runs that long.'),
-          paragraph('Pick a workload to estimate cost and host use per workflow run. The reference mix and the cost table use the same estimator. The estimates assume a steady arrival rate. They are not a quote or a completion guarantee.'),
+        table('candidate-matrix-table', 'Candidates returned by wireCandidates on the benchmark profiles (with a static prompt prefix)', ['Model', 'Candidate option', 'Cache pool', 'Write TTL and price multiplier', 'Catalog wait seed'], candidateMatrixRows),
+      ], 'Candidates are route + write TTL pairs; only routes in the profile are offered, and Priority/Ultrafast tiers are excluded.'),
+
+      section('rollout-hysteresis', 'Rollout and switch gate', 'Simulate one shared playbook ahead; do not switch pools for pocket change.', [
+        prose('rollout-prose', [
+          paragraph('Why not just pick the cheapest turn? A 12-hour write costs 2.5× input now and pays for itself later, while a cheap cold Batch turn can push cache rebuild costs onto later turns. And if every candidate gets to plan the future its own way during simulation, scores stop being comparable — earlier prototypes that minimized over different policies per candidate chattered between pools.'),
+          paragraph('wire-gap instead uses rollout (Bertsekas\'s method): judge every candidate by what happens next if everyone follows the SAME reference playbook, called base policy μ. Think of μ as the same test driver behind the wheel of every car you test-drive. μ itself is patient: at each simulated step it picks the route with the lowest 6-turn pinned cost plus pool-switch charge — assuming it keeps that route for 6 turns so long write fees amortize — and pays κ on every pool hop inside the simulation.'),
+          { kind: 'p', runs: ['Future turns are weighted by session survival, ', mathRun('(1 - p_{\\mathrm{term}})^r'), ', so turns after a session likely ended do not count full price. After turn 12 a closed-form geometric tail sums all remaining turns, with ', mathRun('p_{\\mathrm{term}}'), ' floored at ', { code: '0.01' }, ' so a tiny measured end rate cannot make expected remaining turns exceed 100. And to stop constant pool hopping even when scores are close, the final decision applies hysteresis — a deadband like a thermostat that does not switch on and off at the exact same temperature.'] },
         ]),
-        { id: 'calculator-mount', type: 'Mount', props: { island: 'runtime-calculator' }, children: [] },
+        table('symbol-glossary-table', 'Symbol glossary — every letter used in the formulas on this page', ['Symbol', 'Plain meaning', 'Units / default'], [
+          [{ runs: [mathRun('Q(i)')] }, 'Expected total dollar cost of choosing candidate i now and following shared playbook μ afterwards', 'USD; lower is better'],
+          [{ runs: [mathRun('G'), ' and ', mathRun('\\mathbb{E}[G]')] }, { runs: ['Random idle silence until the next request; ', mathRun('\\mathbb{E}[G]'), ' is its modelled average in seconds'] }, 'seconds'],
+          [{ runs: [mathRun('m'), ' or ', mathRun('m_j')] }, { runs: ['Miss probability: chance the next pause outlasts available cache life; cache hit chance is ', mathRun('1 - m')] }, '0 to 1 (dimensionless)'],
+          [{ runs: [mathRun('R_p'), ' and ', mathRun('t')] }, { runs: ['Pool ', mathRun('p'), ' remaining wall life (', mathRun('R_p'), '); effective read life ', mathRun('t = \\max(0, R_p - \\mathrm{queueWait})')] }, 'seconds'],
+          [{ runs: [mathRun('\\mu'), ' (base policy μ)'] }, 'Fixed reference playbook: at each step picks candidate with lowest 6-turn pinned cost + switch charge', 'deterministic policy'],
+          [{ runs: [mathRun('s(\\mathrm{from}, \\mathrm{to})'), ' and κ'] }, 'Decision penalty charged when simulation or turn 1 moves from one pool to another', `κ = ${WIRE_POOL_SWITCH_KAPPA} of rebuild premium`],
+          [{ runs: [mathRun('\\mathrm{recreatePremium}')] }, { runs: ['Cost to rebuild a cold cache on baseline minus cost of a warm hit (', mathRun('\\max(0, C_{\\mathrm{miss}} - C_{\\mathrm{hit}})'), ')'] }, 'USD per cache rebuild'],
+          [{ runs: [mathRun('p_{\\mathrm{term}}')] }, 'Probability the session ends after a turn (per-trigger, blended with global end rate)', `global ${SOURCE_GLOBAL_TERM_PCT}`],
+          ['margin', 'Extra deadband a rival pool must beat beyond switch charge, scaled by one baseline turn cost', `default ${DEFAULT_WIRE_MIN_MARGIN} (${formatPercent(DEFAULT_WIRE_MIN_MARGIN, 0)})`],
+        ]),
+        math('rollout-math-recreate', RECREATE_TEX, 'Full math: switch penalty, pinned μ cost, Q(i) rollout and pool life updates (wire-router.ts)'),
+        math('rollout-math-switch', SWITCH_TEX),
+        math('rollout-math-ecost', ECOST_TEX),
+        math('rollout-math-mj', MJ_TEX),
+        math('rollout-math-mu', MU_TEX),
+        math('rollout-math-v', V_TEX),
+        math('rollout-math-q', Q_TEX),
+        math('rollout-math-life', LIFE_USED_TEX),
+        math('rollout-math-aged', AGED_TEX),
+        {
+          id: 'kappa-formula-plain',
+          type: 'DefinitionList',
+          props: {
+            variant: 'term',
+            label: 'How to read the Q(i) and pool-life formulas as sentences',
+            items: [
+              { term: ['Switch penalty ', mathRun('s(\\mathrm{from}, \\mathrm{to})')], detail: `Moving pools costs ${WIRE_POOL_SWITCH_KAPPA} times the cold-cache rebuild premium (added to Q and to μ's internal choices); staying in the same pool costs 0. Providers do not bill this — it is a scoring penalty.` },
+              { term: 'Expected next-turn cost', detail: [mathRun('E[C_{\\mathrm{next}}(j)]'), ' blends the warm-hit price and cold-miss price by miss chance ', mathRun('m_j'), ', where ', mathRun('m_j'), ' is looked up at life remaining after subtracting queue wait.'] },
+              { term: ['Inner playbook ', mathRun('\\mu(\\mathrm{lives}, \\mathrm{prev})')], detail: 'From current pool lives and the pool we last used, try every candidate assuming we repeat it for 6 turns, add its switch penalty, and pick the cheapest 6-turn total.' },
+              { term: ['Outer score ', mathRun('Q(i)')], detail: `Pay candidate i's real turn cost now, plus your switch penalty if i is off your current pool, then simulate μ for ${WIRE_ROLLOUT_STEPS} turns starting from i's post-turn pool lives (plus the capped tail beyond turn ${WIRE_ROLLOUT_STEPS}).` },
+              { term: 'Pool life update', detail: ['On the used pool: average hit-refreshed life (at least ', { code: 'floorLife' }, ') and miss-write life (', { code: 'freshLife' }, '), and never below aged remaining life. Unchosen pools just age down by ', { code: 'wallAdvance' }, ' = queue wait + turn duration + expected pause.'] },
+            ],
+          },
+          children: [],
+        },
+        prose('hysteresis-prose', [
+          { kind: 'p', runs: ['How the final gate works: ', { code: 'best' }, ' is the candidate with the lowest ', mathRun('Q(i)'), ' overall. ', { code: 'ref' }, ' is the best candidate on your current (incumbent) pool — NOT automatically the default write TTL. If a 12h write beats the 30m default on Live, ', { code: 'ref' }, ' is that 12h candidate, so you can change TTLs inside your current pool with zero cross-pool penalty. You only leave the current pool when ', mathRun('\\mathrm{score}(\\mathrm{best})'), ' beats ', mathRun('\\mathrm{score}(\\mathrm{ref})'), ' minus the margin.'] },
+          { kind: 'p', runs: ['Why two barriers? The κ charge inside ', mathRun('Q'), ' already prices the rebuild risk inside the rollout. The extra margin (default ', { code: '0.02' }, ' × one expected baseline turn cost) is a clean noise filter on top, scaled by ONE turn cost rather than the whole 12-turn sum so lengthening the horizon never quietly makes switching easier. ', { code: 'turnCost' }, ' is evaluated at the live baseline candidate\'s own post-turn net life.'] },
+        ]),
+        { id: 'gate-code-block', type: 'CodeBlock', props: { title: 'Full math in code: wireGateFromScores in apps/web/src/data/wire-router.ts', code: GATE_CODE, language: 'ts', lineNumbers: true, surface: 'none' }, children: [] },
+        table('refuted-alternatives-table', 'Alternatives we tested and rejected (historical sensitivity runs — not current settings)', ['Alternative tested', 'Measured outcome', 'Why wire-gap does not use it'], [
+          ['No pool-switch charge (κ = 0)', `OpenAI 3h mean savings ${pairPct(TRAP_MEAN_K0_ALL, TRAP_MEAN_K0_TEST)} vs ${signedPct(TRAP_MEAN_WG_ALL)} at κ = 0.2`, 'Free pool hopping lets cold-batch lock-in stretches return'],
+          ['Pool-switch charge κ ≥ 1', 'Batch pool starved of turns; cost approaches never leaving incumbent', 'Charging a full rebuild premium on every hop blocks worthwhile moves'],
+          ['Larger κ (≈ 0.3 sensitivity point)', 'OpenAI 3h mean savings fell from about +1.83% to −0.24% in the historical κ sweep', 'Cliff is sharp above 0.2; 0.2 sits inside the validated positive band'],
+          ['Large flat score margin (1–2 session-scale) without pool hysteresis', 'Gemini savings fell from ~50% toward ~11% in sensitivity runs; session-sum margin also froze useful switches', 'Margin must be pool-scoped and scaled to one turn, not an ever-growing session sum'],
+          ['Hard no-Batch opening rules', 'Fixed no-Batch opening lost about 5.5 percentage points on OpenAI 10m-queue (b600) traffic', 'Hard route bans throw away legitimate Batch wins that rollout can price safely'],
+          ['Per-candidate min-over-policies value (min_j V_j) instead of common μ', 'Scores collapsed toward turn-1 cost on shared pools; re-planning chattering and large OpenAI/Gemini swings', 'Breaks the shared-playbook rule that makes rollout comparisons fair'],
+        ]),
+        callout('pure-dollar-boundary', 'Pure dollar savings trade wall-clock time — on purpose.', [
+          paragraph(`wire-gap is built for non-interactive agent factories where a task taking hours longer is fine as long as the provider bill drops. Its score has NO latency penalty and NO deadline penalty. Example: on the 3h-queue Gemini Carbon Claude Code slice it saves ${pairPct(GEM_3H.wireGap.savingsAllPct, GEM_3H.wireGap.savingsTestPct)}, while mean session wall time goes from ${formatNumber(GEM_3H.liveDefault.meanWallHours, 2)}h on Live default to ${formatNumber(GEM_3H.wireGap.meanWallHours, 1)}h (fixed Batch-only wall ${formatNumber(GEM_3H.batchDefault.meanWallHours, 1)}h).`),
+          { kind: 'p', runs: ['The replay driver also supports an optional session wait cap (--session-wait-budget-sec, off by default) that filters candidates before scoring; that is a driver guardrail, not part of Q. Long queue waits only work when the harness does not time out: on deferred tiers the runtime freezes the VM to disk at turn boundaries and wakes it on reply (see ', linkRun('/runtime/freeze-and-resume/', 'Freeze & resume'), ' and ', linkRun('/runtime/queueing/', 'Queueing'), ').'] },
+        ], 'warning'),
+      ], 'Bertsekas rollout with a shared base policy μ for value; a κ switch charge plus a margin deadband for stability.'),
+
+      section('lab', 'Interactive lab', 'Try the real router in your browser.', [
+        prose('lab-intro', [
+          { kind: 'p', runs: ['This lab runs the exact shared decision code used by the replay simulator (', { code: 'evaluateWireDecision' }, ' in ', { code: 'apps/web/src/data/wire-eval.ts' }, ', which calls ', { code: 'priceStatefulTurn' }, ', ', { code: 'wireCandidates' }, ', ', { code: 'scoreWireCandidate' }, ', and the ', { code: 'wireGateFromScores' }, ' Schmitt gate) with the baked prior bundled into the page. Every slider change re-prices every candidate and re-runs the 12-turn rollout live.'] },
+          { kind: 'p', runs: ['What to try: (1) The default OpenAI 3h batch queue trap preset stays on warm Live even though Batch is cheaper on turn 1. Drag Batch queue wait down to 10 minutes and watch it switch into Batch once that pool can stay warm. (2) Load the Reclaim live pool preset with κ turned toward ', { code: '0' }, ' to compare 6-turn traces with and without the switch penalty. Lab ', mathRun('\\kappa'), ' and margin sliders only affect the lab; shipped defaults are ', mathRun('\\kappa = 0.2'), ' and ', mathRun('\\mathrm{margin} = 0.02'), '.'] },
+        ]),
+        { id: 'wire-gap-lab-mount', type: 'Mount', props: { island: 'wire-gap-lab' }, children: [] },
+      ], 'Real pricing, real rollout, real gate — re-computed on every input change.'),
+
+      section('cost-results', 'Results and limits', 'Replay results — with the losing cells left in.', [
+        prose('lodo-results-prose', [
+          { kind: 'p', runs: ['All wire-gap figures come from replaying recorded agent sessions at provider list prices dated ', dateRun('2026-12-29'), ', priced through ', { code: 'priceStatefulTurn' }, ', against each slice\'s Live default policy (', timeRun(300), ' writes for Anthropic, ', timeRun(1800), ' for OpenAI, implicit caching for Gemini). To prove the model generalizes to datasets it was not trained on, we use leave-one-dataset-out (LODO) priors: FreeInference (FI16) slices are scored with a prior trained only on local Pi, and local Pi slices with a prior trained only on FI16. Shipped settings are used: ', mathRun('\\mathrm{margin} = 0.02'), ', ', mathRun('\\kappa = 0.2'), ', and no session wait budget cap.'] },
+          { kind: 'p', runs: ['Two queue assumptions bracket cheap deferral: a ', timeRun(600), ' Batch queue and a ', timeRun(10_800), ' Batch queue (for both Batch and 8h Background). Each cell averages savings vs Live default equally across the four traffic slices. All / test means all turns in each recorded session vs the held-out last 20% test split of turns.'] },
+        ]),
+        table('lodo-mean-table', 'Mean savings vs live-default across 4 LODO slices (all turns / test %)', ['Profile', '10m queue · wire-gap', '10m queue · batch-only', '3h queue · wire-gap', '3h queue · batch-only'], MEAN_SUMMARY_ROWS),
+        prose('lodo-reading', [
+          paragraph(`OpenAI at 10m queue: wire-gap saves ${signedPct(OAI_B6_WG_MEAN)} on average (all turns) vs ${signedPct(OAI_B6_BD_MEAN)} for fixed Batch-only — it keeps cache hit rates near or above Live default while still taking Batch discounts where they pay.`),
+          paragraph(`Anthropic at 10m queue: fixed Batch-only loses money badly (mean ${signedPct(ANT_B6_BD_MEAN)} across slices, near-zero cache hits in cold batch flows). wire-gap instead saves ${ANT_B6_WG_RANGE} per slice (mean ${signedPct(ANT_B6_WG_MEAN)}) by mixing live warmth with selective deferral.`),
+          paragraph(`Gemini at 10m and 3h queues: because Live, Flex, and Batch share implicit cache and Batch/Flex cost 0.5×, wire-gap captures nearly the full half-price ceiling (mean ${signedPct(GEM_B6_WG_MEAN)} at 10m and ${signedPct(GEM_H3_WG_MEAN)} at 3h), holding ${formatPercent(GEM_3H.wireGap.hitRate, 1)} cache hit rate on its 3h Claude Code slice.`),
+        ]),
+        {
+          id: 'lodo-full-disclosure',
+          type: 'Disclosure',
+          props: { label: 'All 24 LODO slice results, hit rates and wall times', meta: '4 slices × 3 profiles × 2 queue scenarios' },
+          children: [
+            table('lodo-slice-table', 'Per-slice LODO replay results vs live-default (all turns / held-out test %)', ['Queue assumption', 'Traffic slice', 'Profile', 'wire-gap all / test', 'Batch-only all / test', 'wire-gap hit rate · wall hours'], DETAIL_ROWS),
+          ],
+        },
+        callout('lodo-limits-callout', 'Limits and honest caveats — these cells do not win.', [
+          paragraph(`OpenAI at 3h queue is not solved uniformly. On local Pi traffic scored with a FI16-only prior, OpenAI wire-gap at 3h loses ${signedPct(LOCAL_PI_OAI_3H.savingsAllPct)} on all turns and ${signedPct(LOCAL_PI_OAI_3H.savingsTestPct)} on test turns (cache hit rate ${formatPercent(LOCAL_PI_OAI_3H.hitRate, 1)}, mean session wall ${formatNumber(LOCAL_PI_OAI_3H.meanWallHours, 2)}h vs ${formatNumber(LOCAL_PI_LIVE_3H_WALL, 2)}h on Live). On FI16 Pi traffic its test-turn result is ${signedPct(FI16_PI_OAI_3H.savingsTestPct)}. κ = 0.2 was tuned on benchmark slices: it removes the catastrophic Batch-only collapse, not every losing OpenAI 3h cell.`),
+          paragraph('These are replays of recorded sessions, not live vendor A/B tests. OpenAI Batch cache hits are best-effort in vendor docs and modelled from pool state here; Gemini 24h implicit retention is a planning assumption, not a guaranteed vendor lease; Claude Code subscription users often default to 1-hour cache writes, whereas the Anthropic baseline here uses 5-minute API-key defaults (compare against 1-hour defaults separately before quoting savings to a subscription user). Wall hours assume frozen VMs incur zero extra compute charges, and real vendors may throttle or rate-limit deferred queues differently from our fixed queue-wait assumptions. Changing queue waits or pricing dates will move the numbers.'),
+        ], 'warning'),
+        prose('cost-model-next', [
+          { kind: 'p', runs: ['Need fleet sizing instead — RAM, disk, VM slots and snapshot rates? The queue planner below is a separate model from wire-gap. Its Auto route picker (', { code: 'chooseTurn' }, ' in ', { code: 'batch-estimation.ts' }, ') weighs queue waits, measured cache shares, deadline slack and a near-tie margin for workflow jobs; it does not run wire-gap\'s 12-step pool-life rollout.'] },
+          { kind: 'p', runs: ['Once a request is deferred to a Batch queue, its frozen VM still needs somewhere cheap to wait. ', linkRun('/runtime/queueing/', 'Queueing'), ' covers slots and disk, and ', linkRun('/runtime/freeze-and-resume/', 'Freeze and resume'), ' explains why the harness never times out.'] },
+        ]),
+        table('cost-rates-table', `Token rates used by the workload estimator (${DEFAULT_PROFILE.model})`, ['Per million tokens', 'Live', 'Batch'], RATE_ROWS),
         {
           id: 'cost-assumptions',
           type: 'Disclosure',
-          props: { label: 'How the numbers were modelled', meta: 'rates · caches · host bounds' },
+          props: { label: 'Workload queue planner: reference mix and modelling assumptions', meta: `catalog ${formatTimeText({ kind: 'instant', iso: CATALOG_DATE })}` },
           children: [
-            table('cost-results-table', 'Cost per 1,000 jobs by reference workload', ['Workload', 'Measured pattern', 'Live only', 'Batch only*', 'Auto (expected)', 'Saving vs live'], COST_ROWS),
+            table('cost-results-table', 'Cost per 1,000 jobs by reference workload (queue estimator)', ['Workload', 'Measured pattern', 'Live only', 'Batch only*', 'Auto (expected)', 'Saving vs live'], COST_ROWS),
             prose('cost-method', [
-              paragraph(`For ${taskCount} runs of ${DEFAULT_PROFILE.model}, Auto costs ${formatUsd(COST_TOTALS.automatic)} versus ${formatUsd(COST_TOTALS.liveOnly)} for Live only (${formatPercent(COST_TOTALS.savingVsLive)} less). All three columns are expected costs including expiry/retry effects where they apply. Batch only is not screened for queue or deadline limits and may be infeasible.`),
-              paragraph(`Stress case — when warmth dies. If both repair steps read only ${formatPercent(COLD_REPAIR_SHARE, 0)} of tokens from live cache (down from ${formatPercent(repair.liveCache, 0)} measured), those same fixed routes save ${formatPercent(COLD_COMPARISON.savingVsLive)} versus the colder live-only baseline. This comparison deliberately keeps the original routes to isolate cache loss; Auto would do better by moving those turns to batch, as in Same agent, above.`),
-              paragraph(`Host bounds. RAM over time falls from ${formatNumber(ESTIMATE.liveRamHoursPer1000, 2)} to ${formatNumber(ESTIMATE.autoRamHoursPer1000, 2)} GiB·h per 1,000 runs. A typical Batch request waits ${formatNumber(PUBLISHED_BATCH.typicalWaitSeconds / 60, 0)} minutes in the model. Batch expiry is ${formatNumber((PUBLISHED_BATCH.expirySeconds ?? 0) / 3600, 0)} hours on this endpoint. VM sizing excludes the host OS, file cache and private file changes. Frozen-disk sizing is modelled on snapshot size; private written blocks are measured per backend before they enter the numbers.`),
-              paragraph('External environments declared in a profile are the owner’s systems, driven by lifecycle hooks: their cost and RAM never enter this estimate (see Lifecycle hooks).'),
-              { kind: 'p', runs: ['The workload steps are templates. Their tokens and tool time spread across model turns, but every frozen request incurs a full provider wait and snapshot cycle. The turn counts and new-token shares are planning assumptions informed by ', linkRun('https://arxiv.org/html/2606.30560v1', 'TraceLab'), '.'] },
-            ]),
-            prose('provider-scope', [
-              paragraph(`The catalog snapshot is dated ${CATALOG_DATE}. Open the calculator’s rate details to see the exact endpoint, supported modes, rate bands, cache rules and vendor sources. A completion target is not a hard expiry. Where expiry billing is not established, the calculator exposes the assumption.`),
+              paragraph(`For ${taskCount} runs of ${DEFAULT_PROFILE.model}, the queue planner's Auto route costs ${formatUsd(COST_TOTALS.automatic)} versus ${formatUsd(COST_TOTALS.liveOnly)} for Live only (${formatPercent(COST_TOTALS.savingVsLive)} less). These are expected costs from the queue estimator, not wire-gap replay results. Batch-only is not screened for queue or deadline limits and may be infeasible.`),
+              paragraph(`Stress case in the queue estimator — when warmth dies: if repair steps read only ${formatPercent(COLD_REPAIR_SHARE, 0)} of tokens from live cache instead of measured ${formatPercent(repair.liveCache, 0)}, fixed routes save ${formatPercent(COLD_COMPARISON.savingVsLive)} versus that colder live-only baseline.`),
+              paragraph(`Host bounds from the queue model: RAM over time falls from ${formatNumber(ESTIMATE.liveRamHoursPer1000, 2)} to ${formatNumber(ESTIMATE.autoRamHoursPer1000, 2)} GiB·h per 1,000 runs. A typical Batch request waits ${formatNumber(PUBLISHED_BATCH.typicalWaitSeconds / 60, 0)} minutes in the model; Batch expiry is ${formatNumber((PUBLISHED_BATCH.expirySeconds ?? 0) / 3600, 0)} hours on this endpoint. VM sizing excludes the host OS, file cache and private file changes. External environments declared in a profile are driven by lifecycle hooks; their cost and RAM never enter this estimate.`),
+              { kind: 'p', runs: ['The workload steps are templates. Their tokens and tool time spread across model turns, but every frozen request incurs a full provider wait and snapshot cycle. Turn counts and new-token shares are planning assumptions informed by ', linkRun('https://arxiv.org/html/2606.30560v1', 'TraceLab'), '. Catalog snapshot dated ', dateRun(CATALOG_DATE), '; exact endpoints, rate bands, cache rules and vendor sources are in the calculator rate details below.'] },
             ]),
           ],
         },
-        prose('cost-model-next', [
-          { kind: 'p', runs: ['Thousands of frozen agents still need somewhere to wait. ', linkRun('/runtime/queueing/', 'Queueing'), ' shows the slots, the pull, and the disk they cost.'] },
+        prose('calculator-mount-intro', [
+          paragraph('Adjust provider profile, workload preset, measured cache shares, tool speeds, and deferral waits to estimate cost and host use per workflow run with the queue planner. Open Tune assumptions for cache write share, host, and deferral details.'),
         ]),
-      ]),
-
+        { id: 'calculator-mount', type: 'Mount', props: { island: 'runtime-calculator' }, children: [] },
+      ], 'Validated LODO replay savings of wire-gap, its stated limits, and the separate fleet queue cost estimator.'),
 
     ],
   },
 });
 
 export default runtimeRouting;
-

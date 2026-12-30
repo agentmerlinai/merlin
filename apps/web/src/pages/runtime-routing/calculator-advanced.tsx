@@ -1,13 +1,19 @@
-import { Button, Cluster } from '@merlin/ui';
+import { Button, Cluster, Time, formatTimeModel, formatTimeText, type TimeUnit } from '@merlin/ui';
 import { CATALOG_DATE, OPENROUTER_FEES, type ProviderProfile, type Tier } from '../../data/batch-catalog.ts';
 import { feeRateFor } from '../../data/batch-estimation.ts';
 import { formatNumber } from '../../data/batch-workloads.ts';
-import { duration, int, pct, usd } from './calculator-format.ts';
+import { int, pct, usd } from './calculator-format.ts';
 import { ChoiceRow, SelectField, SliderField } from './calculator-fields.tsx';
 import type { CalculatorState, Patch } from './calculator-types.ts';
 
 type Slice = { inputs: CalculatorState['inputs']; patch: Patch };
 type ProfileSlice = Slice & { profile: ProviderProfile };
+
+/* Pinned unit + digits match the slider step so dragging never switches unit or drops precision. */
+const sliderTime = (seconds: number, unit: TimeUnit, digits: number): { display: string; ariaText: string } => {
+  const input = { kind: 'duration' as const, seconds, unit, digits };
+  return { display: formatTimeText(input), ariaText: formatTimeModel(input).aria };
+};
 
 const PAYMENT_OPTIONS = [
   { id: 'card', label: 'Card' },
@@ -139,8 +145,7 @@ function LiveSpeedSliders({ inputs, patch }: Slice) {
         ariaText={`${int(inputs.prefillTokensPerSecond)} tokens per second`}
         onChange={(prefillTokensPerSecond) => { patch({ prefillTokensPerSecond }); }} />
       <SliderField idKey="liveFixedSeconds" label="Live fixed overhead" min={0} max={30} step={0.5}
-        value={inputs.liveFixedSeconds} display={`${formatNumber(inputs.liveFixedSeconds, 1)} s`}
-        ariaText={`${formatNumber(inputs.liveFixedSeconds, 1)} seconds`}
+        value={inputs.liveFixedSeconds} {...sliderTime(inputs.liveFixedSeconds, 's', 1)}
         onChange={(liveFixedSeconds) => { patch({ liveFixedSeconds }); }} />
     </>
   );
@@ -150,17 +155,12 @@ function ToolSliders({ inputs, patch }: Slice) {
   return (
     <>
       <SliderField idKey="freezeRestoreSeconds" label="Time per freeze or restore" min={0.01} max={5} step={0.01}
-        value={inputs.freezeRestoreSeconds} display={`${formatNumber(inputs.freezeRestoreSeconds, 2)} s`}
-        ariaText={`${formatNumber(inputs.freezeRestoreSeconds, 2)} seconds`}
+        value={inputs.freezeRestoreSeconds} {...sliderTime(inputs.freezeRestoreSeconds, 's', 2)}
         onChange={(freezeRestoreSeconds) => { patch({ freezeRestoreSeconds }); }} />
       <SliderField idKey="toolScale" label="Tool time scale" min={0.25} max={3} step={0.05}
         value={inputs.toolScale} display={`${formatNumber(inputs.toolScale, 2)}×`}
         ariaText={`${formatNumber(inputs.toolScale, 2)} times`}
         onChange={(toolScale) => { patch({ toolScale }); }} />
-      <SliderField idKey="toolVariance" label="Tool time variance" min={0} max={0.9} step={0.05}
-        value={inputs.toolVariance} display={`±${Math.round(inputs.toolVariance * 100)}%`}
-        ariaText={`plus or minus ${Math.round(inputs.toolVariance * 100)} percent`}
-        onChange={(toolVariance) => { patch({ toolVariance }); }} />
     </>
   );
 }
@@ -204,9 +204,8 @@ function WaitSlider({ tier, inputs, patch }: { tier: Tier } & Slice) {
   const max = Math.max(60, Math.ceil((tier.typicalWaitSeconds * 2) / 60 / 30) * 30);
   const minutes = seconds / 60;
   return (
-    <SliderField idKey={`wait-${tier.id}`} label={`${tier.label} wait (catalog ${duration(tier.typicalWaitSeconds)})`}
-      min={1} max={max} step={1} value={minutes} display={`${formatNumber(minutes, 1)} min`}
-      ariaText={`${formatNumber(minutes, 1)} minutes`}
+    <SliderField idKey={`wait-${tier.id}`} label={`${tier.label} wait (catalog ${formatTimeText({ kind: 'duration', seconds: tier.typicalWaitSeconds })})`}
+      min={1} max={max} step={1} value={minutes} {...sliderTime(seconds, 'min', 0)}
       onChange={(value) => { patch({ tierWaitSeconds: { ...inputs.tierWaitSeconds, [tier.id]: value * 60 } }); }} />
   );
 }
@@ -236,8 +235,7 @@ function DeadlineField({ inputs, patch }: Slice) {
       </div>
       {active ? (
         <SliderField idKey="deadlineMinutes" label="Deadline" min={1} max={1_440} step={5}
-          value={minutes} display={`${formatNumber(minutes, 0)} min`}
-          ariaText={`${formatNumber(minutes, 0)} minutes`}
+          value={minutes} {...sliderTime(minutes * 60, 'min', 0)}
           onChange={(value) => { patch({ deadlineSeconds: value * 60 }); }} />
       ) : null}
     </div>
@@ -279,8 +277,7 @@ function RetryFields({ profile, inputs, patch }: ProfileSlice) {
         value={inputs.retryCount} display={int(inputs.retryCount)} ariaText={`${int(inputs.retryCount)} retries`}
         onChange={(retryCount) => { patch({ retryCount }); }} />
       <SliderField idKey="retryDelaySeconds" label="Retry delay" min={0} max={1_800} step={30}
-        value={inputs.retryDelaySeconds} display={`${int(inputs.retryDelaySeconds)} s`}
-        ariaText={`${int(inputs.retryDelaySeconds)} seconds`}
+        value={inputs.retryDelaySeconds} {...sliderTime(inputs.retryDelaySeconds, 's', 0)}
         onChange={(retryDelaySeconds) => { patch({ retryDelaySeconds }); }} />
     </div>
   );
@@ -380,7 +377,7 @@ export function HostSpeedFields(props: Slice) {
 function CachePriceDate({ profile, inputs, patch }: ProfileSlice) {
   const dates = [...new Set(profile.tiers.flatMap(({ cache }) => cache.futureWrite ? [cache.futureWrite.effectiveDate] : []))].sort();
   if (dates.length === 0) return null;
-  const options = [CATALOG_DATE, ...dates].map((id) => ({ id, label: id }));
+  const options = [CATALOG_DATE, ...dates].map((id) => ({ id, label: <Time kind="instant" iso={id} /> }));
   return <ChoiceRow label="Cache write pricing date" value={inputs.pricingDate} options={options}
     onSelect={(pricingDate) => { patch({ pricingDate }); }} />;
 }
@@ -399,7 +396,7 @@ function WritesWaitsGroup({ profile, inputs, patch }: ProfileSlice) {
 function DeadlineBatchGroup({ profile, inputs, patch }: ProfileSlice) {
   return (
     <fieldset className="batch-calc-group">
-      <legend>Deadline &amp; batch</legend>
+      <legend>Deadline &amp; deferral</legend>
       <DeadlineField inputs={inputs} patch={patch} />
       <BatchFields profile={profile} inputs={inputs} patch={patch} />
     </fieldset>

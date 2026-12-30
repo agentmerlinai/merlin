@@ -1,12 +1,12 @@
-import { Fragment } from 'react';
-import { Table, type TableRow } from '@merlin/ui';
+import { Fragment, type ReactNode } from 'react';
+import { Table, Time, type TableRow, type TimeVariant } from '@merlin/ui';
 import {
   CATALOG_DATE,
   type Price,
   type ProviderProfile,
   type Tier,
 } from '../../data/batch-catalog.ts';
-import { duration, int, multiplier, rate } from './calculator-format.ts';
+import { int, multiplier, rate } from './calculator-format.ts';
 import { Stat, Wrappable } from './calculator-fields.tsx';
 
 const bandLabel = (band: Tier['bands'][number], previous: number | null): string => {
@@ -33,9 +33,9 @@ const cacheMinimum = (tier: Tier, style: 'column' | 'fact'): string => {
   return style === 'column' ? `${int(minimum)} tokens` : `${int(minimum)}-token minimum`;
 };
 
-const hardExpiry = (tier: Tier): string => tier.expirySeconds === null
+const hardExpiry = (tier: Tier, variant: TimeVariant = 'inline'): ReactNode => tier.expirySeconds === null
   ? (tier.id === 'batch' ? 'Not established' : 'No hard expiry')
-  : duration(tier.expirySeconds);
+  : <Time variant={variant} seconds={tier.expirySeconds} />;
 
 function RateBands({ tier }: { tier: Tier }) {
   return (
@@ -50,18 +50,22 @@ function RateBands({ tier }: { tier: Tier }) {
 
 function CacheFacts({ tier }: { tier: Tier }) {
   const cache = tier.cache;
-  const writes = cache.writes
-    .map((write) => `${write.label} (${duration(write.ttlSeconds)} TTL, ${multiplier(write.multiplier)} input)`)
-    .join(' · ');
+  const writes = cache.writes.map((write, index) => (
+    <Fragment key={write.id}>
+      {index > 0 ? ' · ' : null}
+      {write.label} (<Time variant="readout" seconds={write.ttlSeconds} /> TTL, {multiplier(write.multiplier)} input)
+    </Fragment>
+  ));
   const eligibility = `${cacheMinimum(tier, 'fact')}${
     cache.recomputeTokens > 0 ? `; trailing ${int(cache.recomputeTokens)} tokens recomputed` : ''}`;
   return (
     <>
       <Stat label="Cache eligibility" value={`${eligibility}.`} />
-      <Stat label="Cache writes (TTL, write rate)" value={writes || 'No configurable write option'} />
-      <Stat label="Cache retention" value={cache.retentionSeconds === null ? 'No fixed retention pinned' : duration(cache.retentionSeconds)} />
+      <Stat label="Cache writes (TTL, write rate)" value={cache.writes.length > 0 ? writes : 'No configurable write option'} />
+      <Stat label="Cache retention" value={cache.retentionSeconds === null ? 'No fixed retention pinned'
+        : <Time variant="readout" seconds={cache.retentionSeconds} />} />
       <Stat label="Future write pricing" value={cache.futureWrite
-        ? `From ${cache.futureWrite.effectiveDate}: ${multiplier(cache.futureWrite.multiplier)} input`
+        ? <>From <Time kind="instant" variant="readout" iso={cache.futureWrite.effectiveDate} />: {multiplier(cache.futureWrite.multiplier)} input</>
         : 'No dated future write change pinned'} />
       <Stat label="Cache storage" value={cache.storageUsdPerMillionTokenHour === undefined
         ? 'No separate storage rate pinned'
@@ -76,9 +80,12 @@ function BoundFacts({ tier }: { tier: Tier }) {
     : 'Not established; expiry-billed-share assumption applies';
   return (
     <>
-      <Stat label="Planning wait seed" value={tier.typicalWaitSeconds > 0 ? `${duration(tier.typicalWaitSeconds)} (not a vendor guarantee)` : 'None'} />
-      <Stat label="Vendor target" value={tier.targetSeconds === null ? 'No vendor target' : duration(tier.targetSeconds)} />
-      <Stat label="Hard expiry" value={hardExpiry(tier)} />
+      <Stat label="Planning wait seed" value={tier.typicalWaitSeconds > 0
+        ? <><Time variant="readout" seconds={tier.typicalWaitSeconds} /> (not a vendor guarantee)</>
+        : 'None'} />
+      <Stat label="Vendor target" value={tier.targetSeconds === null ? 'No vendor target'
+        : <Time variant="readout" seconds={tier.targetSeconds} />} />
+      <Stat label="Hard expiry" value={hardExpiry(tier, 'readout')} />
       {tier.id === 'batch' ? <Stat label="Expired billing" value={billing} /> : null}
     </>
   );
@@ -135,7 +142,7 @@ export function CatalogDetails({ profile }: { profile: ProviderProfile }) {
     <section>
       <h3 className="batch-calc-subhead">Catalog: rates, endpoints, cache &amp; sources</h3>
       <p className="batch-calc-fixed">
-        Catalog pinned {CATALOG_DATE}; rates in USD per 1M tokens, bands by input tokens per request. No live fetch.
+        Catalog pinned <Time kind="instant" iso={CATALOG_DATE} />; rates in USD per 1M tokens, bands by input tokens per request. No live fetch.
       </p>
       <p className="batch-calc-fixed">Model ID: {profile.modelId} · provider {profile.provider}.</p>
       <Table label="Catalog rates, endpoints, cache and sources" columns={COLUMNS} rows={profile.tiers.map(catalogRow)} />
