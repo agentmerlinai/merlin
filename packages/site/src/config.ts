@@ -129,6 +129,9 @@ export type SiteConfig = {
   plan: RoutePlan;
   surfaces: { dir: string; publicDir: string };
   diagrams: { specDir: string; outDir: string };
+  /* Compiled-math artifact dir. Optional so a site without Math elements
+     needs no row; buildSurfaceArtifacts fails loudly if Math appears without it. */
+  math?: { outDir: string };
   system?: { readOrder?: ReadOrderEntry[] };
   claims?: ClaimDirs;
   /* App-owned artifacts that derive from the merged model but are not part of

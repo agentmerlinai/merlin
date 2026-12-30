@@ -67,6 +67,7 @@ async function surfaceArtifacts(routes: readonly RouteRef[], diagramIds: string[
     routes,
     components: manifest.components,
     diagramIds,
+    mathOutDir: config.math?.outDir,
   });
 }
 

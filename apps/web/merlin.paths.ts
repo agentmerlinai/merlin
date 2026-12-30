@@ -11,6 +11,7 @@ export type AdapterPaths = {
   inputs: SourceInputs;
   surfaces: { dir: string; publicDir: string };
   diagrams: { specDir: string; outDir: string };
+  math: { outDir: string };
   generated: string[];
 };
 
@@ -97,6 +98,7 @@ export const paths: AdapterPaths = {
      walks this tree recursively for `*.surface.ts`. */
   surfaces: { dir: 'apps/web/src/pages', publicDir: 'apps/web/public/design-system' },
   diagrams: { specDir: 'apps/web/src/diagrams/specs', outDir: 'apps/web/src/diagrams/generated' },
+  math: { outDir: 'apps/web/src/surfaces/generated' },
   generated,
 };
 

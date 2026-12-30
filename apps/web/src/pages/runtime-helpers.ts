@@ -42,6 +42,15 @@ export const table = (id: string, label: string, columns: TableColumns, rows: Ta
   children: [],
 });
 
+/* A typeset equation: compact TeX in, compiler-rendered markup out. The
+   label, when present, is the eyebrow above the equation. */
+export const math = (id: string, tex: string, label?: string): NestedElement => ({
+  id,
+  type: 'Math',
+  props: { tex, ...(label === undefined ? {} : { label }) },
+  children: [],
+});
+
 export const callout = (id: string, title: string, blocks: ProseBlocks, variant: CalloutVariant = 'note'): NestedElement => ({
   id,
   type: 'Callout',

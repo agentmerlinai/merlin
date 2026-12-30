@@ -42,11 +42,55 @@ const cta = z.strictObject({
   icon: ctaIconName.optional(),
 });
 
+const timeVariantField = () =>
+  z.enum(['inline', 'readout']).optional().describe("'inline' inherits surrounding text; 'readout' uses the time readout style.");
+const timeUnitField = () =>
+  z.enum(['ms', 's', 'min', 'h']).optional().describe('Pinned unit; omit for automatic unit selection by magnitude.');
+const timeDigitsField = () =>
+  z.number().int().min(0).max(2).optional().describe('Fractional digits 0-2 for a pinned unit.');
+const timeUnitDisplayField = () =>
+  z.enum(['symbol', 'none']).optional().describe("'symbol' prints units; 'none' leaves units to the column header.");
+const timeSpanVisual = () => ({
+  variant: timeVariantField(),
+  unit: timeUnitField(),
+  digits: timeDigitsField(),
+  unitDisplay: timeUnitDisplayField(),
+});
+
+/* Inline/cell time value: mirrors ui TimeInput plus visual fields. Duration
+   and delta carry seconds; instant carries an ISO date or date-time. */
+export const timeSpec = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('duration'),
+    seconds: z.number().nonnegative().describe('Span length in seconds (>= 0).'),
+    ...timeSpanVisual(),
+  }),
+  z.strictObject({
+    kind: z.literal('delta'),
+    seconds: z.number().describe('Signed difference in seconds.'),
+    ...timeSpanVisual(),
+  }),
+  z.strictObject({
+    kind: z.literal('instant'),
+    iso: z.string().min(10).max(40).regex(/^(?:\d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))$/, 'ISO date or date-time with Z/offset').describe('ISO date (YYYY-MM-DD) or date-time with Z/offset.'),
+    variant: timeVariantField(),
+  }),
+]);
+
 const run = z.union([
   text(4000),
   z.strictObject({ code: text(400) }),
+  /* Inline math is a run, not an element: compact TeX the compiler converts
+     at generate time, keyed by the exact source string. Display equations
+     stay Math elements; a run only ever flows inside prose. */
+  z.strictObject({ math: text(400) }),
+  z.strictObject({ time: timeSpec }),
   z.strictObject({ link: z.strictObject({ href: href(), text: text(400) }) }),
 ]);
+
+/* Plain text fast path, runs when a span must carry code, math, or a link.
+   One shape for every prose-bearing field so the renderer binds it once. */
+const textOrRuns = (max: number) => z.union([text(max), z.array(run).min(1)]);
 
 const block = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('p'), runs: z.array(run) }),
@@ -58,7 +102,7 @@ const block = z.discriminatedUnion('kind', [
 
 /* A feature body is plain text by default; runs carry inline links/code
    when a claim must point somewhere. Both render inside the one <p>. */
-const feature = z.strictObject({ title: text(120), body: z.union([text(600), z.array(run).min(1)]), icon: iconName.optional() });
+const feature = z.strictObject({ title: text(120), body: textOrRuns(600), icon: iconName.optional() });
 
 const step = z.strictObject({
   status: z.enum(STEP_STATUSES),
@@ -74,6 +118,7 @@ export const tableCell = z.union([
   text(600),
   z.strictObject({ text: text(600) }),
   z.strictObject({ code: text(400) }),
+  z.strictObject({ time: timeSpec }),
   z.strictObject({ runs: z.array(run).min(1) }),
   z.strictObject({ link: z.strictObject({ href: href(), text: text(400) }) }),
   z.strictObject({ status: badgeSpec }),
@@ -85,7 +130,7 @@ const linkItem = z.strictObject({ label: text(120), href: href(), note: text(300
 /* A detail is data as often as prose: a seam list grows with the contract and
    must not force the contract into private names to fit a layout. The optional
    glyph names the field; it never labels the order of the rows. */
-const definitionItem = z.strictObject({ term: text(160), detail: text(1600), icon: iconName.optional() });
+const definitionItem = z.strictObject({ term: textOrRuns(160), detail: textOrRuns(1600), icon: iconName.optional() });
 /* One panel per entry; target nodes are compiled ids, so a page never carries
    an HTML anchor or a second copy of node identity. */
 const detailEntry = z.strictObject({
@@ -322,7 +367,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
     scope: 'page',
     props: z.strictObject({
       label: text(120),
-      columns: z.array(text(120)).min(2).max(6),
+      columns: z.array(z.union([text(120), z.strictObject({ label: text(120), align: z.enum(['start', 'end']).optional() })])).min(2).max(6),
       rows: z.array(z.array(tableCell)).min(1),
       size: z.enum(['sm', 'md']).optional(),
       surface: z.enum(['well', 'none']).optional(),
@@ -365,6 +410,21 @@ export const SURFACE_COMPONENTS = Object.freeze({
       lineNumbers: z.boolean().optional(),
       wrap: z.boolean().optional(),
       surface: z.enum(['well', 'none']).optional(),
+    }),
+    slots: [],
+    requiredSlots: [],
+  },
+  /* TeX is data, never markup: the compiler converts it at generate time and
+     the generated artifact carries the markup keyed by this exact string. */
+  Math: {
+    l2: 'Math',
+    kind: 'component',
+    scope: 'page',
+    description: 'A typeset equation. Author compact TeX; the compiler renders it and assistive tech reads the MathML.',
+    props: z.strictObject({
+      tex: code,
+      display: z.boolean().optional(),
+      label: text(240).optional(),
     }),
     slots: [],
     requiredSlots: [],
@@ -459,7 +519,7 @@ export const SURFACE_COMPONENTS = Object.freeze({
     scope: 'page',
     props: z.strictObject({
       label: text(120),
-      items: z.array(text(800)).min(1).max(12),
+      items: z.array(textOrRuns(800)).min(1).max(12),
       start: z.number().int().min(0).optional(),
       mark: z.number().int().min(1).max(12).optional(),
       measure: z.enum(MEASURE_ROLES).optional(),
@@ -561,6 +621,7 @@ export type Cta = z.infer<typeof cta>;
 export type FeatureSpec = z.infer<typeof feature>;
 export type AgentStep = z.infer<typeof step>;
 export type TableCell = z.infer<typeof tableCell>;
+export type TimeSpec = z.infer<typeof timeSpec>;
 
 export type SurfaceComponentName = keyof typeof SURFACE_COMPONENTS;
 export type SurfaceComponentProps = {
@@ -622,6 +683,7 @@ export const SURFACE_RULES = Object.freeze([
   'Links are root-relative site paths or absolute URLs.',
   'A page frame declares and links one primary action. A document frame declares one only when its hero carries that door.',
   'A document frame takes its reading order from the shell pager and never re-renders navigation. Its closing band carries no links.',
+  'Use time runs and cells ({ time: { kind, ... } }) for durations, deltas, and dates, never code runs or hand strings like "5m". For numeric time columns use { label, align: "end" } with the unit named in the header (and unitDisplay: "none" cells when appropriate).',
 ]);
 
 function elementSchema(name: SurfaceComponentName, definition: SurfaceComponentDefinition) {

@@ -13,6 +13,7 @@ export {
   SURFACE_RULES,
   SURFACE_SOURCE,
   catalogJsonSchema,
+  timeSpec,
   surfaceComponentData,
   surfacePrompt,
   type ComponentGuidance,
@@ -30,5 +31,6 @@ export {
   type SurfaceComponentProps,
   type SurfaceElement,
   type TableCell,
+  type TimeSpec,
   type SurfaceSource,
 } from '../catalog';

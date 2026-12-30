@@ -3,6 +3,7 @@ import type { NestedElement } from '@merlin/surface/source';
 import { defineTopic, topicList } from '@merlin/docs/topic';
 import { MILESTONE_FIELDS, MICRO_FIELDS, sheet, sheetGrid } from '../pages/process/sheets.ts';
 import { proseBlocks, section, width } from './helpers.ts';
+import { timeRun } from '../surfaces/inline';
 
 export const DESIGN_SECTIONS = [
   { id: 'chain', label: 'The chain' },
@@ -75,7 +76,7 @@ const sheets = (): NestedElement =>
             ', ',
             { code: 'zero contrast pairs below 4.5:1' },
             ', ',
-            { code: 'p95 under 200 ms' },
+            'p95 under ', timeRun(0.2, { unit: 'ms', digits: 0 }),
             ' — each one is a check, not an opinion.',
           ],
         },

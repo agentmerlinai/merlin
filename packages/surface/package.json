@@ -18,6 +18,7 @@
   "dependencies": {
     "@merlin/theme": "*",
     "@merlin/ui": "*",
+    "katex": "^0.19.5",
     "zod": "^4.3.6"
   },
   "peerDependencies": {
@@ -25,5 +26,8 @@
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8"
   }
 }

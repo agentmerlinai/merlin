@@ -10,6 +10,7 @@ import {
   Card,
   Cluster,
   CodeBlock,
+  Math,
   CTAGroup,
   DefinitionList,
   Diagram as L2Diagram,
@@ -33,12 +34,14 @@ import {
   Story,
   Surface,
   Table,
+  Time,
   TokenRow,
   Wide,
 } from '@merlin/ui';
+import type { Block, Run, TimeProps } from '@merlin/ui';
 import type { DiagramDrawing } from '@merlin/ui/diagram-contract';
 import type { CodeBlockProps } from '@merlin/ui/code-block';
-import type { BadgeSpec, Cta, SurfaceComponentProps } from './catalog.ts';
+import type { BadgeSpec, Cta, SurfaceComponentProps, TimeSpec } from './catalog.ts';
 import type { SurfaceComponents } from './renderer.tsx';
 import { resolveDiagramDetails } from './diagram-details.ts';
 
@@ -48,6 +51,9 @@ import { resolveDiagramDetails } from './diagram-details.ts';
 export type SurfaceBindings = {
   href?: (path: string) => string;
   diagram?: (id: string) => DiagramDrawing | undefined;
+  /* Compiled-math lookup: the app binds the generate-time artifact here, so
+     the converter stays in the node-only compiler and markup is pure data. */
+  math?: (tex: string, display: boolean) => string | undefined;
   mount?: (island: string) => ReactNode;
   specimen?: (id: string) => ReactNode;
   codeBlock?: (props: CodeBlockProps) => ReactNode;
@@ -55,11 +61,14 @@ export type SurfaceBindings = {
 
 type Cell = SurfaceComponentProps['Table']['rows'][number][number];
 
-function cell(cell: Cell, href: (path: string) => string): ReactNode {
+type MathLookup = (tex: string, display: boolean) => string | undefined;
+
+function cell(cell: Cell, href: (path: string) => string, math: MathLookup): ReactNode {
   if (typeof cell === 'string') return cell;
   if ('text' in cell) return cell.text;
   if ('code' in cell) return <InlineCode>{cell.code}</InlineCode>;
-  if ('runs' in cell) return inlineRuns(cell.runs, href);
+  if ('time' in cell) return <Time {...timePropsOf(cell.time)} />;
+  if ('runs' in cell) return inlineRuns(cell.runs, href, math);
   if ('link' in cell) return <a href={href(cell.link.href)}>{cell.link.text}</a>;
   if ('status' in cell) return badge(cell.status);
   if ('badge' in cell) return badge(cell.badge);
@@ -74,14 +83,45 @@ function cell(cell: Cell, href: (path: string) => string): ReactNode {
 const optional = <T,>(key: string, value: T | undefined): Record<string, T> =>
   value === undefined ? {} : { [key]: value };
 
+/* Catalog TimeSpec is a closed discriminated union; L2 TimeProps is a flat
+   optional bag. Narrow once so instant never receives unit/seconds keys. */
+const timePropsOf = (spec: TimeSpec): TimeProps =>
+  spec.kind === 'instant'
+    ? { kind: spec.kind, iso: spec.iso, ...optional('variant', spec.variant) }
+    : {
+        kind: spec.kind,
+        seconds: spec.seconds,
+        ...optional('variant', spec.variant),
+        ...optional('unit', spec.unit),
+        ...optional('digits', spec.digits),
+        ...optional('unitDisplay', spec.unitDisplay),
+      };
+
 /* Inline runs inside a feature body: the L2 body node is one <p>, so links
    and code render as inline elements, never block prose. */
 type InlineRun = Extract<SurfaceComponentProps['Prose']['blocks'][number], { kind: 'p' }>['runs'][number];
 
-const inlineRuns = (runs: readonly InlineRun[], href: (path: string) => string): ReactNode =>
-  runs.map((run, index) =>
-    typeof run === 'string' ? run : 'code' in run ? <InlineCode key={index}>{run.code}</InlineCode> : <a key={index} href={href(run.link.href)}>{run.link.text}</a>,
-  );
+const inlineRuns = (runs: readonly InlineRun[], href: (path: string) => string, math: MathLookup): ReactNode =>
+  runs.map((run, index) => {
+    if (typeof run === 'string') return run;
+    if ('code' in run) return <InlineCode key={index}>{run.code}</InlineCode>;
+    if ('math' in run) return inlineMath(run.math, math, index);
+    if ('time' in run) return <Time key={index} {...timePropsOf(run.time)} />;
+    return <a key={index} href={href(run.link.href)}>{run.link.text}</a>;
+  });
+
+/* One inline-math node: compiled-markup lookup or a loud miss, shared by
+   run lists that render directly and block runs bound for the ui grammar. */
+const inlineMath = (tex: string, math: MathLookup, key?: string | number): ReactNode => {
+  const markup = math(tex, false);
+  if (!markup) throw new Error(`surface: no compiled math for "${tex.slice(0, 60)}" (run npm run generate)`);
+  return <Math key={key} markup={markup} display={false} />;
+};
+
+/* The catalog's text-or-runs fields bind once here: plain strings pass
+   through, run arrays render inline. Every prose-bearing field uses it. */
+const inlineText = (value: string | readonly InlineRun[], href: (path: string) => string, math: MathLookup): ReactNode =>
+  typeof value === 'string' ? value : inlineRuns(value, href, math);
 
 /* One badge binding for the standalone component and every nested badge: the
    catalog names a glyph, the component owns the slot. */
@@ -106,8 +146,24 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
   const href = bindings.href ?? ((path: string) => path);
   const mount = bindings.mount ?? ((island: string) => <div data-island={island} />);
   const diagram = (id: string) => bindings.diagram?.(id);
+  const math = (tex: string, display: boolean) => bindings.math?.(tex, display);
   const specimen = (id: string) => bindings.specimen?.(id);
   const codeBlock = bindings.codeBlock;
+
+  /* ui Prose owns a closed run grammar whose math and time runs carry rendered
+     nodes, not TeX or specs. Bind them here at the L3 -> L2 seam; text, code,
+     and links pass through. */
+  const bindRun = (run: InlineRun): Run => {
+    if (typeof run === 'string' || 'code' in run || 'link' in run) return run;
+    if ('time' in run) return { time: <Time {...timePropsOf(run.time)} /> };
+    return { math: inlineMath(run.math, math) };
+  };
+  const bindBlocks = (blocks: SurfaceComponentProps['Prose']['blocks']): Block[] =>
+    blocks.map((block) => {
+      if (block.kind === 'p' || block.kind === 'quote') return { ...block, runs: block.runs.map(bindRun) };
+      if (block.kind === 'h3') return block;
+      return { ...block, items: block.items.map((item) => item.map(bindRun)) };
+    });
 
 
   const result: SurfaceComponents = {
@@ -213,7 +269,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         label={props.label}
         items={props.items.map((item) => ({
           title: item.title,
-          body: typeof item.body === 'string' ? item.body : inlineRuns(item.body, href),
+          body: inlineText(item.body, href, math),
           ...(item.icon ? { icon: <Icon name={item.icon} /> } : {}),
         }))}
         {...optional('columns', props.columns)}
@@ -224,17 +280,17 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
     Table: ({ props, hook }) => (
       <Table
         label={props.label}
-        columns={props.columns}
-        rows={props.rows.map((row) => row.map((value) => cell(value, href)))}
+        columns={props.columns.map((column) => (typeof column === 'string' ? column : { label: column.label, ...optional('align', column.align) }))}
+        rows={props.rows.map((row) => row.map((value) => cell(value, href, math)))}
         {...optional('size', props.size)}
         {...optional('surface', props.surface)}
         {...optional('hook', hook)}
       />
     ),
-    Prose: ({ props }) => <Prose blocks={props.blocks} {...optional('variant', props.variant)} {...optional('measure', props.measure)} />,
+    Prose: ({ props }) => <Prose blocks={bindBlocks(props.blocks)} {...optional('variant', props.variant)} {...optional('measure', props.measure)} />,
     Callout: ({ props }) => (
       <Callout
-        blocks={props.blocks}
+        blocks={bindBlocks(props.blocks)}
         {...optional('variant', props.variant)}
         {...optional('title', props.title)}
       />
@@ -249,6 +305,12 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
         ...optional('surface', props.surface),
       };
       return codeBlock ? codeBlock(codeProps) : <CodeBlock {...codeProps} />;
+    },
+    Math: ({ props }) => {
+      const display = props.display !== false;
+      const markup = math(props.tex, display);
+      if (!markup) throw new Error(`surface: no compiled math for "${props.tex.slice(0, 60)}" (run npm run generate)`);
+      return <Math markup={markup} display={display} {...optional('label', props.label)} />;
     },
     ArtScene: ({ props, children }) => (
       <ArtScene
@@ -290,13 +352,13 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
                 {...{ 'data-detail-panel': '' }}
                 {...{ 'data-detail-node': entry.nodes[0] }}
               >
-                <Prose variant="note" blocks={entry.blocks} />
+                <Prose variant="note" blocks={bindBlocks(entry.blocks)} />
                 {entry.fields === undefined || entry.fields.length === 0 ? null : (
                   <DefinitionList
                     variant="field"
                     items={entry.fields.map((item) => ({
-                      term: item.term,
-                      detail: item.detail,
+                      term: inlineText(item.term, href, math),
+                      detail: inlineText(item.detail, href, math),
                       ...(item.icon ? { icon: <Icon name={item.icon} /> } : {}),
                     }))}
                   />
@@ -372,7 +434,7 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
     NumberedList: ({ props }) => (
       <NumberedList
         label={props.label}
-        items={props.items}
+        items={props.items.map((item) => inlineText(item, href, math))}
         {...optional('start', props.start)}
         {...optional('mark', props.mark)}
         {...optional('measure', props.measure)}
@@ -382,8 +444,8 @@ export function createSurfaceComponents(bindings: SurfaceBindings = {}): Surface
       <DefinitionList
         {...optional('label', props.label)}
         items={props.items.map((item) => ({
-          term: item.term,
-          detail: item.detail,
+          term: inlineText(item.term, href, math),
+          detail: inlineText(item.detail, href, math),
           ...(item.icon ? { icon: <Icon name={item.icon} /> } : {}),
         }))}
         {...optional('variant', props.variant)}

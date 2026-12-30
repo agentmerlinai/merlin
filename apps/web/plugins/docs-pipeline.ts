@@ -14,6 +14,7 @@ const OUTPUTS = new Set([
   ...paths.generated,
   ...diagramOutputPaths({ root: REPO_ROOT, ...paths.diagrams }),
   ...surfaceOutputPaths({ root: REPO_ROOT, ...paths.surfaces }),
+  join(REPO_ROOT, paths.math.outDir, 'math.ts'),
 ]);
 /* The manifest the pipeline writes, and the route table that reads it. Both are
    Vite config dependencies: Vite restarts on their writes, so this adapter must
