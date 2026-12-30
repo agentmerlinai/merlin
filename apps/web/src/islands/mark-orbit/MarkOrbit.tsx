@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { ART_SCENE_MARKERS, ArtScene, Badge } from '@merlin/ui';
+import { BrandMarkParts } from '../../components/BrandMark';
 import { HERO_HARNESSES } from '../marks/harnesses';
 
 /* The mark is the one source. Agent harnesses orbit it like a spell; every chip
@@ -41,8 +42,6 @@ const UNITS: ReadonlyArray<{ lane: Lane; start: number; drift: number; path: Pat
   { lane: 'inner', start: 200, drift: 1.15, path: 'live' },
   { lane: 'inner', start: 290, drift: 1.3, path: 'gated' },
 ];
-
-const ORNAMENTS = ['star-1', 'crescent-1', 'star-2', 'crescent-2', 'star-3'] as const;
 
 const part = (name: string) => ({ [ART_SCENE_MARKERS.part]: name });
 
@@ -97,27 +96,15 @@ export function MarkOrbit() {
           })}
           <span className="orbit__core-glow" aria-hidden="true" />
           <div className="orbit__core" aria-hidden="true">
-            <svg
+            {/* The whole mark rocks as one rigid group around the brim
+                contact point; the hat stays mirrored as one group. */}
+            <BrandMarkParts
               className="orbit__mark"
-              viewBox="0 0 64 64"
-              aria-hidden="true"
-              {...{ [ART_SCENE_MARKERS.occluder]: 'mark' }}
-            >
-              {/* The whole mark rocks as one rigid group around the brim
-                  contact point; the hat stays mirrored as one group. */}
-              <g className="orbit__mark-rock">
-                <g transform="translate(64,0) scale(-1,1)">
-                  <use href="#merlin-mark-hat-brim" />
-                  <use href="#merlin-mark-hat-cone" />
-                </g>
-                <g className="orbit__mark-m"><use href="#merlin-mark-m" /></g>
-                {ORNAMENTS.map((name) => (
-                  <g key={name} className={`orbit__mark-ornament orbit__mark-ornament--${name}`}>
-                    <use href={`#merlin-mark-${name}`} />
-                  </g>
-                ))}
-              </g>
-            </svg>
+              wrapperClassName="orbit__mark-rock"
+              mClassName="orbit__mark-m"
+              ornamentClassName="orbit__mark-ornament"
+              occluder="mark"
+            />
           </div>
         </div>
       </ArtScene>
