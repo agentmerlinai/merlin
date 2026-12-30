@@ -636,7 +636,7 @@
 /* Short struts bridge each bay's bottom straight into the shared band. */
 [data-art] .hosts__strut {
   block-size: var(--space-3);
-  border-inline-start: var(--border-width-strong) solid var(--art-ink-primary);
+  border-inline-start: var(--border-width-strong) solid var(--color-primary-fg);
 }
 [data-art] .hosts__seats {
   display: flex;
@@ -655,7 +655,7 @@
   min-inline-size: 0;
 }
 [data-art] .hosts__bay--new .hosts__slot {
-  border-color: var(--art-ink-primary);
+  border-color: var(--color-primary-fg);
 }
 [data-art] .hosts__slot .icon {
   width: var(--icon-size-7xl);
