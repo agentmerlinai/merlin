@@ -29,7 +29,7 @@ export const runtimeOverview = defineNestedSurface({
           id: 'top',
           level: 1,
           title: 'Runtime architecture',
-          lead: 'Deadline-tolerant, resumable agent work is slack Merlin spends on Batch pricing, density beyond RAM, and zero standing secrets. Harnesses are built for the live API: a batch reply can take hours and times them out. Merlin freezes the whole microVM — clocks included — while batch runs underneath, then resumes and delivers the reply as if live: same format, same timing, harness never learns. Only a VM freezes this reliably, so microVMs are required. Frozen agents need a queue, a spawner, and host state underneath.',
+          lead: 'Merlin keeps your model and optimizes its traffic. Harnesses expect live timing; a deferred reply takes hours. When waiting pays, Merlin freezes the whole VM — clocks included — runs the deferred call underneath, and resumes as if live. Same format, same timing. Only a VM freezes this cleanly.',
         },
         children: [],
       },
@@ -41,13 +41,13 @@ export const runtimeOverview = defineNestedSurface({
       },
       section('freeze-and-resume', 'Freeze, resume', 'Suspend the VM, not the work.', [
         prose('freeze-and-resume-prose', [
-          paragraph('A frozen agent is a snapshot plus its private home disk, sealed in the snapshot store on its host. Execution state persists — harness, tools, working state, guest clocks intact. Resume reinstantiates the VM from that snapshot, on the same host, and delivers the batch reply as if live. From inside, nothing changed: that equivalence, not a harness redesign, is what makes a batch-routed call safe to send.'),
+          paragraph('A frozen agent is a snapshot plus its private home disk, sealed in the snapshot store on its host. Execution state persists — harness, tools, working state, guest clocks intact. Resume reinstantiates the VM from that snapshot, on the same host, and delivers the deferred reply as if live. From inside, nothing changed — that equivalence makes deferral safe with no harness redesign.'),
           { kind: 'p', runs: ['The freeze cycle, what it enables, and where waiting has limits: ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
         ]),
       ], undefined, 'hard-drive'),
       section('durability', 'Durability', 'Crash the host. Keep the agent.', [
         prose('durability-prose', [
-          paragraph('Freeze waits for a planned batch reply. Durability resumes after an unplanned host loss: the snapshot taken at the inference boundary — tools run, next decision not yet made — plus the recorded outbound call. Restore the VM, deliver the recorded reply or replay the pending call verbatim, and the turn continues with no tool re-run and no re-decision. Exactly-once external effects are never claimed; an effect whose outcome was not recorded stays UNKNOWN. How long the resume point survives is inherited from the host storage tier, from local disk to EBS snapshots. A reclaimed Spot host is the same event, expected: the checkpoint survives on block storage, and another host resumes the agent. Merlin makes the resume point complete. The host decides how long it survives.'),
+          paragraph('Freeze waits for a planned deferred reply. Durability resumes after an unplanned host loss: the snapshot taken at the inference boundary — tools run, next decision not yet made — plus the recorded outbound call. Restore the VM, deliver the recorded reply or replay the pending call verbatim, and the turn continues with no tool re-run and no re-decision. Exactly-once external effects are never claimed; an effect whose outcome was not recorded stays UNKNOWN. How long the resume point survives is inherited from the host storage tier, from local disk to EBS snapshots. A reclaimed Spot host is the same event, expected: the checkpoint survives on block storage, and another host resumes the agent. Merlin makes the resume point complete. The host decides how long it survives.'),
           { kind: 'p', runs: ['The two halves, the crash sequence, the comparison, and the storage tiers: ', linkRun('/runtime/durability/', 'Durability'), '.'] },
         ]),
       ], undefined, 'arrow-clockwise'),
@@ -59,8 +59,8 @@ export const runtimeOverview = defineNestedSurface({
       ], undefined, 'shield-check'),
       section('routing', 'Routing & cost', 'One egress point. The cheaper path, per agent, per turn.', [
         prose('routing-prose', [
-          paragraph('The guest calls one localhost endpoint and sees no difference — in format or in timing. The cost router intercepts at the host and measures each agent separately — cache warmth, context size, tool time against the cache TTL — then prices that agent’s own next call. The clearly cheaper permitted path wins; a near-tie stays live. When batch wins, the agent suspends to disk while the call waits and resumes on reply. Routing and credential substitution are the same interception: one traffic-manipulation layer, two policies.'),
-          paragraph('Batch offers the lower rate. It does not always give the lower bill. Warmth dies of waiting: a fast loop re-reads its prefix from live cache and beats the discount, while an agent inside a long test suite outlives the TTL, pays the cold log in full, and moves to batch on merit. The same agent can use both paths in one day — measured that way, per turn, not by hope.'),
+          paragraph('The guest calls one localhost endpoint and sees no difference — in format or in timing. The traffic optimizer intercepts at the host and measures each agent separately — cache warmth, context size, tool time against the cache TTL — then prices that agent’s own next call. The clearly cheaper permitted path wins; a near-tie stays live. When deferring wins, the agent suspends to disk while the call waits and resumes on reply. Routing and credential substitution are the same interception: one traffic-manipulation layer, two policies.'),
+          paragraph('Deferred is cheaper per token, not always per bill. Warm live cache beats the discount; a cold agent past its TTL defers. Same agent, both paths, one day — measured per turn. Model unchanged; only the path moves.'),
           { kind: 'p', runs: ['The trap, the scenarios, the break-even rule, and the dated rates with the calculator: ', linkRun('/runtime/routing/#same-agent', 'Routing & cost'), '.'] },
         ]),
       ], undefined, 'arrows-horizontal'),

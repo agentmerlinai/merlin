@@ -261,7 +261,7 @@ export const runtimeIsolation = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · isolation',
           title: 'Each agent behind its own kernel. No live secret at rest.',
-          lead: 'Assume the repository, its dependencies, tool output and peer agents are hostile, and that a factory agent will be steered sometimes. Isolation does not make the agent trustworthy; it bounds what a steered agent can reach. Each agent runs behind its own kernel in a microVM, exits only through the host proxy to granted services, and holds no live credential — placeholders inside, real credentials swapped on the wire outside. The same VM freezes clocks, timers and execution state reliably enough that a batch reply looks live.',
+          lead: 'Assume the repository, its dependencies, tool output and peer agents are hostile, and that a factory agent will be steered sometimes. Isolation does not make the agent trustworthy; it bounds what a steered agent can reach. Each agent runs behind its own kernel in a microVM, exits only through the host proxy to granted services, and holds no live credential — placeholders inside, real credentials swapped on the wire outside. The same VM freezes clocks, timers and execution state reliably enough that a deferred reply looks live.',
         },
         children: [],
       },
@@ -335,7 +335,7 @@ export const runtimeIsolation = defineNestedSurface({
           { kind: 'h3', text: 'Tools use names. The host uses credentials.' },
           paragraph('Configure the overrides on the host: name → credential, allowed hosts — OPENAI_API_KEY, GITHUB_TOKEN. Your image ships a placeholder under each name, and tools use the names as normal. On the wire — after the in-guest proxy terminates TLS and the host proxy confirms the destination is granted — the host proxy swaps the placeholder for the real credential; the same placeholder sent anywhere else is worthless. Refresh stays host-side too: when an OAuth access token expires, the host refreshes it, and the guest only ever sees the placeholder. Only the placeholder freezes and resumes, so a snapshot never carries a live secret onto disk. Scope by destination is the point: stealing the placeholder yields nothing usable off-host, and a steered guest cannot aim a swapped credential at a new target.'),
           { kind: 'h3', text: 'Credentials minted where they are used — the bounded exception' },
-          paragraph('Some credentials must be minted or signed where they are used — cloud IAM authenticators, short-lived cluster tokens. Those take a second path, and it is an exception to “no live secret inside”: a thin exec plugin in the guest asks a host broker over vsock, and the broker returns a short-lived, narrowly scoped credential. That credential is inside the guest and a steered guest can steal and spend it; scope and lifetime are what bound its value. Batch holding and the live-form reply are owned by Freeze, resume. No header, no swap: SSH and raw databases use Git-over-HTTPS or a host protocol proxy.'),
+          paragraph('Some credentials must be minted or signed where they are used — cloud IAM authenticators, short-lived cluster tokens. Those take a second path, and it is an exception to “no live secret inside”: a thin exec plugin in the guest asks a host broker over vsock, and the broker returns a short-lived, narrowly scoped credential. That credential is inside the guest and a steered guest can steal and spend it; scope and lifetime are what bound its value. Deferred holding and the live-form reply are owned by Freeze, resume. No header, no swap: SSH and raw databases use Git-over-HTTPS or a host protocol proxy.'),
         ]),
         callout('secrets-callout', 'Configured is protected. Unconfigured is the builder’s risk.', [
           paragraph('A name with a host override carries a placeholder in the guest and a real credential only on a granted wire. A name without one passes through exactly as the builder left it — if the image ships a live key under an unconfigured name, no proxy swap protects it, because no swap was configured. Overrides are host configuration, not inspection: the orchestrator enables secret-free guests; it does not police them. The proxy traps calls; the core speaks the provider protocol. When waiting pays is a pricing question — see Routing and the Cost model.'),
@@ -365,7 +365,7 @@ export const runtimeIsolation = defineNestedSurface({
           ],
         },
         prose('backends-next', [
-          { kind: 'p', runs: ['The VM freeze requires also isolates. When is batch chosen? ', linkRun('/runtime/routing/', 'Routing & cost'), '.'] },
+          { kind: 'p', runs: ['The VM freeze requires also isolates. When is a call deferred? ', linkRun('/runtime/routing/', 'Routing & cost'), '.'] },
         ]),
       ]),
     ],

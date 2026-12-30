@@ -1,4 +1,4 @@
-import { linkRun } from '../../surfaces/inline';
+import { formatTimeText, linkRun, timeRun } from '../../surfaces/inline';
 import { awsNestedVirtualizationUrl, awsSpotTerminationUrl, awsSpotUrl, copilotDocsUrl, firecrackerCloneNetworkUrl, firecrackerGettingStartedUrl, firecrackerSnapshotUrl, gcpNestedVirtualizationUrl, gcpRegionalDiskUrl, gcpSpotUrl, piDurableUrl, spotListDiscountPercent } from '../../data/project.ts';
 import { defineNestedSurface } from '@merlin/surface/source';
 import { callout, paragraph, prose, section, table } from '../runtime-helpers';
@@ -28,7 +28,7 @@ export const runtimeDurability = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · durability',
           title: 'Crash the host. Keep the agent.',
-          lead: 'Freeze handles a planned wait: batch runs, the VM sleeps to disk, the reply arrives as if live. Durability handles the unplanned one: the host dies mid-turn. Merlin makes the resume point complete — the whole VM at the inference boundary, plus the recorded outbound call. The host decides how long that point survives. Put the state on storage that outlives the host, and a crashed agent resumes on another machine without re-running a tool or re-making a decision. Routine reclaim is the same event, expected (see Interruptible hosts).',
+          lead: 'Freeze handles a planned wait: the deferred call runs, the VM sleeps to disk, the reply arrives as if live. Durability handles the unplanned one: the host dies mid-turn. Merlin makes the resume point complete — the whole VM at the inference boundary, plus the recorded outbound call. The host decides how long that point survives. Put the state on storage that outlives the host, and a crashed agent resumes on another machine without re-running a tool or re-making a decision. Routine reclaim is the same event, expected (see Interruptible hosts).',
         },
         children: [],
       },
@@ -41,8 +41,8 @@ export const runtimeDurability = defineNestedSurface({
       section('boundary', 'The inference boundary', 'After tools. Before the next decision.', [
         prose('boundary-prose', [
           paragraph('Merlin watches VM traffic at the host, so it can snapshot at the one moment that is always complete: when the agent issues its next inference call and blocks on the reply. Every tool the harness chose has run. Their in-guest side effects are in the sealed disk. No new decision has been made. The snapshot point is therefore a clean cut with nothing in flight inside the guest.'),
-          { kind: 'h3', text: 'Batch: swap to disk, wait, resume.' },
-          { kind: 'p', runs: ['If the router sends the call to batch, the snapshot doubles as the freeze: the VM swaps to disk while the provider works, and resumes on reply as if live. That cycle is owned by ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
+          { kind: 'h3', text: 'Deferred: swap to disk, wait, resume.' },
+          { kind: 'p', runs: ['If the traffic optimizer sends the call down a deferred path, the snapshot doubles as the freeze: the VM swaps to disk while the provider works, and resumes on reply as if live. That cycle is owned by ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
           { kind: 'h3', text: 'Live: keep running, snapshot retained.' },
           paragraph('If the call stays live, the agent keeps running in RAM. The snapshot is not discarded; it is retained as the last complete resume point. A crash before the next inference call returns the agent to that point — tools run since then are not re-run, because from the resume point they never happened. Work done in the guest after the snapshot is lost, and the recorded outcome decides what happens next.'),
         ]),
@@ -99,8 +99,8 @@ export const runtimeDurability = defineNestedSurface({
           { kind: 'p', runs: ['Spot and preemptible instances are the cheapest capacity precisely because the cloud may reclaim them. ', linkRun(awsSpotUrl, `AWS lists EC2 Spot at up to ${spotListDiscountPercent.aws}% off On-Demand`), ' and ', linkRun(gcpSpotUrl, `GCP lists Spot at up to ${spotListDiscountPercent.gcp}% off standard VMs`), ' for many machine types — compute list prices, before checkpoint, storage, replay and fallback costs, so the realized saving depends on pool, Region and workload. For most agents that reclaim is loss. For Merlin it is this page’s host loss, expected and warned: the resume point already sits on storage that outlives the host, so a replacement host restores the agent and the turn continues. No live migration is claimed or needed — the VM never moves; it is restored elsewhere from the snapshot.'] },
         ]),
         table('interruptible-table', 'Reclaim, by cloud', ['Host', 'Warning', 'State survives on', 'Resume'], [
-          ['AWS EC2 Spot', { runs: ['2-minute ', linkRun(awsSpotTerminationUrl, 'termination notice'), ' — poll IMDS or EventBridge'] }, 'EBS volume or EBS snapshot — volume in the same AZ, snapshot in any AZ', 'Replacement host reattaches or restores the volume, then restores the VM'],
-          ['GCP Spot', { runs: ['Configure a ', linkRun(gcpSpotUrl, '120-second notice'), ' (0 seconds is the default); shutdown after it is best-effort'] }, { runs: ['Persistent Disk or Hyperdisk; ', linkRun(gcpRegionalDiskUrl, 'Regional disk'), ' across its two replica zones'] }, 'New VM attaches the disk — the replica pair on Regional — then restores the VM; termination defaults to STOP, so the disk persists'],
+          ['AWS EC2 Spot', { runs: [timeRun(120), ' ', linkRun(awsSpotTerminationUrl, 'termination notice'), ' — poll IMDS or EventBridge'] }, 'EBS volume or EBS snapshot — volume in the same AZ, snapshot in any AZ', 'Replacement host reattaches or restores the volume, then restores the VM'],
+          ['GCP Spot', { runs: ['Configure a ', linkRun(gcpSpotUrl, `${formatTimeText({ kind: 'duration', seconds: 120 })} notice`), ' (', timeRun(0), ' is the default); shutdown after it is best-effort'] }, { runs: ['Persistent Disk or Hyperdisk; ', linkRun(gcpRegionalDiskUrl, 'Regional disk'), ' across its two replica zones'] }, 'New VM attaches the disk — the replica pair on Regional — then restores the VM; termination defaults to STOP, so the disk persists'],
         ]),
         prose('interruptible-nested', [
           { kind: 'p', runs: ['Nested virtualization is the gate, on both clouds: selected Intel virtual families on AWS (', linkRun(awsNestedVirtualizationUrl, 'verify the feature and /dev/kvm'), '), supported Linux types on GCP (', linkRun(gcpNestedVirtualizationUrl, 'verify the CPU flags'), '). Whether Spot plus nested is eligible for a given instance type and Region must be verified by launch test — this page does not assert it.'] },
@@ -119,7 +119,7 @@ export const runtimeDurability = defineNestedSurface({
       ], undefined, 'shield-check'),
       section('next', 'Next: isolation', 'A complete resume point, sealed properly.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['Between turns, a reclaimed host loses nothing queued — the queue reassigns the turn-job (see Queueing). Durability needs the snapshot to be sealed, private and credential-free to be worth restoring anywhere — that boundary is ', linkRun('/runtime/isolation/', 'Isolation'), '. Freeze handles the planned batch wait (', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '); routing decides live versus batch (', linkRun('/runtime/routing/', 'Routing & cost'), '); and the clocks a crash carries across a restore are owned by ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
+          { kind: 'p', runs: ['Between turns, a reclaimed host loses nothing queued — the queue reassigns the turn-job (see Queueing). Durability needs the snapshot to be sealed, private and credential-free to be worth restoring anywhere — that boundary is ', linkRun('/runtime/isolation/', 'Isolation'), '. Freeze handles the planned deferred wait (', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '); routing decides live versus deferred (', linkRun('/runtime/routing/', 'Routing & cost'), '); and the clocks a crash carries across a restore are owned by ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
         ]),
       ], undefined, 'arrow-right'),
     ],

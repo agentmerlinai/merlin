@@ -1,9 +1,10 @@
 import { defineNestedSurface, type NestedElement } from '@merlin/surface/source';
 import { repo, spotListDiscountPercent } from '../../data/project.ts';
 import { DOCUMENTS } from '../../docs/plan.ts';
+import { prose } from '../runtime-helpers';
 
-/* Why: the homepage tells one story in five beats — deadline slack spent
-   on batch pricing and fleet density, disposable hosts under a checkpoint
+/* Why: the homepage tells one story in five beats — a model-preserving
+   traffic optimizer, resilient hosts under a checkpoint
    that outlives them, zero standing secrets, and transparent compatibility
    with the reader's harness and Docker image — then opens and closes on the
    same GitHub-star and docs pair. It names no "Kubernetes" or "orchestrator":
@@ -71,8 +72,8 @@ export const home = defineNestedSurface({
               props: {},
               children: [
                 header('top-header', 1, {
-                  title: 'Turn deadline slack into lower cost per job.',
-                  lead: 'Merlin is the control plane for non-interactive agent factories: deferrable inference at Batch prices, fleets larger than RAM on hosts you can afford to lose, and live credentials kept outside the sandbox — your harnesses and images unchanged.',
+                  title: 'Cheaper agents. Sealed sandboxes. Factory magic.',
+                  lead: 'An agent factory runtime. Never switches your model and finds the cheapest safe path. Survives lost Spot hosts. Zero standing secrets.',
                 }),
                 actions('top-actions'),
               ],
@@ -85,17 +86,19 @@ export const home = defineNestedSurface({
         'batch',
         {
           eyebrow: '01 · Lower cost per job',
-          title: 'Spend deadline slack, not live rates.',
-          lead: 'Non-interactive work tolerates hours, not seconds. Merlin routes each deferrable call to the Batch API — up to 50% cheaper — and multiplexes the frozen sessions behind it, so one host carries a fleet larger than its RAM. Urgency, pricing, and cache warmth decide the route.',
+          title: 'Warm cache on Live. Half price on Batch.',
+          lead: 'A warm cache read costs far less than the 50% Batch API discount. Merlin’s traffic optimizer keeps warm calls Live and sends cold ones to Batch when waiting pays. Your model never changes.',
         },
-        [{ id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] }],
+        [
+          { id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] },
+        ],
       ),
       section(
         'durability',
         {
-          eyebrow: '02 · Disposable hosts',
+          eyebrow: '02 · Lose the host',
           title: 'Lose the host. Keep the agent.',
-          lead: `Run factories on Spot — up to ${spotListDiscountPercent.aws}% off.* When a host is reclaimed, Merlin resumes the agent elsewhere: no re-runs, no lost turns.`,
+          lead: `Spot machines cost up to ${spotListDiscountPercent.aws}% less at list prices, and the cloud can take them back. With Merlin, a reclaim is a pause: another host resumes the agent with files and state intact. Waiting agents sit on disk, not in RAM.`,
         },
         [{ id: 'durability-figure', type: 'Mount', props: { island: 'disposable-hosts' }, children: [] }],
       ),
@@ -104,7 +107,7 @@ export const home = defineNestedSurface({
         {
           eyebrow: '03 · Zero standing secrets',
           title: 'No live keys inside the agent.',
-          lead: 'Factory agents run unattended and tool-using, so they carry no live credential. Each runs in its own microVM — own kernel, private writable storage — and the host swaps real keys in on the wire.',
+          lead: 'Behind one sandbox boundary, each agent runs in its own virtual machine with placeholders, not keys. The host adds real credentials only for approved services. A compromised agent has nothing to steal.',
         },
         [{ id: 'security-figure', type: 'Mount', props: { island: 'sealed-lockers' }, children: [] }],
       ),
@@ -112,8 +115,8 @@ export const home = defineNestedSurface({
         'compat',
         {
           eyebrow: '04 · Compatibility',
-          title: 'Your harness sees a live API.',
-          lead: 'Bring your agent harnesses and container images unchanged. Merlin runs them in isolated environments and routes compatible model requests underneath — format and timing preserved, nothing to rebuild.',
+          title: 'Adopt it today, not next quarter.',
+          lead: 'A harness-agnostic runtime for your existing stack: keep your harnesses, prompts, tools, images, and bills. Plug in your existing keys — nothing to rebuild.',
         },
         [{ id: 'compat-figure', type: 'Mount', props: { island: 'compat-wall' }, children: [] }],
       ),

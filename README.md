@@ -9,7 +9,7 @@
 
 ![Status: under construction](https://img.shields.io/badge/status-under_construction-orange?style=flat-square)
 
-Merlin is the control plane for non-interactive agent factories, in development. It turns deadline slack into lower cost per completed job: deferrable calls route to Batch pricing, frozen sessions multiplex beyond host RAM, and live credentials stay on the host, outside the agent's microVM — with your existing harnesses and container images unchanged. The route is picked per call by urgency, price, and cache warmth.
+Merlin is an agent factory runtime in development that never switches your model. Warm prompts stay cheap on the Live API; cold work uses the Batch API. Agents run on Spot, survive lost hosts, and hold zero standing secrets.
 
 ## Developing Merlin
 

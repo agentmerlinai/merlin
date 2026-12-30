@@ -39,7 +39,7 @@ export const runtimeQueueing = defineNestedSurface({
             label: 'How a slot turns over',
             items: [
               'Wait frozen. A paused agent sits on disk as one snapshot. The host keeps almost no RAM for it.',
-              'A worker host goes idle. A running agent finishes, or freezes again to wait for its next batch reply. Either way its host claims the next job.',
+              'A worker host goes idle. A running agent finishes, or freezes again to wait for its next deferred reply. Either way its host claims the next job.',
               'Next job is claimed and materialised locally. Peak RAM is capped — slots × VM size, fixed however long the queue grows. Disk grows instead: one snapshot, plus only the blocks actually written, per waiting agent. Each backend measures its own VM and snapshot sizes.',
             ],
           },
@@ -56,7 +56,7 @@ export const runtimeQueueing = defineNestedSurface({
       ]),
       section('clocks', 'Clocks', 'Monotonic sleeps, wall time steps.', [
         prose('queue-clocks-prose', [
-          paragraph('Each VM keeps two clocks. The kernel monotonic clock freezes with the VM and resumes where it stopped — timers inside the guest never fire during a freeze, and deadlines measured on it stay suspend-aware. That is what stops the timeout: a harness deadline on monotonic time cannot expire while frozen, however long batch takes. Wall time cannot freeze: certificates, tokens and leases on other machines keep ageing in real time, so the host steps the guest wall clock to real time as part of restore, before any guest code runs. The host is the only time authority; the guest time daemon slews small drift while running and steps only at restore, signalled by VMGenID. Monotonic clocks are never shared between VMs. On resume an agent revalidates what the world did without it — leases, tokens, rollout state — because server-side expiry ran in real time while it slept.'),
+          paragraph('Each VM keeps two clocks. The kernel monotonic clock freezes with the VM and resumes where it stopped — timers inside the guest never fire during a freeze, and deadlines measured on it stay suspend-aware. That is what stops the timeout: a harness deadline on monotonic time cannot expire while frozen, however long the deferred wait takes. Wall time cannot freeze: certificates, tokens and leases on other machines keep ageing in real time, so the host steps the guest wall clock to real time as part of restore, before any guest code runs. The host is the only time authority; the guest time daemon slews small drift while running and steps only at restore, signalled by VMGenID. Monotonic clocks are never shared between VMs. On resume an agent revalidates what the world did without it — leases, tokens, rollout state — because server-side expiry ran in real time while it slept.'),
         ]),
         prose('queueing-next', [
           { kind: 'p', runs: ['A frozen agent resumes here as a turn-job. But a child agent cannot share its parent’s freeze — ', linkRun('/runtime/spawning/', 'Spawning'), ' crosses that boundary.'] },

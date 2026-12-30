@@ -71,9 +71,9 @@ export const HOME: Home = {
   id: 'home',
   path: '/',
   kind: 'home',
-  title: 'Merlin — Turn deadline slack into lower cost per job.',
+  title: 'Merlin — Cheaper agents. Sealed sandboxes. Factory magic.',
   description:
-    'Merlin is the control plane for non-interactive agent factories: Batch-priced inference where deadlines allow, fleets larger than RAM on hosts you can afford to lose, and zero standing secrets in the sandbox.',
+    'Agent factory runtime that never switches your model: warm cache stays Live, cold work uses Batch. Spot hosts, zero standing secrets.',
 };
 
 export type DocumentNode = {
@@ -101,7 +101,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'runtime-overview',
     title: 'Merlin runtime — architecture',
     description:
-      'Merlin exploits deadline-tolerant, resumable agent work: route deferrable calls to Batch, freeze and multiplex sessions beyond RAM, and keep live credentials outside the microVM. Routing, the cost model, queueing, spawning, lifecycle hooks, and tooling follow — at the level of reasoning; each deep page owns its mechanism.',
+      'Your model never changes: warm cache on Live, Batch when waiting pays, paused agents while waiting, Spot hosts, no keys inside.',
     children: [
       {
         id: 'runtime-freeze-and-resume',
@@ -110,7 +110,7 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-freeze-and-resume',
         title: 'Merlin runtime — freeze and resume',
         description:
-          'Why batch needs freeze and resume: harnesses assume live timing and would time out on a batch wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.',
+          'Why deferred calls need freeze and resume: harnesses assume live timing and would time out on a deferred wait, so the whole microVM freezes — clocks included — and resumes delivering the reply as if live. What the cycle enables, what a snapshot preserves, and where waiting has limits.',
       },
       {
         id: 'runtime-durability',
@@ -119,7 +119,7 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-durability',
         title: 'Merlin runtime — durability',
         description:
-          'Freeze handles a planned batch wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.',
+          'Freeze handles a planned deferred wait; durability handles host loss. The snapshot at the inference boundary plus the recorded outbound call resume with no tool re-run and no re-decision — never exactly-once external effects. How long the resume point survives is inherited from the host storage tier.',
       },
       {
         id: 'runtime-isolation',
@@ -137,7 +137,7 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-routing',
         title: 'Merlin runtime — routing & cost',
         description:
-          'One agent, two clocks: fast tool loops keep the live cache warm and stay live; long suites outlive the TTL and move to batch. The per-turn route decision, the dated rates, and the estimator exposed in the open.',
+          'Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.',
       },
       {
         id: 'runtime-queueing',

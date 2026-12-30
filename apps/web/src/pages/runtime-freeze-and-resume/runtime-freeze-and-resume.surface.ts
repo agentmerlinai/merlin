@@ -25,7 +25,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Runtime · freeze and resume',
           title: 'Freeze the agent, not the work.',
-          lead: 'Harnesses are built for the live API — deadlines and timers assume a reply in seconds. A batch reply can take hours; sent as-is, the harness times it out. Merlin does not redesign the harness. It freezes the whole microVM, clocks included, while batch runs, then resumes and delivers the reply as if live. Format and timing match live; the harness never learns. Only a VM freezes this cleanly — so microVMs are required, and isolation comes with them.',
+          lead: 'Harnesses assume replies in seconds. A deferred reply takes hours — sent raw, it times out. When waiting pays, Merlin freezes the whole VM, clocks included, and delivers the reply as if live. Harness unchanged. Freeze hides the wait; it is not the discount.',
         },
         children: [],
       },
@@ -40,9 +40,9 @@ export const runtimeFreezeAndResume = defineNestedSurface({
             label: 'From request to response',
             items: [
               'Request: the agent calls its model endpoint. Merlin intercepts the request at the host boundary.',
-              'Route: Merlin selects live or batch according to policy, urgency and expected cost. A live request need not freeze for a batch wait.',
-              'Wait: when batch is selected, Merlin freezes the whole VM to disk — execution state, guest clocks and timers included — while the provider processes the request. To the guest, no time passes.',
-              'Resume: when the response is ready and a slot is available, Merlin restores the VM on the same machine and delivers the response in live form. The agent continues; it never learned a batch ran.',
+              'Route: live or deferred — by policy, urgency, cost. Never a different model. Live calls never freeze.',
+              'Wait: deferral selected → VM to disk, clocks and timers frozen. To the guest, no time passes.',
+              'Resume: reply back, VM restored on the same host, answer in live form. The agent never knew.',
             ],
           },
           children: [],
@@ -51,9 +51,9 @@ export const runtimeFreezeAndResume = defineNestedSurface({
       section('benefits', 'Why it matters', 'One pause enables more than cheap waiting.', [
         prose('benefits-prose', [
           { kind: 'h3', text: 'Keep your harness and image' },
-          { kind: 'p', runs: ['Merlin preserves the execution environment rather than requiring the harness to save and rebuild its own state for each wait. Frozen clocks hide the wait, and the batch reply arrives in live format and live timing — so existing harnesses and OCI container images run unchanged, subject to image profiles, platform and integration requirements. No per-harness batch adapter. Clock mechanics: ', linkRun('/runtime/queueing/#clocks', 'Queueing'), '.'] },
-          { kind: 'h3', text: 'Switch between live and batch' },
-          paragraph('The host handles the provider protocols; freeze and resume lets an ordinary agent wait for a batch response and continue as if it were live. The router can keep a call live when its deadline or expected cost makes that the better choice.'),
+          { kind: 'p', runs: ['Merlin preserves the execution environment rather than requiring the harness to save and rebuild its own state for each wait. Frozen clocks hide the wait; the reply arrives in live format and timing. Harnesses and images run unchanged — no per-harness adapter. Clock mechanics: ', linkRun('/runtime/queueing/#clocks', 'Queueing'), '.'] },
+          { kind: 'h3', text: 'Live or deferred, per turn' },
+          paragraph('Freeze and resume lets an agent wait out a deferred reply, then continue as if live. When deadline or cost says stay live, the call stays live.'),
           { kind: 'h3', text: 'Manage traffic and credentials outside the agent' },
           { kind: 'p', runs: ['The microVM boundary that freeze requires also gives Merlin a place to manage traffic and credentials outside the agent — part of the security posture, not a result of freezing. ', linkRun('/runtime/isolation/', 'Isolation'), ' owns that contract.'] },
         ]),
@@ -69,7 +69,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
       ]),
       section('next', 'Next: isolation', 'The required VM also isolates.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. When batch is chosen, and what it costs, is decided in ', linkRun('/runtime/routing/', 'Routing & cost'), '. A host crash is not a freeze: ', linkRun('/runtime/durability/', 'Durability'), ' owns resume after loss, where freeze owns the planned batch wait.'] },
+          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. When deferral is chosen, and what it costs, is decided in ', linkRun('/runtime/routing/', 'Routing & cost'), '. A host crash is not a freeze: ', linkRun('/runtime/durability/', 'Durability'), ' owns resume after loss, where freeze owns the planned deferred wait.'] },
         ]),
       ]),
     ],
