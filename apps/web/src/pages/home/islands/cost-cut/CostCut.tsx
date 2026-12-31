@@ -24,12 +24,12 @@ export function CostCut() {
       ]}
       framed={false}
       className="cost-cut-chart"
-      footer={<p className="cost-cut__note"><a href={siteHref('/runtime/routing/#cost-results')}>See routing and cost worked through</a></p>}
+      footer={<p className="cost-cut__note"><a href={siteHref('/runtime/routing/#calculator')}>Try the Oxford calculator</a></p>}
     >
       <div ref={figure} className="cost-cut" data-phase={phase}>
         <p className="cost-cut__claim">
           <span className="cost-cut__num">−{savingPercent}%</span>
-          <span className="cost-cut__label">estimated token costs</span>
+          <span className="cost-cut__label">Oxford token costs</span>
         </p>
         <div className="cost-cut__plot">
           <span className="cost-cut__track">

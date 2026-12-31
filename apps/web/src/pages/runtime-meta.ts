@@ -62,6 +62,7 @@ export const RUNTIME_QUEUEING_SECTIONS: RuntimeSectionMeta[] = [
 ];
 
 export const RUNTIME_ROUTING_SECTIONS: RuntimeSectionMeta[] = [
+  { id: 'calculator', label: 'The calculator' },
   { id: 'same-agent', label: 'Why Batch traps routers' },
   { id: 'routing', label: 'How a decision works' },
   { id: 'gap-model', label: 'Predicting idle gaps' },
@@ -77,3 +78,4 @@ export const RUNTIME_TOOLING_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'surfaces', label: 'Surfaces' },
   { id: 'shaping', label: 'In your harness' },
 ];
+

@@ -140,6 +140,22 @@ test('kappa slider changes inspector decision facts', async () => {
   assert.equal(await statText('Effective κ (switch penalty)'), '1.00');
 });
 
+test('savings headline is visible on open, above the conversation controls, with expert details closed', async () => {
+  const page = activePage();
+  const summary = calculator().locator('.batch-calc-outputs');
+  await summary.scrollIntoViewIfNeeded();
+  assert.ok(await summary.isVisible(), 'savings summary must be visible on load');
+  assert.match(await primaryValue(), /^\d+\.\d+% · \$/);
+  assert.equal(await page.locator('#batch-calc-section-tune').evaluate((node) => (node as HTMLDetailsElement).open), false);
+  const summaryPrecedesConversation = await calculator().evaluate((root) => {
+    const summaryNode = root.querySelector('.batch-calc-outputs');
+    const conversation = root.querySelector('#batch-calc-conversation');
+    if (!summaryNode || !conversation) return false;
+    return (summaryNode.compareDocumentPosition(conversation) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  });
+  assert.ok(summaryPrecedesConversation, 'savings summary must sit above the conversation select in the island');
+});
+
 test('reset restores defaults after conversation, profile, kappa and wait changes', async () => {
   const page = activePage();
   const initialPrimary = await primaryValue();

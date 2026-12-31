@@ -39,11 +39,11 @@ export function CostModelCalculator() {
   const selected = Math.min(selectedTurn, lastTurn);
   return (
     <div className="batch-calc">
+      <CalculatorSummary out={out} onReset={reset} />
       <div className="batch-calc-groups">
         <ConversationFields profile={profile} inputs={inputs} patch={patch} patchSettings={patchSettings} />
         <WaitFields profile={profile} inputs={inputs} patch={patch} patchSettings={patchSettings} />
       </div>
-      <CalculatorSummary out={out} onReset={reset} />
       {/* One descriptive expert door: every non-primary knob sinks here, grouped by question. */}
       <details id="batch-calc-section-tune" className="batch-calc-details">
         <summary className="batch-calc-summary">

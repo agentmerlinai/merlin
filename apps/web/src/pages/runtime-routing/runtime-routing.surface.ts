@@ -317,12 +317,19 @@ export const runtimeRouting = defineNestedSurface({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'Runtime · traffic optimization & cost',
-          title: 'wire-gap: cut token spend without losing your warm cache.',
-          lead: `For every model request, wire-gap picks two things: which API route to call (Live, Batch, Background, or Flex) and which cache write TTL to buy. It never changes your model. It estimates each choice's cost now plus over the next ${WIRE_ROLLOUT_STEPS} turns on the caches it leaves warm — and only moves you off your current cache pool when savings clearly beat the cost of a cold start.`,
+          eyebrow: 'Runtime · automatic routing policy 01',
+          title: 'Oxford: cut token spend without losing your warm cache.',
+          lead: `Merlin’s first automatic routing policy. For every model request, Oxford picks two things: which API route to call (Live, Batch, Background, or Flex) and which cache write TTL to buy. Your model never changes. Oxford prices each choice now plus over the next ${WIRE_ROLLOUT_STEPS} turns on the caches it leaves warm — and only moves you off your current cache pool when savings clearly beat the cost of a cold start.`,
         },
         children: [],
       },
+
+      section('calculator', 'The calculator', 'Watch Oxford price a real conversation, turn by turn.', [
+        prose('calculator-mount-intro', [
+          { kind: 'p', runs: ['The calculator replays recorded example conversations through the same Oxford decision code as the replay simulator (', { code: 'evaluateWireDecision' }, ' in ', { code: 'apps/web/src/data/wire-eval.ts' }, ' with the baked prior). It opens on the native pairing with the largest saving against Live; switch conversation — this also sets the default model and provider for its slice, editable afterwards — provider profile, queue waits, or switch penalty, and every candidate re-prices and the rollout re-runs live. The example conversations come from the FreeInference-16w and Pi calibration datasets (see the provenance table in Results and limits): 4 slices, 3 conversations per slice.'] },
+        ]),
+        { id: 'calculator-mount', type: 'Mount', props: { island: 'runtime-calculator' }, children: [] },
+      ], 'Start here: the preset with the largest saving vs Live, then change any knob.'),
 
       section('same-agent', 'Why Batch traps routers', 'Caches live in separate pools, and they expire.', [
         prose('same-agent-prose', [
@@ -559,18 +566,14 @@ export const runtimeRouting = defineNestedSurface({
           children: [
             table('cost-results-table', 'Cost per 1,000 jobs by reference workload (queue estimator)', ['Workload', 'Measured pattern', 'Live only', 'Batch only*', 'Auto (expected)', 'Saving vs live'], COST_ROWS),
             prose('cost-method', [
-              paragraph(`For ${taskCount} runs of ${DEFAULT_PROFILE.model}, the queue planner's Auto route costs ${formatUsd(COST_TOTALS.automatic)} versus ${formatUsd(COST_TOTALS.liveOnly)} for Live only (${formatPercent(COST_TOTALS.savingVsLive)} less). These are expected costs from the queue estimator, not wire-gap replay results. Batch-only is not screened for queue or deadline limits and may be infeasible.`),
+              paragraph(`For ${taskCount} runs of ${DEFAULT_PROFILE.model}, the queue planner's Auto route costs ${formatUsd(COST_TOTALS.automatic)} versus ${formatUsd(COST_TOTALS.liveOnly)} for Live only (${formatPercent(COST_TOTALS.savingVsLive)} less). These are expected costs from the queue estimator, not Oxford replay results. Batch-only is not screened for queue or deadline limits and may be infeasible.`),
               paragraph(`Stress case in the queue estimator — when warmth dies: if repair steps read only ${formatPercent(COLD_REPAIR_SHARE, 0)} of tokens from live cache instead of measured ${formatPercent(repair.liveCache, 0)}, fixed routes save ${formatPercent(COLD_COMPARISON.savingVsLive)} versus that colder live-only baseline.`),
               paragraph(`Host bounds from the queue model: RAM over time falls from ${formatNumber(ESTIMATE.liveRamHoursPer1000, 2)} to ${formatNumber(ESTIMATE.autoRamHoursPer1000, 2)} GiB·h per 1,000 runs. A typical Batch request waits ${formatNumber(PUBLISHED_BATCH.typicalWaitSeconds / 60, 0)} minutes in the model; Batch expiry is ${formatNumber((PUBLISHED_BATCH.expirySeconds ?? 0) / 3600, 0)} hours on this endpoint. VM sizing excludes the host OS, file cache and private file changes. External environments declared in a profile are driven by lifecycle hooks; their cost and RAM never enter this estimate.`),
-              { kind: 'p', runs: ['The workload steps are templates. Their tokens and tool time spread across model turns, but every frozen request incurs a full provider wait and snapshot cycle. Turn counts and new-token shares are planning assumptions informed by ', linkRun('https://arxiv.org/html/2606.30560v1', 'TraceLab'), '. Catalog snapshot dated ', dateRun(CATALOG_DATE), '; exact endpoints, rate bands, cache rules and vendor sources are in the calculator rate details below.'] },
+              { kind: 'p', runs: ['The workload steps are templates. Their tokens and tool time spread across model turns, but every frozen request incurs a full provider wait and snapshot cycle. Turn counts and new-token shares are planning assumptions informed by ', linkRun('https://arxiv.org/html/2606.30560v1', 'TraceLab'), '. Catalog snapshot dated ', dateRun(CATALOG_DATE), '; exact endpoints, rate bands, cache rules and vendor sources are in the calculator rate details at the top of this page.'] },
             ]),
           ],
         },
-        prose('calculator-mount-intro', [
-          paragraph('The calculator replays recorded example conversations through the same wire-gap Decision-A code as the replay simulator (evaluateWireDecision in apps/web/src/data/wire-eval.ts with the baked prior). The example conversations are derived from the FreeInference-16w and Pi calibration datasets in the provenance table on this page: 4 slices, 3 conversations per slice. Choose a conversation, provider profile, queue waits, and switch penalty; every knob change re-prices every candidate and re-runs the rollout live. The queue planner tables in this section are a separate fleet-sizing model.'),
-        ]),
-        { id: 'calculator-mount', type: 'Mount', props: { island: 'runtime-calculator' }, children: [] },
-      ], 'Validated LODO replay savings of wire-gap, its stated limits, and the separate fleet queue cost estimator.'),
+      ], 'Validated LODO replay savings of Oxford, its stated limits, and the separate fleet queue cost estimator.'),
 
     ],
   },
