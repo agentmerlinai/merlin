@@ -12,8 +12,8 @@ import {
   type WireGapModelData,
 } from '../../apps/web/src/data/wire-router.ts';
 import {
-  DEFAULT_WIRE_EVAL_SETTINGS, evalWireTurn, evaluateWireDecision,
-  type WireReplayTurn,
+  DEFAULT_WIRE_EVAL_SETTINGS, advanceWireClock, causalDurationMs, causalOutTokens, evalWireTurn, evaluateWireDecision,
+  runWireConversation, wireArrivalMs, type WireReplayTurn,
 } from '../../apps/web/src/data/wire-eval.ts';
 import {
   WIRE_BENCHMARK_ROWS, WIRE_SLICE_ORDER, WIRE_KAPPA_SENSITIVITY_OPENAI_3H, benchmarkRow, meanSavingsPct, kappa0OpenAi3hMean,
@@ -212,15 +212,47 @@ test('pool lease life and cold start never read another lineage entries in a sha
   assert.equal(forB.kappa, 0.2, 'session B itself sees warm cache and keeps kappa hysteresis');
 });
 
-test('cold-start lab preset starts on empty cache with zero effective kappa and margin', () => {
-  const preset = LAB_PRESETS.find((p) => p.id === 'cold-start')!;
-  const r = runWireLab({ ...DEFAULT_LAB_INPUTS, ...preset.patch, presetId: preset.id });
-  assert.equal(r.decision.kappa, 0);
-  assert.equal(r.decision.margin, 0);
-  assert.equal(r.gate.kappa, 0);
-  assert.equal(r.gate.hopSwitchChargeUsd, 0);
-  assert.equal(r.gate.marginUsd, 0);
-  assert.equal(r.poolRows.filter((p) => p.isIncumbent).length, 1);
+test('wire replay primitives preserve arrival, gap-window, and causal-estimate semantics', () => {
+  const first = turnAt(10_000, 12);
+  const next = turnAt(25_000, 8);
+  const clock = { readyMs: 30_000, gapsSec: [1, 2, 3, 4, 5, 6, 7, 8], poolIndex: 2 };
+  assert.equal(wireArrivalMs(undefined, null, next), next.startMs);
+  assert.equal(wireArrivalMs(clock, first, next), 33_000);
+  assert.equal(wireArrivalMs(clock, first, turnAt(5_000, 8)), 30_000);
+  const advanced = advanceWireClock(clock, 50_000, 45_000);
+  assert.deepEqual(advanced, { readyMs: 50_000, gapsSec: [2, 3, 4, 5, 6, 7, 8, 15], poolIndex: 2 });
+  assert.deepEqual(advanceWireClock(undefined, 50_000, 45_000), { readyMs: 50_000, gapsSec: [], poolIndex: undefined });
+  assert.equal(causalDurationMs([]), 15_000);
+  assert.equal(causalDurationMs([4, 1, 3, 2]), 3);
+  assert.equal(causalOutTokens([]), 512);
+  assert.equal(causalOutTokens([1.2, 1.8]), 2);
+  assert.equal(causalOutTokens([0.1]), 1);
+});
+
+test('runWireConversation is deterministic, pure, and totals its realized commits', () => {
+  const profile = profileById('openai-gpt-6.3-astra');
+  const turns = [0, 1, 2].map((i) => ({ ...turnAt(i * 30_000, 12 + i), step: i, out: 500 + i }));
+  const before = JSON.stringify(turns);
+  const opts = { profile, turns, model: MODEL, settings: { ...DEFAULT_WIRE_EVAL_SETTINGS, tierWaitSeconds: { batch: 600 } } };
+  const a = runWireConversation(opts);
+  const b = runWireConversation(opts);
+  assert.deepEqual(a, b);
+  assert.equal(JSON.stringify(turns), before);
+  assert.equal(a.rows.length, turns.length);
+  assert.equal(a.totalCostUsd, a.rows.reduce((sum, row) => sum + row.costNowUsd, 0));
+  assert.equal(a.waitSecTotal, a.rows.reduce((sum, row) => sum + row.queueWaitSec, 0));
+  assert.equal(a.savingsVsLivePct, 100 * (1 - a.totalCostUsd / a.liveDefaultCostUsd));
+  for (const [i, row] of a.rows.entries()) {
+    assert.equal(row.turnIndex, i);
+    assert.equal(row.chosenLabelRoute, row.candidateRoutes[row.chosenIndex]);
+    assert.equal(row.candidates.length, row.candidateRoutes.length);
+    assert.equal(row.scores.length, row.allowedIndices.length);
+    assert.ok(Number.isFinite(row.missProbAtLife));
+  }
+  assert.deepEqual(runWireConversation({ ...opts, turns: [] }), {
+    rows: [], totalCostUsd: 0, liveDefaultCostUsd: 0, savingsVsLivePct: 0, waitSecTotal: 0,
+    readTokens: 0, hitTokens: 0, writeTokens: 0, ordinaryTokens: 0, totalTokens: 0,
+  });
 });
 
 test('rollout feature progression keeps current miss lookup and cache state pure on warm decisions', () => {

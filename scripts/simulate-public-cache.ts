@@ -16,12 +16,12 @@ import {
 import type { ProviderProfile, Route } from '../apps/web/src/data/batch-catalog-shared.ts';
 import { ALL } from './lib/replay-catalog.ts';
 import {
-  DEFAULT_WIRE_MIN_MARGIN, GAP_WINDOW, WIRE_POOL_SWITCH_KAPPA, medianOf,
+  DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA,
   wireGapModelFromData, type WireGapModel, type WireGapModelData,
 } from '../apps/web/src/data/wire-router.ts';
 import {
-  durMs, evalWireTurn, evaluateWireDecision, tierOf,
-  type WireEvalSettings, type WireReplayTurn, type WireTurnEval,
+  advanceWireClock, causalDurationMs, causalOutTokens, durMs, evalWireTurn, evaluateWireDecision, tierOf, wireArrivalMs,
+  type WireEvalSettings, type WireLineageClock, type WireReplayTurn, type WireTurnEval,
 } from '../apps/web/src/data/wire-eval.ts';
 import { sessionInTrain } from './lib/wire-telemetry-io.ts';
 import {
@@ -219,7 +219,6 @@ const closeOpenSpan = (acc: PolicyAcc): void => {
   acc.sessionWallCount += 1;
   acc.curSpanSession = '';
 };
-type WireLineageClock = { readyMs: number; gapsSec: number[]; poolIndex?: number };
 type RunCtx = {
   states: Map<string, CacheState>; sched: Map<string, Map<string, number>>; accs: Map<string, PolicyAcc>;
   wireClocks: Map<string, Map<string, WireLineageClock>>;
@@ -258,17 +257,15 @@ const wireClockFor = (ctx: RunCtx, profileId: string, policy: PolicyName): Map<s
    trace startMs exactly under all-live and never overlaps deferred turns. */
 const arrivalFor = (ctx: RunCtx, profileId: string, policy: PolicyName, t: CanonTurn): number => {
   if (CLOCK === 'trace') return submittedFor(ctxOf(ctx, profileId, policy).sched, t);
-  const prevReady = wireClockFor(ctx, profileId, policy).get(lineageOf(t));
+  const clock = wireClockFor(ctx, profileId, policy).get(lineageOf(t));
   const prevTrace = ctx.prevTraceByLineage.get(lineageOf(t));
-  if (!prevReady || !prevTrace) return t.startMs;
-  return prevReady.readyMs + Math.max(0, t.startMs - prevTrace.endMs);
+  return wireArrivalMs(clock, prevTrace, t);
 };
 const commitFor = (ctx: RunCtx, profileId: string, policy: PolicyName, t: CanonTurn, execEndMs: number, submitted: number): void => {
   if (CLOCK === 'trace') { commitSched(ctxOf(ctx, profileId, policy).sched, t, execEndMs); return; }
   const m = wireClockFor(ctx, profileId, policy);
-  const prev = m.get(lineageOf(t));
-  const gapsSec = prev ? [...prev.gapsSec.slice(-(GAP_WINDOW - 1)), Math.max(0, (submitted - prev.readyMs) / 1000)] : [];
-  m.set(lineageOf(t), { readyMs: execEndMs, gapsSec, poolIndex: prev?.poolIndex });
+  const lineage = lineageOf(t);
+  m.set(lineage, advanceWireClock(m.get(lineage), execEndMs, submitted));
 };
 const feasP = (ctx: RunCtx, t: CanonTurn, waitSeconds: number, shiftSec: number): number => {
   if (!(waitSeconds > 0)) return 1;
@@ -462,7 +459,7 @@ const runWirePolicy = (
   const wc = wireClockFor(ctx, profile.id, policy).get(lineageOf(t));
   const usedFrozenWait = ctx.frozenWaitBySession.get(`${profile.id}|${policy}|${t.session}`) ?? 0;
   const decision = evaluateWireDecision({
-    profile, state, t, prevT, submittedMs: submitted, durMsEst: causalDurationMs(ctx), outEst: causalOutTokens(ctx),
+    profile, state, t, prevT, submittedMs: submitted, durMsEst: causalDurationMs(ctx.pastDurMs), outEst: causalOutTokens(ctx.pastOuts),
     priorIdleGapSec: wc ? Math.max(0, (submitted - wc.readyMs) / 1000) : 0, pastIdleGapsSec: wc?.gapsSec ?? [], model,
     settings: EVAL_SETTINGS, margin: WIRE_MIN_MARGIN, kappa: WIRE_KAPPA, incumbentPool: wc?.poolIndex,
     sessionWaitBudgetSec: SESSION_WAIT_BUDGET_SEC, usedFrozenWaitSec: usedFrozenWait,
@@ -471,9 +468,6 @@ const runWirePolicy = (
   const committed = evalOn(state, profile, decision.candidates[idx]!.route, t, prevT, submitted, decision.candidates[idx]!);
   commitWirePolicyTurn(ctx, profile, policy, t, submitted, decision, committed);
 };
-const causalDurationMs = (ctx: RunCtx): number => medianOf(ctx.pastDurMs) || 15_000;
-const causalOutTokens = (ctx: RunCtx): number => Math.max(1, Math.round(medianOf(ctx.pastOuts) || 512));
-
 const sha256Hex = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 const loadModelFile = (source: string | URL): { data: WireGapModelData; sha256: string } => {

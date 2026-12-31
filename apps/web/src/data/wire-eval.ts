@@ -10,8 +10,8 @@ import {
 import type { ProviderProfile, Route } from './batch-catalog-shared.ts';
 import type { Step } from './batch-workloads.ts';
 import {
-  DEFAULT_WIRE_MIN_MARGIN, PRIOR_GAP_BAND_EDGES, WIRE_GAP_EDGES_SECONDS, WIRE_POOL_SWITCH_KAPPA,
-  chooseWireAction, scoreWireCandidates, wireCandidates, wireGapBandOf, wireGapFeatures,
+  DEFAULT_WIRE_MIN_MARGIN, GAP_WINDOW, PRIOR_GAP_BAND_EDGES, WIRE_GAP_EDGES_SECONDS, WIRE_POOL_SWITCH_KAPPA,
+  chooseWireAction, medianOf, scoreWireCandidates, wireCandidates, wireGapBandOf, wireGapFeatures,
   wireGateFromScores, type WireActionCandidate, type WireCandidateEval, type WireScoreOptions, type WireGateDetail, type WireGapFeatures, type WireGapModel, type WireTrigger,
 } from './wire-router.ts';
 
@@ -48,6 +48,27 @@ export type WireReplayTurn = {
   lcpTokensVsPrevSameSession: number; lcpTokensRawO200k?: number; harness: string;
   roleTokens?: Record<string, number>;
 };
+
+export type WireLineageClock = { readyMs: number; gapsSec: number[]; poolIndex?: number };
+
+export const wireArrivalMs = (
+  clock: WireLineageClock | undefined, prevTrace: WireReplayTurn | undefined | null, t: WireReplayTurn,
+): number => {
+  if (!clock || !prevTrace) return t.startMs;
+  return clock.readyMs + Math.max(0, t.startMs - prevTrace.endMs);
+};
+
+export const advanceWireClock = (
+  clock: WireLineageClock | undefined, execEndMs: number, submittedMs: number,
+): WireLineageClock => {
+  const gapsSec = clock
+    ? [...clock.gapsSec.slice(-(GAP_WINDOW - 1)), Math.max(0, (submittedMs - clock.readyMs) / 1000)]
+    : [];
+  return { readyMs: execEndMs, gapsSec, poolIndex: clock?.poolIndex };
+};
+
+export const causalDurationMs = (pastDurMs: readonly number[]): number => medianOf(pastDurMs) || 15_000;
+export const causalOutTokens = (pastOuts: readonly number[]): number => Math.max(1, Math.round(medianOf(pastOuts) || 512));
 
 export type WireWriteOpts = { writeId?: string; staticWriteId?: string; writeEnabled?: boolean };
 export type WireTurnEval = {
@@ -359,6 +380,260 @@ export const evaluateWireDecision = (input: WireDecisionInput): WireDecisionResu
   const kappa = cold ? 0 : (input.kappa ?? WIRE_POOL_SWITCH_KAPPA), margin = cold ? 0 : (input.margin ?? DEFAULT_WIRE_MIN_MARGIN);
   const ctx = { allowedIndices: allowedWireIndices(input, pack), incumbentPool: input.incumbentPool ?? pack.livePoolIndex, kappa, margin };
   return decisionResultOf(pack, features, missProbAtLife, terminalProbAt, ctx, progressedMissProbFn(model, features, pack.meanGapSec, cold));
+};
+
+export type WireConversationCandidate = WireActionCandidate;
+
+/* A serializable decision snapshot plus the realized commit for one turn.
+   costNowUsd/queueWaitSec are realized; decision* fields price the estimator's
+   scoring turn and feed the inspector without replaying the decision. */
+export type WireConversationRow = {
+  readonly turnIndex: number;
+  readonly session: string;
+  readonly lineageId: string;
+  readonly stepTrigger: string | null;
+  readonly submittedMs: number;
+  readonly priorIdleGapSec: number;
+  readonly pastIdleGapsSec: readonly number[];
+  readonly chosenIndex: number;
+  readonly chosenLabelRoute: Route;
+  readonly chosenWriteId?: string;
+  readonly chosenStaticWriteId?: string;
+  readonly writeEnabled?: boolean;
+  readonly poolIndex: number;
+  readonly incumbentPool: number;
+  readonly switchedPool: boolean;
+  readonly kappa: number;
+  readonly margin: number;
+  readonly costNowUsd: number;
+  readonly queueWaitSec: number;
+  readonly decisionCostNowUsd: number;
+  readonly decisionQueueWaitSec: number;
+  readonly missProbAtLife: number;
+  readonly scores: readonly number[];
+  readonly candidates: readonly WireConversationCandidate[];
+  readonly candidateRoutes: readonly Route[];
+  readonly candidateWriteIds: readonly (string | undefined)[];
+  readonly candidateStaticWriteIds: readonly (string | undefined)[];
+  readonly candidateWriteEnabled: readonly (boolean | undefined)[];
+  /* Aligned with candidates: estimator cost-now and pool per candidate, so the
+     inspector decomposes Q scores without replaying the decision. */
+  readonly candidateCostNowUsd: readonly number[];
+  readonly candidatePoolIndices: readonly number[];
+  readonly allowedIndices: readonly number[];
+  readonly chosenSubIndex: number;
+  readonly rawBestSubIndex: number;
+  readonly refSubIndex: number;
+  readonly baselineIndex: number;
+  readonly livePoolIndex: number;
+  readonly meanGapSec: number;
+  readonly poolLivesAfterSec: readonly number[];
+  readonly poolNames: readonly string[];
+  readonly gateOpened: boolean;
+  readonly gateScoreUsd: number;
+  readonly turnCostUsd: number;
+  readonly recreatePremiumUsd: number;
+  readonly terminalProb: number;
+};
+
+export type WireConversationResult = {
+  rows: WireConversationRow[];
+  readonly totalCostUsd: number;
+  readonly liveDefaultCostUsd: number;
+  readonly savingsVsLivePct: number;
+  readonly waitSecTotal: number;
+  readonly readTokens: number;
+  /* Same hit-rate numerator as the simulator's readTokens / totalTokens. */
+  readonly hitTokens: number;
+  readonly writeTokens: number;
+  readonly ordinaryTokens: number;
+  readonly totalTokens: number;
+};
+
+export type WireConversationOptions = {
+  readonly profile: ProviderProfile;
+  readonly turns: readonly WireReplayTurn[];
+  readonly model: WireGapModel;
+  readonly settings?: WireEvalSettings;
+  readonly kappa?: number;
+  readonly margin?: number;
+  readonly sessionWaitBudgetSec?: number;
+};
+export type WireConversationOpts = WireConversationOptions;
+
+type WireConversationContext = {
+  readonly profile: ProviderProfile;
+  readonly model: WireGapModel;
+  readonly settings: WireEvalSettings;
+  readonly kappa?: number;
+  readonly margin?: number;
+  readonly sessionWaitBudgetSec?: number;
+};
+type WireConversationCursor = {
+  state: CacheState;
+  clocks: Map<string, WireLineageClock>;
+  prevTraceByLineage: Map<string, WireReplayTurn>;
+  pastDurMs: number[];
+  pastOuts: number[];
+  frozenWaitBySession: Map<string, number>;
+};
+type WireConversationArrival = {
+  readonly lineage: string;
+  readonly clock: WireLineageClock | undefined;
+  readonly prevT: WireReplayTurn | null;
+  readonly submittedMs: number;
+};
+
+const newWireConversationCursor = (): WireConversationCursor => ({
+  state: createCacheState(), clocks: new Map(), prevTraceByLineage: new Map(),
+  pastDurMs: [], pastOuts: [], frozenWaitBySession: new Map(),
+});
+const conversationContextOf = (opts: WireConversationOptions): WireConversationContext => ({
+  profile: opts.profile, model: opts.model, settings: opts.settings ?? DEFAULT_WIRE_EVAL_SETTINGS,
+  kappa: opts.kappa, margin: opts.margin, sessionWaitBudgetSec: opts.sessionWaitBudgetSec,
+});
+const conversationLineageOf = (t: WireReplayTurn): string => t.lineageId || t.session;
+const conversationArrivalOf = (cursor: WireConversationCursor, t: WireReplayTurn): WireConversationArrival => {
+  const lineage = conversationLineageOf(t);
+  const clock = cursor.clocks.get(lineage);
+  const prevT = cursor.prevTraceByLineage.get(lineage) ?? null;
+  return { lineage, clock, prevT, submittedMs: wireArrivalMs(clock, prevT, t) };
+};
+const priorIdleGapSecOf = (arrival: WireConversationArrival): number => arrival.clock
+  ? Math.max(0, (arrival.submittedMs - arrival.clock.readyMs) / 1000)
+  : 0;
+const commitConversationCursor = (
+  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival,
+  execEndMs: number, poolIndex?: number,
+): void => {
+  const next = advanceWireClock(arrival.clock, execEndMs, arrival.submittedMs);
+  if (poolIndex !== undefined) next.poolIndex = poolIndex;
+  cursor.clocks.set(arrival.lineage, next);
+  cursor.prevTraceByLineage.set(arrival.lineage, t);
+};
+
+const decideConversationTurn = (
+  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival, ctx: WireConversationContext,
+): WireDecisionResult => evaluateWireDecision({
+  profile: ctx.profile, state: cursor.state, t, prevT: arrival.prevT, submittedMs: arrival.submittedMs,
+  durMsEst: causalDurationMs(cursor.pastDurMs), outEst: causalOutTokens(cursor.pastOuts),
+  priorIdleGapSec: priorIdleGapSecOf(arrival), pastIdleGapsSec: arrival.clock?.gapsSec ?? [], model: ctx.model,
+  settings: ctx.settings, margin: ctx.margin, kappa: ctx.kappa, incumbentPool: arrival.clock?.poolIndex,
+  sessionWaitBudgetSec: ctx.sessionWaitBudgetSec,
+  usedFrozenWaitSec: cursor.frozenWaitBySession.get(t.session) ?? 0,
+});
+const commitPolicyConversationTurn = (
+  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival,
+  decision: WireDecisionResult, ctx: WireConversationContext,
+): WireTurnEval => {
+  const index = decision.chosenIndex;
+  const candidate = decision.candidates[index]!;
+  const committed = evalWireTurn(cursor.state, ctx.profile, candidate.route, t, arrival.prevT, arrival.submittedMs, candidate, ctx.settings);
+  cursor.state = committed.state;
+  if (committed.priced.tier.freezeWhileWaiting) {
+    const used = cursor.frozenWaitBySession.get(t.session) ?? 0;
+    cursor.frozenWaitBySession.set(t.session, used + committed.priced.waitSeconds);
+  }
+  commitConversationCursor(cursor, t, arrival, committed.execEndMs, decision.evals[index]!.poolIndex);
+  return committed;
+};
+const commitLiveConversationTurn = (
+  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival, ctx: WireConversationContext,
+): WireTurnEval => {
+  const committed = evalWireTurn(cursor.state, ctx.profile, 'live', t, arrival.prevT, arrival.submittedMs, {}, ctx.settings);
+  cursor.state = committed.state;
+  commitConversationCursor(cursor, t, arrival, committed.execEndMs);
+  return committed;
+};
+const advanceConversationCausalWindow = (cursor: WireConversationCursor, t: WireReplayTurn): void => {
+  cursor.pastDurMs = [...cursor.pastDurMs.slice(-31), durMs(t)];
+  cursor.pastOuts = [...cursor.pastOuts.slice(-31), t.out];
+};
+
+const candidateSummaryOf = (decision: WireDecisionResult) => ({
+  candidates: decision.candidates.map((c) => ({ ...c })),
+  candidateRoutes: decision.candidates.map((c) => c.route),
+  candidateWriteIds: decision.candidates.map((c) => c.writeId),
+  candidateStaticWriteIds: decision.candidates.map((c) => c.staticWriteId),
+  candidateWriteEnabled: decision.candidates.map((c) => c.writeEnabled),
+  candidateCostNowUsd: decision.evals.map((e) => e.costNowUsd),
+  candidatePoolIndices: decision.evals.map((e) => e.poolIndex),
+});
+const decisionSummaryOf = (decision: WireDecisionResult, chosen: WireCandidateEval) => {
+  const lifeSec = Math.max(0, chosen.poolLivesAfterSec[chosen.poolIndex]! - chosen.queueWaitSec);
+  return {
+    ...candidateSummaryOf(decision), scores: [...decision.scores], allowedIndices: [...decision.allowedIndices],
+    chosenSubIndex: decision.chosenSubIndex, rawBestSubIndex: decision.rawBestSubIndex, refSubIndex: decision.refSubIndex,
+    baselineIndex: decision.baselineIndex, livePoolIndex: decision.livePoolIndex, meanGapSec: decision.meanGapSec,
+    poolLivesAfterSec: [...chosen.poolLivesAfterSec], poolNames: [...decision.poolTopology.pools],
+    gateOpened: decision.gateOpened, gateScoreUsd: decision.gateScoreUsd, turnCostUsd: decision.turnCostUsd,
+    recreatePremiumUsd: decision.recreatePremiumUsd, terminalProb: decision.terminalProb,
+    missProbAtLife: decision.missProbAtLife(lifeSec), decisionCostNowUsd: chosen.costNowUsd,
+    decisionQueueWaitSec: chosen.queueWaitSec,
+  };
+};
+const conversationRowOf = (
+  turnIndex: number, t: WireReplayTurn, arrival: WireConversationArrival,
+  decision: WireDecisionResult, committed: WireTurnEval,
+): WireConversationRow => {
+  const index = decision.chosenIndex;
+  const candidate = decision.candidates[index]!;
+  const chosen = decision.evals[index]!;
+  return {
+    turnIndex, session: t.session, lineageId: arrival.lineage, stepTrigger: t.stepTrigger,
+    submittedMs: arrival.submittedMs, priorIdleGapSec: priorIdleGapSecOf(arrival),
+    pastIdleGapsSec: [...(arrival.clock?.gapsSec ?? [])], chosenIndex: index, chosenLabelRoute: candidate.route,
+    chosenWriteId: candidate.writeId, chosenStaticWriteId: candidate.staticWriteId, writeEnabled: candidate.writeEnabled,
+    poolIndex: chosen.poolIndex, incumbentPool: decision.incumbentPool,
+    switchedPool: chosen.poolIndex !== decision.incumbentPool, kappa: decision.kappa, margin: decision.margin,
+    costNowUsd: committed.priced.expectedCost, queueWaitSec: committed.priced.waitSeconds,
+    ...decisionSummaryOf(decision, chosen),
+  };
+};
+
+type WireConversationTotals = {
+  totalCostUsd: number; liveDefaultCostUsd: number; waitSecTotal: number;
+  readTokens: number; writeTokens: number; ordinaryTokens: number; totalTokens: number;
+};
+const newWireConversationTotals = (): WireConversationTotals => ({
+  totalCostUsd: 0, liveDefaultCostUsd: 0, waitSecTotal: 0,
+  readTokens: 0, writeTokens: 0, ordinaryTokens: 0, totalTokens: 0,
+});
+const addConversationTotals = (totals: WireConversationTotals, committed: WireTurnEval): void => {
+  totals.totalCostUsd += committed.priced.expectedCost;
+  totals.waitSecTotal += committed.priced.waitSeconds;
+  totals.readTokens += committed.outcome.readTokens;
+  totals.writeTokens += committed.outcome.writeTokens;
+  totals.ordinaryTokens += committed.outcome.ordinaryTokens;
+  totals.totalTokens += committed.inputTokens;
+};
+const conversationResultOf = (rows: WireConversationRow[], totals: WireConversationTotals): WireConversationResult => ({
+  rows, totalCostUsd: totals.totalCostUsd, liveDefaultCostUsd: totals.liveDefaultCostUsd,
+  savingsVsLivePct: totals.liveDefaultCostUsd > 0 ? 100 * (1 - totals.totalCostUsd / totals.liveDefaultCostUsd) : 0,
+  waitSecTotal: totals.waitSecTotal, readTokens: totals.readTokens, hitTokens: totals.readTokens,
+  writeTokens: totals.writeTokens, ordinaryTokens: totals.ordinaryTokens, totalTokens: totals.totalTokens,
+});
+
+/* Replay one profile over one ordered conversation. The live arm has independent
+   cache/clock state, so its arrivals and commits mirror runFixed live-default. */
+export const runWireConversation = (opts: WireConversationOptions): WireConversationResult => {
+  const ctx = conversationContextOf(opts);
+  const policy = newWireConversationCursor();
+  const live = newWireConversationCursor();
+  const totals = newWireConversationTotals();
+  const rows: WireConversationRow[] = [];
+  for (const [turnIndex, t] of opts.turns.entries()) {
+    const arrival = conversationArrivalOf(policy, t);
+    const decision = decideConversationTurn(policy, t, arrival, ctx);
+    const committed = commitPolicyConversationTurn(policy, t, arrival, decision, ctx);
+    const liveArrival = conversationArrivalOf(live, t);
+    const liveCommitted = commitLiveConversationTurn(live, t, liveArrival, ctx);
+    rows.push(conversationRowOf(turnIndex, t, arrival, decision, committed));
+    addConversationTotals(totals, committed);
+    totals.liveDefaultCostUsd += liveCommitted.priced.expectedCost;
+    advanceConversationCausalWindow(policy, t);
+  }
+  return conversationResultOf(rows, totals);
 };
 
 /* Narrow helper for UI labels keyed by trigger kind. */
