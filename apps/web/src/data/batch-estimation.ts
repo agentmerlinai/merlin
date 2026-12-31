@@ -730,6 +730,35 @@ const bestCacheEntry = (entries: readonly CacheEntryState[], capTokens: number, 
   entries
     .filter((e) => e.createdMs <= atMs && atMs < e.expiryMs && e.prefixTokens <= capTokens)
     .sort((a, b) => b.prefixTokens - a.prefixTokens)[0];
+/* Remaining life (seconds past atMs) of the longest live entry under THIS
+   lineage's conv/static keys — never another lineage's or session's entries.
+   Pool lease life is independent of one turn's transient LCP cap. */
+export const longestSessionEntry = (
+  state: CacheState, profileId: string, pool: string,
+  keys: Pick<CacheTurnFacts, 'prefixKey' | 'staticPrefixKey'>,
+  minTokens: number, atMs: number,
+): CacheEntryState | undefined => {
+  const convKey = cacheEntryKey(profileId, pool, keys.prefixKey);
+  const statKey = keys.staticPrefixKey ? cacheEntryKey(profileId, pool, keys.staticPrefixKey) : convKey;
+  const keyList = statKey === convKey ? [convKey] : [convKey, statKey];
+  let best: CacheEntryState | undefined;
+  for (const k of keyList) {
+    for (const e of state.get(k) ?? []) {
+      if (e.createdMs <= atMs && atMs < e.expiryMs && e.prefixTokens >= minTokens && (!best || e.expiryMs > best.expiryMs)) best = e;
+    }
+  }
+  return best;
+};
+
+export const sessionPoolWallLifeSec = (
+  state: CacheState, profileId: string, pool: string,
+  keys: Pick<CacheTurnFacts, 'prefixKey' | 'staticPrefixKey'>,
+  minTokens: number, atMs: number,
+): number => {
+  const e = longestSessionEntry(state, profileId, pool, keys, minTokens, atMs);
+  return e ? (e.expiryMs - atMs) / 1000 : 0;
+};
+
 const pruneCacheEntries = (state: CacheState, key: string, atMs: number): CacheEntryState[] => {
   const kept = (state.get(key) ?? []).filter((e) => atMs < e.expiryMs);
   if (kept.length > 0) state.set(key, kept); else state.delete(key);
@@ -822,51 +851,74 @@ const matchCacheEntries = (
   return { convKey, statKey, found: { matched, convMatch, statMatch, matchedTokens } };
 };
 
+type TurnWritePlan = {
+  writeEnabled: boolean; mixed: boolean; effectiveTarget: number; staticTokens: number;
+  writeClass: CacheWrite; staticWriteClass: CacheWrite; counts: { staticTokens: number; tailTokens: number };
+  writeClasses: CacheWriteSlice[]; writeTokens: number; writeClassId: string | undefined;
+};
+
+const writeCountsOf = (
+  tier: Tier, staticTokens: number, effectiveTarget: number, matchedTokens: number,
+  writeEnabled: boolean, mixed: boolean, found: MatchedEntries,
+): { staticTokens: number; tailTokens: number } => {
+  if (!mixed) return { staticTokens: 0, tailTokens: writeEnabled && effectiveTarget >= tier.cache.minTokens ? Math.max(0, effectiveTarget - matchedTokens) : 0 };
+  return mixedWriteCounts(tier, writeEnabled, staticTokens, staticBreakpointCovered(staticTokens, found.convMatch, found.statMatch), effectiveTarget, matchedTokens);
+};
+
+const turnWritePlan = (
+  tier: Tier, facts: CacheTurnFacts, input: EstimationInputs, trailing: number, found: MatchedEntries,
+): TurnWritePlan => {
+  const writeClass = resolveStatefulWrite(tier, facts, input);
+  const staticWriteClass = facts.staticWriteId === undefined ? writeClass : resolveWriteById(tier, facts.staticWriteId, input, facts.implicitTtlSeconds);
+  const writeEnabled = facts.writeEnabled !== false;
+  const staticTokens = Math.min(facts.staticPrefixTokens ?? 0, Math.max(0, facts.inputTokens - trailing));
+  const effectiveTarget = Math.min(facts.writeTargetTokens ?? facts.inputTokens, Math.max(0, facts.inputTokens - trailing));
+  const mixed = facts.staticWriteId !== undefined;
+  const counts = writeCountsOf(tier, staticTokens, effectiveTarget, found.matchedTokens, writeEnabled, mixed, found);
+  const writeClasses: CacheWriteSlice[] = [];
+  if (mixed) addWriteSlice(writeClasses, staticWriteClass.id, counts.staticTokens);
+  addWriteSlice(writeClasses, writeClass.id, counts.tailTokens);
+  const writeTokens = writeClasses.reduce((total, slice) => total + slice.tokens, 0);
+  const writeClassId = writeClasses.reduce<CacheWriteSlice | undefined>((l, s) => (!l || s.tokens > l.tokens ? s : l), undefined)?.classId;
+  return { writeEnabled, mixed, effectiveTarget, staticTokens, writeClass, staticWriteClass, counts, writeClasses, writeTokens, writeClassId };
+};
+
+const refreshFoundEntries = (tier: Tier, found: MatchedEntries, execStartMs: number): void => {
+  if (found.matchedTokens <= 0) return;
+  if (found.matched) refreshCacheEntry(found.matched, execStartMs);
+  const s = found.statMatch;
+  if (s && s !== found.matched && s.prefixTokens >= tier.cache.minTokens) refreshCacheEntry(s, execStartMs);
+};
+
+const storePlanWrites = (
+  state: CacheState, convKey: string, statKey: string, facts: CacheTurnFacts, tierMinTokens: number,
+  execStartMs: number, p: TurnWritePlan,
+): void => {
+  const store = (key: string, prefixTokens: number, write: CacheWrite): void =>
+    storeCacheEntry(state, key, makeCacheEntry(prefixTokens, write, execStartMs, facts.availabilityDelayMs ?? 0));
+  if (!p.writeEnabled) return;
+  if (p.counts.tailTokens > 0) store(convKey, p.effectiveTarget, p.writeClass);
+  if (p.counts.staticTokens > 0) store(statKey, p.staticTokens, p.staticWriteClass);
+  if (!p.mixed && p.counts.tailTokens > 0 && statKey !== convKey
+    && p.staticTokens >= tierMinTokens && p.staticTokens < p.effectiveTarget) {
+    store(statKey, p.staticTokens, p.writeClass);
+  }
+};
+
 export const advanceCacheTurn = (
   state: CacheState, profile: ProviderProfile, tier: Tier, facts: CacheTurnFacts, input: EstimationInputs,
 ): CacheTurnOutcome => {
   const execStartMs = facts.submittedStartMs + (tier.freezeWhileWaiting ? tierWait(tier, input) * 1000 : 0);
   const trailing = Math.min(facts.inputTokens, Math.max(0, facts.trailingUncachedTokens ?? 0));
   const { convKey, statKey, found } = matchCacheEntries(state, profile, tier, facts, execStartMs, trailing);
-  const { matched, convMatch, statMatch, matchedTokens } = found;
-  const readTokens = matchedTokens > 0 ? cacheableReadTokens(tier, matchedTokens, facts.inputTokens - matchedTokens) : 0;
-  const writeClass = resolveStatefulWrite(tier, facts, input);
-  const staticWriteClass = facts.staticWriteId === undefined
-    ? writeClass : resolveWriteById(tier, facts.staticWriteId, input, facts.implicitTtlSeconds);
-  const writeEnabled = facts.writeEnabled !== false;
-  const staticTokens = Math.min(facts.staticPrefixTokens ?? 0, Math.max(0, facts.inputTokens - trailing));
-  const effectiveTarget = Math.min(facts.writeTargetTokens ?? facts.inputTokens, Math.max(0, facts.inputTokens - trailing));
-  const mixed = facts.staticWriteId !== undefined;
-  const counts = mixed
-    ? mixedWriteCounts(tier, writeEnabled, staticTokens, staticBreakpointCovered(staticTokens, convMatch, statMatch), effectiveTarget, matchedTokens)
-    : { staticTokens: 0, tailTokens: writeEnabled && effectiveTarget >= tier.cache.minTokens ? Math.max(0, effectiveTarget - matchedTokens) : 0 };
-  const writeClasses: CacheWriteSlice[] = [];
-  if (mixed) addWriteSlice(writeClasses, staticWriteClass.id, counts.staticTokens);
-  addWriteSlice(writeClasses, writeClass.id, counts.tailTokens);
-  const writeTokens = writeClasses.reduce((total, slice) => total + slice.tokens, 0);
-  if (matchedTokens > 0) {
-    if (matched) refreshCacheEntry(matched, execStartMs);
-    if (statMatch && statMatch !== matched && statMatch.prefixTokens >= tier.cache.minTokens) {
-      refreshCacheEntry(statMatch, execStartMs);
-    }
-  }
-  const store = (key: string, prefixTokens: number, write: CacheWrite): void =>
-    storeCacheEntry(state, key, makeCacheEntry(prefixTokens, write, execStartMs, facts.availabilityDelayMs ?? 0));
-  if (writeEnabled) {
-    if (counts.tailTokens > 0) store(convKey, effectiveTarget, writeClass);
-    if (counts.staticTokens > 0) store(statKey, staticTokens, staticWriteClass);
-    if (!mixed && counts.tailTokens > 0 && statKey !== convKey
-      && staticTokens >= tier.cache.minTokens && staticTokens < effectiveTarget) {
-      store(statKey, staticTokens, writeClass);
-    }
-  }
-  const writeClassId = writeClasses.reduce<CacheWriteSlice | undefined>(
-    (largest, slice) => (!largest || slice.tokens > largest.tokens ? slice : largest), undefined,
-  )?.classId;
-  const ordinaryTokens = Math.max(0, facts.inputTokens - readTokens - writeTokens);
+  const readTokens = found.matchedTokens > 0 ? cacheableReadTokens(tier, found.matchedTokens, facts.inputTokens - found.matchedTokens) : 0;
+  const plan = turnWritePlan(tier, facts, input, trailing, found);
+  refreshFoundEntries(tier, found, execStartMs);
+  storePlanWrites(state, convKey, statKey, facts, tier.cache.minTokens, execStartMs, plan);
   return {
-    readTokens, writeTokens, writeClasses, writeClassId, ordinaryTokens,
-    matchedTokens, hit: readTokens > 0, execStartMs,
+    readTokens, writeTokens: plan.writeTokens, writeClasses: plan.writeClasses, writeClassId: plan.writeClassId,
+    ordinaryTokens: Math.max(0, facts.inputTokens - readTokens - plan.writeTokens),
+    matchedTokens: found.matchedTokens, hit: readTokens > 0, execStartMs,
   };
 };
 
