@@ -35,7 +35,7 @@ export type RouteKind =
   | 'runtime-queueing'
   | 'runtime-routing'
   | 'runtime-tooling'
-  | 'hat'
+  | 'galahad'
   | 'engine'
   | 'engine-contracts'
   | 'engine-providers'

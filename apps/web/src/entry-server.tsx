@@ -32,7 +32,7 @@ import RuntimeLifecycleHooksPage from './pages/runtime-lifecycle-hooks/page';
 import RuntimeQueueingPage from './pages/runtime-queueing/page';
 import RuntimeRoutingPage from './pages/runtime-routing/page';
 import RuntimeToolingPage from './pages/runtime-tooling/page';
-import HatPage from './pages/hat/page';
+import GalahadPage from './pages/galahad/page';
 import DiagramsPage from './pages/diagrams/page';
 import EnginePage from './pages/engine/page';
 
@@ -90,7 +90,7 @@ const PAGES: Record<string, ComponentType<{ route: PageRoute }>> = {
   'runtime-queueing': RuntimeQueueingPage,
   'runtime-routing': RuntimeRoutingPage,
   'runtime-tooling': RuntimeToolingPage,
-  hat: HatPage,
+  galahad: GalahadPage,
   diagrams: DiagramsPage,
   engine: EnginePage,
   'engine-contracts': EnginePage,

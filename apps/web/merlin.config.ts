@@ -11,7 +11,7 @@ import { COMPONENT_SECTIONS } from './src/pages/design-system/component-meta.ts'
 import { STORY_SECTIONS } from './src/pages/design-system/story-meta.ts';
 import { REFERENCE_DOMAINS } from './src/pages/design-system/reference-meta.ts';
 import { DIAGRAMS_SECTIONS } from './src/pages/diagram-meta.ts';
-import { HAT_SECTIONS } from './src/pages/hat-meta.ts';
+import { GALAHAD_SECTIONS } from './src/pages/galahad-meta.ts';
 import {
   ENGINE_CONTRACTS_SECTIONS,
   ENGINE_PROVIDERS_SECTIONS,
@@ -73,7 +73,7 @@ const sections = docsPreset({
     'runtime-queueing': RUNTIME_QUEUEING_SECTIONS,
     'runtime-routing': RUNTIME_ROUTING_SECTIONS,
     'runtime-tooling': RUNTIME_TOOLING_SECTIONS,
-    hat: HAT_SECTIONS,
+    galahad: GALAHAD_SECTIONS,
     diagrams: DIAGRAMS_SECTIONS,
     engine: ENGINE_SECTIONS,
     'engine-contracts': ENGINE_CONTRACTS_SECTIONS,

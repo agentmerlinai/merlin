@@ -275,11 +275,11 @@
       ]
     },
     {
-      "id": "hat",
-      "path": "/hat/",
-      "kind": "hat",
-      "title": "Hat — Rust agent SDK design",
-      "description": "MVP design for a minimal Rust agent SDK: caller-contract structured output, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.",
+      "id": "galahad",
+      "path": "/galahad/",
+      "kind": "galahad",
+      "title": "Galahad — Rust agent SDK design",
+      "description": "MVP design for a minimal Rust agent SDK: caller-contract structured output, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Galahad implementation exists yet.",
       "sections": [
         {
           "id": "thesis",
@@ -287,7 +287,7 @@
         },
         {
           "id": "merlin-fit",
-          "label": "Hat in Merlin"
+          "label": "Galahad in Merlin"
         },
         {
           "id": "layers",

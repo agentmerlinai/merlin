@@ -7313,9 +7313,9 @@
       "route": "/engine/reference/"
     },
     {
-      "id": "hat",
+      "id": "galahad",
       "primaryAction": null,
-      "route": "/hat/"
+      "route": "/galahad/"
     },
     {
       "id": "home",

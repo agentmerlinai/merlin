@@ -184,22 +184,22 @@
     "canonical": "https://agentmerlin.ai/runtime/tooling/"
   },
   {
-    "id": "hat",
+    "id": "galahad",
     "nav": {
-      "label": "Hat",
+      "label": "Galahad",
       "parent": null,
       "group": "How work runs"
     },
-    "path": "/hat/",
-    "out": "hat/index.html",
-    "kind": "hat",
+    "path": "/galahad/",
+    "out": "galahad/index.html",
+    "kind": "galahad",
     "entry": "/src/pages/client-entry.tsx",
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Hat — Rust agent SDK design",
-    "description": "MVP design for a minimal Rust agent SDK: caller-contract structured output, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.",
-    "canonical": "https://agentmerlin.ai/hat/"
+    "title": "Galahad — Rust agent SDK design",
+    "description": "MVP design for a minimal Rust agent SDK: caller-contract structured output, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Galahad implementation exists yet.",
+    "canonical": "https://agentmerlin.ai/galahad/"
   },
   {
     "id": "process",

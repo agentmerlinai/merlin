@@ -3,7 +3,7 @@ import type { DiagramDrawing, DiagramGeometry } from '@merlin/ui/diagram-contrac
 
 export const readings: DiagramDrawing['readings'] = [
   {
-    "id": "hat-contract-gate",
+    "id": "galahad-contract-gate",
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
@@ -382,8 +382,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller's validate passed — calling code decides use.",
-      "caption": "Hat runs your validate. Your code decides what the payload means.",
+      "alt": "A model classifier proposes an untrusted Value. Galahad runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Galahad vouches only that the caller's validate passed — calling code decides use.",
+      "caption": "Galahad runs your validate. Your code decides what the payload means.",
       "legend": [
         {
           "mark": "role",
@@ -429,7 +429,7 @@ export const readings: DiagramDrawing['readings'] = [
     }
   },
   {
-    "id": "hat-contract-gate",
+    "id": "galahad-contract-gate",
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
@@ -816,8 +816,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller's validate passed — calling code decides use.",
-      "caption": "Hat runs your validate. Your code decides what the payload means.",
+      "alt": "A model classifier proposes an untrusted Value. Galahad runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Galahad vouches only that the caller's validate passed — calling code decides use.",
+      "caption": "Galahad runs your validate. Your code decides what the payload means.",
       "legend": [
         {
           "mark": "role",
@@ -863,7 +863,7 @@ export const readings: DiagramDrawing['readings'] = [
     }
   },
   {
-    "id": "hat-contract-gate",
+    "id": "galahad-contract-gate",
     "kind": "flow",
     "direction": "RIGHT",
     "bounds": {
@@ -1250,8 +1250,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller's validate passed — calling code decides use.",
-      "caption": "Hat runs your validate. Your code decides what the payload means.",
+      "alt": "A model classifier proposes an untrusted Value. Galahad runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Galahad vouches only that the caller's validate passed — calling code decides use.",
+      "caption": "Galahad runs your validate. Your code decides what the payload means.",
       "legend": [
         {
           "mark": "role",

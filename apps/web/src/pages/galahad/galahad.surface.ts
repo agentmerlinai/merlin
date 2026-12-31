@@ -3,7 +3,7 @@ import { defineNestedSurface, type NestedElement } from '@merlin/surface/source'
 import { inlineRuns, linkRun, type Runs } from '../../surfaces/inline';
 import { callout, paragraph, prose, section, table } from '../runtime-helpers';
 
-/* Hat is a proposed Rust SDK for unattended agents. The page keeps that
+/* Galahad is a proposed Rust SDK for unattended agents. The page keeps that
    proposal distinct from Merlin's implemented runtime contracts. */
 
 const code = (value: string) => ({ code: value });
@@ -22,13 +22,13 @@ let def = Builder::new()
     .with_contract(contract) // caller's Contract<Verdict, ReviewCtx>
     .build();
 
-// Hat runs the kernel loop. It returns the payload only after the
+// Galahad runs the kernel loop. It returns the payload only after the
 // caller's validate passes; acceptance decisions stay in calling code.
 let verdict: Verdict = run_once(&def, state).await?;`;
 
 const WORKLOAD_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Interactive', 'Human steers and approves; harness owns the loop and UI', 'Prose for a person; approval and steering stay in the harness'],
-  ['Non-interactive', 'Hat runs the kernel loop; calling code owns workflow decisions', 'Typed structured payload; the caller\'s own checks decide acceptance'],
+  ['Non-interactive', 'Galahad runs the kernel loop; calling code owns workflow decisions', 'Typed structured payload; the caller\'s own checks decide acceptance'],
 ];
 
 const VALUE_ROWS: SurfaceComponentProps['Table']['rows'] = [
@@ -40,7 +40,7 @@ const VALUE_ROWS: SurfaceComponentProps['Table']['rows'] = [
 
 const OWNERSHIP_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Merlin host', 'Credentials, traffic proxy, VM kernel, snapshots, broker lifecycle', 'Guest loop decisions and caller contract semantics', 'Trusted base; host proxy and VM kernel enforce isolation'],
-  ['Hat (proposed)', 'Rust agent loop, typed proposals, policy and budget gates, tool calls', 'Host secrets, child VM lifecycle, durable session storage', 'Runs inside the guest OCI image'],
+  ['Galahad (proposed)', 'Rust agent loop, typed proposals, policy and budget gates, tool calls', 'Host secrets, child VM lifecycle, durable session storage', 'Runs inside the guest OCI image'],
   ['Caller', 'Runtime creation, credential source, contract and its verification logic, global telemetry install', 'Merlin host broker arbitration and VM snapshot mechanics', 'Owns composition root, acceptance checks, and every downstream decision'],
   ['External service', 'Tool effects and deduplication by idempotency key', 'Guest memory, transcript, or broker exit records', 'Effects can be UNKNOWN after resume'],
 ];
@@ -58,7 +58,7 @@ const AGENT_FIELDS: SurfaceComponentProps['DefinitionList']['items'] = [
   },
   {
     term: [code("Run<'d,...>")],
-    detail: inlineRuns('Borrows `&def` and holds `state`, `transcript: Vec<Message>`, `step: u32`, `seq: u64`, and `usage: Usage`. Dropping `Run` drops all agent state; Merlin snapshot mechanics, not a Hat session store, preserve guest RAM at an inference boundary.'),
+    detail: inlineRuns('Borrows `&def` and holds `state`, `transcript: Vec<Message>`, `step: u32`, `seq: u64`, and `usage: Usage`. Dropping `Run` drops all agent state; Merlin snapshot mechanics, not a Galahad session store, preserve guest RAM at an inference boundary.'),
   },
 ];
 
@@ -86,7 +86,7 @@ const CONTRACT_ROWS: SurfaceComponentProps['Table']['rows'] = [
 ];
 
 const CONTRACT_LEVEL_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  ['Level 1 · at submission', { runs: [code('OutputTool<T,Ctx>'), ' submit tool; Hat runs the caller\'s ', code('validate'), ' at submission'] }, 'Rejected tool result carries the caller\'s issues; model resubmits, capped at 2', 'Pass yields T to calling code; caller decides use'],
+  ['Level 1 · at submission', { runs: [code('OutputTool<T,Ctx>'), ' submit tool; Galahad runs the caller\'s ', code('validate'), ' at submission'] }, 'Rejected tool result carries the caller\'s issues; model resubmits, capped at 2', 'Pass yields T to calling code; caller decides use'],
   ['Level 2 · after the run', { runs: [code('run_once'), ' or parallel batch; caller ', code('map'), ' re-validates, merges, and gates'] }, 'Same caller validate; repair is a fresh run with repair_prompt, capped at 2 passes', 'Caller owns re-validation, merge/gate, and assembly from payload fields; no in-run repair resume'],
 ];
 
@@ -108,7 +108,7 @@ const DEPENDENCY_ROWS: SurfaceComponentProps['Table']['rows'] = [
 ];
 
 const EXCLUSION_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  ['Durable, session, and object stores', 'Merlin owns inference-boundary snapshots; the Hat design stores no session state'],
+  ['Durable, session, and object stores', 'Merlin owns inference-boundary snapshots; the Galahad design stores no session state'],
   ['Vendor observability SDKs', 'The tracing API and otel/stdout exporters are the proposed boundary'],
   ['rig or adk-rust', 'Those frameworks would take loop ownership away from code'],
   ['A separate HTTP provider layer', 'Provider ports and adapters own that boundary'],
@@ -117,8 +117,8 @@ const EXCLUSION_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['A config crate or core credential-resolver trait', 'Caller owns configuration and credential source'],
 ];
 
-export const hatSurface = defineNestedSurface({
-  id: 'hat',
+export const galahadSurface = defineNestedSurface({
+  id: 'galahad',
   frame: 'document',
   root: {
     id: 'page',
@@ -132,9 +132,9 @@ export const hatSurface = defineNestedSurface({
           id: 'top',
           level: 1,
           spacing: 'hero',
-          eyebrow: 'Hat',
+          eyebrow: 'Galahad',
           title: 'Code owns the loop. The model proposes.',
-          lead: 'Hat is an MVP design for a minimal Rust agent SDK, not an implemented crate. Your Docker/OCI image runs inside Merlin\'s guest microVM; Hat is the Rust agent loop compiled into that image. Hat returns typed structured output to calling code — calling code supplies the contract checks that decide acceptance and owns every downstream decision.',
+          lead: 'Galahad is an MVP design for a minimal Rust agent SDK, not an implemented crate. Your Docker/OCI image runs inside Merlin’s guest microVM; Galahad is the Rust agent loop compiled into that image. Galahad returns typed structured output to calling code — calling code supplies the contract checks that decide acceptance and owns every downstream decision.',
         },
         children: [
           {
@@ -149,28 +149,28 @@ export const hatSurface = defineNestedSurface({
         ],
       },
       section('thesis', 'Product thesis', 'Unattended work needs a disposable, code-owned loop.', [
-        callout('design-status', 'Design status: no shipped Hat SDK.', [
-          paragraph('No Hat crates, benchmarks, or tested guarantees exist yet. The APIs and boundaries here are proposed design; Merlin runtime behaviors are described separately from that proposal.'),
+        callout('design-status', 'Design status: no shipped Galahad SDK.', [
+          paragraph('No Galahad crates, benchmarks, or tested guarantees exist yet. The APIs and boundaries here are proposed design; Merlin runtime behaviors are described separately from that proposal.'),
         ], 'warning'),
         prose('thesis-prose', [
-          paragraph('Interactive work lets a human steer and approve while the harness owns the loop and UI. Non-interactive work runs unattended in a cloud: Hat runs the kernel loop, and calling code consumes typed structured data under contract checks it supplies itself. In the MVP design, Hat serves only the second workload: no UI, no steering, and no library session store.'),
-          paragraph('Hat is the courier, not the inspector. It returns a typed payload to calling code, enforces submission, shape, and a bounded resubmission cap, and stops there. Calling code injects the verification logic — membership, coverage, anchoring, any rule over its own facts — and decides what an accepted payload means downstream. In the MVP design Hat runs as the Merlin guest; Merlin owns inference-boundary durability and host credentials and traffic.'),
+          paragraph('Interactive work lets a human steer and approve while the harness owns the loop and UI. Non-interactive work runs unattended in a cloud: Galahad runs the kernel loop, and calling code consumes typed structured data under contract checks it supplies itself. In the MVP design, Galahad serves only the second workload: no UI, no steering, and no library session store.'),
+          paragraph('Galahad is the courier, not the inspector. It returns a typed payload to calling code, enforces submission, shape, and a bounded resubmission cap, and stops there. Calling code injects the verification logic — membership, coverage, anchoring, any rule over its own facts — and decides what an accepted payload means downstream. In the MVP design Galahad runs as the Merlin guest; Merlin owns inference-boundary durability and host credentials and traffic.'),
         ]),
         table('thesis-workloads', 'Two workloads, two owners', ['Workload', 'Loop and context', 'Output and verification'], WORKLOAD_ROWS),
-        table('thesis-value', 'Value and deliberate non-goals', ['Hat proposes', 'Hat excludes'], VALUE_ROWS),
-      ], 'In the MVP design, Hat targets non-interactive agents; interactive steering remains with a harness.'),
-      section('merlin-fit', 'Hat in Merlin', 'The guest would run Hat. The host keeps the keys and the broker.', [
-        figure('merlin-fit-figure', 'hat-merlin-fit'),
+        table('thesis-value', 'Value and deliberate non-goals', ['Galahad proposes', 'Galahad excludes'], VALUE_ROWS),
+      ], 'In the MVP design, Galahad targets non-interactive agents; interactive steering remains with a harness.'),
+      section('merlin-fit', 'Galahad in Merlin', 'The guest would run Galahad. The host keeps the keys and the broker.', [
+        figure('merlin-fit-figure', 'galahad-merlin-fit'),
         prose('merlin-fit-prose', [
-          richParagraph(['Merlin starts the OCI image inside the guest microVM. In Merlin mode, Hat will use a keyless host-routed client; the host holds and swaps credentials. Standalone ', code('GenaiProvider::from_env'), ' is local/non-Merlin development only, not the Merlin security path.' ]),
-          richParagraph(['In the MVP design, Hat declares parallel child work and sends delegation through profile-named MCP orchestrator tools over the in-guest proxy control port. Merlin’s broker owns ', code('spawn'), ', ', code('wait'), ', ', code('message'), ', and ', code('stop'), ', including fork/join, waiting, arbitration, cancellation, and exit-record collection. Hat would not fork or join child agents locally.' ]),
+          richParagraph(['Merlin starts the OCI image inside the guest microVM. In Merlin mode, Galahad will use a keyless host-routed client; the host holds and swaps credentials. Standalone ', code('GenaiProvider::from_env'), ' is local/non-Merlin development only, not the Merlin security path.' ]),
+          richParagraph(['In the MVP design, Galahad declares parallel child work and sends delegation through profile-named MCP orchestrator tools over the in-guest proxy control port. Merlin’s broker owns ', code('spawn'), ', ', code('wait'), ', ', code('message'), ', and ', code('stop'), ', including fork/join, waiting, arbitration, cancellation, and exit-record collection. Galahad would not fork or join child agents locally.' ]),
           { kind: 'p', runs: ['Runtime ownership and the guest boundary: ', linkRun('/runtime/', 'Runtime architecture'), ' and ', linkRun('/runtime/isolation/', 'Isolation'), '.'] },
         ]),
         callout('merlin-fit-security', 'Guest policy is not guest security.', [
           paragraph('In-guest Policy and Budget govern the loop and spend, not security against a steered guest. The host proxy and VM kernel are the trusted base. Nothing enforced inside the guest counts as a control.'),
         ], 'warning'),
         table('merlin-fit-owners', 'Ownership across the boundary', ['Owner', 'Owns', 'Does not own', 'Boundary'], OWNERSHIP_ROWS),
-      ], 'Hat proposes inside the guest; Merlin owns credentials, snapshots, and child lifecycle.'),
+      ], 'Galahad proposes inside the guest; Merlin owns credentials, snapshots, and child lifecycle.'),
       section('layers', 'Layers', 'Compose over kernel over ports.', [
         prose('layers-prose', [
           paragraph('Dependency direction is L2 → L1 → L0. L2 Compose provides derive, parse, pipe, fan_out, ensemble, and route names; its parallel names declare requests delegated to Merlin rather than local task loops. L1 Kernel owns AgentDef, Run, run, run_once, policy, budget, and limits. Internally, each step proposes, policy and budget gate tool execution, and results append — those phases are kernel mechanics, not a caller verification surface. L0 Ports owns the Provider native async fn trait, Tool trait, types, error taxonomy, and the Structured blanket trait.'),
@@ -227,16 +227,16 @@ export const hatSurface = defineNestedSurface({
       section('contracts', 'Contracts', 'A schema is a shape. Your validate decides acceptance.', [
         prose('contracts-prose', [
           richParagraph([code('with_tools'), ' and ', code('with_mcp(peer)'), ' extend the registry; ', code('with_instructions(s)'), ' appends static instructions; ', code('with_contract::<T,Ctx>(contract)'), ' attaches one caller-implemented ', code('Contract<T,Ctx>'), '. ', code('T'), ' satisfies ', code('Structured'), ', with the caller deriving ', code('Serialize'), ', ', code('Deserialize'), ', and ', code('JsonSchema'), '.' ]),
-          paragraph('Contract<T,Ctx> is an L0 port with one contract for both enforcement levels. provider_schema defaults to schema_for!(T), while overrides can remove host-only keywords and narrow values to caller context. For example, a non-blank trim rule stays host-only, and an enum can be narrowed to ctx ids. validate is caller code: it checks shape plus cross-field rules over that context. Hat runs it at submission and returns its issues — Hat neither invents nor owns those rules. repair_prompt restates violations plus keep-valid facts the model cannot re-derive.'),
-          richParagraph(['This is the submit pattern pi-schematic workflows use: the schema settles shape, a caller-supplied validator settles acceptance, violations feed a bounded repair, and calling code assembles downstream output from payload fields — never from model prose. Hat supplies the submit channel and the cap. The rules, and every decision after acceptance, stay in calling code.' ]),
+          paragraph('Contract<T,Ctx> is an L0 port with one contract for both enforcement levels. provider_schema defaults to schema_for!(T), while overrides can remove host-only keywords and narrow values to caller context. For example, a non-blank trim rule stays host-only, and an enum can be narrowed to ctx ids. validate is caller code: it checks shape plus cross-field rules over that context. Galahad runs it at submission and returns its issues — Galahad neither invents nor owns those rules. repair_prompt restates violations plus keep-valid facts the model cannot re-derive.'),
+          richParagraph(['This is the submit pattern pi-schematic workflows use: the schema settles shape, a caller-supplied validator settles acceptance, violations feed a bounded repair, and calling code assembles downstream output from payload fields — never from model prose. Galahad supplies the submit channel and the cap. The rules, and every decision after acceptance, stay in calling code.' ]),
         ]),
         table('contracts-methods', 'One contract, three methods', ['Method', 'Purpose', 'Trust rule'], CONTRACT_ROWS),
         table('contracts-levels', 'Two enforcement levels, both bounded', ['Level', 'Mechanism', 'Repair bound', 'Success and ownership'], CONTRACT_LEVEL_ROWS),
-        figure('contracts-figure', 'hat-contract-gate'),
+        figure('contracts-figure', 'galahad-contract-gate'),
         prose('contracts-example', [
-          richParagraph(['For a review verdict, Ctx can carry allowed reviewer ids and required evidence anchors. provider_schema narrows the verdict enum to those ids; validate checks membership, coverage, and anchoring; repair_prompt restates the valid reviewer and evidence facts. Calling code then re-validates, merges, and gates batch results from the payload fields before downstream use — Hat does not assemble that decision.' ]),
+          richParagraph(['For a review verdict, Ctx can carry allowed reviewer ids and required evidence anchors. provider_schema narrows the verdict enum to those ids; validate checks membership, coverage, and anchoring; repair_prompt restates the valid reviewer and evidence facts. Calling code then re-validates, merges, and gates batch results from the payload fields before downstream use — Galahad does not assemble that decision.' ]),
         ]),
-        callout('contracts-trust', 'Hat vouches for one thing: your validate passed.', [
+        callout('contracts-trust', 'Galahad vouches for one thing: your validate passed.', [
           paragraph('Schema guarantees shape only — never semantic correctness. The caller’s validate is the acceptance gate, and exactness of use belongs to the caller’s compiler and tests. The kernel stays schema pass-through, and Level 2 repair always starts a fresh run rather than resuming the old one.'),
         ], 'warning'),
       ], 'Submit-time validate bounces bad payloads. Post-run caller checks re-validate, merge, gate, and assemble.'),
@@ -246,21 +246,21 @@ export const hatSurface = defineNestedSurface({
           richParagraph(['Runtime route uses erased definitions: ', code('ErasedProvider'), ' plus erased A, Pol, and B. The static path never routes at runtime, and ErasedProvider appears only at the runtime-heterogeneous boundary. Derivations return a new AgentDef and never mutate running definitions; L2 never bypasses the submit-time caller validate.' ]),
         ]),
         prose('compose-delegated', [
-          richParagraph([code('fan_out'), ' and ', code('ensemble'), ' are Hat-facing declarative design names for a delegated request, not local task loops. In the MVP design, Hat specifies child runs and payloads and consumes typed results; ensemble derives child definitions and a caller merge closure — assembly and gating logic stays in calling code — while execution still delegates. Merlin’s broker owns spawn/fork/join, waiting, arbitration, cancellation and stop, and child VM lifecycle through ', code('spawn'), ', ', code('wait'), ', ', code('message'), ', and ', code('stop'), ' verbs exposed as profile-named MCP orchestrator tools over the in-guest proxy control port.' ]),
-          richParagraph(['Hat will not use ', code('futures::join_all'), ', ', code('FuturesUnordered'), ', or ', code('JoinSet'), ' for child-agent fan-out. All, FirstOk, and Quorum(k) are design names for broker-owned arbitration outcomes or constraints, not Hat-local join loops; the broker contract decides which policies are available.' ]),
+          richParagraph([code('fan_out'), ' and ', code('ensemble'), ' are Galahad-facing declarative design names for a delegated request, not local task loops. In the MVP design, Galahad specifies child runs and payloads and consumes typed results; ensemble derives child definitions and a caller merge closure — assembly and gating logic stays in calling code — while execution still delegates. Merlin’s broker owns spawn/fork/join, waiting, arbitration, cancellation and stop, and child VM lifecycle through ', code('spawn'), ', ', code('wait'), ', ', code('message'), ', and ', code('stop'), ' verbs exposed as profile-named MCP orchestrator tools over the in-guest proxy control port.' ]),
+          richParagraph(['Galahad will not use ', code('futures::join_all'), ', ', code('FuturesUnordered'), ', or ', code('JoinSet'), ' for child-agent fan-out. All, FirstOk, and Quorum(k) are design names for broker-owned arbitration outcomes or constraints, not Galahad-local join loops; the broker contract decides which policies are available.' ]),
         ]),
-        figure('compose-figure', 'hat-broker-fanout'),
+        figure('compose-figure', 'galahad-broker-fanout'),
         {
           id: 'compose-broker-steps',
           type: 'NumberedList',
           props: {
             label: 'Delegated fork/join sequence',
             items: [
-              'In the MVP design, Hat declares child runs, payloads, and idempotency keys; the in-guest proxy carries the request to the host broker.',
+              'In the MVP design, Galahad declares child runs, payloads, and idempotency keys; the in-guest proxy carries the request to the host broker.',
               'The broker caps depth, live nodes, parallel branches, and deadline. Each child gets its own VM, kernel, slot, and private disk; fresh boot is the default, with profile-approved fork and narrow-only secret inheritance.',
-              'A blocking wait freezes the parent and releases its slot. The broker owns waiting and arbitration; stop cancels children without a Hat-local cancellation loop.',
+              'A blocking wait freezes the parent and releases its slot. The broker owns waiting and arbitration; stop cancels children without a Galahad-local cancellation loop.',
               'The broker stores each exit record — status inline and large artifacts by reference — before freeing the child slot and resuming the parent.',
-              'Reconnect replays unacked calls under the same idempotency key. The parent resumes with joined typed results and Hat would consume the broker-owned outcome.',
+              'Reconnect replays unacked calls under the same idempotency key. The parent resumes with joined typed results and Galahad would consume the broker-owned outcome.',
             ],
           },
           children: [],
@@ -268,12 +268,12 @@ export const hatSurface = defineNestedSurface({
         prose('compose-links', [
           { kind: 'p', runs: ['Broker verbs, VM-per-child isolation, and wait-freeze mechanics: ', linkRun('/runtime/spawning/', 'Spawning'), '. Profile-named MCP surfaces and the single spawn path: ', linkRun('/runtime/tooling/', 'Tooling'), '.'] },
         ]),
-      ], 'In the MVP design, Hat declares parallel work; Merlin’s broker owns fork, join, wait, arbitration, stop, and exit records.'),
-      section('durability', 'Durability', 'Merlin seals the Run. Hat would store no session.', [
+      ], 'In the MVP design, Galahad declares parallel work; Merlin’s broker owns fork, join, wait, arbitration, stop, and exit records.'),
+      section('durability', 'Durability', 'Merlin seals the Run. Galahad would store no session.', [
         prose('durability-prose', [
-          richParagraph(['Merlin’s inference-boundary snapshot seals guest memory, devices, private home disk, and the recorded pending outbound inference call. In the MVP design that RAM includes Hat’s live ', code('Run'), '; Hat would store no session or durable state itself. Resume delivers the recorded reply or replays the pending call verbatim, with no completed tool re-run and no re-decision.' ]),
+          richParagraph(['Merlin’s inference-boundary snapshot seals guest memory, devices, private home disk, and the recorded pending outbound inference call. In the MVP design that RAM includes Galahad’s live ', code('Run'), '; Galahad would store no session or durable state itself. Resume delivers the recorded reply or replays the pending call verbatim, with no completed tool re-run and no re-decision.' ]),
           richParagraph(['The monotonic clock freezes with the VM on pause and resumes where it stopped; there is no wall-clock continuity. ', code('step_timeout'), ' uses monotonic time only. The host steps wall time on restore, so external leases and tokens may have aged while the guest slept.' ]),
-          richParagraph(['External tool effects are UNKNOWN after resume. Hat would supply the ', code('(agent_id, seq, tool_call_id)'), ' idempotency key and the external service would deduplicate by that key. Broker spawn and delegation requests also use idempotency keys; reconnect replays unacked calls under the same key. Neither the Hat design nor Merlin claims exactly-once external effects.' ]),
+          richParagraph(['External tool effects are UNKNOWN after resume. Galahad would supply the ', code('(agent_id, seq, tool_call_id)'), ' idempotency key and the external service would deduplicate by that key. Broker spawn and delegation requests also use idempotency keys; reconnect replays unacked calls under the same key. Neither the Galahad design nor Merlin claims exactly-once external effects.' ]),
           { kind: 'p', runs: ['Snapshot boundaries and crash resume: ', linkRun('/runtime/durability/', 'Durability'), '. Planned freeze: ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '. Clock behavior: ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
         ]),
         callout('durability-unknown', 'Resume preserves agent state, not the outside world.', [
@@ -282,28 +282,28 @@ export const hatSurface = defineNestedSurface({
       ], 'Snapshot at the inference boundary; monotonic deadlines freeze; external effects remain UNKNOWN.'),
       section('telemetry', 'Telemetry', 'Emit signals. Never store the session.', [
         prose('telemetry-prose', [
-          paragraph('In the MVP design Hat emits through tracing and stores none of it: no queue, retry, or session store. Only stdout and OTLP survive guest-container exit. Auto-emission covers run, step, model, tool, policy, budget, and retry points, with high-value run outcome, stop reason, and total usage alongside lower-level call and decision events.'),
+          paragraph('In the MVP design Galahad emits through tracing and stores none of it: no queue, retry, or session store. Only stdout and OTLP survive guest-container exit. Auto-emission covers run, step, model, tool, policy, budget, and retry points, with high-value run outcome, stop reason, and total usage alongside lower-level call and decision events.'),
           richParagraph(['Always-on metadata includes model and provider, tokens, latency, finish reason, tool name, error type, ', code('(agent_id, seq)'), ', and step. Logs and events can carry body content, including full chat history when enabled; metrics remain token, duration, and error aggregates with low-cardinality labels.' ]),
           richParagraph([code('Capture::Full { max_bytes }'), ' is off by default. It adds ', code('gen_ai.system_instructions'), ', ', code('gen_ai.input.messages'), ', ', code('gen_ai.output.messages'), ', and tool args/results as structured event content. Those payloads can contain personal data and tool data; the platform owns redaction and retention.' ]),
           richParagraph(['The proposed ', code('telemetry::from_env()'), ' and ', code('stdout_json()'), ' factories return a guard. The caller invokes ', code('.init()'), ' once; the guard flushes on drop; ', code('RUST_LOG'), ' and ', code('OTEL_*'), ' are read by factories only. Emission never alters outcome, export failure never blocks a step, and a crash or kill loses the unflushed tail.' ]),
-          richParagraph(['The caller would supply correlation and conversation ids on every record; Hat would synthesize none. ', code('gen_ai.*'), ' Development names stay pinned in the telemetry module only.' ]),
+          richParagraph(['The caller would supply correlation and conversation ids on every record; Galahad would synthesize none. ', code('gen_ai.*'), ' Development names stay pinned in the telemetry module only.' ]),
         ]),
         table('telemetry-signals', 'Signals, metadata, and export', ['Signal', 'Default content', 'Boundary'], TELEMETRY_ROWS),
       ], 'Metadata is always on; full capture is opt-in; export failure cannot change the run.'),
       section('scope', 'Scope', 'A small MVP boundary, with explicit deferrals.', [
         prose('scope-prose', [
-          paragraph('These are proposed dependency and feature choices, not published Hat crates or tested artifacts. The design calls for exact versions in its eventual lockfile. MVP input and output are text and JSON only; images and files are deferred.'),
+          paragraph('These are proposed dependency and feature choices, not published Galahad crates or tested artifacts. The design calls for exact versions in its eventual lockfile. MVP input and output are text and JSON only; images and files are deferred.'),
           richParagraph(['In Merlin mode, ', code('GenaiProvider::new(client)'), ' wraps the keyless host-routed client. Standalone ', code('GenaiProvider::from_env(model)'), ' is local/non-Merlin development only, using ', code('SecretString'), ' and explicitly failing on absent, empty, or non-Unicode credentials; explicit ', code('::new'), ' construction remains available. Vault can use the genai ', code('AuthResolver'), '.' ]),
         ]),
         table('scope-dependencies', 'Proposed MVP dependencies and features', ['Area', 'Packages', 'Role', 'Limit'], DEPENDENCY_ROWS),
         table('scope-exclusions', 'Excluded on purpose', ['Excluded', 'Reason'], EXCLUSION_ROWS),
         prose('scope-deferred', [
           paragraph('Deferred: budget settle/refund and retry ownership; output guardrail; schema preflight lint; telemetry assembly rules; and assembler rewrite restriction. Budget reservation and the existing Policy/Ask boundaries remain in the MVP design even while those ownership rules are deferred.'),
-          paragraph('A proposed greenfield composition root would be examples/greenfield.rs. It is a design placeholder, not an existing Hat example. The static L1 path would remain monomorphized; dyn would appear only at the erased boundary.'),
+          paragraph('A proposed greenfield composition root would be examples/greenfield.rs. It is a design placeholder, not an existing Galahad example. The static L1 path would remain monomorphized; dyn would appear only at the erased boundary.'),
         ]),
       ], 'Text and JSON only; small ports and adapters; no hidden storage, credential, or child-agent runtime.'),
     ],
   },
 });
 
-export default hatSurface;
+export default galahadSurface;

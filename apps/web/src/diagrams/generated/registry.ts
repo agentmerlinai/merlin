@@ -15,9 +15,9 @@ import drawing11 from './doc-repeats';
 import drawing12 from './doc-roles';
 import drawing13 from './doc-states';
 import drawing14 from './engine-pipeline';
-import drawing15 from './hat-broker-fanout';
-import drawing16 from './hat-contract-gate';
-import drawing17 from './hat-merlin-fit';
+import drawing15 from './galahad-broker-fanout';
+import drawing16 from './galahad-contract-gate';
+import drawing17 from './galahad-merlin-fit';
 import drawing18 from './home-pipeline';
 import drawing19 from './precommit-round';
 import drawing20 from './process-chain';
@@ -48,9 +48,9 @@ export const DIAGRAMS: Readonly<Record<string, DiagramDrawing>> = {
   'doc-roles': drawing12,
   'doc-states': drawing13,
   'engine-pipeline': drawing14,
-  'hat-broker-fanout': drawing15,
-  'hat-contract-gate': drawing16,
-  'hat-merlin-fit': drawing17,
+  'galahad-broker-fanout': drawing15,
+  'galahad-contract-gate': drawing16,
+  'galahad-merlin-fit': drawing17,
   'home-pipeline': drawing18,
   'precommit-round': drawing19,
   'process-chain': drawing20,

@@ -3,7 +3,7 @@ import type { DiagramDrawing, DiagramGeometry } from '@merlin/ui/diagram-contrac
 
 export const readings: DiagramDrawing['readings'] = [
   {
-    "id": "hat-broker-fanout",
+    "id": "galahad-broker-fanout",
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
@@ -14,7 +14,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "parent",
         "title": "Parent microVM",
-        "meta": "Hat declares work",
+        "meta": "Galahad declares work",
         "direction": "DOWN",
         "depth": 0,
         "x": 76.44,
@@ -47,9 +47,9 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "nodes": [
       {
-        "id": "hatparent",
+        "id": "galahadparent",
         "parent": "parent",
-        "title": "Hat parent",
+        "title": "Galahad parent",
         "meta": "declares children",
         "icon": "robot",
         "size": "md",
@@ -169,7 +169,7 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "hatparent",
+        "from": "galahadparent",
         "to": "proxy",
         "arrow": "end",
         "channel": "solid",
@@ -483,8 +483,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The Hat parent in its guest microVM declares parallel child work and sends it through the in-guest proxy control channel over vsock to the Merlin host broker. The broker owns fork and fan-out: it spawns one child microVM per child under depth, live-node, and parallel-branch caps, and the children run in parallel, each in its own microVM. The parent blocks on the broker wait call, so the parent VM is frozen and its slot freed while children run. Cancellation goes through the broker stop verb to the children. As each child exits, the broker stores its exit record, status inline and large artifacts by reference, before freeing the child slot. Only then is the parent resumed with the joined typed results; the broker owns arbitration, and Hat implements no local join or quorum loop.",
-      "caption": "Hat asks. The broker forks, freezes the parent on wait, stores exits, then resumes it.",
+      "alt": "The Galahad parent in its guest microVM declares parallel child work and sends it through the in-guest proxy control channel over vsock to the Merlin host broker. The broker owns fork and fan-out: it spawns one child microVM per child under depth, live-node, and parallel-branch caps, and the children run in parallel, each in its own microVM. The parent blocks on the broker wait call, so the parent VM is frozen and its slot freed while children run. Cancellation goes through the broker stop verb to the children. As each child exits, the broker stores its exit record, status inline and large artifacts by reference, before freeing the child slot. Only then is the parent resumed with the joined typed results; the broker owns arbitration, and Galahad implements no local join or quorum loop.",
+      "caption": "Galahad asks. The broker forks, freezes the parent on wait, stores exits, then resumes it.",
       "legend": [
         {
           "mark": "role",
@@ -509,17 +509,17 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Parent microVM: Hat declares work",
+        "Parent microVM: Galahad declares work",
         "Merlin host: broker owns lifecycle",
         "Child microVMs: parallel · own kernel",
-        "Agent work — Hat parent: declares children",
+        "Agent work — Galahad parent: declares children",
         "Deterministic control plane — Control proxy: vsock · MCP tools",
         "Agent work — Joined results: typed · resumed",
         "Product system — Host broker: spawn · wait · stop",
         "Product system — Exit records: status · artifact refs",
         "Agent work — Child VM A: own kernel · slot",
         "Agent work — Child VM B: own kernel · slot",
-        "Hat parent → Control proxy (declare · wait)",
+        "Galahad parent → Control proxy (declare · wait)",
         "Control proxy → Host broker (spawn request)",
         "Host broker → Child VM A (fork A)",
         "Host broker → Child VM B (fork B)",
@@ -531,7 +531,7 @@ export const readings: DiagramDrawing['readings'] = [
     }
   },
   {
-    "id": "hat-broker-fanout",
+    "id": "galahad-broker-fanout",
     "kind": "architecture",
     "direction": "DOWN",
     "bounds": {
@@ -542,7 +542,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "parent",
         "title": "Parent microVM",
-        "meta": "Hat declares work",
+        "meta": "Galahad declares work",
         "direction": "RIGHT",
         "depth": 0,
         "x": 44,
@@ -575,9 +575,9 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "nodes": [
       {
-        "id": "hatparent",
+        "id": "galahadparent",
         "parent": "parent",
-        "title": "Hat parent",
+        "title": "Galahad parent",
         "meta": "declares children",
         "icon": "robot",
         "size": "md",
@@ -697,7 +697,7 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "hatparent",
+        "from": "galahadparent",
         "to": "proxy",
         "arrow": "end",
         "channel": "solid",
@@ -1059,8 +1059,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The Hat parent in its guest microVM declares parallel child work and sends it through the in-guest proxy control channel over vsock to the Merlin host broker. The broker owns fork and fan-out: it spawns one child microVM per child under depth, live-node, and parallel-branch caps, and the children run in parallel, each in its own microVM. The parent blocks on the broker wait call, so the parent VM is frozen and its slot freed while children run. Cancellation goes through the broker stop verb to the children. As each child exits, the broker stores its exit record, status inline and large artifacts by reference, before freeing the child slot. Only then is the parent resumed with the joined typed results; the broker owns arbitration, and Hat implements no local join or quorum loop.",
-      "caption": "Hat asks. The broker forks, freezes the parent on wait, stores exits, then resumes it.",
+      "alt": "The Galahad parent in its guest microVM declares parallel child work and sends it through the in-guest proxy control channel over vsock to the Merlin host broker. The broker owns fork and fan-out: it spawns one child microVM per child under depth, live-node, and parallel-branch caps, and the children run in parallel, each in its own microVM. The parent blocks on the broker wait call, so the parent VM is frozen and its slot freed while children run. Cancellation goes through the broker stop verb to the children. As each child exits, the broker stores its exit record, status inline and large artifacts by reference, before freeing the child slot. Only then is the parent resumed with the joined typed results; the broker owns arbitration, and Galahad implements no local join or quorum loop.",
+      "caption": "Galahad asks. The broker forks, freezes the parent on wait, stores exits, then resumes it.",
       "legend": [
         {
           "mark": "role",
@@ -1085,17 +1085,17 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Parent microVM: Hat declares work",
+        "Parent microVM: Galahad declares work",
         "Merlin host: broker owns lifecycle",
         "Child microVMs: parallel · own kernel",
-        "Agent work — Hat parent: declares children",
+        "Agent work — Galahad parent: declares children",
         "Deterministic control plane — Control proxy: vsock · MCP tools",
         "Agent work — Joined results: typed · resumed",
         "Product system — Host broker: spawn · wait · stop",
         "Product system — Exit records: status · artifact refs",
         "Agent work — Child VM A: own kernel · slot",
         "Agent work — Child VM B: own kernel · slot",
-        "Hat parent → Control proxy (declare · wait)",
+        "Galahad parent → Control proxy (declare · wait)",
         "Control proxy → Host broker (spawn request)",
         "Host broker → Child VM A (fork A)",
         "Host broker → Child VM B (fork B)",
@@ -1107,7 +1107,7 @@ export const readings: DiagramDrawing['readings'] = [
     }
   },
   {
-    "id": "hat-broker-fanout",
+    "id": "galahad-broker-fanout",
     "kind": "architecture",
     "direction": "RIGHT",
     "bounds": {
@@ -1118,7 +1118,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "parent",
         "title": "Parent microVM",
-        "meta": "Hat declares work",
+        "meta": "Galahad declares work",
         "direction": "DOWN",
         "depth": 0,
         "x": 26,
@@ -1151,9 +1151,9 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "nodes": [
       {
-        "id": "hatparent",
+        "id": "galahadparent",
         "parent": "parent",
-        "title": "Hat parent",
+        "title": "Galahad parent",
         "meta": "declares children",
         "icon": "robot",
         "size": "md",
@@ -1273,7 +1273,7 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "hatparent",
+        "from": "galahadparent",
         "to": "proxy",
         "arrow": "end",
         "channel": "solid",
@@ -1659,8 +1659,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "The Hat parent in its guest microVM declares parallel child work and sends it through the in-guest proxy control channel over vsock to the Merlin host broker. The broker owns fork and fan-out: it spawns one child microVM per child under depth, live-node, and parallel-branch caps, and the children run in parallel, each in its own microVM. The parent blocks on the broker wait call, so the parent VM is frozen and its slot freed while children run. Cancellation goes through the broker stop verb to the children. As each child exits, the broker stores its exit record, status inline and large artifacts by reference, before freeing the child slot. Only then is the parent resumed with the joined typed results; the broker owns arbitration, and Hat implements no local join or quorum loop.",
-      "caption": "Hat asks. The broker forks, freezes the parent on wait, stores exits, then resumes it.",
+      "alt": "The Galahad parent in its guest microVM declares parallel child work and sends it through the in-guest proxy control channel over vsock to the Merlin host broker. The broker owns fork and fan-out: it spawns one child microVM per child under depth, live-node, and parallel-branch caps, and the children run in parallel, each in its own microVM. The parent blocks on the broker wait call, so the parent VM is frozen and its slot freed while children run. Cancellation goes through the broker stop verb to the children. As each child exits, the broker stores its exit record, status inline and large artifacts by reference, before freeing the child slot. Only then is the parent resumed with the joined typed results; the broker owns arbitration, and Galahad implements no local join or quorum loop.",
+      "caption": "Galahad asks. The broker forks, freezes the parent on wait, stores exits, then resumes it.",
       "legend": [
         {
           "mark": "role",
@@ -1685,17 +1685,17 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Parent microVM: Hat declares work",
+        "Parent microVM: Galahad declares work",
         "Merlin host: broker owns lifecycle",
         "Child microVMs: parallel · own kernel",
-        "Agent work — Hat parent: declares children",
+        "Agent work — Galahad parent: declares children",
         "Deterministic control plane — Control proxy: vsock · MCP tools",
         "Agent work — Joined results: typed · resumed",
         "Product system — Host broker: spawn · wait · stop",
         "Product system — Exit records: status · artifact refs",
         "Agent work — Child VM A: own kernel · slot",
         "Agent work — Child VM B: own kernel · slot",
-        "Hat parent → Control proxy (declare · wait)",
+        "Galahad parent → Control proxy (declare · wait)",
         "Control proxy → Host broker (spawn request)",
         "Host broker → Child VM A (fork A)",
         "Host broker → Child VM B (fork B)",
