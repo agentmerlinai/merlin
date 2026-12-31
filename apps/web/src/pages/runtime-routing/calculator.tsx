@@ -52,7 +52,7 @@ export function CostModelCalculator() {
       {/* One descriptive expert door: every non-primary knob sinks here, grouped by question. */}
       <details id="batch-calc-section-tune" className="batch-calc-details">
         <summary className="batch-calc-summary">
-          Advanced assumptions: pricing date, penalties, token scales &amp; cache shape
+          Advanced assumptions: pricing date, token scales &amp; cache shape
         </summary>
         <div className="batch-calc-groups">
           <AdvancedFields profile={profile} inputs={inputs} patch={patch} patchSettings={patchSettings} />

@@ -1,7 +1,6 @@
 import { defineNestedSurface, type NestedElement } from '@merlin/surface/source';
 import { repo, spotListDiscountPercent } from '../../data/project.ts';
 import { DOCUMENTS } from '../../docs/plan.ts';
-import { prose } from '../runtime-helpers';
 
 /* Why: the homepage tells one story in five beats — a model-preserving
    traffic optimizer, resilient hosts under a checkpoint
@@ -73,7 +72,7 @@ export const home = defineNestedSurface({
               children: [
                 header('top-header', 1, {
                   title: 'Cheaper agents. Sealed sandboxes. Factory magic.',
-                  lead: 'An agent factory runtime. Never switches your model and finds the cheapest safe path. Survives lost Spot hosts. Zero standing secrets.',
+                  lead: 'An agent factory runtime. Never switches your model. Looks for the cheapest safe path. Survives lost Spot hosts. Zero standing secrets.',
                 }),
                 actions('top-actions'),
               ],
@@ -86,8 +85,8 @@ export const home = defineNestedSurface({
         'batch',
         {
           eyebrow: '01 · Lower cost per job',
-          title: 'Warm cache on Live. Half price on Batch.',
-          lead: 'A warm cache read costs far less than the 50% Batch API discount. Oxford, Merlin’s first automatic routing policy, keeps warm calls Live and sends cold ones to Batch when waiting pays. Your model never changes.',
+          title: 'Can a slower route cost less?',
+          lead: 'A Batch discount can disappear if the cache expires in the queue. Oxford, Merlin’s automatic routing policy, estimates token costs across routes before each request. It can stay on Live when waiting would not save money.',
         },
         [
           { id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] },

@@ -59,9 +59,9 @@ export const runtimeOverview = defineNestedSurface({
       ], undefined, 'shield-check'),
       section('routing', 'Routing & cost', 'One egress point. The cheaper path, per agent, per turn.', [
         prose('routing-prose', [
-          paragraph('The guest calls one localhost endpoint and sees no difference — in format or in timing. Oxford, Merlin’s first automatic routing policy, intercepts at the host and measures each agent separately — cache warmth, context size, tool time against the cache TTL — then prices that agent’s own next call. The clearly cheaper permitted path wins; a near-tie stays live. When deferring wins, the agent suspends to disk while the call waits and resumes on reply. Oxford and credential substitution share that one interception point: Oxford owns the route and TTL, and the host swaps real credentials on the wire.'),
-          paragraph('Deferred is cheaper per token, not always per bill. Warm live cache beats the discount; a cold agent past its TTL defers. Same agent, both paths, one day — measured per turn. Model unchanged; only the path moves.'),
-          { kind: 'p', runs: ['The trap, the scenarios, the break-even rule, and the dated rates with the calculator: ', linkRun('/runtime/routing/#same-agent', 'Routing & cost'), '.'] },
+          paragraph('The guest calls one localhost endpoint. The host supplies credentials and Oxford compares the permitted API routes and cache lifetimes for the same model. The lowest estimated bill wins. If costs tie, Oxford prefers the shorter wait.'),
+          paragraph('A discounted call can cost more if the cache expires in the queue. Oxford accounts for that wait and can enforce a session limit on frozen time. When the host suspends the agent, it saves the guest to disk and resumes it on reply.'),
+          { kind: 'p', runs: ['Compare simulated bills, waits and cache assumptions in ', linkRun('/runtime/routing/#same-agent', 'Routing & cost'), '.'] },
         ]),
       ], undefined, 'arrows-horizontal'),
       section('queueing', 'Queueing', 'Scale is a fleet pulling one queue.', [

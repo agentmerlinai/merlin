@@ -63,14 +63,13 @@ export const RUNTIME_QUEUEING_SECTIONS: RuntimeSectionMeta[] = [
 
 export const RUNTIME_ROUTING_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'calculator', label: 'The calculator' },
-  { id: 'same-agent', label: 'Why Batch traps routers' },
+  { id: 'same-agent', label: 'Queue time and cache life' },
   { id: 'routing', label: 'How a decision works' },
-  { id: 'gap-model', label: 'Predicting idle gaps' },
-  { id: 'candidates', label: 'Pricing the options' },
-  { id: 'rollout-hysteresis', label: 'Rollout and switch gate' },
-  { id: 'cache-warming', label: 'Opt-in cache warming' },
-  { id: 'lab', label: 'Interactive lab' },
   { id: 'cost-results', label: 'Results and limits' },
+  { id: 'gap-model', label: 'Forecast calibration' },
+  { id: 'sensitivity', label: 'Sensitivity checks' },
+  { id: 'cache-warming', label: 'Opt-in cache warming' },
+  { id: 'fleet', label: 'Fleet costs' },
 ];
 
 export const RUNTIME_TOOLING_SECTIONS: RuntimeSectionMeta[] = [

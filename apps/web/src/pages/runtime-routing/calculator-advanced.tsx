@@ -14,7 +14,7 @@ const sliderTime = (seconds: number, unit: TimeUnit, digits: number): { display:
 };
 
 const IMPLICIT_TTL_CHOICES = [
-  { id: 'off', label: 'Off' },
+  { id: 'catalog', label: 'Catalog' },
   { id: '3600', label: ttlText(3600) },
   { id: '21600', label: ttlText(21600) },
   { id: '86400', label: ttlText(86400) },
@@ -83,21 +83,17 @@ function PricingDateField({ profile, inputs, patchSettings }: Pick<Slice, 'profi
 }
 
 function ImplicitTtlField({ inputs, patchSettings }: Pick<Slice, 'inputs' | 'patchSettings'>) {
-  const value = inputs.settings.implicitTtlSeconds === undefined ? 'off' : String(inputs.settings.implicitTtlSeconds);
+  const value = String(inputs.settings.implicitTtlSeconds ?? 'catalog');
   return (
     <ChoiceRow label="Implicit cache TTL (when provider keeps cache alive itself)" value={value}
       options={IMPLICIT_TTL_CHOICES}
-      onSelect={(id) => { patchSettings({ implicitTtlSeconds: id === 'off' ? undefined : Number(id) }); }} />
+      onSelect={(id) => { patchSettings({ implicitTtlSeconds: id === 'catalog' ? undefined : Number(id) }); }} />
   );
 }
 
 function ScaleSliders({ inputs, patchSettings }: Pick<Slice, 'inputs' | 'patchSettings'>) {
   return (
     <>
-      <SliderField idKey="deadlinePenaltyUsd" label="Deadline penalty (USD per missed deadline)" min={0} max={0.2} step={0.005}
-        value={inputs.settings.deadlinePenaltyUsd} display={`$${inputs.settings.deadlinePenaltyUsd.toFixed(3)}`}
-        ariaText={`${inputs.settings.deadlinePenaltyUsd.toFixed(3)} dollars per missed deadline`}
-        onChange={(deadlinePenaltyUsd) => { patchSettings({ deadlinePenaltyUsd }); }} />
       <SliderField idKey="batchCacheScale" label="Batch cache degradation (sensitivity)" min={0.3} max={1} step={0.05}
         value={inputs.settings.batchCacheScale} display={pct(inputs.settings.batchCacheScale, 0)}
         ariaText={`${pct(inputs.settings.batchCacheScale, 0)} of measured batch cache hits`}
@@ -114,16 +110,20 @@ function ScaleSliders({ inputs, patchSettings }: Pick<Slice, 'inputs' | 'patchSe
   );
 }
 
-function ScopeChoices({ inputs, patchSettings }: Pick<Slice, 'inputs' | 'patchSettings'>) {
+function ScopeChoices({ profile, inputs, patchSettings }: Pick<Slice, 'profile' | 'inputs' | 'patchSettings'>) {
+  const writes = new Set(profile.tiers.flatMap(t => t.cache.writes.map(w => w.id)));
   return (
     <>
-      <ChoiceRow label="Static prefix scope" value={inputs.settings.staticScope}
-        options={[{ id: 'session', label: 'Per session' }, { id: 'harness', label: 'Per harness' }]}
-        onSelect={(id) => { patchSettings({ staticScope: id === 'harness' ? 'harness' : 'session' }); }} />
-      <ChoiceRow label="OpenAI instructions placement" value={inputs.settings.openaiInstructions}
-        options={[{ id: 'developer', label: 'Developer message' }, { id: 'top-level', label: 'Top-level' }]}
-        onSelect={(id) => { patchSettings({ openaiInstructions: id === 'top-level' ? 'top-level' : 'developer' }); }} />
-      <ImplicitTtlField inputs={inputs} patchSettings={patchSettings} />
+      <p className="batch-calc-note">Only matching prefixes in the same conversation lineage can be reused.</p>
+      {writes.has('12h') && <>
+        <ChoiceRow label="OpenAI instructions placement (GPT-6.2+)" value={inputs.settings.openaiInstructions}
+          options={[{ id: 'developer', label: 'Developer message' }, { id: 'top-level', label: 'Top-level' }]}
+          onSelect={(id) => { patchSettings({ openaiInstructions: id === 'top-level' ? 'top-level' : 'developer' }); }} />
+        <ChoiceRow label="12-hour suffix writes" value={inputs.settings.suffixOnly ? 'limited' : 'renew'}
+          options={[{ id: 'renew', label: 'Renew prefix' }, { id: 'limited', label: 'Limit to prior expiry' }]}
+          onSelect={(id) => { patchSettings({ suffixOnly: id === 'limited' }); }} />
+      </>}
+      {writes.has('implicit') && <ImplicitTtlField inputs={inputs} patchSettings={patchSettings} />}
     </>
   );
 }
@@ -138,7 +138,7 @@ export function AdvancedFields({ profile, inputs, patchSettings }: Slice) {
       </fieldset>
       <fieldset className="batch-calc-group">
         <legend>Cache shape</legend>
-        <ScopeChoices inputs={inputs} patchSettings={patchSettings} />
+        <ScopeChoices profile={profile} inputs={inputs} patchSettings={patchSettings} />
       </fieldset>
     </>
   );

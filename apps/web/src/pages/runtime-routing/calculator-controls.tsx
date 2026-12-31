@@ -48,7 +48,7 @@ function DecisionSliders({ inputs, patch }: { inputs: CalculatorState['inputs'];
       <SliderField idKey="kappa" label="Pool-switch penalty κ" min={0} max={1} step={0.05}
         value={inputs.kappa} display={inputs.kappa.toFixed(2)} ariaText={`${inputs.kappa.toFixed(2)} switch penalty`}
         onChange={(kappa) => { patch({ kappa }); }} />
-      <SliderField idKey="margin" label="Extra switch margin (fraction of one baseline turn cost)" min={0} max={0.2} step={0.005}
+      <SliderField idKey="margin" label="Extra switch margin (fraction of one Live-default turn cost)" min={0} max={0.2} step={0.005}
         value={inputs.margin} display={inputs.margin.toFixed(3)} ariaText={`${inputs.margin.toFixed(3)} margin`}
         onChange={(margin) => { patch({ margin }); }} />
     </>

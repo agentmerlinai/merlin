@@ -74,7 +74,7 @@ export const HOME: Home = {
   kind: 'home',
   title: 'Merlin — Cheaper agents. Sealed sandboxes. Factory magic.',
   description:
-    'Agent factory runtime that never switches your model: warm cache stays Live, cold work uses Batch. Spot hosts, zero standing secrets.',
+    'An agent factory runtime that keeps your model and compares API costs before each request. Spot hosts, zero standing secrets.',
 };
 
 export type DocumentNode = {
@@ -102,7 +102,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'runtime-overview',
     title: 'Merlin runtime — architecture',
     description:
-      'Your model never changes: warm cache on Live, Batch when waiting pays, paused agents while waiting, Spot hosts, no keys inside.',
+      'Your model never changes. Compare route and cache costs, pause agents during deferred calls, and run on Spot hosts without guest credentials.',
     children: [
       {
         id: 'runtime-freeze-and-resume',
@@ -138,7 +138,7 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-routing',
         title: 'Merlin runtime — routing & cost',
         description:
-          'Merlin’s first automatic routing policy, Oxford: separate cache pools and Batch traps, pause survival prediction, rollout math and switch margins, Oxford Warm cache warming, a live replay calculator, zero-shot cross-dataset results with limits, and the separate fleet queue estimator.',
+          'Oxford compares route and cache costs without changing the model. Replay a conversation, compare fixed policies, and check how prefix assumptions, queue waits and optional cache warming affect the results.',
       },
       {
         id: 'runtime-queueing',

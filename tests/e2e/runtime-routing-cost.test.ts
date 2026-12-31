@@ -8,7 +8,7 @@ import type { ViteDevServer } from 'vite';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { launchChromium } from '../support/browser-launch.ts';
 import { DEFAULT_PROFILE, profileById } from '../../apps/web/src/data/batch-catalog.ts';
-import { ESTIMATION_DEFAULTS } from '../../apps/web/src/data/batch-estimation.ts';
+import { DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA } from '../../apps/web/src/data/wire-router.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 let vite: ViteDevServer | undefined;
@@ -75,13 +75,21 @@ const openWork = async (): Promise<void> => {
 test('default render shows wire-gap totals and conversation select, with no queue-planning fields', async () => {
   const page = activePage();
   assert.equal(await page.locator('#batch-calc-provider').inputValue(), DEFAULT_PROFILE.provider);
-  assert.equal(await page.locator('#batch-calc-model').inputValue(), ESTIMATION_DEFAULTS.profileId);
-  assert.equal(await page.locator('#batch-calc-conversation option').count(), 12);
-  assert.match(await page.locator('#batch-calc-conversation').inputValue(), /^example-/);
+  assert.equal(await page.locator('#batch-calc-model').inputValue(), DEFAULT_PROFILE.id);
+  const lengths = await page.locator('#batch-calc-conversation option').evaluateAll(nodes =>
+    nodes.map(node => Number(node.textContent?.match(/(\d+) turns$/)?.[1])));
+  assert.equal(lengths.length, 12);
+  assert.equal(Number(await statText('Turns')), lengths.sort((a, b) => a - b)[Math.floor((lengths.length - 1) / 2)]);
   assert.equal(await page.locator('[data-island="wire-gap-lab"]').count(), 0);
 
   const text = ((await calculator().textContent()) ?? '').replace(/\s+/g, ' ');
-  assert.match(text, /Expected saving vs live-only/);
+  const live = Number((await statText('Live-default total'))?.slice(1));
+  const oxford = Number((await statText('Oxford total'))?.slice(1));
+  assert.ok(Number((await statText('Strongest fixed total'))?.slice(1)) <= live);
+  assert.ok(text.includes(`${oxford > live ? 'Extra cost' : 'Saving'} vs Live-default`));
+  assert.match(text, /Oxford vs strongest fixed/);
+  assert.match(text, /gap prior and request forecast pool both datasets/);
+  assert.match(text, /not a held-out test/);
   assert.match(await primaryValue(), /^\d+\.\d+% · \$/);
   assert.match(text, /Oxford total/);
   assert.match(text, /Live-default total/);
@@ -95,11 +103,13 @@ test('default render shows wire-gap totals and conversation select, with no queu
 
 test('changing the example conversation changes headline totals', async () => {
   const page = activePage();
-  const initial = await primaryValue();
+  // Two conversations can have different bills and both save zero percent.
+  const initial = await statText('Oxford total');
   const initialTurns = await statText('Turns');
   await page.selectOption('#batch-calc-conversation', 'example-cc-fi16-2');
-  await page.waitForFunction((start) => document.querySelector('.batch-calc-primary-value')?.textContent !== start, initial);
-  assert.notEqual(await primaryValue(), initial);
+  await page.waitForFunction(start => [...document.querySelectorAll('dt')].some(dt =>
+    dt.textContent?.trim() === 'Oxford total' && dt.nextElementSibling?.textContent?.trim() !== start), initial);
+  assert.notEqual(await statText('Oxford total'), initial);
   assert.notEqual(await statText('Turns'), initialTurns);
 });
 
@@ -123,11 +133,30 @@ test('batch wait slider moves from 10m to 3h and changes per-turn routes and tot
   assert.notEqual(slowRoutes, quickRoutes, 'batch wait must change at least one chosen route');
 });
 
+test('turn ledger separates estimates, simulated bills and penalties, and shows partial cache reads', async () => {
+  await openWork();
+  const ledger = calculator().getByRole('table', { name: 'Per-turn Oxford decisions and cost' });
+  const headings = await ledger.getByRole('columnheader').allTextContents();
+  const last = ledger.getByRole('row').last();
+  const cells = await last.locator('th, td').allTextContents();
+  assert.equal(cells[headings.indexOf('Cumulative bill')], await statText('Oxford total'));
+  assert.ok(cells[headings.indexOf('Elapsed time')]);
+  const partial = ledger.getByRole('row').filter({ hasText: 'Partial read + write' }).first();
+  await partial.getByRole('button').click();
+  const selected = await partial.locator('th, td').allTextContents();
+  assert.equal(selected[headings.indexOf('Estimated now')], await statText('Estimated turn cost'));
+  assert.equal(selected[headings.indexOf('Billed')], await statText('Billed turn cost'));
+  assert.match(await statText('Switch penalty (not billed)') ?? '', /^\$\d+\.\d{4}$/);
+  assert.ok(await statText('Margin overrode lowest score') !== null);
+  assert.match(await calculator().innerText(), /[1-9][\d,]* read, [1-9][\d,]* written/);
+  assert.match(await calculator().innerText(), /suffix write renews the covered prefix/);
+});
+
 test('kappa slider changes inspector decision facts', async () => {
   const page = activePage();
   await openWork();
   await calculator().getByRole('button', { name: 'Inspect turn 2', exact: true }).click();
-  assert.equal(await statText('Effective κ (switch penalty)'), '0.20');
+  assert.equal(await statText('Effective κ (switch penalty)'), WIRE_POOL_SWITCH_KAPPA.toFixed(2));
   const slider = page.locator('#batch-calc-kappa');
   await slider.focus();
   await page.keyboard.press('Home');
@@ -187,8 +216,11 @@ test('savings headline is visible on open, above the conversation controls, with
 test('reset restores defaults after conversation, profile, kappa and wait changes', async () => {
   const page = activePage();
   const initialPrimary = await primaryValue();
-  await page.selectOption('#batch-calc-conversation', 'example-pi-local-3');
-  await page.waitForFunction((start) => document.querySelector('.batch-calc-primary-value')?.textContent !== start, initialPrimary);
+  const initialConversation = await page.locator('#batch-calc-conversation').inputValue();
+  const wait = page.locator('#batch-calc-wait-batch');
+  const initialWait = await wait.inputValue();
+  await wait.press(initialWait === '1' ? 'End' : 'Home');
+  assert.notEqual(await wait.inputValue(), initialWait);
   await page.selectOption('#batch-calc-conversation', 'example-codex-fi16-1');
   await page.waitForFunction(() => (document.querySelector('#batch-calc-model') as HTMLInputElement | null)?.value === 'openai-gpt-6.3-astra');
   const kappa = page.locator('#batch-calc-kappa');
@@ -196,11 +228,13 @@ test('reset restores defaults after conversation, profile, kappa and wait change
   await page.keyboard.press('End');
   await page.waitForFunction(() => (document.querySelector('#batch-calc-kappa') as HTMLInputElement | null)?.value === '1');
   await page.getByRole('button', { name: 'Reset to defaults', exact: true }).click();
-  await page.waitForFunction((start) => document.querySelector('.batch-calc-primary-value')?.textContent === start, initialPrimary);
-  assert.equal(await page.locator('#batch-calc-conversation').inputValue(), 'example-pi-fi16-3', 'reset restores the generated best opening preset');
+  await page.waitForFunction(start => (document.querySelector('#batch-calc-conversation') as HTMLSelectElement).value === start, initialConversation);
+  assert.equal(await primaryValue(), initialPrimary);
+  assert.equal(await wait.inputValue(), initialWait);
   assert.equal(await page.locator('#batch-calc-provider').inputValue(), DEFAULT_PROFILE.provider);
-  assert.equal(await page.locator('#batch-calc-model').inputValue(), ESTIMATION_DEFAULTS.profileId);
-  assert.equal(await page.locator('#batch-calc-kappa').inputValue(), '0.2');
+  assert.equal(await page.locator('#batch-calc-model').inputValue(), DEFAULT_PROFILE.id);
+  assert.equal(Number(await page.locator('#batch-calc-kappa').inputValue()), WIRE_POOL_SWITCH_KAPPA);
+  assert.equal(Number(await page.locator('#batch-calc-margin').inputValue()), DEFAULT_WIRE_MIN_MARGIN);
 });
 
 test('catalog table names endpoints, dated bands, cache writes, bounds and sources', async () => {
@@ -253,6 +287,35 @@ test('catalog table names endpoints, dated bands, cache writes, bounds and sourc
   assert.equal(await batchPanel.locator('time[datetime="PT24H"]').first().isVisible(), true);
   assert.deepEqual(await stableHeadXs(), collapsedXs, 'expanding a second tier must not resize columns');
   assert.equal(await catalog.locator('details details').count(), 0);
+});
+
+test('limiting suffix renewal reprices the strongest fixed OpenAI alternative', async () => {
+  const page = activePage();
+  await page.selectOption('#batch-calc-conversation', 'example-codex-fi16-3');
+  const original = await statText('Strongest fixed total');
+  await calculator().locator('summary', { hasText: 'Advanced assumptions: pricing date' }).click();
+  const renewal = calculator().getByRole('group', { name: '12-hour suffix writes' });
+  await renewal.getByRole('button', { name: 'Limit to prior expiry' }).click();
+  assert.notEqual(await statText('Strongest fixed total'), original);
+  await renewal.getByRole('button', { name: 'Renew prefix' }).click();
+  assert.equal(await statText('Strongest fixed total'), original);
+});
+
+test('page copy names only current Oxford behaviour, with no superseded variant labels', async () => {
+  const text = ((await activePage().locator('main').textContent()) ?? '').replace(/\s+/g, ' ');
+  for (const forbidden of [
+    'B0 historical', 'B1 accounting', 'B2 prediction', 'B3 planning', 'B5 versus B4',
+    'Brier legacy', 'The revised model', 'geometric tail', 'mean-field', 'Schmitt', 'pi15',
+    'wire-gap-best', 'strictBlocks', 'fullLongRefresh',
+  ]) {
+    assert.ok(!text.includes(forbidden), `page must not mention superseded label "${forbidden}"`);
+  }
+  assert.match(text, /Brier score/);
+  // Table captions render as aria-labels, outside textContent.
+  const html = await activePage().locator('main').innerHTML();
+  assert.match(html, /Oxford Warm versus default Oxford/);
+  assert.ok(!html.includes('B5 versus B4'));
+  assert.match(text, /progress:false/);
 });
 
 test('Gemini pricing date changes the wire-gap decision pricing', async () => {

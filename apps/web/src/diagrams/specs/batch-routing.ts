@@ -1,9 +1,3 @@
-/* The wire-gap Decision-A pipeline on the wire. Model stays fixed. Wire features
-   condition a baked gap survival model; every candidate route + write TTL is
-   priced on turn 1 and rolled out under one common base policy mu over physical
-   cache-pool wall lives. A pool-switch charge plus margin gate against the best
-   candidate on the incumbent pool decides whether a pool change is justified.
-   Pure dollar objective: no warmer, no latency shadow price, no deadline penalty. */
 import type { DiagramSpec } from '@merlin/ui/diagram-contract';
 
 const spec: DiagramSpec = {
@@ -11,24 +5,24 @@ const spec: DiagramSpec = {
   kind: 'flow',
   direction: 'DOWN',
   size: 'md',
-  alt: 'A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.',
-  caption: 'What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.',
+  alt: 'Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.',
+  caption: 'Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.',
   nodes: [
-    { id: 'wire', title: 'Request on wire', meta: 'Model unchanged', icon: 'lightning', role: 'product' },
-    { id: 'feat', title: 'Read the pause', meta: '3 simple bands', icon: 'database', role: 'control' },
-    { id: 'pools', title: 'Price each option', meta: 'Pool life & cost', icon: 'hard-drive', role: 'control' },
-    { id: 'mu', title: 'Simulate ahead', meta: '12 turns · μ 6t', icon: 'clock-countdown', role: 'control' },
-    { id: 'gate', title: 'Switch gate', shape: 'diamond', icon: 'git-fork', role: 'control' },
-    { id: 'stay', title: 'Stay on pool', meta: 'Best on pool', icon: 'shield-check', role: 'product' },
-    { id: 'move', title: 'Switch pool', meta: 'Commit turn 1', icon: 'arrows-horizontal', role: 'product' },
+    { id: 'wire', title: 'Fixed model', meta: 'Route + write TTL', icon: 'lightning', role: 'product' },
+    { id: 'feat', title: 'Forecast turns', meta: 'Gaps, growth, triggers', icon: 'database', role: 'control' },
+    { id: 'pools', title: 'Price each option', meta: 'Separate cache copies', icon: 'hard-drive', role: 'control' },
+    { id: 'path', title: 'Repeat option', meta: 'Branch survival weight', icon: 'clock-countdown', role: 'control' },
+    { id: 'gate', title: 'Lowest cost?', shape: 'diamond', icon: 'git-fork', role: 'control' },
+    { id: 'stay', title: 'Keep pool', meta: 'This turn only', icon: 'shield-check', role: 'product' },
+    { id: 'move', title: 'Switch pool', meta: 'This turn only', icon: 'arrows-horizontal', role: 'product' },
   ],
   edges: [
     { from: 'wire', to: 'feat' },
     { from: 'feat', to: 'pools' },
-    { from: 'pools', to: 'mu' },
-    { from: 'mu', to: 'gate' },
-    { from: 'gate', to: 'stay', label: 'below margin' },
-    { from: 'gate', to: 'move', label: 'clears margin' },
+    { from: 'pools', to: 'path' },
+    { from: 'path', to: 'gate', label: 'within wait budget' },
+    { from: 'gate', to: 'stay', label: 'same pool' },
+    { from: 'gate', to: 'move', label: 'other pool' },
   ],
 };
 
