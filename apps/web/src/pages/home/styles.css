@@ -296,8 +296,7 @@
 [data-art] .orbit .orbit__unit--live { background: var(--chart-series-1); }
 [data-art] .orbit .orbit__unit--gated { background: var(--chart-series-3); }
 
-/* Cost cut: one oversized saving next to two cost bars. The Auto bar keeps
-   the modelled share and leaves the saved share as a separate waiting piece.
+/* Both simulated bills use the same scale, including ties and higher costs.
    The reveal plays once on enter; reduced motion and no JS keep the final pose. */
 .cost-cut {
   display: flex;
@@ -339,26 +338,13 @@
   border-radius: var(--radius-sm);
   transform-origin: left;
 }
-.cost-cut__fill--live { flex: 1 1 auto; }
-.cost-cut__fill--auto { flex: 0 0 auto; }
-.cost-cut__cut {
-  flex: 0 0 auto;
-  margin-inline-start: var(--space-2);
-  border-radius: var(--radius-sm);
-}
 .cost-cut[data-phase='armed'] .cost-cut__fill { transform: scaleX(0); }
-.cost-cut[data-phase='armed'] .cost-cut__cut,
 .cost-cut[data-phase='armed'] .cost-cut__num {
   opacity: 0;
   transform: translateY(calc(-1 * var(--space-2)));
 }
 .cost-cut[data-phase='shown'] .cost-cut__fill {
   transition: transform var(--motion-slow) var(--ease-entrance);
-}
-.cost-cut[data-phase='shown'] .cost-cut__cut {
-  transition:
-    opacity var(--motion-base) var(--ease-entrance) var(--motion-fast),
-    transform var(--motion-base) var(--ease-entrance) var(--motion-fast);
 }
 .cost-cut[data-phase='shown'] .cost-cut__num {
   transition:

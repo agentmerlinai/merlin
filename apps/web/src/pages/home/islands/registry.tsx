@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { MarkOrbit } from '../../../islands/mark-orbit/MarkOrbit';
-import { CostCut } from './cost-cut/CostCut';
+import { DEFAULT_WIRE_CALCULATOR_INPUTS, runWireCalculator } from '../../runtime-routing/wire-gap-calculator-model';
+import { costCutFor } from './cost-cut/CostCut';
 import { DisposableHosts } from './disposable-hosts/DisposableHosts';
 import { SealedLockers } from './sealed-lockers/SealedLockers';
 import { CompatWall } from './compat-wall/CompatWall';
@@ -11,9 +12,11 @@ import type { HomeIsland } from './names';
    loads the same names through `loaders.ts`. */
 export type { HomeIsland };
 
+const { liveDefaultCostUsd, totalCostUsd } = runWireCalculator(DEFAULT_WIRE_CALCULATOR_INPUTS).result;
+
 export const HOME_ISLANDS = {
   'mark-orbit': MarkOrbit,
-  'cost-cut': CostCut,
+  'cost-cut': costCutFor(liveDefaultCostUsd, totalCostUsd),
   'disposable-hosts': DisposableHosts,
   'sealed-lockers': SealedLockers,
   'compat-wall': CompatWall,

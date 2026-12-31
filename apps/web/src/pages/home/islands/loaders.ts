@@ -6,7 +6,11 @@ import type { HomeIsland } from './names';
    blank box can ship. */
 export const HOME_LOADERS = {
   'mark-orbit': async () => ({ default: (await import('../../../islands/mark-orbit/MarkOrbit')).MarkOrbit }),
-  'cost-cut': async () => ({ default: (await import('./cost-cut/CostCut')).CostCut }),
+  'cost-cut': async () => {
+    const { costCutFor } = await import('./cost-cut/CostCut');
+    const costs = document.querySelector<HTMLElement>('[data-oxford-usd]')?.dataset;
+    return { default: costCutFor(Number(costs?.liveUsd), Number(costs?.oxfordUsd)) };
+  },
   'disposable-hosts': async () => ({ default: (await import('./disposable-hosts/DisposableHosts')).DisposableHosts }),
   'sealed-lockers': async () => ({ default: (await import('./sealed-lockers/SealedLockers')).SealedLockers }),
   'compat-wall': async () => ({ default: (await import('./compat-wall/CompatWall')).CompatWall }),

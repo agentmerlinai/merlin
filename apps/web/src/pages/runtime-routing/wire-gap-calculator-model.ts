@@ -1,21 +1,20 @@
 /* Pure model for the wire-gap calculator: replays real recorded example
-   conversations through the shared wire-gap Decision-A simulator. No React,
+   conversations through the shared Oxford replay simulator only. No React,
    DOM, clock, or randomness imports so SSR and hydration start identical. */
 /* Direct pure-module import (no @merlin/ui barrel) keeps this model free of React/CSS runtime imports. */
 import { formatTimeText } from '../../../../../packages/ui/src/components/Time/format.ts';
 import { profileById, type ProviderProfile } from '../../data/batch-catalog.ts';
 import {
-  DEFAULT_WIRE_EVAL_SETTINGS, runWireConversation, type WireConversationResult, type WireEvalSettings, type WireReplayTurn,
+  DEFAULT_WIRE_EVAL_SETTINGS, replayWireSession, runWireConversation, type WireConversationOptions,
+  type WireConversationResult, type WireEvalSettings, type WireReplayTurn,
 } from '../../data/wire-eval.ts';
+import { fixedArms, isolatedProfile } from '../../data/wire-policies.ts';
 import {
   DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA, compileWireGapModel, type WireActionCandidate, type WireGapModel,
 } from '../../data/wire-router.ts';
-import { WIRE_SLICE_LABELS, type WireSliceId } from './wire-gap-benchmarks.ts';
+import { WIRE_SLICE_LABELS, type WireSliceId } from './wire-slices.ts';
 import { conversations as exampleConversations } from '../../data/wire-gap-examples.json';
 import { counts as priorCounts, config as priorConfig } from '../../data/wire-gap-prior.json';
-/* Opening preset = generated best native pairing (wire-gap-best.ts owns the
-   search definition; scripts/gen-wire-gap-best.ts is the only JSON writer). */
-import wireGapBestJson from '../../data/wire-gap-best.json';
 
 /* Named JSON import lets Rollup tree-shake the top-level schemaVersion key out
    of client bundles (pages-static gate reserves it for the docs model). */
@@ -42,6 +41,8 @@ export type WireCalculatorConversation = {
 
 export type WireCalculatorResult = {
   readonly result: WireConversationResult;
+  readonly strongestFixed: { label: string; totalCostUsd: number; wallHours: number };
+  readonly suffixOnly: boolean;
   readonly profile: ProviderProfile;
   readonly conversation: WireCalculatorConversation;
   /* Labels aligned with result.rows; each inner array aligns with row.candidates. */
@@ -75,15 +76,14 @@ export const conversationById = (id: string): WireCalculatorConversation => {
   return found;
 };
 
-/* Fail loud at load if the generated preset names a conversation/profile
-   the catalog no longer has; the guard test catches a stale winner before
-   this can silently open on the wrong replay. */
-const bestConversation = conversationById(wireGapBestJson.conversationId);
-profileById(wireGapBestJson.profileId);
+/* Lower median by length, ties in source order. No price or outcome inputs. */
+const byLength = [...WIRE_CONVERSATIONS].sort((a, b) => a.turnCount - b.turnCount);
+const representative = byLength.at(Math.floor((byLength.length - 1) / 2));
+if (!representative) throw new Error('Wire calculator needs an example conversation');
 
 export const DEFAULT_WIRE_CALCULATOR_INPUTS: WireCalculatorInputs = {
-  conversationId: bestConversation.id,
-  profileId: wireGapBestJson.profileId,
+  conversationId: representative.id,
+  profileId: DEFAULT_PROFILE_BY_SLICE[representative.sliceId],
   settings: { ...DEFAULT_WIRE_EVAL_SETTINGS },
   kappa: WIRE_POOL_SWITCH_KAPPA,
   margin: DEFAULT_WIRE_MIN_MARGIN,
@@ -96,23 +96,25 @@ export const inputsWithConversation = (inputs: WireCalculatorInputs, id: string)
   return { ...inputs, conversationId: conversation.id, profileId: DEFAULT_PROFILE_BY_SLICE[conversation.sliceId] };
 };
 
+/* Compare whole policies, never the cheapest action on each recorded turn. */
+const strongestFixedOf = (options: WireConversationOptions) => Object.values(fixedArms(options.profile))
+  .map(fixed => {
+    const { totalCostUsd, wallHours } = replayWireSession({ ...options, fixed });
+    return { label: candidateLabel(fixed, options.profile), totalCostUsd, wallHours };
+  })
+  .reduce((a, b) => b.totalCostUsd < a.totalCostUsd ? b : a);
+
 export function runWireCalculator(inputs: WireCalculatorInputs): WireCalculatorResult {
   const conversation = conversationById(inputs.conversationId);
-  const profile = profileById(inputs.profileId);
-  const result = runWireConversation({
+  const profile = isolatedProfile(profileById(inputs.profileId));
+  const options = {
     profile, turns: conversation.turns, model: MODEL, settings: inputs.settings,
     kappa: inputs.kappa, margin: inputs.margin, sessionWaitBudgetSec: inputs.sessionWaitBudgetSec,
-  });
+  };
+  const result = runWireConversation(options);
   const labels = result.rows.map((row) => row.candidates.map((c) => candidateLabel(c, profile)));
-  return { result, profile, conversation, labels };
+  return { result, profile, conversation, labels, strongestFixed: strongestFixedOf(options), suffixOnly: !!inputs.settings.suffixOnly };
 }
-
-const POOL_LABELS: Record<string, string> = {
-  shared: 'Shared pool',
-  'openai-batch': 'Isolated batch pool',
-  'openai-background': 'Background pool',
-};
-export const poolLabel = (name: string): string => POOL_LABELS[name] ?? name;
 
 /* Exact TTL durations via shared formatter (NBSP, `min` never bare `m`). */
 export const ttlText = (sec: number): string => formatTimeText({ kind: 'duration', seconds: Math.max(0, sec) });
@@ -137,15 +139,3 @@ export function candidateLabel(c: WireActionCandidate, profile: ProviderProfile)
   }
   return `${tier.label} · ${ttlText(write.ttlSeconds)} write`;
 }
-
-/* Compact bar label so SVG rows stay short and non-overlapping. */
-export const shortCandidateLabel = (c: WireActionCandidate, profile: ProviderProfile): string => {
-  const tier = profile.tiers.find((t) => t.id === c.route);
-  if (!tier) return c.route;
-  const write = defaultWrite(profile, c.route, c.writeId);
-  const staticWrite = c.staticWriteId ? defaultWrite(profile, c.route, c.staticWriteId) : undefined;
-  const tag = tier.id === 'live' ? 'Live' : tier.id === 'batch' ? 'Batch' : tier.id === 'flex' ? 'Flex' : tier.id === 'background2h' ? 'Bg2h' : 'Bg8h';
-  if (!write || write.id === 'implicit') return `${tag} imp`;
-  if (staticWrite && staticWrite.id !== write.id) return `Mix ${ttlText(staticWrite.ttlSeconds)}/${ttlText(write.ttlSeconds)}`;
-  return `${tag} ${ttlText(write.ttlSeconds)}`;
-};

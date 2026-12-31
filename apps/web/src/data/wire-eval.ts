@@ -4,16 +4,21 @@
    simulator (scripts/simulate-public-cache.ts) and the routing-page lab island.
    No node:* imports. Pricing arithmetic belongs to priceStatefulTurn. */
 import {
-  ESTIMATION_DEFAULTS, cacheWriteRefreshFloorMs, cloneCacheState, createCacheState, priceStatefulTurn, sessionPoolWallLifeSec,
+  ESTIMATION_DEFAULTS, cloneCacheState, createCacheState, priceStatefulTurn, sessionPoolWallLifeSec,
   type CacheState, type CacheTurnFacts, type CacheTurnOutcome, type EstimationInputs, type TurnPrice,
 } from './batch-estimation.ts';
 import type { ProviderProfile, Route } from './batch-catalog-shared.ts';
 import type { Step } from './batch-workloads.ts';
 import {
-  DEFAULT_WIRE_MIN_MARGIN, GAP_WINDOW, PRIOR_GAP_BAND_EDGES, WIRE_GAP_EDGES_SECONDS, WIRE_POOL_SWITCH_KAPPA,
-  chooseWireAction, medianOf, scoreWireCandidates, wireCandidates, wireGapBandOf, wireGapFeatures,
-  wireGateFromScores, type WireActionCandidate, type WireCandidateEval, type WireScoreOptions, type WireGateDetail, type WireGapFeatures, type WireGapModel, type WireTrigger,
+  DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA, appendWireGap, wireDurationMs, wireIdleGapMs,
+  medianOf, wireCandidates, wireLineageFeatures, wireGateFromScores,
+  type WireActionCandidate, type WireCandidateEval, type WireGapFeatures, type WireGapModel, type WireTrigger,
 } from './wire-router.ts';
+
+import { continuationScores, type PlanningOptions } from './oxford-plan.ts';
+import type { WireGapDistribution } from './wire-gap-distribution.ts';
+import { replayWireSession, type WireReplayEvent } from './wire-replay.ts';
+export { replayWireSession, type WireReplayEvent };
 
 export type WireEvalSettings = {
   readonly pricingDate: string;
@@ -21,6 +26,10 @@ export type WireEvalSettings = {
   readonly batchCacheScale: number;
   readonly tierWaitSeconds: Partial<Record<Route, number>>;
   readonly implicitTtlSeconds: number | undefined;
+  readonly suffixOnly?: boolean;
+  readonly fullLongRefresh?: boolean;
+  readonly implicitRefresh?: boolean;
+  readonly strictBlocks?: boolean;
   readonly tokenScale: number;
   readonly outputScale: number;
   readonly staticScope: 'session' | 'harness';
@@ -55,14 +64,14 @@ export const wireArrivalMs = (
   clock: WireLineageClock | undefined, prevTrace: WireReplayTurn | undefined | null, t: WireReplayTurn,
 ): number => {
   if (!clock || !prevTrace) return t.startMs;
-  return clock.readyMs + Math.max(0, t.startMs - prevTrace.endMs);
+  return clock.readyMs + wireIdleGapMs(prevTrace.startMs, prevTrace.endMs, t.startMs);
 };
 
 export const advanceWireClock = (
   clock: WireLineageClock | undefined, execEndMs: number, submittedMs: number,
 ): WireLineageClock => {
   const gapsSec = clock
-    ? [...clock.gapsSec.slice(-(GAP_WINDOW - 1)), Math.max(0, (submittedMs - clock.readyMs) / 1000)]
+    ? appendWireGap(clock.gapsSec, Math.max(0, (submittedMs - clock.readyMs) / 1000))
     : [];
   return { readyMs: execEndMs, gapsSec, poolIndex: clock?.poolIndex };
 };
@@ -72,11 +81,11 @@ export const causalOutTokens = (pastOuts: readonly number[]): number => Math.max
 
 export type WireWriteOpts = { writeId?: string; staticWriteId?: string; writeEnabled?: boolean };
 export type WireTurnEval = {
-  state: CacheState; outcome: CacheTurnOutcome; priced: TurnPrice; execEndMs: number; inputTokens: number;
+  state: CacheState; facts: CacheTurnFacts; outcome: CacheTurnOutcome; priced: TurnPrice; execEndMs: number; inputTokens: number;
 };
 export type PoolTopology = { pools: string[]; indexOf: Map<string, number>; minTokens: number[] };
 
-export const durMs = (t: Pick<WireReplayTurn, 'startMs' | 'endMs'>): number => Math.max(0, t.endMs - t.startMs);
+export const durMs = ({ startMs, endMs }: Pick<WireReplayTurn, 'startMs' | 'endMs'>): number => wireDurationMs(startMs, endMs);
 export const execEndOf = (outcome: CacheTurnOutcome, t: Pick<WireReplayTurn, 'startMs' | 'endMs'>): number =>
   outcome.execStartMs + durMs(t);
 
@@ -88,50 +97,73 @@ export const inputForSettings = (profileId: string, settings: WireEvalSettings):
 export const tierOf = (profile: ProviderProfile, route: Route) => profile.tiers.find((t) => t.id === route);
 
 const isCompaction = (t: WireReplayTurn, prevT: WireReplayTurn | null): boolean =>
-  t.mutationCause === 'compaction'
-  || ((t.mutation === 'mutation' || t.mutation === 'switch') && prevT !== null && prevT.tot > 0 && t.tot < 0.6 * prevT.tot);
-const o200kTokens = (t: WireReplayTurn): number => {
-  const s = Object.values(t.roleTokens ?? {}).reduce((a, b) => a + Math.max(0, b), 0);
-  return s > 0 ? s : Math.max(1, t.tot);
+  t.mutationCause === 'compaction' || t.mutation === 'compaction'
+  || ((t.mutation === 'mutation' || t.mutation === 'switch') && prevT !== null && t.tot < 0.6 * prevT.tot);
+const roleSum = (t: WireReplayTurn): number => Object.values(t.roleTokens ?? {}).reduce((a, b) => a + Math.max(0, b), 0);
+const scaledInput = (t: WireReplayTurn, settings: WireEvalSettings): number => Math.max(0, Math.round(t.tot * settings.tokenScale));
+
+/* FI compares whole o200k blocks. Only an append matching every positive
+   prior block can plausibly include the unobserved final 1–15 tokens.
+   Pi local has no role counts: its message-chain proxy cannot prove a shrink. */
+const rawCommonOf = (t: WireReplayTurn, prev: WireReplayTurn | null, priorRoles: number, roles: number, strict?: boolean): number => {
+  if (!prev || prev.session !== t.session || prev.lineageId !== t.lineageId || !t.tot || !prev.tot) return 0;
+  const raw = t.lcpTokensRawO200k ?? t.lcpTokensVsPrevSameSession;
+  if (!(raw > 0)) return 0;
+  if (!priorRoles && t.harness === 'pi' && (t.tot < prev.tot || isCompaction(t, prev))) return 0;
+  const append = !strict && t.mutation === 'append' && raw === 16 * Math.floor(priorRoles / 16);
+  if (append && (!roles || roles >= priorRoles)) return priorRoles;
+  return Math.min(raw, priorRoles || prev.tot, roles || Infinity);
 };
-/* LCP arrives in o200k 16-token blocks floored down, while tot is source
-   tokenizer tokens. Convert LCP via prior turn's o200k->target ratio; inside
-   one block of rounding noise on an append turn the full prior prompt matches. */
-const prefixCapOf = (t: WireReplayTurn, prevT: WireReplayTurn | null, inputTokens: number, tokenScale: number): number => {
-  if (!prevT || prevT.session !== t.session) return 0;
-  const rawLcp = t.lcpTokensRawO200k ?? t.lcpTokensVsPrevSameSession ?? 0;
-  const prevInput = Math.max(1, Math.round(prevT.tot * tokenScale));
-  const ratio = prevInput / o200kTokens(prevT);
-  const lcpScaled = rawLcp * ratio;
-  const cap = prevInput - lcpScaled <= 20 * ratio ? prevInput : Math.floor(lcpScaled);
-  return Math.min(inputTokens, Math.max(0, cap));
-};
-const scaled = (t: WireReplayTurn, prevT: WireReplayTurn | null, tokenScale: number) => {
-  const inputTokens = Math.max(1, Math.round(t.tot * tokenScale));
-  const prefixTokens = prefixCapOf(t, prevT, inputTokens, tokenScale);
-  const staticTokens = Math.min(inputTokens, Math.max(0, Math.round(t.staticPrefixTokens * tokenScale)));
-  return { inputTokens, prefixTokens, staticTokens };
+
+/* Length is coverage, never identity. Adjacent evidence limits both keys
+   across all pools; separate keys let a proven static prefix survive a reset. */
+export const wirePrefixKeysOf = (t: Pick<WireReplayTurn, 'session' | 'lineageId'>) => {
+  const prefixKey = JSON.stringify([t.session, t.lineageId]);
+  return { prefixKey, staticPrefixKey: `static:${prefixKey}` };
 };
 const isGpt62Plus = (modelId: string): boolean => {
   const m = /gpt-6\.(\d+)/.exec(modelId);
   return m !== null && Number(m[1]) >= 2;
 };
-type FactOpts = { submittedStartMs: number; writeId?: string; staticWriteId?: string; writeEnabled?: boolean; prevT: WireReplayTurn | null };
-const factsOf = (t: WireReplayTurn, profile: ProviderProfile, o: FactOpts, settings: WireEvalSettings): CacheTurnFacts => {
-  const s = scaled(t, o.prevT, settings.tokenScale);
-  const trailing = settings.openaiInstructions === 'top-level' && isGpt62Plus(profile.modelId) ? s.staticTokens : 0;
+export const validateWireScope = (settings: WireEvalSettings = DEFAULT_WIRE_EVAL_SETTINGS): void => {
+  if (settings.staticScope !== 'session') throw new Error('Harness scope requires verified cross-session prefix identity');
+};
+const topLevel = (profile: ProviderProfile, settings: WireEvalSettings) =>
+  settings.openaiInstructions === 'top-level' && isGpt62Plus(profile.modelId);
+const prefixFacts = (state: CacheState, t: WireReplayTurn, prev: WireReplayTurn | null, settings: WireEvalSettings, moved: boolean) => {
+  const inputTokens = scaledInput(t, settings);
+  const roles = roleSum(t), priorRoles = prev ? roleSum(prev) : 0;
+  const raw = rawCommonOf(t, prev, priorRoles, roles, settings.strictBlocks);
+  const priorUnits = priorRoles || prev?.tot || 1, anchor = state.staticAnchor;
+  // Forecast appends carry a full prior LCP but switch to provider units.
+  const projected = !roles && t.lcpTokensRawO200k === undefined && anchor && t.staticPrefixTokens > 0 && t.mutation === 'append' && raw === priorUnits;
+  const held = anchor && inputTokens >= anchor.tokens && (projected || (anchor.raw === t.staticPrefixTokens && raw >= anchor.raw));
+  const scaled = t.staticPrefixTokens * (roles ? inputTokens : settings.tokenScale) / (roles || 1);
+  const head = held ? anchor.tokens : Math.min(inputTokens, Math.max(0, Math.floor(scaled)));
+  // Moving the head to the uncached tail shifts both token coordinates. Different offsets prove no match.
+  const aligned = prev && (!moved || projected || prev.staticPrefixTokens === t.staticPrefixTokens);
+  const common = aligned ? Math.floor(raw * scaledInput(prev, settings) / priorUnits) : 0;
+  const trailingUncachedTokens = moved ? head : 0, offset = moved ? t.staticPrefixTokens : 0;
   return {
-    submittedStartMs: o.submittedStartMs, inputTokens: s.inputTokens, prefixTokens: s.prefixTokens,
-    prefixKey: t.lineageId || t.session,
-    staticPrefixTokens: s.staticTokens,
-    staticPrefixKey: settings.staticScope === 'harness' ? `${t.harness}|static:${512 * Math.floor(s.staticTokens / 512)}` : `${t.session}|static:${s.staticTokens}`,
+    inputTokens, trailingUncachedTokens, staticPrefixTokens: moved ? 0 : head,
+    prefixTokens: Math.max(0, Math.min(inputTokens, common) - trailingUncachedTokens),
+    rawInputTokens: roles ? roles - offset : undefined, rawStaticPrefixTokens: projected ? anchor.raw : roles ? t.staticPrefixTokens : undefined,
+    rawPrefixTokens: priorRoles ? Math.max(0, aligned ? raw - (moved ? prev.staticPrefixTokens : 0) : 0) : undefined,
+  };
+};
+type FactOpts = WireWriteOpts & { submittedStartMs: number; prevT: WireReplayTurn | null };
+const factsOf = (state: CacheState, t: WireReplayTurn, profile: ProviderProfile, o: FactOpts, settings: WireEvalSettings): CacheTurnFacts => {
+  validateWireScope(settings);
+  return {
+    submittedStartMs: o.submittedStartMs, ...prefixFacts(state, t, o.prevT, settings, topLevel(profile, settings)), ...wirePrefixKeysOf(t),
     compaction: isCompaction(t, o.prevT), writeId: o.writeId, staticWriteId: o.staticWriteId,
-    writeEnabled: o.writeEnabled, trailingUncachedTokens: trailing, implicitTtlSeconds: settings.implicitTtlSeconds,
+    writeEnabled: o.writeEnabled, implicitTtlSeconds: settings.implicitTtlSeconds,
+    suffixOnly: settings.suffixOnly, fullLongRefresh: settings.fullLongRefresh, implicitRefresh: settings.implicitRefresh,
   };
 };
 const stepOf = (t: WireReplayTurn, prevT: WireReplayTurn | null, settings: WireEvalSettings): Step => ({
   id: 'public', workload: 'triage', label: t.session,
-  inputTokens: Math.max(1, Math.round(t.tot * settings.tokenScale)), outputTokens: Math.max(0, Math.round(t.out * settings.outputScale)),
+  inputTokens: scaledInput(t, settings), outputTokens: Math.max(0, Math.round(t.out * settings.outputScale)),
   liveCache: 0, batchCache: 0, newTokenShare: 0,
   toolSeconds: prevT ? Math.max(0, (t.startMs - prevT.endMs) / 1000) : 0,
   taskBoundary: t.stepTrigger === 'user',
@@ -142,94 +174,62 @@ export const evalWireTurn = (
   base: CacheState, profile: ProviderProfile, route: Route, t: WireReplayTurn, prevT: WireReplayTurn | null,
   submittedStartMs: number, o: WireWriteOpts, settings: WireEvalSettings = DEFAULT_WIRE_EVAL_SETTINGS,
 ): WireTurnEval => {
-  const facts = factsOf(t, profile, { submittedStartMs, prevT, ...o }, settings);
+  const duration = durMs(t);
+  if (!Number.isFinite(submittedStartMs) || submittedStartMs < 0) throw new Error('Invalid wire submission clock');
+  const facts = factsOf(base, t, profile, { submittedStartMs, prevT, ...o }, settings);
   const { outcome, priced } = priceStatefulTurn(base, profile, route, stepOf(t, prevT, settings), facts, inputForSettings(profile.id, settings), false, 0);
-  return { state: base, outcome, priced, execEndMs: execEndOf(outcome, t), inputTokens: facts.inputTokens };
+  const execEndMs = outcome.execStartMs + duration;
+  if (!Number.isFinite(execEndMs) || outcome.execStartMs < submittedStartMs) throw new Error('Invalid wire execution clock');
+  base.staticAnchor = facts.rawStaticPrefixTokens && facts.inputTokens
+    ? { raw: facts.rawStaticPrefixTokens, tokens: facts.staticPrefixTokens || facts.trailingUncachedTokens || 0 } : undefined;
+  return { state: base, facts, outcome, priced, execEndMs, inputTokens: facts.inputTokens };
 };
 
-/* Session-readable pool life at atMs — single source in batch-estimation so
-   key namespacing stays in one module. Callers subtract queue wait at read. */
-const poolLifeForFacts = (
-  state: CacheState, profileId: string, pool: string, facts: CacheTurnFacts,
-  minTokens: number, atMs: number,
-): number => sessionPoolWallLifeSec(state, profileId, pool, facts, minTokens, atMs);
-
-const poolTopoByProfile = new Map<string, PoolTopology>();
+const requireTier = (profile: ProviderProfile, route: Route) => {
+  const tier = tierOf(profile, route);
+  if (!tier) throw new Error(`Missing tier ${profile.id}/${route}`);
+  return tier;
+};
+const poolIndexOf = (topo: PoolTopology, pool = 'shared'): number => {
+  const index = topo.indexOf.get(pool);
+  if (index === undefined) throw new Error(`Unknown cache pool ${pool}`);
+  return index;
+};
+const poolTopoByProfile = new WeakMap<ProviderProfile, PoolTopology>();
 export const poolTopologyOf = (profile: ProviderProfile): PoolTopology => {
-  const cached = poolTopoByProfile.get(profile.id);
+  const cached = poolTopoByProfile.get(profile);
   if (cached) return cached;
-  const pools = [...new Set(profile.tiers.map((t) => t.cachePool ?? 'shared'))];
-  const minTokens = pools.map((p) => profile.tiers.find((t) => (t.cachePool ?? 'shared') === p)!.cache.minTokens ?? 0);
-  const topo = { pools, indexOf: new Map(pools.map((p, i) => [p, i])), minTokens };
-  poolTopoByProfile.set(profile.id, topo);
+  const minimum = new Map<string, number>();
+  for (const tier of profile.tiers) {
+    const pool = tier.cachePool ?? 'shared';
+    minimum.set(pool, Math.min(minimum.get(pool) ?? Infinity, tier.cache.minTokens));
+  }
+  const pools = [...minimum.keys()];
+  const topo = { pools, indexOf: new Map(pools.map((p, i) => [p, i])), minTokens: [...minimum.values()] };
+  poolTopoByProfile.set(profile, topo);
   return topo;
 };
 export const livePoolIndexOf = (profile: ProviderProfile, topo: PoolTopology = poolTopologyOf(profile)): number =>
-  topo.indexOf.get(tierOf(profile, 'live')!.cachePool ?? 'shared')!;
+  poolIndexOf(topo, requireTier(profile, 'live').cachePool);
 
-/* Expected idle gap E[G] = integral of P(G>t) by trapezoidal quadrature. */
-export const expectedIdleGapSec = (missProbAtLife: (s: number) => number): number => {
-  const edges = WIRE_GAP_EDGES_SECONDS;
-  let area = 0;
-  for (let i = 1; i < edges.length; i += 1) {
-    area += 0.5 * (missProbAtLife(edges[i - 1]!) + missProbAtLife(edges[i]!)) * (edges[i]! - edges[i - 1]!);
-  }
-  const last = edges[edges.length - 1]!;
-  return area + missProbAtLife(last) * last;
-};
-
-/* Continuation priced on candidate's route/write TTLs with prefix = full input. */
-const continuationRouteCost = (
-  after: CacheState | null, profile: ProviderProfile, route: Route, writeOpts: WireWriteOpts,
-  stepTurn: WireReplayTurn, prevT: WireReplayTurn | null, arrivalMs: number, settings: WireEvalSettings,
-): { costUsd: number; freshPoolLifeSec: number } => {
-  const base = after ? cloneCacheState(after) : createCacheState();
-  const inputTokens = Math.max(1, Math.round(stepTurn.tot * settings.tokenScale));
-  const facts = { ...factsOf(stepTurn, profile, { submittedStartMs: arrivalMs, prevT, ...writeOpts }, settings), inputTokens, prefixTokens: inputTokens };
-  const { outcome, priced } = priceStatefulTurn(base, profile, route, stepOf(stepTurn, prevT, settings), facts, inputForSettings(profile.id, settings), false, 0);
-  const tier = tierOf(profile, route)!;
-  const pool = tier.cachePool ?? 'shared';
-  const freshLife = poolLifeForFacts(base, profile.id, pool, facts, tier.cache.minTokens, outcome.execStartMs + durMs(stepTurn));
-  return { costUsd: priced.expectedCost, freshPoolLifeSec: freshLife };
-};
-
-/* Turn 1 exact; continuation per-turn hit/miss costs from candidate's own pool
-   (nextCostHit/Miss priced at G=0 on post-turn vs empty state). freshLifeSec comes
-   from the real post-miss-write pool state; floorLifeSec from write refresh floor. */
-/* Read-only candidates never write on a miss: floor life is 0. */
-const floorLifeSecOf = (
-  profile: ProviderProfile, tier: NonNullable<ReturnType<typeof tierOf>>,
-  cand: WireWriteOpts, settings: WireEvalSettings, durSec: number,
-): number => cand.writeEnabled !== false
-  ? Math.max(0, cacheWriteRefreshFloorMs(tier, cand.writeId, inputForSettings(profile.id, settings), settings.implicitTtlSeconds) / 1000 - durSec)
-  : 0;
-
-export const candidateWireEval = (
-  ev: WireTurnEval, profile: ProviderProfile, cand: WireWriteOpts & { route: Route }, stepTurn: WireReplayTurn, prevT: WireReplayTurn | null,
-  submitted: number, topo: PoolTopology, meanGapSec: number, settings: WireEvalSettings = DEFAULT_WIRE_EVAL_SETTINGS,
-): WireCandidateEval => {
-  const tier = tierOf(profile, cand.route)!;
-  const durSec = durMs(stepTurn) / 1000;
-  const queueWaitSec = (ev.outcome.execStartMs - submitted) / 1000;
-  const hit = continuationRouteCost(ev.state, profile, cand.route, cand, stepTurn, prevT, ev.execEndMs, settings);
-  const miss = continuationRouteCost(null, profile, cand.route, cand, stepTurn, prevT, ev.execEndMs, settings);
-  const facts = factsOf(stepTurn, profile, { submittedStartMs: submitted, prevT, ...cand }, settings);
-  const floorSec = floorLifeSecOf(profile, tier, cand, settings, durSec);
+/* Pool lives are inspector metadata. Planning carries the actual entries. */
+const candidateSummary = (ev: WireTurnEval, profile: ProviderProfile, topo: PoolTopology): WireCandidateEval => {
+  const { prefixKey, staticPrefixKey } = ev.facts;
+  const keys = { prefixKey, staticPrefixKey };
   return {
-    costNowUsd: ev.priced.expectedCost, nextCostHitUsd: hit.costUsd, nextCostMissUsd: miss.costUsd,
-    poolIndex: topo.indexOf.get(tier.cachePool ?? 'shared')!,
-    poolLivesAfterSec: topo.pools.map((p, q) => poolLifeForFacts(ev.state, profile.id, p, facts, topo.minTokens[q]!, ev.execEndMs)),
-    freshLifeSec: miss.freshPoolLifeSec, floorLifeSec: floorSec,
-    queueWaitSec, wallAdvanceSec: queueWaitSec + durSec + meanGapSec,
+    costNowUsd: ev.priced.expectedCost, poolIndex: poolIndexOf(topo, ev.priced.tier.cachePool),
+    poolLivesAfterSec: topo.pools.map((p, q) => sessionPoolWallLifeSec(ev.state, profile.id, p, keys, topo.minTokens[q], ev.execEndMs)),
+    queueWaitSec: ev.priced.waitSeconds,
   };
 };
 
-export type WireDecisionInput = {
+export type WireDecisionInput = PlanningOptions & {
   readonly profile: ProviderProfile;
   readonly state: CacheState;
   readonly t: WireReplayTurn;
   readonly prevT: WireReplayTurn | null;
   readonly submittedMs: number;
+  readonly turnIndex?: number;
   readonly durMsEst: number;
   readonly outEst: number;
   readonly priorIdleGapSec: number;
@@ -272,22 +272,21 @@ export type WireDecisionResult = {
   readonly gateOpened: boolean;
 };
 
-type PricingPack = {
+export type PricingPack = {
   settings: WireEvalSettings; scoringTurn: WireReplayTurn; topo: PoolTopology;
   candidates: WireActionCandidate[]; baselineIndex: number; meanGapSec: number; livePoolIndex: number;
   candEvals: WireTurnEval[]; evals: WireCandidateEval[];
 };
 
 const priceDecisionCandidates = (
-  input: WireDecisionInput, settings: WireEvalSettings, missProbAtLife: (s: number) => number,
+  input: WireDecisionInput, settings: WireEvalSettings, meanGapSec: number,
 ): PricingPack => {
   const { profile, state, prevT, submittedMs } = input;
   const scoringTurn: WireReplayTurn = { ...input.t, startMs: submittedMs, endMs: submittedMs + input.durMsEst, out: input.outEst };
-  const { candidates, baselineIndex } = wireCandidates(profile, { includeStaticMixed: input.t.staticPrefixTokens > 0 });
+  const { candidates, baselineIndex } = wireCandidates(profile, { includeStaticMixed: input.t.staticPrefixTokens > 0 && !topLevel(profile, settings) });
   const candEvals = candidates.map((c) => evalWireTurn(cloneCacheState(state), profile, c.route, scoringTurn, prevT, submittedMs, c, settings));
-  const meanGapSec = expectedIdleGapSec(missProbAtLife);
   const topo = poolTopologyOf(profile);
-  const evals = candEvals.map((ev, i) => candidateWireEval(ev, profile, candidates[i]!, scoringTurn, prevT, submittedMs, topo, meanGapSec, settings));
+  const evals = candEvals.map(ev => candidateSummary(ev, profile, topo));
   return { settings, scoringTurn, topo, candidates, baselineIndex, meanGapSec, livePoolIndex: livePoolIndexOf(profile, topo), candEvals, evals };
 };
 
@@ -297,45 +296,29 @@ const isColdSession = (
   input: WireDecisionInput, settings: WireEvalSettings, topo: PoolTopology,
 ): boolean => {
   const { profile, state, prevT, submittedMs } = input;
-  const facts = factsOf(input.t, profile, { submittedStartMs: submittedMs, prevT }, settings);
-  return topo.pools.every((pool, q) => poolLifeForFacts(state, profile.id, pool, facts, topo.minTokens[q]!, submittedMs) <= 0);
+  const facts = factsOf(state, input.t, profile, { submittedStartMs: submittedMs, prevT }, settings);
+  return topo.pools.every((pool, q) => sessionPoolWallLifeSec(state, profile.id, pool, facts, topo.minTokens[q], submittedMs) <= 0);
 };
 
-const allowedWireIndices = (input: WireDecisionInput, pack: PricingPack): number[] => {
-  const budgetSec = input.sessionWaitBudgetSec ?? 0;
-  const usedFrozen = input.usedFrozenWaitSec ?? 0;
-  return pack.candidates.map((_, i) => i).filter((i) => {
-    if (budgetSec <= 0) return true;
-    const tier = tierOf(input.profile, pack.candidates[i]!.route)!;
-    return !tier.freezeWhileWaiting || usedFrozen + pack.candEvals[i]!.priced.waitSeconds <= budgetSec;
-  });
-};
+export const wireWaitAllowed = (priced: TurnPrice, budgetSec = 0, usedFrozen = 0): boolean =>
+  !budgetSec || !priced.tier.freezeWhileWaiting || usedFrozen + priced.waitSeconds <= budgetSec;
+const allowedWireIndices = (input: WireDecisionInput, pack: PricingPack): number[] =>
+  pack.candEvals.flatMap(({ priced }, i) => wireWaitAllowed(priced, input.sessionWaitBudgetSec, input.usedFrozenWaitSec) ? [i] : []);
 
-const runSubGate = (
-  pack: PricingPack, allowedIndices: number[], incumbentPool: number, kappa: number, margin: number,
-  scoreBase: Pick<WireScoreOptions, 'missProbAtLife' | 'missProbAtStep' | 'terminalProb' | 'terminalProbAt'>,
-): { poolSwitchCostUsd: (f: number, t: number) => number; recreatePremium: number; subEvals: WireCandidateEval[]; gate: WireGateDetail } => {
-  const recreatePremium = Math.max(0, pack.evals[pack.baselineIndex]!.nextCostMissUsd - pack.evals[pack.baselineIndex]!.nextCostHitUsd);
-  const poolSwitchCostUsd = (from: number, to: number): number => (from === to ? 0 : kappa * recreatePremium);
-  const subEvals = allowedIndices.map((i) => pack.evals[i]!);
-  const scoreOpts: WireScoreOptions = { ...scoreBase, poolSwitchCostUsd, incumbentPool, rolloutCache: new Map() };
-  const subBaseline = allowedIndices.indexOf(pack.baselineIndex);
-  const scores = scoreWireCandidates(subEvals, scoreOpts);
-  const gate = wireGateFromScores(subEvals, scores, { ...scoreOpts, baselineIndex: subBaseline, margin });
-  return { poolSwitchCostUsd, recreatePremium, subEvals, gate };
-};
-
-/* Full Decision-A step: price candidates on cloned cache state, filter optional
-   session wait budget, run common-mu rollout + Schmitt gate on the permitted set.
-   `state` is never mutated. Pure-$ by default (no budget cap, kappa=0.2). */
+/* Optional switching friction is measured against a cold Live quote, never billed. */
 const decisionResultOf = (
-  pack: PricingPack, features: WireGapFeatures, missProbAtLife: WireDecisionResult['missProbAtLife'],
+  input: WireDecisionInput, pack: PricingPack, features: WireGapFeatures, law: WireGapDistribution,
   terminalProbAt: (k: number) => number, ctx: { allowedIndices: number[]; incumbentPool: number; kappa: number; margin: number },
-  missProbAtStep?: WireScoreOptions['missProbAtStep'],
 ): WireDecisionResult => {
   const { allowedIndices, incumbentPool, kappa, margin } = ctx;
-  const { poolSwitchCostUsd, recreatePremium, subEvals, gate } = runSubGate(pack, allowedIndices, incumbentPool, kappa, margin, { missProbAtLife, missProbAtStep, terminalProb: terminalProbAt(0), terminalProbAt });
-  const chosenIndex = allowedIndices[gate.chosenIndex]!;
+  const missProbAtLife = law.survival;
+  const recreatePremium = kappa ? Math.max(0, evalWireTurn(createCacheState(), input.profile, 'live', pack.scoringTurn,
+    input.prevT, input.submittedMs, {}, pack.settings).priced.expectedCost - pack.evals[pack.baselineIndex].costNowUsd) : 0;
+  const poolSwitchCostUsd = (from: number, to: number) => from === to ? 0 : kappa * recreatePremium;
+  const subEvals = allowedIndices.map(i => pack.evals[i]);
+  const scores = continuationScores(input, pack, law, allowedIndices).map((s, i) => s + poolSwitchCostUsd(incumbentPool, subEvals[i].poolIndex));
+  const gate = wireGateFromScores(subEvals, scores, { incumbentPool, margin, baselineIndex: allowedIndices.indexOf(pack.baselineIndex) });
+  const chosenIndex = allowedIndices[gate.chosenIndex];
   return {
     candidates: pack.candidates, baselineIndex: pack.baselineIndex, features, terminalProb: terminalProbAt(0), terminalProbAt, missProbAtLife,
     meanGapSec: pack.meanGapSec, poolTopology: pack.topo, livePoolIndex: pack.livePoolIndex,
@@ -346,40 +329,20 @@ const decisionResultOf = (
   };
 };
 
-/* Future rollout turns are not anchored to the just-observed pause: mean-revert
-   priorGapBand toward the model's expected-gap band (half-life 1 turn). LODO
-   train+test gain at 3h queue; cold sessions keep trigger-marginal survival. */
-const progressedMissProbFn = (
-  model: WireGapModel, features: WireGapFeatures, meanGapSec: number, cold: boolean,
-): WireScoreOptions['missProbAtStep'] => {
-  if (cold) return undefined;
-  const eqBand = wireGapBandOf(meanGapSec, PRIOR_GAP_BAND_EDGES);
-  return (offset, life) => {
-    if (life <= 0) return 1;
-    const w = 1 - 0.5 ** offset;
-    const pg = Math.round(features.priorGapBand + (eqBand - features.priorGapBand) * w);
-    return model.lookupMissProb({ ...features, priorGapBand: pg }, life);
-  };
-};
-
 export const evaluateWireDecision = (input: WireDecisionInput): WireDecisionResult => {
   const settings = input.settings ?? DEFAULT_WIRE_EVAL_SETTINGS;
   const { model, t } = input;
-  const features = wireGapFeatures({ trigger: t.stepTrigger === 'user' ? 'user' : 'tool', priorIdleGapSec: input.priorIdleGapSec, pastIdleGapsSec: input.pastIdleGapsSec });
+  const features = wireLineageFeatures({ trigger: wireTriggerOf(t), turnIndex: input.turnIndex ?? 0,
+    priorIdleGapSec: input.priorIdleGapSec, pastIdleGapsSec: input.pastIdleGapsSec });
   const topo = poolTopologyOf(input.profile);
   const cold = isColdSession(input, settings, topo);
-  const missProbAtLife = cold
-    ? (lifeSec: number): number => model.lookupTriggerSurvival(features.trigger, lifeSec)
-    : (lifeSec: number): number => model.lookupMissProb(features, lifeSec);
-  /* Decision for the turn at lineage index N faces exit hazard of the gap
-     AFTER that turn: k=0 hazard is for turnIndex N. */
-  const baseTurnIndex = input.pastIdleGapsSec.length;
-  const terminalProbAt = (turnOffset: number): number => model.terminalProbability(features.trigger, baseTurnIndex + turnOffset);
-  const pack = priceDecisionCandidates(input, settings, missProbAtLife);
-  /* Cold start has no warm incumbent: no kappa rebuild charge or Schmitt margin. */
+  const law = model.distribution(features.turnIndex === 0 ? features.trigger : features);
+  const terminalProbAt = (turnOffset: number): number => model.terminalProbability(features.trigger, features.turnIndex + turnOffset);
+  const pack = priceDecisionCandidates(input, settings, law.meanSec);
+  /* Cold start has no warm incumbent: switch penalty and margin are zero. */
   const kappa = cold ? 0 : (input.kappa ?? WIRE_POOL_SWITCH_KAPPA), margin = cold ? 0 : (input.margin ?? DEFAULT_WIRE_MIN_MARGIN);
   const ctx = { allowedIndices: allowedWireIndices(input, pack), incumbentPool: input.incumbentPool ?? pack.livePoolIndex, kappa, margin };
-  return decisionResultOf(pack, features, missProbAtLife, terminalProbAt, ctx, progressedMissProbFn(model, features, pack.meanGapSec, cold));
+  return decisionResultOf(input, pack, features, law, terminalProbAt, ctx);
 };
 
 export type WireConversationCandidate = WireActionCandidate;
@@ -393,6 +356,10 @@ export type WireConversationRow = {
   readonly lineageId: string;
   readonly stepTrigger: string | null;
   readonly submittedMs: number;
+  readonly execEndMs: number;
+  readonly readTokens: number;
+  readonly writeTokens: number;
+  readonly ordinaryTokens: number;
   readonly priorIdleGapSec: number;
   readonly pastIdleGapsSec: readonly number[];
   readonly chosenIndex: number;
@@ -450,7 +417,7 @@ export type WireConversationResult = {
   readonly totalTokens: number;
 };
 
-export type WireConversationOptions = {
+export type WireConversationOptions = PlanningOptions & {
   readonly profile: ProviderProfile;
   readonly turns: readonly WireReplayTurn[];
   readonly model: WireGapModel;
@@ -460,95 +427,6 @@ export type WireConversationOptions = {
   readonly sessionWaitBudgetSec?: number;
 };
 export type WireConversationOpts = WireConversationOptions;
-
-type WireConversationContext = {
-  readonly profile: ProviderProfile;
-  readonly model: WireGapModel;
-  readonly settings: WireEvalSettings;
-  readonly kappa?: number;
-  readonly margin?: number;
-  readonly sessionWaitBudgetSec?: number;
-};
-type WireConversationCursor = {
-  state: CacheState;
-  clocks: Map<string, WireLineageClock>;
-  prevTraceByLineage: Map<string, WireReplayTurn>;
-  pastDurMs: number[];
-  pastOuts: number[];
-  frozenWaitBySession: Map<string, number>;
-};
-type WireConversationArrival = {
-  readonly lineage: string;
-  readonly clock: WireLineageClock | undefined;
-  readonly prevT: WireReplayTurn | null;
-  readonly submittedMs: number;
-};
-
-const newWireConversationCursor = (): WireConversationCursor => ({
-  state: createCacheState(), clocks: new Map(), prevTraceByLineage: new Map(),
-  pastDurMs: [], pastOuts: [], frozenWaitBySession: new Map(),
-});
-const conversationContextOf = (opts: WireConversationOptions): WireConversationContext => ({
-  profile: opts.profile, model: opts.model, settings: opts.settings ?? DEFAULT_WIRE_EVAL_SETTINGS,
-  kappa: opts.kappa, margin: opts.margin, sessionWaitBudgetSec: opts.sessionWaitBudgetSec,
-});
-const conversationLineageOf = (t: WireReplayTurn): string => t.lineageId || t.session;
-const conversationArrivalOf = (cursor: WireConversationCursor, t: WireReplayTurn): WireConversationArrival => {
-  const lineage = conversationLineageOf(t);
-  const clock = cursor.clocks.get(lineage);
-  const prevT = cursor.prevTraceByLineage.get(lineage) ?? null;
-  return { lineage, clock, prevT, submittedMs: wireArrivalMs(clock, prevT, t) };
-};
-const priorIdleGapSecOf = (arrival: WireConversationArrival): number => arrival.clock
-  ? Math.max(0, (arrival.submittedMs - arrival.clock.readyMs) / 1000)
-  : 0;
-const commitConversationCursor = (
-  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival,
-  execEndMs: number, poolIndex?: number,
-): void => {
-  const next = advanceWireClock(arrival.clock, execEndMs, arrival.submittedMs);
-  if (poolIndex !== undefined) next.poolIndex = poolIndex;
-  cursor.clocks.set(arrival.lineage, next);
-  cursor.prevTraceByLineage.set(arrival.lineage, t);
-};
-
-const decideConversationTurn = (
-  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival, ctx: WireConversationContext,
-): WireDecisionResult => evaluateWireDecision({
-  profile: ctx.profile, state: cursor.state, t, prevT: arrival.prevT, submittedMs: arrival.submittedMs,
-  durMsEst: causalDurationMs(cursor.pastDurMs), outEst: causalOutTokens(cursor.pastOuts),
-  priorIdleGapSec: priorIdleGapSecOf(arrival), pastIdleGapsSec: arrival.clock?.gapsSec ?? [], model: ctx.model,
-  settings: ctx.settings, margin: ctx.margin, kappa: ctx.kappa, incumbentPool: arrival.clock?.poolIndex,
-  sessionWaitBudgetSec: ctx.sessionWaitBudgetSec,
-  usedFrozenWaitSec: cursor.frozenWaitBySession.get(t.session) ?? 0,
-});
-const commitPolicyConversationTurn = (
-  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival,
-  decision: WireDecisionResult, ctx: WireConversationContext,
-): WireTurnEval => {
-  const index = decision.chosenIndex;
-  const candidate = decision.candidates[index]!;
-  const committed = evalWireTurn(cursor.state, ctx.profile, candidate.route, t, arrival.prevT, arrival.submittedMs, candidate, ctx.settings);
-  cursor.state = committed.state;
-  if (committed.priced.tier.freezeWhileWaiting) {
-    const used = cursor.frozenWaitBySession.get(t.session) ?? 0;
-    cursor.frozenWaitBySession.set(t.session, used + committed.priced.waitSeconds);
-  }
-  commitConversationCursor(cursor, t, arrival, committed.execEndMs, decision.evals[index]!.poolIndex);
-  return committed;
-};
-const commitLiveConversationTurn = (
-  cursor: WireConversationCursor, t: WireReplayTurn, arrival: WireConversationArrival, ctx: WireConversationContext,
-): WireTurnEval => {
-  const committed = evalWireTurn(cursor.state, ctx.profile, 'live', t, arrival.prevT, arrival.submittedMs, {}, ctx.settings);
-  cursor.state = committed.state;
-  commitConversationCursor(cursor, t, arrival, committed.execEndMs);
-  return committed;
-};
-const advanceConversationCausalWindow = (cursor: WireConversationCursor, t: WireReplayTurn): void => {
-  cursor.pastDurMs = [...cursor.pastDurMs.slice(-31), durMs(t)];
-  cursor.pastOuts = [...cursor.pastOuts.slice(-31), t.out];
-};
 
 const candidateSummaryOf = (decision: WireDecisionResult) => ({
   candidates: decision.candidates.map((c) => ({ ...c })),
@@ -560,7 +438,7 @@ const candidateSummaryOf = (decision: WireDecisionResult) => ({
   candidatePoolIndices: decision.evals.map((e) => e.poolIndex),
 });
 const decisionSummaryOf = (decision: WireDecisionResult, chosen: WireCandidateEval) => {
-  const lifeSec = Math.max(0, chosen.poolLivesAfterSec[chosen.poolIndex]! - chosen.queueWaitSec);
+  const lifeSec = Math.max(0, chosen.poolLivesAfterSec[chosen.poolIndex] - chosen.queueWaitSec);
   return {
     ...candidateSummaryOf(decision), scores: [...decision.scores], allowedIndices: [...decision.allowedIndices],
     chosenSubIndex: decision.chosenSubIndex, rawBestSubIndex: decision.rawBestSubIndex, refSubIndex: decision.refSubIndex,
@@ -572,17 +450,17 @@ const decisionSummaryOf = (decision: WireDecisionResult, chosen: WireCandidateEv
     decisionQueueWaitSec: chosen.queueWaitSec,
   };
 };
-const conversationRowOf = (
-  turnIndex: number, t: WireReplayTurn, arrival: WireConversationArrival,
-  decision: WireDecisionResult, committed: WireTurnEval,
-): WireConversationRow => {
+const conversationRowOf = (event: WireReplayEvent): WireConversationRow => {
+  const { t, sourceIndex, submittedMs, priorIdleGapSec, pastIdleGapsSec, decision, committed } = event;
+  if (!decision) throw new Error('Missing conversation decision');
   const index = decision.chosenIndex;
-  const candidate = decision.candidates[index]!;
-  const chosen = decision.evals[index]!;
+  const candidate = decision.candidates[index];
+  const chosen = decision.evals[index];
+  const { readTokens, writeTokens, ordinaryTokens } = committed.outcome;
   return {
-    turnIndex, session: t.session, lineageId: arrival.lineage, stepTrigger: t.stepTrigger,
-    submittedMs: arrival.submittedMs, priorIdleGapSec: priorIdleGapSecOf(arrival),
-    pastIdleGapsSec: [...(arrival.clock?.gapsSec ?? [])], chosenIndex: index, chosenLabelRoute: candidate.route,
+    turnIndex: sourceIndex, session: t.session, lineageId: t.lineageId || t.session, stepTrigger: t.stepTrigger,
+    submittedMs, priorIdleGapSec, readTokens, writeTokens, ordinaryTokens, execEndMs: committed.execEndMs,
+    pastIdleGapsSec: [...pastIdleGapsSec], chosenIndex: index, chosenLabelRoute: candidate.route,
     chosenWriteId: candidate.writeId, chosenStaticWriteId: candidate.staticWriteId, writeEnabled: candidate.writeEnabled,
     poolIndex: chosen.poolIndex, incumbentPool: decision.incumbentPool,
     switchedPool: chosen.poolIndex !== decision.incumbentPool, kappa: decision.kappa, margin: decision.margin,
@@ -591,51 +469,16 @@ const conversationRowOf = (
   };
 };
 
-type WireConversationTotals = {
-  totalCostUsd: number; liveDefaultCostUsd: number; waitSecTotal: number;
-  readTokens: number; writeTokens: number; ordinaryTokens: number; totalTokens: number;
-};
-const newWireConversationTotals = (): WireConversationTotals => ({
-  totalCostUsd: 0, liveDefaultCostUsd: 0, waitSecTotal: 0,
-  readTokens: 0, writeTokens: 0, ordinaryTokens: 0, totalTokens: 0,
-});
-const addConversationTotals = (totals: WireConversationTotals, committed: WireTurnEval): void => {
-  totals.totalCostUsd += committed.priced.expectedCost;
-  totals.waitSecTotal += committed.priced.waitSeconds;
-  totals.readTokens += committed.outcome.readTokens;
-  totals.writeTokens += committed.outcome.writeTokens;
-  totals.ordinaryTokens += committed.outcome.ordinaryTokens;
-  totals.totalTokens += committed.inputTokens;
-};
-const conversationResultOf = (rows: WireConversationRow[], totals: WireConversationTotals): WireConversationResult => ({
-  rows, totalCostUsd: totals.totalCostUsd, liveDefaultCostUsd: totals.liveDefaultCostUsd,
-  savingsVsLivePct: totals.liveDefaultCostUsd > 0 ? 100 * (1 - totals.totalCostUsd / totals.liveDefaultCostUsd) : 0,
-  waitSecTotal: totals.waitSecTotal, readTokens: totals.readTokens, hitTokens: totals.readTokens,
-  writeTokens: totals.writeTokens, ordinaryTokens: totals.ordinaryTokens, totalTokens: totals.totalTokens,
-});
-
-/* Replay one profile over one ordered conversation. The live arm has independent
-   cache/clock state, so its arrivals and commits mirror runFixed live-default. */
+/* Independent sessions: queue waits can change the submission order. */
 export const runWireConversation = (opts: WireConversationOptions): WireConversationResult => {
-  const ctx = conversationContextOf(opts);
-  const policy = newWireConversationCursor();
-  const live = newWireConversationCursor();
-  const totals = newWireConversationTotals();
   const rows: WireConversationRow[] = [];
-  for (const [turnIndex, t] of opts.turns.entries()) {
-    const arrival = conversationArrivalOf(policy, t);
-    const decision = decideConversationTurn(policy, t, arrival, ctx);
-    const committed = commitPolicyConversationTurn(policy, t, arrival, decision, ctx);
-    const liveArrival = conversationArrivalOf(live, t);
-    const liveCommitted = commitLiveConversationTurn(live, t, liveArrival, ctx);
-    rows.push(conversationRowOf(turnIndex, t, arrival, decision, committed));
-    addConversationTotals(totals, committed);
-    totals.liveDefaultCostUsd += liveCommitted.priced.expectedCost;
-    advanceConversationCausalWindow(policy, t);
-  }
-  return conversationResultOf(rows, totals);
+  const bill = replayWireSession({ ...opts, onTurn: event => rows.push(conversationRowOf(event)) });
+  const { totalCostUsd: liveDefaultCostUsd } = replayWireSession({ ...opts, fixed: { route: 'live' } });
+  const { totalCostUsd, waitSecTotal, readTokens, writeTokens, ordinaryTokens, totalTokens } = bill;
+  return {
+    rows, totalCostUsd, liveDefaultCostUsd, waitSecTotal, readTokens, hitTokens: readTokens, writeTokens, ordinaryTokens, totalTokens,
+    savingsVsLivePct: liveDefaultCostUsd > 0 ? 100 * (1 - totalCostUsd / liveDefaultCostUsd) : 0,
+  };
 };
 
-/* Narrow helper for UI labels keyed by trigger kind. */
 export const wireTriggerOf = (t: Pick<WireReplayTurn, 'stepTrigger'>): WireTrigger => (t.stepTrigger === 'user' ? 'user' : 'tool');
-export { chooseWireAction };

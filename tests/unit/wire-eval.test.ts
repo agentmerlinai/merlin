@@ -5,25 +5,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { createCacheState, cloneCacheState } from '../../apps/web/src/data/batch-estimation.ts';
+import { createCacheState } from '../../apps/web/src/data/batch-estimation.ts';
 import { PROVIDER_PROFILES, profileById } from '../../apps/web/src/data/batch-catalog.ts';
 import {
-  DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA, chooseWireAction, isWireRoutable, wireGapModelFromData,
+  wireGateFromScores, isWireRoutable, wireGapModelFromData, DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA,
   type WireGapModelData,
 } from '../../apps/web/src/data/wire-router.ts';
 import {
   DEFAULT_WIRE_EVAL_SETTINGS, advanceWireClock, causalDurationMs, causalOutTokens, evalWireTurn, evaluateWireDecision,
-  runWireConversation, wireArrivalMs, type WireReplayTurn,
+  replayWireSession, runWireConversation, wireArrivalMs, type WireReplayTurn,
 } from '../../apps/web/src/data/wire-eval.ts';
-import {
-  WIRE_BENCHMARK_ROWS, WIRE_SLICE_ORDER, WIRE_KAPPA_SENSITIVITY_OPENAI_3H, benchmarkRow, meanSavingsPct, kappa0OpenAi3hMean,
-  meanWarmingPct,
-} from '../../apps/web/src/pages/runtime-routing/wire-gap-benchmarks.ts';
+import { benchmark, results, worstRisk, worstSlice } from '../../apps/web/src/pages/runtime-routing/wire-gap-benchmarks.ts';
+import { WIRE_SLICE_ORDER } from '../../apps/web/src/pages/runtime-routing/wire-slices.ts';
+import { DEFAULT_PLANNING } from '../../apps/web/src/data/oxford-plan.ts';
+import warmReport from '../../apps/web/src/data/oxford-results/b5.json' with { type: 'json' };
 import {
   DEFAULT_PROFILE_BY_SLICE, DEFAULT_WIRE_CALCULATOR_INPUTS, WIRE_CONVERSATIONS, conversationById,
   inputsWithConversation, runWireCalculator, type WireCalculatorInputs,
 } from '../../apps/web/src/pages/runtime-routing/wire-gap-calculator-model.ts';
-import { WIRE_GAP_BEST, findBestWireGap } from '../../apps/web/src/pages/runtime-routing/wire-gap-best.ts';
+import { fixedArms, isolatedProfile } from '../../apps/web/src/data/wire-policies.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const priorData = JSON.parse(readFileSync(path.join(ROOT, 'apps/web/src/data/wire-gap-prior.json'), 'utf8')) as WireGapModelData;
@@ -33,39 +33,37 @@ const turnAt = (startMs: number, durSec: number, trigger: 'tool' | 'user' = 'too
   session: 's1', lineageId: 's1', step: 1, startMs, endMs: startMs + durSec * 1000,
   tot: 80_000, out: 600, diagCached: 0, staticPrefixTokens: 16_000,
   mutation: null, mutationCause: null, stepTrigger: trigger,
-  lcpTokensVsPrevSameSession: 78_000, harness: 'test',
+  lcpTokensVsPrevSameSession: 80_000, harness: 'test',
 });
 
-const warmLiveState = (profileId: string, batchWaitSec: number) => {
-  const profile = profileById(profileId);
+const afterLiveWrite = (batchWaitSec: number, submittedMs = 600_000) => {
+  const profile = profileById('openai-gpt-6.3-astra');
   const state = createCacheState();
-  const warmTurn = turnAt(0, 12);
-  evalWireTurn(state, profile, 'live', warmTurn, null, 0, {});
-  const submittedMs = 600_000; // 10 min later: pool partially aged, not empty of other pools
-  return { profile, state, t: turnAt(submittedMs, 15), submittedMs, settings: { ...DEFAULT_WIRE_EVAL_SETTINGS, tierWaitSeconds: { batch: batchWaitSec } } };
+  const prevT = turnAt(0, 12);
+  evalWireTurn(state, profile, 'live', prevT, null, 0, {});
+  return {
+    profile, state, prevT, t: turnAt(submittedMs, 15), submittedMs, durMsEst: 15_000, outEst: 600,
+    turnIndex: 15, priorIdleGapSec: (submittedMs - prevT.endMs) / 1000, pastIdleGapsSec: Array(8).fill(900),
+    model: MODEL, settings: { ...DEFAULT_WIRE_EVAL_SETTINGS, tierWaitSeconds: { batch: batchWaitSec } },
+  };
 };
 
-test('wire-eval evaluateWireDecision prices on clones without mutating input state and agrees with public chooseWireAction', () => {
-  const { profile, state, t, submittedMs, settings } = warmLiveState('openai-gpt-6.3-astra', 10_800);
-  const before = JSON.stringify([...state.entries()].sort(([a], [b]) => a.localeCompare(b)));
-  const result = evaluateWireDecision({
-    profile, state, t, prevT: null, submittedMs, durMsEst: 15_000, outEst: 600,
-    priorIdleGapSec: 600, pastIdleGapsSec: Array(8).fill(900),
-    model: MODEL, settings, margin: DEFAULT_WIRE_MIN_MARGIN, kappa: WIRE_POOL_SWITCH_KAPPA,
-  });
-  const after = JSON.stringify([...state.entries()].sort(([a], [b]) => a.localeCompare(b)));
-  assert.equal(after, before, 'evaluateWireDecision must never mutate caller cache state');
+test('wire-eval prices on clones and gates the eligible scores against the incumbent pool', () => {
+  const input = afterLiveWrite(10_800);
+  const { profile, state } = input;
+  const result = evaluateWireDecision(input);
+  assert.deepEqual(state, afterLiveWrite(10_800).state, 'evaluateWireDecision must never mutate caller cache state');
 
   assert.ok(result.allowedIndices.includes(result.chosenIndex));
   assert.equal(result.subEvals.length, result.allowedIndices.length);
   assert.equal(result.scores.length, result.allowedIndices.length);
   for (const s of result.scores) assert.ok(Number.isFinite(s));
-  const directPick = chooseWireAction(result.subEvals, {
-    missProbAtLife: result.missProbAtLife, terminalProb: result.terminalProb, terminalProbAt: result.terminalProbAt,
-    poolSwitchCostUsd: result.poolSwitchCostUsd, incumbentPool: result.incumbentPool,
-    baselineIndex: result.allowedIndices.indexOf(result.baselineIndex), margin: result.margin,
+  const gate = wireGateFromScores(result.subEvals, result.scores, {
+    incumbentPool: result.incumbentPool, baselineIndex: result.allowedIndices.indexOf(result.baselineIndex), margin: result.margin,
   });
-  assert.equal(result.chosenSubIndex, directPick, 'shared evaluator picks identical action to public chooseWireAction');
+  assert.equal(result.chosenIndex, result.allowedIndices[gate.chosenIndex]);
+  assert.equal(result.scores[result.rawBestSubIndex], Math.min(...result.scores));
+  assert.equal(result.gateOpened, gate.chosenIndex !== gate.bestIndex);
 
   for (const i of result.allowedIndices) {
     const ev = result.evals[i]!;
@@ -75,12 +73,9 @@ test('wire-eval evaluateWireDecision prices on clones without mutating input sta
 });
 
 test('wire-eval session wait budget filters frozen candidates before rollout selection', () => {
-  const { profile, state, t, submittedMs, settings } = warmLiveState('openai-gpt-6.3-astra', 10_800);
-  const res = evaluateWireDecision({
-    profile, state: cloneCacheState(state), t, prevT: null, submittedMs, durMsEst: 15_000, outEst: 600,
-    priorIdleGapSec: 600, pastIdleGapsSec: Array(8).fill(900), model: MODEL, settings,
-    sessionWaitBudgetSec: 600,
-  });
+  const input = afterLiveWrite(10_800);
+  const { profile } = input;
+  const res = evaluateWireDecision({ ...input, sessionWaitBudgetSec: 600 });
   for (const i of res.allowedIndices) {
     const cand = res.candidates[i]!;
     const tier = profile.tiers.find((x) => x.id === cand.route)!;
@@ -96,11 +91,7 @@ test('wire-eval session wait budget filters frozen candidates before rollout sel
 });
 
 test('wire-eval pool switch charge contract and monotone miss probability on physical pools', () => {
-  const { profile, state, t, submittedMs, settings } = warmLiveState('openai-gpt-6.3-astra', 600);
-  const res = evaluateWireDecision({
-    profile, state, t, prevT: null, submittedMs, durMsEst: 15_000, outEst: 600,
-    priorIdleGapSec: 600, pastIdleGapsSec: Array(8).fill(900), model: MODEL, settings, kappa: 0.5,
-  });
+  const res = evaluateWireDecision({ ...afterLiveWrite(600), kappa: 0.5 });
   const pools = res.poolTopology.pools;
   assert.ok(pools.includes('openai-batch'), 'OpenAI batch pool is tracked as its own physical pool');
   for (let p = 0; p < pools.length; p += 1) {
@@ -111,33 +102,53 @@ test('wire-eval pool switch charge contract and monotone miss probability on phy
   assert.ok(res.missProbAtLife(60) >= res.missProbAtLife(600) - 1e-12, 'miss probability never rises with longer remaining life');
 });
 
-test('wire-gap benchmark module holds 24 verified LODO rows and reduces means to validated figures', () => {
-  assert.equal(WIRE_BENCHMARK_ROWS.length, 24);
-  assert.equal(WIRE_SLICE_ORDER.length, 4);
-  for (const scenario of ['b600', '3h'] as const) {
-    for (const profileId of ['openai-gpt-6.3-astra', 'anthropic-sonnet-5.6', 'gemini-carbon']) {
-      for (const slice of WIRE_SLICE_ORDER) {
-        const r = benchmarkRow(scenario, slice, profileId);
-        assert.equal(r.profileId, profileId);
-      }
+test('Oxford publication uses shipped defaults, opposite-source priors and a matched warm run', () => {
+  assert.equal(benchmark.warm, false);
+  assert.deepEqual(warmReport.metadata, { ...benchmark, warm: true });
+  assert.deepEqual(benchmark.defaults, Object.fromEntries(Object.entries(DEFAULT_WIRE_EVAL_SETTINGS).filter(([, v]) => v !== undefined)));
+  assert.deepEqual(benchmark.policy, { pools: 'isolated', planning: DEFAULT_PLANNING, kappa: WIRE_POOL_SWITCH_KAPPA,
+    margin: DEFAULT_WIRE_MIN_MARGIN, sessionWaitBudgetSec: 0 });
+  for (const [target, fold] of Object.entries(benchmark.folds)) {
+    assert.notEqual(target, fold.source);
+    assert.equal(fold.schema, priorData.schemaVersion);
+  }
+});
+
+test('all 24 slices and their summaries compare every eligible fixed policy on identical terms', () => {
+  assert.equal(results.length, 6);
+  for (const cell of results) {
+    assert.deepEqual(cell.slices.map(s => s.slice), WIRE_SLICE_ORDER);
+    const names = Object.keys(fixedArms(isolatedProfile(profileById(cell.profileId))));
+    for (const row of [cell, cell.pooled, ...cell.slices]) {
+      assert.deepEqual(row.test.fixed.map(f => f.id), names);
+      assert.deepEqual(row.test.fixed, row.warm.fixed);
+      assert.deepEqual(row.all.fixed, row.warmAll.fixed);
     }
   }
-  assert.equal(meanSavingsPct('b600', 'openai-gpt-6.3-astra', 'wire-gap').toFixed(2), '51.48');
-  assert.equal(meanSavingsPct('b600', 'openai-gpt-6.3-astra', 'wire-gap', 'test').toFixed(2), '51.23');
-  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap').toFixed(2), '5.03');
-  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap', 'test').toFixed(2), '3.80');
-  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'batch-default').toFixed(2), '-441.80');
-  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'batch-default', 'test').toFixed(2), '-461.74');
-  assert.equal(kappa0OpenAi3hMean('all').toFixed(2), '2.78');
-  const localPi = benchmarkRow('3h', 'pi-local', 'openai-gpt-6.3-astra').wireGap;
-  assert.equal(localPi.savingsAllPct.toFixed(2), '1.90');
-  assert.equal(localPi.savingsTestPct.toFixed(2), '1.67');
-  const sens = WIRE_KAPPA_SENSITIVITY_OPENAI_3H;
-  assert.ok(Math.abs(sens[0]!.savingsAllPct - kappa0OpenAi3hMean('all')) < 1e-6);
-  assert.ok(Math.abs(sens[1]!.savingsAllPct - meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap')) < 1e-6);
-  assert.ok(sens[1]!.trainSavingsPct > sens[0]!.trainSavingsPct && sens[1]!.trainSavingsPct > sens[2]!.trainSavingsPct, 'shipped kappa beats k=0 and k=0.3 on train-only OpenAI 3h');
-  assert.ok(Math.abs(meanWarmingPct('pi15-b600', 'base', 'all') - meanSavingsPct('b600', 'anthropic-sonnet-5.6', 'wire-gap')) < 0.01, 'warming base arm matches main Anthropic b600 mean');
-  assert.ok(meanWarmingPct('pi15-b600', 'warm', 'all') > meanWarmingPct('pi15-b600', 'base', 'all'), 'opt-in pi15 warming net improves measured Anthropic b600 mean');
+});
+
+const nearReport = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 3e-6, `${actual} vs ${expected}`);
+test('published means weight slices equally; pooled savings use total bills; fixed winners use one whole policy', () => {
+  for (const cell of results) for (const split of ['test', 'all', 'warm', 'warmAll'] as const) {
+    const slices = cell.slices.map(s => s[split]);
+    const macro = cell[split], pooled = cell.pooled[split];
+    nearReport(macro.oxford.savingPct, slices.reduce((sum, r) => sum + r.oxford.savingPct, 0) / slices.length);
+    nearReport(pooled.oxford.usd!, slices.reduce((sum, r) => sum + r.oxford.usd!, 0));
+    nearReport(pooled.oxford.savingPct, 100 * (1 - pooled.oxford.usd! / pooled.live.usd!));
+    for (const row of [macro, pooled, ...slices]) {
+      assert.equal(row.best.savingPct, Math.max(...row.fixed.map(f => f.savingPct)));
+      nearReport(row.deficitPp, row.best.savingPct - row.oxford.savingPct);
+      assert.ok(row.deficit95[0]! <= row.deficit95[1]!);
+    }
+  }
+});
+
+test('the largest slice loss and adverse pilot are not hidden by the six test means', () => {
+  assert.equal(worstSlice.slice, 'pi-fi16');
+  assert.equal(worstSlice.test.best.id, 'live-1h');
+  assert.ok(worstSlice.test.deficitPp > 1 && worstSlice.test.deficit95[0]! > 0);
+  assert.equal(worstRisk.variant, 'strictBlocks');
+  assert.ok(worstRisk.deficitPp > 100);
 });
 
 test('wire calculator is deterministic and its totals match the shared conversation runner', () => {
@@ -154,11 +165,12 @@ test('wire calculator is deterministic and its totals match the shared conversat
   assert.equal(a.result.waitSecTotal, b.result.waitSecTotal);
 
   const conversation = conversationById(inputs.conversationId);
-  const direct = runWireConversation({
-    profile: profileById(inputs.profileId), turns: conversation.turns, model: MODEL, settings: inputs.settings,
-    kappa: inputs.kappa, margin: inputs.margin, sessionWaitBudgetSec: inputs.sessionWaitBudgetSec,
-  });
-  assert.deepEqual(a.result, direct, 'calculator totals and rows are the shared runner output');
+  const profile = isolatedProfile(profileById(inputs.profileId));
+  const options = { ...inputs, profile, turns: conversation.turns, model: MODEL };
+  assert.deepEqual(a.result, runWireConversation(options), 'calculator uses isolated route caches');
+  const bills = Object.values(fixedArms(profile)).map(fixed => replayWireSession({ ...options, fixed }));
+  assert.equal(a.strongestFixed.totalCostUsd, Math.min(...bills.map(bill => bill.totalCostUsd)));
+  assert.ok(bills.some(bill => bill.totalCostUsd === a.strongestFixed.totalCostUsd && bill.wallHours === a.strongestFixed.wallHours));
 });
 
 test('wire calculator example conversations cover four slices with deterministic, sorted, zero-based traces', () => {
@@ -221,30 +233,14 @@ test('wire calculator conversation switch aligns the slice-default profile witho
     assert.equal(next.sessionWaitBudgetSec, DEFAULT_WIRE_CALCULATOR_INPUTS.sessionWaitBudgetSec);
     assert.deepEqual(DEFAULT_WIRE_CALCULATOR_INPUTS, before, 'inputsWithConversation must not mutate its input');
   }
-  assert.equal(DEFAULT_WIRE_CALCULATOR_INPUTS.conversationId, WIRE_GAP_BEST.conversationId, 'calculator opens on the generated best preset');
-  assert.equal(DEFAULT_WIRE_CALCULATOR_INPUTS.profileId, WIRE_GAP_BEST.profileId, 'opening preset profile comes from the generated best');
   assert.throws(() => inputsWithConversation(DEFAULT_WIRE_CALCULATOR_INPUTS, 'missing-conversation'), /unknown conversation/);
 });
 
-test('generated wire-gap best is the argmax native pairing and the calculator default replays it', () => {
-  const storedOnDisk = JSON.parse(readFileSync(path.join(ROOT, 'apps/web/src/data/wire-gap-best.json'), 'utf8'));
-  assert.deepEqual(storedOnDisk, WIRE_GAP_BEST, 'checked-in JSON is the imported best');
-  assert.deepEqual(findBestWireGap(), storedOnDisk, 're-derivation matches the generated JSON; regenerate via npm run generate:wire-gap-best');
-  /* Independent argmax over the public calculator surface: every native
-     pairing (conversation on its slice-default profile) at shipped settings. */
-  let winner = { id: '', pct: -Infinity, saved: -Infinity };
-  for (const conversation of WIRE_CONVERSATIONS) {
-    const { result } = runWireCalculator(inputsWithConversation(DEFAULT_WIRE_CALCULATOR_INPUTS, conversation.id));
-    const saved = result.liveDefaultCostUsd - result.totalCostUsd;
-    if (result.savingsVsLivePct > winner.pct || (result.savingsVsLivePct === winner.pct && saved > winner.saved)) {
-      winner = { id: conversation.id, pct: result.savingsVsLivePct, saved };
-    }
-  }
-  assert.equal(winner.id, WIRE_GAP_BEST.conversationId, 'stored best wins the native-pairing search');
-  assert.equal(winner.pct, WIRE_GAP_BEST.savingsVsLivePct);
-  const opening = runWireCalculator(DEFAULT_WIRE_CALCULATOR_INPUTS);
-  assert.equal(opening.result.savingsVsLivePct, WIRE_GAP_BEST.savingsVsLivePct, 'opening preset replays at the stored saving');
-  assert.equal(opening.result.liveDefaultCostUsd - opening.result.totalCostUsd, WIRE_GAP_BEST.savedUsd);
+test('calculator opens on the lower median turn count, breaking ties in source order, with its native profile', () => {
+  const { conversation, profile } = runWireCalculator(DEFAULT_WIRE_CALCULATOR_INPUTS);
+  const byLength = [...WIRE_CONVERSATIONS].sort((a, b) => a.turns.length - b.turns.length);
+  assert.equal(conversation.id, byLength[Math.ceil(byLength.length / 2) - 1]!.id);
+  assert.equal(profile.id, DEFAULT_PROFILE_BY_SLICE[conversation.sliceId]);
 });
 
 test('wire calculator cold-start first turn zeroes kappa and margin, and switching conversations changes totals', () => {
@@ -262,7 +258,7 @@ test('wire calculator cold-start first turn zeroes kappa and margin, and switchi
   assert.throws(() => runWireCalculator({ ...DEFAULT_WIRE_CALCULATOR_INPUTS, profileId: 'missing-profile' }));
 });
 
-test('wire calculator batch wait knob changes decisions or totals on the default conversation', () => {
+test('wire calculator batch wait knob changes the realized wait or chosen routes', () => {
   const at = (seconds: number) => runWireCalculator({
     ...DEFAULT_WIRE_CALCULATOR_INPUTS,
     settings: { ...DEFAULT_WIRE_CALCULATOR_INPUTS.settings, tierWaitSeconds: { batch: seconds } },
@@ -271,17 +267,15 @@ test('wire calculator batch wait knob changes decisions or totals on the default
   const deferred = at(10_800);
   const routes = (r: ReturnType<typeof runWireCalculator>) => r.result.rows.map((row) => row.chosenLabelRoute).join(',');
   assert.ok(
-    quick.result.totalCostUsd !== deferred.result.totalCostUsd || routes(quick) !== routes(deferred),
-    'batch wait 10m vs 3h must move chosen routes or totals',
+    quick.result.waitSecTotal !== deferred.result.waitSecTotal || routes(quick) !== routes(deferred),
+    'changing Batch wait can change wall time without changing provider spend',
   );
 });
 
-test('cold start drops kappa and margin, uses trigger-marginal survival, and warm cache restores hysteresis', () => {
-  const { profile, state, settings } = warmLiveState('openai-gpt-6.3-astra', 600);
-  const coldTurn = turnAt(1_000_000, 12, 'tool');
+test('the first turn uses trigger-marginal survival without switch penalties', () => {
   const cold = evaluateWireDecision({
-    profile, state: createCacheState(), t: coldTurn, prevT: null, submittedMs: 1_000_000,
-    durMsEst: 12_000, outEst: 600, priorIdleGapSec: 0, pastIdleGapsSec: [], model: MODEL, settings,
+    profile: profileById('openai-gpt-6.3-astra'), state: createCacheState(), t: turnAt(0, 12), prevT: null, submittedMs: 0,
+    turnIndex: 0, durMsEst: 12_000, outEst: 600, priorIdleGapSec: 0, pastIdleGapsSec: [], model: MODEL,
     kappa: 0.4, margin: 0.05,
   });
   assert.equal(cold.kappa, 0);
@@ -290,15 +284,18 @@ test('cold start drops kappa and margin, uses trigger-marginal survival, and war
   assert.equal(cold.gateOpened, false);
   assert.equal(cold.chosenSubIndex, cold.rawBestSubIndex);
   assert.ok(Math.abs(cold.missProbAtLife(120) - MODEL.lookupTriggerSurvival('tool', 120)) < 1e-12);
+});
 
-  const warmT = turnAt(600_000, 15);
-  const warm = evaluateWireDecision({
-    profile, state: cloneCacheState(state), t: warmT, prevT: null, submittedMs: 600_000, durMsEst: 15_000, outEst: 600,
-    priorIdleGapSec: 600, pastIdleGapsSec: Array(8).fill(900), model: MODEL, settings, kappa: 0.4, margin: 0.05,
-  });
-  assert.equal(warm.kappa, 0.4);
-  assert.equal(warm.margin, 0.05);
-  assert.notEqual(warm.missProbAtLife(120), cold.missProbAtLife(120), 'warm band-conditioned survival differs from cold marginal');
+test('cache expiry removes switch penalties but does not erase observed lineage features', () => {
+  for (const [submittedMs, expired] of [[600_000, false], [48_000_000, true]] as const) {
+    const input = afterLiveWrite(600, submittedMs);
+    const decision = evaluateWireDecision({ ...input, kappa: 0.4, margin: 0.05 });
+    assert.equal(decision.kappa, expired ? 0 : 0.4);
+    assert.equal(decision.margin, expired ? 0 : 0.05);
+    assert.equal(decision.missProbAtLife(120), MODEL.lookupMissProb(decision.features, 120));
+    assert.notEqual(decision.missProbAtLife(120), MODEL.lookupTriggerSurvival('tool', 120));
+    assert.equal(decision.terminalProb, MODEL.terminalProbability('tool', input.turnIndex));
+  }
 });
 
 test('pool lease life and cold start never read another lineage entries in a shared pool', () => {
@@ -312,7 +309,7 @@ test('pool lease life and cold start never read another lineage entries in a sha
   const aTurn: WireReplayTurn = { ...turnAt(60_000, 12), session: 'sA', lineageId: 'sA' };
   const forA = evaluateWireDecision({
     profile, state: s, t: aTurn, prevT: null, submittedMs: 60_000, durMsEst: 12_000, outEst: 600,
-    priorIdleGapSec: 48, pastIdleGapsSec: [50, 60, 55], model: MODEL, settings, kappa: 0.2, margin: 0.02,
+    turnIndex: 0, priorIdleGapSec: 0, pastIdleGapsSec: [], model: MODEL, settings, kappa: 0.2, margin: 0.02,
   });
   assert.equal(forA.kappa, 0, 'session A is cold in its own namespace even though session B has a 12h live entry');
   const sharedPool = forA.poolTopology.indexOf.get('shared')!;
@@ -321,7 +318,7 @@ test('pool lease life and cold start never read another lineage entries in a sha
 
   const forB = evaluateWireDecision({
     profile, state: s, t: bTurn, prevT: bTurn, submittedMs: 60_000, durMsEst: 12_000, outEst: 600,
-    priorIdleGapSec: 48, pastIdleGapsSec: [50, 60, 55], model: MODEL, settings, kappa: 0.2, margin: 0.02,
+    turnIndex: 1, priorIdleGapSec: 48, pastIdleGapsSec: [], model: MODEL, settings, kappa: 0.2, margin: 0.02,
   });
   assert.equal(forB.kappa, 0.2, 'session B itself sees warm cache and keeps kappa hysteresis');
 });
@@ -332,7 +329,8 @@ test('wire replay primitives preserve arrival, gap-window, and causal-estimate s
   const clock = { readyMs: 30_000, gapsSec: [1, 2, 3, 4, 5, 6, 7, 8], poolIndex: 2 };
   assert.equal(wireArrivalMs(undefined, null, next), next.startMs);
   assert.equal(wireArrivalMs(clock, first, next), 33_000);
-  assert.equal(wireArrivalMs(clock, first, turnAt(5_000, 8)), 30_000);
+  assert.equal(wireArrivalMs(clock, first, turnAt(15_000, 8)), 30_000, 'overlap has zero idle time');
+  assert.throws(() => wireArrivalMs(clock, first, turnAt(5_000, 8)), /clock/, 'inverted arrivals are invalid');
   const advanced = advanceWireClock(clock, 50_000, 45_000);
   assert.deepEqual(advanced, { readyMs: 50_000, gapsSec: [2, 3, 4, 5, 6, 7, 8, 15], poolIndex: 2 });
   assert.deepEqual(advanceWireClock(undefined, 50_000, 45_000), { readyMs: 50_000, gapsSec: [], poolIndex: undefined });
@@ -370,18 +368,11 @@ test('runWireConversation is deterministic, pure, and totals its realized commit
 });
 
 test('rollout feature progression keeps current miss lookup and cache state pure on warm decisions', () => {
-  const profile = profileById('openai-gpt-6.3-astra');
-  const { state, settings } = warmLiveState(profile.id, 300);
-  const before = JSON.stringify([...state.entries()]);
-  const t = turnAt(60_000, 12);
-  const run = () => evaluateWireDecision({
-    profile, state, t, prevT: turnAt(0, 12), submittedMs: 60_000, durMsEst: 12_000, outEst: 600,
-    priorIdleGapSec: 2_400, pastIdleGapsSec: [2_000, 2_200, 2_100], model: MODEL, settings,
-  });
-  const a = run();
-  const b = run();
+  const input = { ...afterLiveWrite(300, 60_000), turnIndex: 4, pastIdleGapsSec: [2_000, 2_200, 2_100] };
+  const a = evaluateWireDecision(input);
+  const b = evaluateWireDecision(input);
   assert.deepEqual(a.scores, b.scores);
   assert.ok(a.scores.length > 0 && a.scores.every(Number.isFinite));
   assert.equal(a.missProbAtLife(60), MODEL.lookupMissProb(a.features, 60), 'exposed miss lookup stays at current observed features');
-  assert.equal(JSON.stringify([...state.entries()]), before, 'evaluateWireDecision never mutates caller cache state');
+  assert.deepEqual(input.state, afterLiveWrite(300, 60_000).state, 'evaluateWireDecision never mutates caller cache state');
 });
