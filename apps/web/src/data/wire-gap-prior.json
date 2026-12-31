@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "config": {
     "priorN": 50
   },
@@ -751,11 +751,45 @@
         "term": 23731
       }
     },
+    "termByTurn": {
+      "tool|0": {
+        "n": 72780,
+        "term": 1822
+      },
+      "tool|1": {
+        "n": 237132,
+        "term": 5983
+      },
+      "tool|2": {
+        "n": 487825,
+        "term": 10146
+      },
+      "tool|3": {
+        "n": 829102,
+        "term": 5780
+      },
+      "user|0": {
+        "n": 32790,
+        "term": 972
+      },
+      "user|1": {
+        "n": 17394,
+        "term": 1004
+      },
+      "user|2": {
+        "n": 29048,
+        "term": 1034
+      },
+      "user|3": {
+        "n": 41723,
+        "term": 684
+      }
+    },
     "globalN": 1747794,
     "globalTerm": 27425
   },
   "provenance": {
-    "createdAt": "2026-12-30T07:11:45.739Z",
+    "createdAt": "2026-12-31T07:07:19.812Z",
     "sources": [
       {
         "id": "freeinference-16w",

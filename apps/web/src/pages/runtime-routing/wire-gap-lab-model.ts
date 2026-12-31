@@ -16,7 +16,7 @@ import {
 import { counts as priorCounts, config as priorConfig } from '../../data/wire-gap-prior.json';
 
 export type WireLabProfileId = 'openai-gpt-6.3-astra' | 'anthropic-sonnet-5.6' | 'gemini-carbon';
-export type WireLabPresetId = 'fast-loop' | 'long-suite' | 'batch-trap-3h' | 'reclaim-live';
+export type WireLabPresetId = 'fast-loop' | 'long-suite' | 'batch-trap-3h' | 'reclaim-live' | 'cold-start';
 export type WireLabInputs = {
   profileId: WireLabProfileId;
   presetId: WireLabPresetId;
@@ -29,6 +29,9 @@ export type WireLabInputs = {
   outputTokens: number;
   kappa: number;
   margin: number;
+  /* True starts on an empty cache with no observed pauses (turn 1 cold start:
+     trigger-marginal survival, kappa=0 and margin=0 in the engine). */
+  coldStart: boolean;
 };
 
 export type WireLabPoolRow = {
@@ -140,24 +143,29 @@ export const DEFAULT_LAB_INPUTS: WireLabInputs = {
   outputTokens: 600,
   kappa: WIRE_POOL_SWITCH_KAPPA,
   margin: DEFAULT_WIRE_MIN_MARGIN,
+  coldStart: false,
 };
 
 export const LAB_PRESETS: readonly { id: WireLabPresetId; label: string; patch: Partial<WireLabInputs> }[] = [
   {
     id: 'fast-loop', label: 'Fast tool loop (~25s)',
-    patch: { profileId: 'openai-gpt-6.3-astra', trigger: 'tool', priorIdleGapSec: 25, cadenceMedianSec: 25, warmAgeSec: 30, batchWaitSec: 600 },
+    patch: { profileId: 'openai-gpt-6.3-astra', coldStart: false, trigger: 'tool', priorIdleGapSec: 25, cadenceMedianSec: 25, warmAgeSec: 30, batchWaitSec: 600 },
   },
   {
     id: 'long-suite', label: 'Long test suite (~40m)',
-    patch: { profileId: 'openai-gpt-6.3-astra', trigger: 'tool', priorIdleGapSec: 2_400, cadenceMedianSec: 2_400, warmAgeSec: 2_100, batchWaitSec: 1_800 },
+    patch: { profileId: 'openai-gpt-6.3-astra', coldStart: false, trigger: 'tool', priorIdleGapSec: 2_400, cadenceMedianSec: 2_400, warmAgeSec: 2_100, batchWaitSec: 1_800 },
   },
   {
     id: 'batch-trap-3h', label: 'GPT 3h batch queue trap',
-    patch: { profileId: 'openai-gpt-6.3-astra', trigger: 'tool', priorIdleGapSec: 600, cadenceMedianSec: 900, warmAgeSec: 120, batchWaitSec: 10_800 },
+    patch: { profileId: 'openai-gpt-6.3-astra', coldStart: false, trigger: 'tool', priorIdleGapSec: 600, cadenceMedianSec: 900, warmAgeSec: 120, batchWaitSec: 10_800 },
   },
   {
     id: 'reclaim-live', label: 'Reclaim live pool',
-    patch: { profileId: 'openai-gpt-6.3-astra', trigger: 'tool', priorIdleGapSec: 120, cadenceMedianSec: 300, warmAgeSec: 300, batchWaitSec: 3_000 },
+    patch: { profileId: 'openai-gpt-6.3-astra', coldStart: false, trigger: 'tool', priorIdleGapSec: 120, cadenceMedianSec: 300, warmAgeSec: 300, batchWaitSec: 3_000 },
+  },
+  {
+    id: 'cold-start', label: 'Cold start (turn 1, no cache)',
+    patch: { profileId: 'openai-gpt-6.3-astra', coldStart: true, trigger: 'tool', priorIdleGapSec: 0, cadenceMedianSec: 600, warmAgeSec: 0, batchWaitSec: 600 },
   },
 ];
 
@@ -183,6 +191,7 @@ export function candidateLabel(c: WireActionCandidate, profile: ProviderProfile)
   if (!tier) return c.route;
   const write = defaultWrite(profile, c.route, c.writeId);
   const staticWrite = c.staticWriteId ? defaultWrite(profile, c.route, c.staticWriteId) : undefined;
+  if (c.writeEnabled === false) return `${tier.label} · read-only (no write)`;
   if (!write) return tier.label;
   if (write.id === 'implicit') return `${tier.label} · implicit`;
   if (staticWrite && staticWrite.id !== write.id) {
@@ -224,12 +233,13 @@ const seedGapsOf = (cadenceMedianSec: number): number[] => {
   return [c * 0.8, c, c * 1.2];
 };
 
-type WarmContext = { state: CacheState; readyMs: number; submittedMs: number; prevT: WireReplayTurn };
+type WarmContext = { state: CacheState; readyMs: number; submittedMs: number; prevT: WireReplayTurn | null };
 
 /* Warm the live pool once with a real live-default turn at LAB_BASE_MS. warmAgeSec
-   is elapsed wire time after that turn's execution end. */
+   is elapsed wire time after that turn's execution end. Cold start skips warming. */
 const warmContextOf = (profile: ProviderProfile, inputs: WireLabInputs, settings: WireEvalSettings): WarmContext => {
   const state = createCacheState();
+  if (inputs.coldStart) return { state, readyMs: LAB_BASE_MS, submittedMs: LAB_BASE_MS, prevT: null };
   const prevT = turnOf(inputs.inputTokens, inputs.outputTokens, LAB_BASE_MS, inputs.trigger);
   const warm = evalWireTurn(state, profile, 'live', prevT, null, LAB_BASE_MS, {}, settings);
   return { state, readyMs: warm.execEndMs, submittedMs: warm.execEndMs + inputs.warmAgeSec * 1_000, prevT };
@@ -305,8 +315,8 @@ const traceRunOf = (
   const state = cloneCacheState(warm.state);
   let submitted = warm.submittedMs;
   let prevT = warm.prevT;
-  let priorIdleGapSec = inputs.priorIdleGapSec;
-  let pastIdleGapsSec = seedGapsOf(inputs.cadenceMedianSec);
+  let priorIdleGapSec = inputs.coldStart ? 0 : inputs.priorIdleGapSec;
+  let pastIdleGapsSec = inputs.coldStart ? [] : seedGapsOf(inputs.cadenceMedianSec);
   let incumbentPool = incumbentStartPool;
   let cumulativeCostUsd = 0;
   const rows: WireLabTraceRow[] = [];
@@ -341,11 +351,12 @@ export function runWireLab(inputs: WireLabInputs): WireLabResult {
   const profile = profileById(inputs.profileId);
   const settings = settingsOf(inputs);
   const warm = warmContextOf(profile, inputs, settings);
-  const pastIdleGapsSec = seedGapsOf(inputs.cadenceMedianSec);
+  const pastIdleGapsSec = inputs.coldStart ? [] : seedGapsOf(inputs.cadenceMedianSec);
+  const priorIdleGapSec = inputs.coldStart ? 0 : inputs.priorIdleGapSec;
   const t = turnOf(inputs.inputTokens, inputs.outputTokens, warm.submittedMs, inputs.trigger);
   const decision = evaluateWireDecision({
     profile, state: warm.state, t, prevT: warm.prevT, submittedMs: warm.submittedMs, durMsEst: DUR_MS,
-    outEst: inputs.outputTokens, priorIdleGapSec: inputs.priorIdleGapSec, pastIdleGapsSec, model: MODEL,
+    outEst: inputs.outputTokens, priorIdleGapSec, pastIdleGapsSec, model: MODEL,
     settings, kappa: inputs.kappa, margin: inputs.margin,
   });
   const labels = decision.candidates.map((c) => candidateLabel(c, profile));

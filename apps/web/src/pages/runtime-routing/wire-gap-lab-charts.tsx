@@ -81,7 +81,7 @@ export function SurvivalChart({ points, markerLifeSec, markerMissProb }: {
             <p className="wg-lab-note">
               Logarithmic remaining-life axis from <Time seconds={1} /> to <Time seconds={43_200} />. Vertical axis: miss chance from 0% (bottom) to 100% (top).
             </p>
-            <p className="wg-lab-note">The curve shows m(t) = P(G &gt; t), the chance a pause outlasts cache life t for the current request and pause bands. Longer cache life always means lower miss chance. The square marks the chosen pool&apos;s usable life t when read (clamped to 1s–12h on this axis); its height on the curve is the pool&apos;s miss chance.</p>
+            <p className="wg-lab-note">The curve shows m(t) = P(G &gt; t), the chance a pause outlasts cache life t for the current request (pause-band model on a warm lineage; trigger-marginal on cold start). Longer cache life always means lower miss chance. The square marks the chosen pool&apos;s usable life t when read (clamped to 1s–12h on this axis); its height on the curve is the pool&apos;s miss chance.</p>
           </>
         }
         series={[

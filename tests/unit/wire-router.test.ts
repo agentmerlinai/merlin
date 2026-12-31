@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   WIRE_GAP_EDGES_SECONDS, chooseWireAction, compileWireGapModel, fineTuneWireGapModelData,
-  fitWireGapModel, scoreWireCandidate, wireCandidates, wireGapFeatures,
+  fitWireGapModel, scoreWireCandidate, wireCandidateKey, wireCandidates, wireGapFeatures,
   wireGapModelDataProblems, wireGapModelFromData, wireGapModelToData, accumulateWireGapCounts,
   type WireGapSample, type WireCandidateEval, type WireGapModel, type WireGapModelData,
 } from '../../apps/web/src/data/wire-router.ts';
@@ -135,7 +135,7 @@ test('wireCandidates stay within profile tiers and keep live default as index 0'
     assert.ok(astra.tiers.some((t) => t.id === c.route), `route ${c.route} exists on profile`);
     assert.equal(c.route === 'priority' || c.route === 'ultrafast', false, 'never proposes warming/priority-only side tiers implicitly');
   }
-  const seen = new Set(candidates.map((c) => `${c.route}|${c.writeId ?? ''}|${c.staticWriteId ?? ''}`));
+  const seen = new Set(candidates.map(wireCandidateKey));
   assert.equal(seen.size, candidates.length, 'no duplicate candidate actions');
 });
 
@@ -301,4 +301,78 @@ test('rollout base policy pays pool-switch charge on mu hops (no free pool hoppi
   });
   const expected = charge + (1 - opts.terminalProb) * charge;
   assert.ok(Math.abs(charged - plain - expected) < 1e-9, `outer + rollout switch charges (${charged - plain} vs ${expected})`);
+});
+
+test('scoreWireCandidate tail never multiplies per-step switch charge into geometric tail unit cost', () => {
+  const missProbAtLife = (life: number) => (life <= 0 ? 1 : Math.min(0.9, 200 / (life + 200)));
+  const live = poolEval({ poolIndex: 0, costNowUsd: 1.0, nextCostHitUsd: 0.2, nextCostMissUsd: 1.2, poolLivesAfterSec: [1700, 1700] });
+  const batch = poolEval({ poolIndex: 1, costNowUsd: 0.6, nextCostHitUsd: 0.05, nextCostMissUsd: 0.6, poolLivesAfterSec: [1700, 1700] });
+  /* Constant C on EVERY pool relation (including self): outer term pays C once,
+     each of the 12 rollout steps pays C weighted by survival^r, and the tail
+     (steady-state per-turn cost) pays 0 switch charge. mu ranking is unchanged
+     because C is uniform across all candidates. */
+  for (const terminalProb of [0.01, 0.02, 0.05]) {
+    const baseOpts = { terminalProb, missProbAtLife, incumbentPool: 0 };
+    const plain = scoreWireCandidate([live, batch], 1, { ...baseOpts, poolSwitchCostUsd: () => 0 });
+    const charged = scoreWireCandidate([live, batch], 1, { ...baseOpts, poolSwitchCostUsd: () => 0.5 });
+    const survival = 1 - terminalProb;
+    let expectedDelta = 0.5;
+    for (let r = 1; r <= 12; r += 1) expectedDelta += (survival ** r) * 0.5;
+    assert.ok(Math.abs(charged - plain - expectedDelta) < 1e-9,
+      `switch charge bounded to finite 12 steps (delta ${charged - plain} vs ${expectedDelta}, terminalProb ${terminalProb})`);
+  }
+});
+
+test('wireCandidates uses legacy route/TTL actions without refuted read-only or cache-off variants', () => {
+  for (const pid of ['openai-gpt-6.3-astra', 'anthropic-sonnet-5.6', 'gemini-carbon']) {
+    const p = ALL.get(pid)!;
+    const { candidates, baselineIndex } = wireCandidates(p, { includeStaticMixed: true });
+    assert.equal(baselineIndex, 0);
+    assert.deepEqual(candidates[0], { route: 'live' });
+    assert.equal(new Set(candidates.map(wireCandidateKey)).size, candidates.length);
+    assert.ok(candidates.every((c) => c.writeEnabled === undefined), 'no read-only candidates (LODO refuted: cache-miss collapse)');
+  }
+  const astra = ALL.get('openai-gpt-6.3-astra')!;
+  const nonLivePresent = ['batch', 'background2h', 'background8h', 'flex'].filter((r) => astra.tiers.some((t) => t.id === r)).length;
+  assert.equal(wireCandidates(astra, { includeStaticMixed: true }).candidates.length, 3 + nonLivePresent + 1);
+});
+
+test('trigger-marginal survival lookup is bounded, monotone, and distinct from 0/0 fast-band lookup', () => {
+  const priorData = JSON.parse(readFileSync(new URL('../../apps/web/src/data/wire-gap-prior.json', import.meta.url), 'utf8')) as WireGapModelData;
+  const model = wireGapModelFromData(priorData).model;
+  for (const trigger of ['user', 'tool'] as const) {
+    assert.equal(model.lookupTriggerSurvival(trigger, 0), 1);
+    let prev = 1;
+    for (const life of [1, 15, 60, 300, 900, 1800, 3600, 10_000]) {
+      const p = model.lookupTriggerSurvival(trigger, life);
+      assert.ok(p >= 0 && p <= prev + 1e-12);
+      prev = p;
+    }
+  }
+  const fastCell = model.lookupMissProb({ trigger: 'tool', priorGapBand: 0, cadenceBand: 0 }, 30);
+  const slowCell = model.lookupMissProb({ trigger: 'tool', priorGapBand: 3, cadenceBand: 2 }, 30);
+  const marg = model.lookupTriggerSurvival('tool', 30);
+  assert.ok(fastCell < marg && marg < slowCell, 'marginal survival averages across bands rather than repeating band 0/0');
+});
+
+test('turn-indexed exit hazard uses banded termByTurn cells, validates keys, and rejects bad turnIndex samples', () => {
+  const samples: WireGapSample[] = [];
+  for (let i = 0; i < 300; i += 1) {
+    samples.push({ trigger: 'tool', priorGapBand: 1, cadenceBand: 1, turnIndex: 2, nextIdleGapSec: i < 270 ? null : 30 });
+    samples.push({ trigger: 'tool', priorGapBand: 1, cadenceBand: 1, turnIndex: 70, nextIdleGapSec: i < 30 ? null : 30 });
+  }
+  const model = fitWireGapModel(samples);
+  assert.ok(model.terminalProbability('tool', 2) > model.terminalProbability('tool', 70), 'turn band 0 exit hazard 90% > band 3 exit hazard 10%');
+  assert.equal(model.terminalProbability('tool', 0), model.terminalProbability('tool', 3), 'same turn band identical hazard');
+  assert.ok(Math.abs(model.terminalProbability('tool') - (model.terminalProbability('tool', 2) + model.terminalProbability('tool', 70)) / 2) < 0.1, 'pooled hazard stays between band hazards');
+  assert.throws(() => accumulateWireGapCounts([{ trigger: 'tool', priorGapBand: 1, cadenceBand: 1, turnIndex: -1, nextIdleGapSec: 5 }]), /turnIndex/);
+  assert.throws(() => accumulateWireGapCounts([{ trigger: 'tool', priorGapBand: 1, cadenceBand: 1, turnIndex: 1.5, nextIdleGapSec: 5 }]), /turnIndex/);
+  const data = wireGapModelToData(accumulateWireGapCounts(samples), { priorN: 50 }, {
+    createdAt: '2026-12-31T00:00:00.000Z', split: 'all', sources: [{ id: 's', label: 's', turns: samples.length, sessions: 1 }],
+  });
+  assert.equal(wireGapModelDataProblems(data).length, 0);
+  const badKey = structuredClone(data);
+  badKey.counts.termByTurn['bad-key'] = { n: 1, term: 0 };
+  assert.ok(wireGapModelDataProblems(badKey).some((p) => p.includes('termByTurn')));
+  assert.ok(wireGapModelDataProblems({ ...data, schemaVersion: 1 }).some((p) => p.includes('schemaVersion')));
 });

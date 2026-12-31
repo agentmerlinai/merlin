@@ -319,6 +319,19 @@ test('wire-gap lab κ and advanced Schmitt margin controls drive real decision u
   assert.equal(await lab.locator('tr[data-wg-candidate-row][data-chosen="true"]').count(), 1);
 });
 
+test('wire-gap lab cold-start preset zeroes effective κ and margin and reset restores shipped defaults', async () => {
+  const page = activePage();
+  const lab = page.locator('[data-island="wire-gap-lab"]');
+  await lab.locator('[data-wg-kappa]').waitFor();
+  await lab.getByRole('button', { name: 'Cold start (turn 1, no cache)', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[data-wg-kappa]')?.textContent === '0.00');
+  assert.match((await lab.locator('[data-wg-verdict]').textContent()) ?? '', /\(0\.000 ×/, 'effective Schmitt margin is 0 on cold start');
+  assert.equal(await lab.locator('tr[data-wg-candidate-row][data-chosen="true"]').count(), 1);
+
+  await lab.getByRole('button', { name: 'Reset lab', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[data-wg-kappa]')?.textContent === '0.20');
+});
+
 test('temporal readouts and V4 chart axes carry machine datetimes, real legend text, and non-overlapping ticks', async () => {
   const page = activePage();
   const lab = page.locator('[data-island="wire-gap-lab"]');

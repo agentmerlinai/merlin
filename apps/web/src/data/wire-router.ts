@@ -18,7 +18,10 @@ export const PRIOR_GAP_BAND_EDGES: readonly number[] = [15, 300, 1800];
 export const CADENCE_BAND_EDGES: readonly number[] = [30, 300];
 export const GAP_WINDOW = 8;
 export const DEFAULT_PRIOR_N = 50;
-export const WIRE_GAP_SCHEMA_VERSION = 1;
+export const WIRE_GAP_SCHEMA_VERSION = 2;
+/* Session-age bands (completed prior turns on lineage) for exit hazard:
+   0-3 opening turns, 4-15 established loop, 16-63 long session, 64+ tail. */
+export const WIRE_TURN_BAND_EDGES: readonly number[] = [4, 16, 64];
 
 export type WireGapFeatures = {
   readonly trigger: WireTrigger;
@@ -32,7 +35,7 @@ export const medianOf = (values: readonly number[]): number => {
   return sorted[Math.floor(sorted.length / 2)]!;
 };
 
-const bandOf = (valueSec: number, edges: readonly number[]): number => {
+export const wireGapBandOf = (valueSec: number, edges: readonly number[]): number => {
   let b = 0;
   for (const e of edges) if (valueSec >= e) b += 1;
   return b;
@@ -44,14 +47,17 @@ export const wireGapFeatures = (input: {
   readonly pastIdleGapsSec: readonly number[];
 }): WireGapFeatures => ({
   trigger: input.trigger,
-  priorGapBand: bandOf(input.priorIdleGapSec, PRIOR_GAP_BAND_EDGES),
-  cadenceBand: bandOf(medianOf(input.pastIdleGapsSec.slice(-GAP_WINDOW)), CADENCE_BAND_EDGES),
+  priorGapBand: wireGapBandOf(input.priorIdleGapSec, PRIOR_GAP_BAND_EDGES),
+  cadenceBand: wireGapBandOf(medianOf(input.pastIdleGapsSec.slice(-GAP_WINDOW)), CADENCE_BAND_EDGES),
 });
 
 export type WireGapSample = {
   readonly trigger: WireTrigger;
   readonly priorGapBand: number;
   readonly cadenceBand: number;
+  /* Zero-based turn index on lineage of the turn AFTER which this gap starts
+     (0 = gap following the first turn). Defaults to 0 for synthetic samples. */
+  readonly turnIndex?: number;
   /** Wire silence after response i to next request arrival; null = session/branch ended. */
   readonly nextIdleGapSec: number | null;
 };
@@ -65,6 +71,9 @@ export type WireTermCell = { n: number; term: number };
 export type WireGapCounts = {
   cells: Record<string, WireCountCell>;
   termByTrigger: Record<WireTrigger, WireTermCell>;
+  /* Sparse cells keyed `${trigger}|${turnBand}` counting ALL resolved gaps
+     (terminal and non-terminal) per turn band for turn-indexed exit hazard. */
+  termByTurn: Record<string, WireTermCell>;
   globalN: number;
   globalTerm: number;
 };
@@ -94,7 +103,12 @@ export type WireGapModelData = {
 
 export type WireGapModel = {
   readonly lookupMissProb: (features: WireGapFeatures, lifeLeftSeconds: number) => number;
-  readonly terminalProbability: (trigger: WireTrigger) => number;
+  /* Trigger-marginal survival P(G >= t | trigger, non-terminal): cold-start
+     lookup that never confuses turn 0 with the real 0-15s prior-gap band. */
+  readonly lookupTriggerSurvival: (trigger: WireTrigger, lifeLeftSeconds: number) => number;
+  /* Exit hazard on the gap after turn (turnIndex, trigger). Pooled per-trigger
+     rate when turnIndex omitted; turn-band cell shrunk toward pooled otherwise. */
+  readonly terminalProbability: (trigger: WireTrigger, turnIndex?: number) => number;
   readonly cellsBuilt: number;
 };
 
@@ -124,6 +138,7 @@ const emptyTermCells = (): Record<WireTrigger, WireTermCell> => ({
 export const emptyWireGapCounts = (): WireGapCounts => ({
   cells: {},
   termByTrigger: emptyTermCells(),
+  termByTurn: {},
   globalN: 0,
   globalTerm: 0,
 });
@@ -145,6 +160,9 @@ const assertSample = (s: WireGapSample): void => {
   if (!Number.isInteger(s.priorGapBand) || s.priorGapBand < 0 || !Number.isInteger(s.cadenceBand) || s.cadenceBand < 0) {
     throw new Error('sample bands must be non-negative integers');
   }
+  if (s.turnIndex !== undefined && (!Number.isInteger(s.turnIndex) || s.turnIndex < 0)) {
+    throw new Error('sample turnIndex must be a non-negative integer');
+  }
   if (s.nextIdleGapSec !== null && (!Number.isFinite(s.nextIdleGapSec) || s.nextIdleGapSec < 0)) {
     throw new Error(`invalid sample nextIdleGapSec ${s.nextIdleGapSec}`);
   }
@@ -158,17 +176,22 @@ const bumpHist = (cell: WireCountCell, gapSec: number): void => {
   cell.hist[b] = (cell.hist[b] ?? 0) + 1;
 };
 
+const bumpTermCell = (cell: WireTermCell, isTerm: boolean): WireTermCell => {
+  cell.n += 1;
+  if (isTerm) cell.term += 1;
+  return cell;
+};
+
 /* In-place count accumulation (hot path for millions of samples). */
 export const addWireGapSample = (counts: WireGapCounts, s: WireGapSample): void => {
   assertSample(s);
   counts.globalN += 1;
-  if (s.nextIdleGapSec === null) counts.globalTerm += 1;
-  const tc = counts.termByTrigger[s.trigger];
-  tc.n += 1;
-  if (s.nextIdleGapSec === null) {
-    tc.term += 1;
-    return;
-  }
+  const isTerm = s.nextIdleGapSec === null;
+  if (isTerm) counts.globalTerm += 1;
+  bumpTermCell(counts.termByTrigger[s.trigger], isTerm);
+  const turnKey = `${s.trigger}|${wireGapBandOf(s.turnIndex ?? 0, WIRE_TURN_BAND_EDGES)}`;
+  counts.termByTurn[turnKey] = bumpTermCell(counts.termByTurn[turnKey] ?? { n: 0, term: 0 }, isTerm);
+  if (isTerm || s.nextIdleGapSec === null) return;
   const f: WireGapFeatures = { trigger: s.trigger, priorGapBand: s.priorGapBand, cadenceBand: s.cadenceBand };
   for (const key of featureKeys(f)) {
     const cell = counts.cells[key] ?? { n: 0, hist: new Array<number>(WIRE_GAP_EDGES_SECONDS.length).fill(0) };
@@ -223,22 +246,42 @@ const interpEdge = (arr: readonly number[], xSec: number): number => {
   return arr[arr.length - 1]!;
 };
 
+const survivalAt = (arr: readonly number[], lifeLeftSeconds: number): number =>
+  lifeLeftSeconds <= 0 ? 1 : Math.min(1, Math.max(0, interpEdge(arr, lifeLeftSeconds)));
+
 const lookupMissFn = (survival: ReadonlyMap<string, readonly number[]>): WireGapModel['lookupMissProb'] =>
   (features, lifeLeftSeconds) => {
     if (lifeLeftSeconds <= 0) return 1;
     for (const key of featureKeys(features)) {
       const arr = survival.get(key);
-      if (arr) return Math.min(1, Math.max(0, interpEdge(arr, lifeLeftSeconds)));
+      if (arr) return survivalAt(arr, lifeLeftSeconds);
     }
     return 1;
   };
 
+const lookupTriggerSurvivalFn = (
+  survival: ReadonlyMap<string, readonly number[]>,
+): WireGapModel['lookupTriggerSurvival'] =>
+  (trigger, lifeLeftSeconds) => {
+    if (lifeLeftSeconds <= 0) return 1;
+    const arr = survival.get(`tr:${trigger}`) ?? survival.get('all');
+    return arr ? survivalAt(arr, lifeLeftSeconds) : 1;
+  };
+
+const pooledTermProb = (counts: WireGapCounts, priorN: number, trigger: WireTrigger): number => {
+  const g = counts.globalN > 0 ? counts.globalTerm / counts.globalN : 0;
+  const t = counts.termByTrigger[trigger];
+  if (!t || t.n === 0) return g;
+  return (t.term + priorN * g) / (t.n + priorN);
+};
+
 const terminalProbFn = (counts: WireGapCounts, priorN: number): WireGapModel['terminalProbability'] =>
-  (trigger) => {
-    const g = counts.globalN > 0 ? counts.globalTerm / counts.globalN : 0;
-    const t = counts.termByTrigger[trigger];
-    if (!t || t.n === 0) return g;
-    return (t.term + priorN * g) / (t.n + priorN);
+  (trigger, turnIndex) => {
+    const pooled = pooledTermProb(counts, priorN, trigger);
+    if (turnIndex === undefined) return pooled;
+    const cell = counts.termByTurn[`${trigger}|${wireGapBandOf(turnIndex, WIRE_TURN_BAND_EDGES)}`];
+    if (!cell || cell.n === 0) return pooled;
+    return (cell.term + priorN * pooled) / (cell.n + priorN);
   };
 
 export const compileWireGapModel = (
@@ -250,6 +293,7 @@ export const compileWireGapModel = (
   return {
     cellsBuilt: survival.size,
     lookupMissProb: lookupMissFn(survival),
+    lookupTriggerSurvival: lookupTriggerSurvivalFn(survival),
     terminalProbability: terminalProbFn(counts, config.priorN),
   };
 };
@@ -268,6 +312,7 @@ const cloneCountsSorted = (counts: WireGapCounts): WireGapCounts => {
   return {
     cells,
     termByTrigger: { user: { ...counts.termByTrigger.user }, tool: { ...counts.termByTrigger.tool } },
+    termByTurn: Object.fromEntries(Object.keys(counts.termByTurn).sort().map((k) => [k, { ...counts.termByTurn[k]! }])),
     globalN: counts.globalN,
     globalTerm: counts.globalTerm,
   };
@@ -306,13 +351,23 @@ const histCellProblems = (key: string, cell: unknown): string[] => {
   return Math.abs(sum - n) > 1e-6 * Math.max(1, n) ? [`cell ${key} n (${n}) != sum(hist) (${sum})`] : [];
 };
 
+const validTurnKey = (key: string): boolean => {
+  const [tg, band, extra] = key.split('|');
+  return (tg === 'user' || tg === 'tool') && extra === undefined
+    && band !== undefined && /^\d+$/.test(band) && Number(band) <= WIRE_TURN_BAND_EDGES.length;
+};
+
 const countsProblems = (counts: unknown): string[] => {
-  if (!isRecord(counts) || !isRecord(counts.cells) || !isRecord(counts.termByTrigger)) return ['counts structure invalid'];
-  const { globalN, globalTerm, cells, termByTrigger } = counts;
+  if (!isRecord(counts) || !isRecord(counts.cells) || !isRecord(counts.termByTrigger) || !isRecord(counts.termByTurn)) return ['counts structure invalid'];
+  const { globalN, globalTerm, cells, termByTrigger, termByTurn } = counts;
   if (!isNonNegNum(globalN) || !isNonNegNum(globalTerm)) return ['counts globalN/globalTerm invalid'];
   const problems: string[] = [];
   if (globalTerm > globalN) problems.push('globalTerm exceeds globalN');
   problems.push(...termCellProblems('termByTrigger.user', termByTrigger.user), ...termCellProblems('termByTrigger.tool', termByTrigger.tool));
+  for (const [key, cell] of Object.entries(termByTurn)) {
+    if (!validTurnKey(key)) problems.push(`invalid termByTurn key '${key}'`);
+    problems.push(...termCellProblems(`termByTurn.${key}`, cell));
+  }
   for (const [key, cell] of Object.entries(cells)) {
     if (!validFeatureKey(key)) problems.push(`invalid backoff key '${key}'`);
     problems.push(...histCellProblems(key, cell));
@@ -385,22 +440,29 @@ export const fineTuneWireGapModelData = (
 
 const ZERO_CELL: WireCountCell = { n: 0, hist: new Array<number>(WIRE_GAP_EDGES_SECONDS.length).fill(0) };
 
-const blendCounts = (prior: WireGapCounts, local: WireGapCounts, s: number): WireGapCounts => {
-  const cells: Record<string, WireCountCell> = {};
-  const keys = new Set([...Object.keys(prior.cells), ...Object.keys(local.cells)]);
-  for (const key of [...keys].sort()) {
-    const p = prior.cells[key] ?? ZERO_CELL;
-    const l = local.cells[key];
-    const hist = WIRE_GAP_EDGES_SECONDS.map((_, i) => s * (p.hist[i] ?? 0) + (l?.hist[i] ?? 0));
-    cells[key] = { n: s * p.n + (l?.n ?? 0), hist };
+type TermCellMix = (p: WireTermCell | undefined, l: WireTermCell | undefined) => WireTermCell;
+
+const blendCells = (prior: WireGapCounts['cells'], local: WireGapCounts['cells'], s: number): WireGapCounts['cells'] => {
+  const cells: WireGapCounts['cells'] = {};
+  for (const key of [...new Set([...Object.keys(prior), ...Object.keys(local)])].sort()) {
+    const p = prior[key] ?? ZERO_CELL, l = local[key];
+    cells[key] = { n: s * p.n + (l?.n ?? 0), hist: WIRE_GAP_EDGES_SECONDS.map((_, i) => s * (p.hist[i] ?? 0) + (l?.hist[i] ?? 0)) };
   }
-  const blendTerm = (tg: WireTrigger): WireTermCell => ({
-    n: s * prior.termByTrigger[tg].n + local.termByTrigger[tg].n,
-    term: s * prior.termByTrigger[tg].term + local.termByTrigger[tg].term,
-  });
+  return cells;
+};
+
+const blendTermByTurn = (prior: WireGapCounts['termByTurn'], local: WireGapCounts['termByTurn'], mix: TermCellMix): WireGapCounts['termByTurn'] => {
+  const out: WireGapCounts['termByTurn'] = {};
+  for (const key of new Set([...Object.keys(prior), ...Object.keys(local)])) out[key] = mix(prior[key], local[key]);
+  return out;
+};
+
+const blendCounts = (prior: WireGapCounts, local: WireGapCounts, s: number): WireGapCounts => {
+  const mix: TermCellMix = (p, l) => ({ n: s * (p?.n ?? 0) + (l?.n ?? 0), term: s * (p?.term ?? 0) + (l?.term ?? 0) });
   return {
-    cells,
-    termByTrigger: { user: blendTerm('user'), tool: blendTerm('tool') },
+    cells: blendCells(prior.cells, local.cells, s),
+    termByTrigger: { user: mix(prior.termByTrigger.user, local.termByTrigger.user), tool: mix(prior.termByTrigger.tool, local.termByTrigger.tool) },
+    termByTurn: blendTermByTurn(prior.termByTurn, local.termByTurn, mix),
     globalN: s * prior.globalN + local.globalN,
     globalTerm: s * prior.globalTerm + local.globalTerm,
   };
@@ -413,6 +475,10 @@ export type WireActionCandidate = {
   readonly writeEnabled?: boolean;
 };
 
+/* Single identity key shared by candidate dedupe and external tests. */
+export const wireCandidateKey = (c: WireActionCandidate): string =>
+  `${c.route}|${c.writeId ?? ''}|${c.staticWriteId ?? ''}|${c.writeEnabled ?? ''}`;
+
 const NONLIVE_ROUTES: readonly Route[] = ['batch', 'background2h', 'background8h', 'flex'];
 
 const pickWriteId = (profile: ProviderProfile, route: Route, pick: 'short' | 'long'): string | undefined => {
@@ -422,15 +488,15 @@ const pickWriteId = (profile: ProviderProfile, route: Route, pick: 'short' | 'lo
   return (pick === 'long' ? sorted[sorted.length - 1] : sorted[0])!.id;
 };
 
-/* Candidates all live at Decision Point A: route + write TTL for the request
-   already at Merlin. Index 0 is always the live default-write baseline. */
+/* Anthropic officially recommends 1h cache blocks for cross-batch reuse.
+   Read-only/no-cache candidate variants were LODO-refuted (hit-rate collapse
+   under mean-field rollout) and deliberately excluded. */
 const nonLiveCandidatesOf = (profile: ProviderProfile): WireActionCandidate[] => {
   const out: WireActionCandidate[] = [];
   for (const route of NONLIVE_ROUTES) {
     const tier = profile.tiers.find((t) => t.id === route);
     if (!tier) continue;
     out.push({ route });
-    /* Anthropic officially recommends 1h cache blocks for cross-batch reuse. */
     const tierLong = pickWriteId(profile, route, 'long');
     const tierShort = pickWriteId(profile, route, 'short');
     if (route === 'batch' && tierLong !== undefined && tierLong !== tierShort) out.push({ route, writeId: tierLong });
@@ -483,14 +549,25 @@ export type WireCandidateEval = {
 
 export type WireScoreOptions = {
   readonly terminalProb: number;
-  /* Survival lookup S(lifeLeftSec) = P(G > lifeLeftSec) from the learned model. */
+  /* Turn-indexed exit hazard after turn offset k (k=0 = gap after current
+     candidate turn). Defaults to constant terminalProb when omitted. */
+  readonly terminalProbAt?: (turnOffset: number) => number;
+  /* Miss probability P(G > lifeLeftSec) at current features (= survival tail
+     of non-terminal gap length beyond remaining cache life). */
   readonly missProbAtLife: (lifeLeftSec: number) => number;
+  /* Optional miss probability P(G > life) at future rollout turn offset
+     (feature progression). Defaults to missProbAtLife when omitted. */
+  readonly missProbAtStep?: (futureTurnOffset: number, lifeLeftSec: number) => number;
   /* Unconditional pool-switch charge s(from,to): paid by candidates leaving
      incumbentPool and by base policy mu at every rollout pool change, so
      augmented-state rollout Q includes switching cost consistently. */
   readonly poolSwitchCostUsd: (fromPool: number, toPool: number) => number;
   /* Current pool; Schmitt gate compares best candidate vs best on this pool. */
   readonly incumbentPool: number;
+  /* Per-decision memo for common-mu rollout keyed by (startPool, initialLives).
+     Rollout depends only on those inputs plus shared opts/evals — never on
+     candidate index — so equivalent candidates reuse one trajectory. */
+  readonly rolloutCache?: Map<string, number>;
 };
 
 const expectedTurnCostUsd = (a: WireCandidateEval, missProb: number): number =>
@@ -503,14 +580,32 @@ const nextPoolLifeSec = (a: WireCandidateEval, life: number, missProb: number): 
   return (1 - missProb) * Math.max(a.floorLifeSec, aged) + missProb * Math.max(a.freshLifeSec, aged);
 };
 
+type RolloutCtx = { opts: WireScoreOptions; weights: readonly number[] };
+
+const hazardAt = (opts: WireScoreOptions, k: number): number => (opts.terminalProbAt ? opts.terminalProbAt(k) : opts.terminalProb);
+const missAtOffset = (opts: WireScoreOptions, offset: number, life: number): number =>
+  opts.missProbAtStep ? opts.missProbAtStep(offset, life) : opts.missProbAtLife(life);
+
+/* weights[r] = P(session survives to future turn r): product of (1 - hazard_k)
+   for k=0..r-1 (equals survival^r for constant hazard). Must extend to
+   (R+1) + (H-1) so inner mu lookahead never indexes past the array. */
+const rolloutWeightsOf = (opts: WireScoreOptions): readonly number[] => {
+  const lastIndex = WIRE_ROLLOUT_STEPS + WIRE_BASE_POLICY_HORIZON + 1;
+  const weights = [1];
+  for (let r = 1; r <= lastIndex; r += 1) weights.push(weights[r - 1]! * (1 - hazardAt(opts, r - 1)));
+  return weights;
+};
+
 /* Expected cost of repeating one candidate for H turns from scalar pool life. */
-const pinnedHorizonCostUsd = (a: WireCandidateEval, initialLife: number, opts: WireScoreOptions): number => {
-  const survival = 1 - opts.terminalProb;
+const pinnedHorizonCostUsd = (
+  a: WireCandidateEval, initialLife: number, baseOffset: number, rc: RolloutCtx,
+): number => {
+  const w0 = rc.weights[baseOffset] ?? 1;
   let life = initialLife;
   let total = 0;
   for (let r = 0; r < WIRE_BASE_POLICY_HORIZON; r += 1) {
-    const m = opts.missProbAtLife(Math.max(0, life - a.queueWaitSec));
-    total += survival ** r * expectedTurnCostUsd(a, m);
+    const m = missAtOffset(rc.opts, baseOffset + r, Math.max(0, life - a.queueWaitSec));
+    total += (rc.weights[baseOffset + r]! / w0) * expectedTurnCostUsd(a, m);
     life = nextPoolLifeSec(a, life, m);
   }
   return total;
@@ -520,47 +615,63 @@ const pinnedHorizonCostUsd = (a: WireCandidateEval, initialLife: number, opts: W
    common mu): greedy over H-turn lookahead on pool life PLUS pool-switch charge
    from prevPool, so mu cannot hop pools inside rollout for free. */
 const pickBaseAction = (
-  evals: readonly WireCandidateEval[], lives: readonly number[], prevPool: number, opts: WireScoreOptions,
+  evals: readonly WireCandidateEval[], lives: readonly number[], prevPool: number, baseOffset: number, rc: RolloutCtx,
 ): number => {
   let best = 0;
   let bestCost = Infinity;
   for (let j = 0; j < evals.length; j += 1) {
     const ev = evals[j]!;
-    const cost = pinnedHorizonCostUsd(ev, lives[ev.poolIndex]!, opts) + opts.poolSwitchCostUsd(prevPool, ev.poolIndex);
+    const cost = pinnedHorizonCostUsd(ev, lives[ev.poolIndex]!, baseOffset, rc) + rc.opts.poolSwitchCostUsd(prevPool, ev.poolIndex);
     if (cost < bestCost - 1e-12) { best = j; bestCost = cost; }
   }
   return best;
 };
 
+type BaseStepResult = { ev: WireCandidateEval; turnCostUsd: number; switchCostUsd: number; missProb: number };
+
 const baseStep = (
-  evals: readonly WireCandidateEval[], lives: readonly number[], prevPool: number, opts: WireScoreOptions,
-): { ev: WireCandidateEval; costUsd: number; missProb: number } => {
-  const ev = evals[pickBaseAction(evals, lives, prevPool, opts)]!;
-  const missProb = opts.missProbAtLife(Math.max(0, lives[ev.poolIndex]! - ev.queueWaitSec));
-  return { ev, costUsd: expectedTurnCostUsd(ev, missProb) + opts.poolSwitchCostUsd(prevPool, ev.poolIndex), missProb };
+  evals: readonly WireCandidateEval[], lives: readonly number[], prevPool: number, turnOffset: number, rc: RolloutCtx,
+): BaseStepResult => {
+  const ev = evals[pickBaseAction(evals, lives, prevPool, turnOffset, rc)]!;
+  const missProb = missAtOffset(rc.opts, turnOffset, Math.max(0, lives[ev.poolIndex]! - ev.queueWaitSec));
+  return { ev, turnCostUsd: expectedTurnCostUsd(ev, missProb), switchCostUsd: rc.opts.poolSwitchCostUsd(prevPool, ev.poolIndex), missProb };
 };
 
 const advanceVector = (lives: readonly number[], a: WireCandidateEval, missProb: number): number[] =>
   lives.map((life, p) => (p !== a.poolIndex ? Math.max(0, life - a.wallAdvanceSec) : nextPoolLifeSec(a, life, missProb)));
 
-/* Deterministic mean-field rollout of base policy mu after action i. Weights
-   survival^r on r-th future turn = P(session reaches global turn r+1): pure-$ */
-const rolloutBasePolicyUsd = (
-  evals: readonly WireCandidateEval[], initialLives: readonly number[], startPool: number, opts: WireScoreOptions,
-): number => {
-  const survival = 1 - opts.terminalProb;
+const rolloutLoopUsd = (
+  evals: readonly WireCandidateEval[], initialLives: readonly number[], startPool: number, rc: RolloutCtx,
+): { total: number; lives: number[]; prevPool: number } => {
   let lives = [...initialLives];
   let prevPool = startPool;
   let total = 0;
   for (let r = 1; r <= WIRE_ROLLOUT_STEPS; r += 1) {
-    const step = baseStep(evals, lives, prevPool, opts);
-    total += survival ** r * step.costUsd;
+    const step = baseStep(evals, lives, prevPool, r, rc);
+    total += rc.weights[r]! * (step.turnCostUsd + step.switchCostUsd);
     lives = advanceVector(lives, step.ev, step.missProb);
     prevPool = step.ev.poolIndex;
   }
-  const end = baseStep(evals, lives, prevPool, opts);
-  const tailWeight = survival ** (WIRE_ROLLOUT_STEPS + 1) / Math.max(opts.terminalProb, WIRE_TAIL_MIN_TERM_PROB);
-  return total + tailWeight * end.costUsd;
+  return { total, lives, prevPool };
+};
+
+/* Deterministic mean-field rollout of base policy mu after action i. Weights
+   on r-th future turn = P(session reaches global turn r+1): pure-$ */
+const rolloutBasePolicyUsd = (
+  evals: readonly WireCandidateEval[], initialLives: readonly number[], startPool: number, opts: WireScoreOptions,
+): number => {
+  const key = `${startPool}|${initialLives.join(',')}`;
+  const hit = opts.rolloutCache?.get(key);
+  if (hit !== undefined) return hit;
+  const rc: RolloutCtx = { opts, weights: rolloutWeightsOf(opts) };
+  const run = rolloutLoopUsd(evals, initialLives, startPool, rc);
+  const end = baseStep(evals, run.lives, run.prevPool, WIRE_ROLLOUT_STEPS + 1, rc);
+  const tailWeight = (rc.weights[WIRE_ROLLOUT_STEPS + 1] ?? 0) / Math.max(hazardAt(opts, WIRE_ROLLOUT_STEPS), WIRE_TAIL_MIN_TERM_PROB);
+  /* Tail charges steady-state per-turn cost only: a one-time pool-switch fee
+     must never be multiplied into every remaining turn of the session. */
+  const value = run.total + tailWeight * end.turnCostUsd;
+  opts.rolloutCache?.set(key, value);
+  return value;
 };
 
 export const scoreWireCandidate = (
@@ -569,6 +680,11 @@ export const scoreWireCandidate = (
   const a = evals[index]!;
   return a.costNowUsd + opts.poolSwitchCostUsd(opts.incumbentPool, a.poolIndex)
     + rolloutBasePolicyUsd(evals, a.poolLivesAfterSec, a.poolIndex, opts);
+};
+
+export const scoreWireCandidates = (evals: readonly WireCandidateEval[], opts: WireScoreOptions): number[] => {
+  const shared: WireScoreOptions = { ...opts, rolloutCache: opts.rolloutCache ?? new Map() };
+  return evals.map((_, i) => scoreWireCandidate(evals, i, shared));
 };
 
 export const bestOnPool = (evals: readonly WireCandidateEval[], scores: readonly number[], pool: number, fallback: number): number => {
@@ -620,6 +736,6 @@ export const chooseWireAction = (
     readonly margin: number;
   },
 ): number => {
-  const scores = evals.map((_, i) => scoreWireCandidate(evals, i, opts));
+  const scores = scoreWireCandidates(evals, opts);
   return wireGateFromScores(evals, scores, opts).chosenIndex;
 };

@@ -4,7 +4,7 @@
    training share the exact same feature and labelling code path. */
 import {
   GAP_WINDOW, addWireGapSample, compileWireGapModel, emptyWireGapCounts, fineTuneWireGapModelData,
-  wireGapFeatures, type WireGapCounts, type WireGapModel, type WireGapModelData,
+  wireGapFeatures, type WireGapCounts, type WireGapFeatures, type WireGapModel, type WireGapModelData,
   type WireGapSample, type WireTrigger,
 } from './wire-router.ts';
 
@@ -23,6 +23,7 @@ type LineageState = {
   readonly prevResponseEndMs: number;
   readonly lastArrivalMs: number;
   readonly gapsSec: number[];
+  readonly turnIndex: number;
   readonly pending: WireGapSample;
 };
 
@@ -45,11 +46,13 @@ const nextLineageState = (ev: WireTurnEvent, prev: LineageState | undefined): Li
     trigger: ev.trigger, priorIdleGapSec, pastIdleGapsSec: prev?.gapsSec ?? [],
   });
   const gapsSec = prev ? [...prev.gapsSec.slice(-(GAP_WINDOW - 1)), priorIdleGapSec] : [];
+  const turnIndex = prev ? prev.turnIndex + 1 : 0;
   return {
     prevResponseEndMs: ev.responseEndMs,
     lastArrivalMs: ev.arrivalMs,
     gapsSec,
-    pending: { trigger: f.trigger, priorGapBand: f.priorGapBand, cadenceBand: f.cadenceBand, nextIdleGapSec: null },
+    turnIndex,
+    pending: { trigger: f.trigger, priorGapBand: f.priorGapBand, cadenceBand: f.cadenceBand, turnIndex, nextIdleGapSec: null },
   };
 };
 
@@ -124,29 +127,61 @@ export class WireSampleExtractor {
   }
 }
 
+/* Fixed probe horizons (seconds) for online expert Brier scoring on gaps
+   whose length has actually been observed (never on censored terminal nulls). */
+const EXPERT_PROBE_HORIZONS_SEC = [15, 60, 300, 1_800] as const;
+const EXPERT_LOGIT_MIN = -4;
+const EXPERT_LOGIT_MAX = 4;
+
+const mixSurvivalModel = (base: WireGapModel, fullWeight: number): WireGapModel => ({
+  cellsBuilt: base.cellsBuilt,
+  lookupMissProb: (features, lifeLeftSeconds) => {
+    if (lifeLeftSeconds <= 0) return 1;
+    const full = base.lookupMissProb(features, lifeLeftSeconds);
+    const marginal = base.lookupTriggerSurvival(features.trigger, lifeLeftSeconds);
+    /* Convex blend of monotone non-increasing curves stays monotone. */
+    return fullWeight * full + (1 - fullWeight) * marginal;
+  },
+  lookupTriggerSurvival: base.lookupTriggerSurvival,
+  terminalProbability: base.terminalProbability,
+});
+
 /* Incremental installation fine-tuner starting from the baked prior. Only
    committed, fully labelled samples update local counts; decisions read an
-   immutable compiled snapshot swapped atomically when counts change. */
+   immutable compiled snapshot swapped atomically when counts change. Also
+   learns a causal online blend between the full-backoff expert and the
+   trigger-marginal expert (APP-style expert hedge over survival curves). */
 export class OnlineWireGapLearner {
   private readonly local: WireGapCounts = emptyWireGapCounts();
   private readonly extractor = new WireSampleExtractor();
   private readonly priorStrength: number;
   private readonly maxOpenLineages: number;
+  private readonly expertLearningRate: number;
   private dirty = true;
   private cachedData: WireGapModelData | null = null;
   private cachedModel: WireGapModel | null = null;
   private sampleCount = 0;
   private evictedCount = 0;
+  private expertLogit = 0;
   private readonly priorData: WireGapModelData;
+  private readonly priorReferenceModel: WireGapModel;
 
-  constructor(priorData: WireGapModelData, opts?: { priorStrength?: number; maxOpenLineages?: number }) {
+  constructor(priorData: WireGapModelData, opts?: { priorStrength?: number; maxOpenLineages?: number; expertLearningRate?: number }) {
     this.priorData = priorData;
+    this.priorReferenceModel = compileWireGapModel(priorData.counts, priorData.config);
     this.priorStrength = opts?.priorStrength ?? DEFAULT_PRIOR_STRENGTH;
     this.maxOpenLineages = opts?.maxOpenLineages ?? DEFAULT_MAX_OPEN_LINEAGES;
+    this.expertLearningRate = opts?.expertLearningRate ?? 2;
+    if (!Number.isFinite(this.expertLearningRate) || this.expertLearningRate <= 0) {
+      throw new Error(`expertLearningRate must be finite > 0, got ${this.expertLearningRate}`);
+    }
   }
 
-  get stats(): { readonly localSamples: number; readonly evictedUnlabelled: number; readonly openLineages: number } {
-    return { localSamples: this.sampleCount, evictedUnlabelled: this.evictedCount, openLineages: this.extractor.openLineages };
+  get stats(): { readonly localSamples: number; readonly evictedUnlabelled: number; readonly openLineages: number; readonly fullExpertWeight: number } {
+    return {
+      localSamples: this.sampleCount, evictedUnlabelled: this.evictedCount, openLineages: this.extractor.openLineages,
+      fullExpertWeight: 1 / (1 + Math.exp(-this.expertLogit)),
+    };
   }
 
   observe(ev: WireTurnEvent): void {
@@ -170,6 +205,13 @@ export class OnlineWireGapLearner {
     return this.cachedModel;
   }
 
+  /* Fine-tuned model's full-backoff curve blended online with the prior
+     trigger-marginal expert. Returns a fresh closure per call capturing the
+     current weight so previously returned snapshots never change. */
+  expertBlendedModelSnapshot(): WireGapModel {
+    return mixSurvivalModel(this.modelSnapshot(), this.stats.fullExpertWeight);
+  }
+
   dataSnapshot(): WireGapModelData {
     if (this.dirty || !this.cachedData) {
       this.cachedData = fineTuneWireGapModelData(this.priorData, this.local, { priorStrength: this.priorStrength });
@@ -179,10 +221,35 @@ export class OnlineWireGapLearner {
     return this.cachedData;
   }
 
+  /* Expert logits update BEFORE local counts absorb the sample: prequential
+     (pre-label) predictions only, scored on fixed prior expert curves. */
   private absorb(samples: readonly WireGapSample[]): void {
     if (samples.length === 0) return;
-    for (const s of samples) addWireGapSample(this.local, s);
+    for (const s of samples) {
+      this.updateExpertWeights(s);
+      addWireGapSample(this.local, s);
+    }
     this.sampleCount += samples.length;
     this.dirty = true;
+  }
+
+  private updateExpertWeights(s: WireGapSample): void {
+    if (s.nextIdleGapSec === null) return;
+    const features: WireGapFeatures = { trigger: s.trigger, priorGapBand: s.priorGapBand, cadenceBand: s.cadenceBand };
+    const grad = this.brierWeightGradient(features, s.nextIdleGapSec);
+    const w = this.stats.fullExpertWeight;
+    const nextLogit = this.expertLogit - this.expertLearningRate * w * (1 - w) * grad;
+    this.expertLogit = Math.max(EXPERT_LOGIT_MIN, Math.min(EXPERT_LOGIT_MAX, nextLogit));
+  }
+
+  private brierWeightGradient(f: WireGapFeatures, gapSec: number): number {
+    const w = this.stats.fullExpertWeight;
+    let sum = 0;
+    for (const h of EXPERT_PROBE_HORIZONS_SEC) {
+      const full = this.priorReferenceModel.lookupMissProb(f, h);
+      const marg = this.priorReferenceModel.lookupTriggerSurvival(f.trigger, h);
+      sum += 2 * (w * full + (1 - w) * marg - (gapSec >= h ? 1 : 0)) * (full - marg);
+    }
+    return sum;
   }
 }

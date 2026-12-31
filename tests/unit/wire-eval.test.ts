@@ -16,7 +16,7 @@ import {
   type WireReplayTurn,
 } from '../../apps/web/src/data/wire-eval.ts';
 import {
-  WIRE_BENCHMARK_ROWS, WIRE_SLICE_ORDER, benchmarkRow, meanSavingsPct, legacyKappa0OpenAi3hMean,
+  WIRE_BENCHMARK_ROWS, WIRE_SLICE_ORDER, WIRE_KAPPA_SENSITIVITY_OPENAI_3H, benchmarkRow, meanSavingsPct, kappa0OpenAi3hMean,
 } from '../../apps/web/src/pages/runtime-routing/wire-gap-benchmarks.ts';
 import { DEFAULT_LAB_INPUTS, LAB_PRESETS, runWireLab } from '../../apps/web/src/pages/runtime-routing/wire-gap-lab-model.ts';
 
@@ -56,7 +56,7 @@ test('wire-eval evaluateWireDecision prices on clones without mutating input sta
   assert.equal(result.scores.length, result.allowedIndices.length);
   for (const s of result.scores) assert.ok(Number.isFinite(s));
   const directPick = chooseWireAction(result.subEvals, {
-    missProbAtLife: result.missProbAtLife, terminalProb: result.terminalProb,
+    missProbAtLife: result.missProbAtLife, terminalProb: result.terminalProb, terminalProbAt: result.terminalProbAt,
     poolSwitchCostUsd: result.poolSwitchCostUsd, incumbentPool: result.incumbentPool,
     baselineIndex: result.allowedIndices.indexOf(result.baselineIndex), margin: result.margin,
   });
@@ -117,16 +117,20 @@ test('wire-gap benchmark module holds 24 verified LODO rows and reduces means to
       }
     }
   }
-  assert.equal(meanSavingsPct('b600', 'openai-gpt-6.3-astra', 'wire-gap').toFixed(2), '51.29');
-  assert.equal(meanSavingsPct('b600', 'openai-gpt-6.3-astra', 'wire-gap', 'test').toFixed(2), '51.08');
-  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap').toFixed(2), '1.83');
-  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap', 'test').toFixed(2), '0.12');
+  assert.equal(meanSavingsPct('b600', 'openai-gpt-6.3-astra', 'wire-gap').toFixed(2), '51.48');
+  assert.equal(meanSavingsPct('b600', 'openai-gpt-6.3-astra', 'wire-gap', 'test').toFixed(2), '51.23');
+  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap').toFixed(2), '5.03');
+  assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap', 'test').toFixed(2), '3.80');
   assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'batch-default').toFixed(2), '-441.80');
   assert.equal(meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'batch-default', 'test').toFixed(2), '-461.74');
-  assert.equal(legacyKappa0OpenAi3hMean('all').toFixed(2), '-0.60');
+  assert.equal(kappa0OpenAi3hMean('all').toFixed(2), '2.78');
   const localPi = benchmarkRow('3h', 'pi-local', 'openai-gpt-6.3-astra').wireGap;
-  assert.equal(localPi.savingsAllPct.toFixed(2), '-8.38');
-  assert.equal(localPi.savingsTestPct.toFixed(2), '-8.80');
+  assert.equal(localPi.savingsAllPct.toFixed(2), '1.90');
+  assert.equal(localPi.savingsTestPct.toFixed(2), '1.67');
+  const sens = WIRE_KAPPA_SENSITIVITY_OPENAI_3H;
+  assert.ok(Math.abs(sens[0]!.savingsAllPct - kappa0OpenAi3hMean('all')) < 1e-6);
+  assert.ok(Math.abs(sens[1]!.savingsAllPct - meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap')) < 1e-6);
+  assert.ok(sens[1]!.trainSavingsPct > sens[0]!.trainSavingsPct && sens[1]!.trainSavingsPct > sens[2]!.trainSavingsPct, 'shipped kappa beats k=0 and k=0.3 on train-only OpenAI 3h');
 });
 
 test('lab model is deterministic, pure on inputs, and decomposes Q scores consistently across presets', () => {
@@ -153,4 +157,82 @@ test('lab model is deterministic, pure on inputs, and decomposes Q scores consis
     }
     assert.equal(r.poolRows.filter((p) => p.isIncumbent).length, 1);
   }
+});
+
+test('cold start drops kappa and margin, uses trigger-marginal survival, and warm cache restores hysteresis', () => {
+  const { profile, state, settings } = warmLiveState('openai-gpt-6.3-astra', 600);
+  const coldTurn = turnAt(1_000_000, 12, 'tool');
+  const cold = evaluateWireDecision({
+    profile, state: createCacheState(), t: coldTurn, prevT: null, submittedMs: 1_000_000,
+    durMsEst: 12_000, outEst: 600, priorIdleGapSec: 0, pastIdleGapsSec: [], model: MODEL, settings,
+    kappa: 0.4, margin: 0.05,
+  });
+  assert.equal(cold.kappa, 0);
+  assert.equal(cold.margin, 0);
+  assert.equal(cold.poolSwitchCostUsd(0, 1), 0);
+  assert.equal(cold.gateOpened, false);
+  assert.equal(cold.chosenSubIndex, cold.rawBestSubIndex);
+  assert.ok(Math.abs(cold.missProbAtLife(120) - MODEL.lookupTriggerSurvival('tool', 120)) < 1e-12);
+
+  const warmT = turnAt(600_000, 15);
+  const warm = evaluateWireDecision({
+    profile, state: cloneCacheState(state), t: warmT, prevT: null, submittedMs: 600_000, durMsEst: 15_000, outEst: 600,
+    priorIdleGapSec: 600, pastIdleGapsSec: Array(8).fill(900), model: MODEL, settings, kappa: 0.4, margin: 0.05,
+  });
+  assert.equal(warm.kappa, 0.4);
+  assert.equal(warm.margin, 0.05);
+  assert.notEqual(warm.missProbAtLife(120), cold.missProbAtLife(120), 'warm band-conditioned survival differs from cold marginal');
+});
+
+test('pool lease life and cold start never read another lineage entries in a shared pool', () => {
+  const profile = profileById('openai-gpt-6.3-astra');
+  const settings = { ...DEFAULT_WIRE_EVAL_SETTINGS, tierWaitSeconds: { batch: 600 } };
+  const s = createCacheState();
+  const bTurn: WireReplayTurn = { ...turnAt(0, 12), session: 'sB', lineageId: 'sB' };
+  const longWrite = [...profile.tiers.find((t) => t.id === 'live')!.cache.writes].sort((a, b) => b.ttlSeconds - a.ttlSeconds)[0]!;
+  evalWireTurn(s, profile, 'live', bTurn, null, 0, { writeId: longWrite.id }, settings);
+
+  const aTurn: WireReplayTurn = { ...turnAt(60_000, 12), session: 'sA', lineageId: 'sA' };
+  const forA = evaluateWireDecision({
+    profile, state: s, t: aTurn, prevT: null, submittedMs: 60_000, durMsEst: 12_000, outEst: 600,
+    priorIdleGapSec: 48, pastIdleGapsSec: [50, 60, 55], model: MODEL, settings, kappa: 0.2, margin: 0.02,
+  });
+  assert.equal(forA.kappa, 0, 'session A is cold in its own namespace even though session B has a 12h live entry');
+  const sharedPool = forA.poolTopology.indexOf.get('shared')!;
+  const nonSharedCand = forA.evals.find((_, i) => forA.candidates[i]!.route !== 'live')!;
+  assert.equal(nonSharedCand.poolLivesAfterSec[sharedPool], 0, 'batch candidate rollout pool life excludes session B live entry');
+
+  const forB = evaluateWireDecision({
+    profile, state: s, t: bTurn, prevT: bTurn, submittedMs: 60_000, durMsEst: 12_000, outEst: 600,
+    priorIdleGapSec: 48, pastIdleGapsSec: [50, 60, 55], model: MODEL, settings, kappa: 0.2, margin: 0.02,
+  });
+  assert.equal(forB.kappa, 0.2, 'session B itself sees warm cache and keeps kappa hysteresis');
+});
+
+test('cold-start lab preset starts on empty cache with zero effective kappa and margin', () => {
+  const preset = LAB_PRESETS.find((p) => p.id === 'cold-start')!;
+  const r = runWireLab({ ...DEFAULT_LAB_INPUTS, ...preset.patch, presetId: preset.id });
+  assert.equal(r.decision.kappa, 0);
+  assert.equal(r.decision.margin, 0);
+  assert.equal(r.gate.kappa, 0);
+  assert.equal(r.gate.hopSwitchChargeUsd, 0);
+  assert.equal(r.gate.marginUsd, 0);
+  assert.equal(r.poolRows.filter((p) => p.isIncumbent).length, 1);
+});
+
+test('rollout feature progression keeps current miss lookup and cache state pure on warm decisions', () => {
+  const profile = profileById('openai-gpt-6.3-astra');
+  const { state, settings } = warmLiveState(profile.id, 300);
+  const before = JSON.stringify([...state.entries()]);
+  const t = turnAt(60_000, 12);
+  const run = () => evaluateWireDecision({
+    profile, state, t, prevT: turnAt(0, 12), submittedMs: 60_000, durMsEst: 12_000, outEst: 600,
+    priorIdleGapSec: 2_400, pastIdleGapsSec: [2_000, 2_200, 2_100], model: MODEL, settings,
+  });
+  const a = run();
+  const b = run();
+  assert.deepEqual(a.scores, b.scores);
+  assert.ok(a.scores.length > 0 && a.scores.every(Number.isFinite));
+  assert.equal(a.missProbAtLife(60), MODEL.lookupMissProb(a.features, 60), 'exposed miss lookup stays at current observed features');
+  assert.equal(JSON.stringify([...state.entries()]), before, 'evaluateWireDecision never mutates caller cache state');
 });

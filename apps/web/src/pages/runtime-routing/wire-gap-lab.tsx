@@ -9,6 +9,7 @@ import {
   type WireLabGate, type WireLabInputs, type WireLabPoolRow, type WireLabPresetId, type WireLabProfileId,
   type WireLabResult,
 } from './wire-gap-lab-model';
+import { DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA } from '../../data/wire-router';
 import { QScoreChart, SurvivalChart } from './wire-gap-lab-charts';
 import { PoolHorizonChart } from './pool-horizon-chart';
 
@@ -104,6 +105,13 @@ function AdvancedControls({ inputs, onPatch }: { inputs: WireLabInputs; onPatch:
   );
 }
 
+/* Context sliders imply a non-cold cache history unless patch says otherwise. */
+const mergeInputsPatch = (prev: WireLabInputs, patch: Partial<WireLabInputs>): WireLabInputs => {
+  const touchesContext = patch.warmAgeSec !== undefined || patch.priorIdleGapSec !== undefined || patch.cadenceMedianSec !== undefined;
+  const coldStart = patch.coldStart ?? (touchesContext ? false : prev.coldStart);
+  return { ...prev, ...patch, coldStart };
+};
+
 const gateOutcomeText = (gate: WireLabGate): string => {
   if (gate.overrodeRawBest) return `STAY on the current pool — rival ${gate.rawBestLabel} did not clear the bar, so Merlin runs ${gate.refLabel}`;
   if (gate.switchedPool) return 'SWITCH pools — the cheaper option beat our current pool by more than the switch bar';
@@ -143,7 +151,7 @@ function PoolLane({ row, group }: { row: WireLabPoolRow; group: GroupTimeFormat 
       <p className="wg-lab-code">{row.name}</p>
       <dl className="wg-lab-pool-stats">
         <div><dt>Cache life after this turn (R_p)</dt><dd><Time variant="readout" seconds={Math.max(0, row.lifeAfterSec)} unit={group.unit} digits={group.digits} /></dd></div>
-        <div><dt>Queue wait if read here next</dt><dd><Time variant="readout" seconds={Math.max(0, row.queueWaitSec)} unit={group.unit} digits={group.digits} /></dd></div>
+        <div><dt>Reference queue wait (chosen turn)</dt><dd><Time variant="readout" seconds={Math.max(0, row.queueWaitSec)} unit={group.unit} digits={group.digits} /></dd></div>
         <div><dt>Life left at read (t = max(0, R_p − wait))</dt><dd><Time variant="readout" seconds={Math.max(0, row.netLifeSec)} unit={group.unit} digits={group.digits} /></dd></div>
         <div><dt>Miss chance m = P(G &gt; t)</dt><dd data-wg-pool-miss={row.name}>{pct1(row.missProb)}</dd></div>
       </dl>
@@ -194,10 +202,10 @@ function TraceRunBlock({ run }: { run: WireLabResult['trace'][number] }) {
 export function WireGapLab() {
   const [inputs, setInputs] = useState<WireLabInputs>(DEFAULT_LAB_INPUTS);
   const result = useMemo(() => runWireLab(inputs), [inputs]);
-  const onPatch: Patch = (patch) => { setInputs((prev) => ({ ...prev, ...patch })); };
+  const onPatch: Patch = (patch) => { setInputs((prev) => mergeInputsPatch(prev, patch)); };
   const onPreset = (id: WireLabPresetId) => {
     const preset = LAB_PRESETS.find((p) => p.id === id);
-    if (preset) setInputs((prev) => ({ ...prev, ...preset.patch, presetId: id }));
+    if (preset) setInputs((prev) => mergeInputsPatch(prev, { ...preset.patch, presetId: id }));
   };
   const chosenPool = result.poolRows.find((p) => p.isChosenPool) ?? result.poolRows[0];
   const markerLife = Math.max(1, Math.min(43_200, chosenPool.netLifeSec));
@@ -211,12 +219,12 @@ export function WireGapLab() {
         <ScenarioButtons inputs={inputs} onPatch={onPatch} onPreset={onPreset} onReset={() => { setInputs(DEFAULT_LAB_INPUTS); }} />
         <ContextSliders inputs={inputs} onPatch={onPatch} />
         <AdvancedControls inputs={inputs} onPatch={onPatch} />
-        <p className="wg-lab-note">Presets set the scenario sliders and keep your κ and margin values; Reset lab restores κ = 0.20 and margin = 0.02. Clock setup: the live cache pool was warmed once and then left idle for the time set by the live pool idle slider.</p>
+        <p className="wg-lab-note">{`Presets set the scenario sliders and keep your κ and margin values; Reset lab restores κ = ${WIRE_POOL_SWITCH_KAPPA.toFixed(2)} and margin = ${DEFAULT_WIRE_MIN_MARGIN}. Clock setup: the live cache pool was warmed once and left idle for the slider time, except the Cold start preset which starts on an empty cache with no observed pauses (engine drops κ and margin to 0 on cold start).`}</p>
       </div>
       <VerdictPanel result={result} />
       <section className="wg-lab-section">
         <h3 className="wg-lab-subhead">Cache pool states after the chosen turn</h3>
-        <p className="wg-lab-note">Remaining life R_p of the longest-lived cache entry in each pool when this turn finishes. If you read from a pool next with queue wait <Time seconds={Math.max(0, chosenPool.queueWaitSec)} />, usable life at read time is t = max(0, R_p − queue wait). Miss chance m = P(G &gt; t) is how often the next pause lasts longer than t.</p>
+        <p className="wg-lab-note">Remaining life R_p of the longest-lived cache entry in each pool when this turn finishes. To compare every pool on one common clock, the cards apply the chosen turn&apos;s reference queue wait <Time seconds={Math.max(0, chosenPool.queueWaitSec)} /> to every pool rather than each pool&apos;s own route queue wait, so usable life at read time is t = max(0, R_p − reference wait). Miss chance m = P(G &gt; t) is how often the next pause lasts longer than t.</p>
         <PoolHorizonChart rows={result.poolRows} />
         <div className="wg-lab-pool-grid">
           {result.poolRows.map((row) => <PoolLane key={row.name} row={row} group={poolGroup} />)}
@@ -228,11 +236,11 @@ export function WireGapLab() {
         <ScoreTable result={result} />
       </section>
       <section className="wg-lab-section">
-        <h3 className="wg-lab-subhead">Chance of a cold cache (pause survival lookup)</h3>
+        <h3 className="wg-lab-subhead">Chance of a cold cache (miss chance m(t))</h3>
         <SurvivalChart points={result.survival} markerLifeSec={markerLife} markerMissProb={result.decision.missProbAtLife(markerLife)} />
         <dl className="batch-calc-stats">
           <div className="batch-calc-stat"><dt>Expected pause E[G]</dt><dd><Time variant="readout" seconds={Math.max(0, result.meanGapSec)} unit={meanGapGroup.unit} digits={meanGapGroup.digits} /></dd></div>
-          <div className="batch-calc-stat"><dt>Session end probability p_term</dt><dd>{pct1(result.terminalProb)}</dd></div>
+          <div className="batch-calc-stat"><dt>Exit hazard after this turn (turn-band h_0)</dt><dd>{pct1(result.terminalProb)}</dd></div>
           <div className="batch-calc-stat"><dt>Pause bands (last gap / pace)</dt><dd>{result.decision.features.priorGapBand} / {result.decision.features.cadenceBand}</dd></div>
         </dl>
       </section>

@@ -4,14 +4,15 @@
    simulator (scripts/simulate-public-cache.ts) and the routing-page lab island.
    No node:* imports. Pricing arithmetic belongs to priceStatefulTurn. */
 import {
-  ESTIMATION_DEFAULTS, cacheWriteRefreshFloorMs, cloneCacheState, createCacheState, priceStatefulTurn,
+  ESTIMATION_DEFAULTS, cacheWriteRefreshFloorMs, cloneCacheState, createCacheState, priceStatefulTurn, sessionPoolWallLifeSec,
   type CacheState, type CacheTurnFacts, type CacheTurnOutcome, type EstimationInputs, type TurnPrice,
 } from './batch-estimation.ts';
 import type { ProviderProfile, Route } from './batch-catalog-shared.ts';
 import type { Step } from './batch-workloads.ts';
 import {
-  DEFAULT_WIRE_MIN_MARGIN, WIRE_GAP_EDGES_SECONDS, WIRE_POOL_SWITCH_KAPPA, chooseWireAction, scoreWireCandidate, wireCandidates, wireGapFeatures,
-  wireGateFromScores, type WireActionCandidate, type WireCandidateEval, type WireGapFeatures, type WireGapModel, type WireTrigger,
+  DEFAULT_WIRE_MIN_MARGIN, PRIOR_GAP_BAND_EDGES, WIRE_GAP_EDGES_SECONDS, WIRE_POOL_SWITCH_KAPPA,
+  chooseWireAction, scoreWireCandidates, wireCandidates, wireGapBandOf, wireGapFeatures,
+  wireGateFromScores, type WireActionCandidate, type WireCandidateEval, type WireScoreOptions, type WireGateDetail, type WireGapFeatures, type WireGapModel, type WireTrigger,
 } from './wire-router.ts';
 
 export type WireEvalSettings = {
@@ -125,17 +126,12 @@ export const evalWireTurn = (
   return { state: base, outcome, priced, execEndMs: execEndOf(outcome, t), inputTokens: facts.inputTokens };
 };
 
-/* Pool wall-clock life (seconds of best-entry life beyond atMs) — never mixes queue
-   waits into stored state; callers subtract queueWaitSec at the moment of reading. */
-export const poolWallLifeSec = (after: CacheState, profileId: string, pool: string, minTokens: number, atMs: number): number => {
-  const prefix = `${profileId}|${pool}|`;
-  let maxExpiry = atMs;
-  for (const [k, entries] of after) {
-    if (!k.startsWith(prefix)) continue;
-    for (const e of entries) if (e.expiryMs > atMs && e.prefixTokens >= minTokens) maxExpiry = Math.max(maxExpiry, e.expiryMs);
-  }
-  return (maxExpiry - atMs) / 1000;
-};
+/* Session-readable pool life at atMs — single source in batch-estimation so
+   key namespacing stays in one module. Callers subtract queue wait at read. */
+const poolLifeForFacts = (
+  state: CacheState, profileId: string, pool: string, facts: CacheTurnFacts,
+  minTokens: number, atMs: number,
+): number => sessionPoolWallLifeSec(state, profileId, pool, facts, minTokens, atMs);
 
 const poolTopoByProfile = new Map<string, PoolTopology>();
 export const poolTopologyOf = (profile: ProviderProfile): PoolTopology => {
@@ -172,12 +168,21 @@ const continuationRouteCost = (
   const { outcome, priced } = priceStatefulTurn(base, profile, route, stepOf(stepTurn, prevT, settings), facts, inputForSettings(profile.id, settings), false, 0);
   const tier = tierOf(profile, route)!;
   const pool = tier.cachePool ?? 'shared';
-  return { costUsd: priced.expectedCost, freshPoolLifeSec: poolWallLifeSec(base, profile.id, pool, tier.cache.minTokens, outcome.execStartMs + durMs(stepTurn)) };
+  const freshLife = poolLifeForFacts(base, profile.id, pool, facts, tier.cache.minTokens, outcome.execStartMs + durMs(stepTurn));
+  return { costUsd: priced.expectedCost, freshPoolLifeSec: freshLife };
 };
 
 /* Turn 1 exact; continuation per-turn hit/miss costs from candidate's own pool
    (nextCostHit/Miss priced at G=0 on post-turn vs empty state). freshLifeSec comes
    from the real post-miss-write pool state; floorLifeSec from write refresh floor. */
+/* Read-only candidates never write on a miss: floor life is 0. */
+const floorLifeSecOf = (
+  profile: ProviderProfile, tier: NonNullable<ReturnType<typeof tierOf>>,
+  cand: WireWriteOpts, settings: WireEvalSettings, durSec: number,
+): number => cand.writeEnabled !== false
+  ? Math.max(0, cacheWriteRefreshFloorMs(tier, cand.writeId, inputForSettings(profile.id, settings), settings.implicitTtlSeconds) / 1000 - durSec)
+  : 0;
+
 export const candidateWireEval = (
   ev: WireTurnEval, profile: ProviderProfile, cand: WireWriteOpts & { route: Route }, stepTurn: WireReplayTurn, prevT: WireReplayTurn | null,
   submitted: number, topo: PoolTopology, meanGapSec: number, settings: WireEvalSettings = DEFAULT_WIRE_EVAL_SETTINGS,
@@ -187,12 +192,13 @@ export const candidateWireEval = (
   const queueWaitSec = (ev.outcome.execStartMs - submitted) / 1000;
   const hit = continuationRouteCost(ev.state, profile, cand.route, cand, stepTurn, prevT, ev.execEndMs, settings);
   const miss = continuationRouteCost(null, profile, cand.route, cand, stepTurn, prevT, ev.execEndMs, settings);
+  const facts = factsOf(stepTurn, profile, { submittedStartMs: submitted, prevT, ...cand }, settings);
+  const floorSec = floorLifeSecOf(profile, tier, cand, settings, durSec);
   return {
     costNowUsd: ev.priced.expectedCost, nextCostHitUsd: hit.costUsd, nextCostMissUsd: miss.costUsd,
     poolIndex: topo.indexOf.get(tier.cachePool ?? 'shared')!,
-    poolLivesAfterSec: topo.pools.map((p, q) => poolWallLifeSec(ev.state, profile.id, p, topo.minTokens[q]!, ev.execEndMs)),
-    freshLifeSec: miss.freshPoolLifeSec,
-    floorLifeSec: Math.max(0, cacheWriteRefreshFloorMs(tier, cand.writeId, inputForSettings(profile.id, settings), settings.implicitTtlSeconds) / 1000 - durSec),
+    poolLivesAfterSec: topo.pools.map((p, q) => poolLifeForFacts(ev.state, profile.id, p, facts, topo.minTokens[q]!, ev.execEndMs)),
+    freshLifeSec: miss.freshPoolLifeSec, floorLifeSec: floorSec,
     queueWaitSec, wallAdvanceSec: queueWaitSec + durSec + meanGapSec,
   };
 };
@@ -221,6 +227,7 @@ export type WireDecisionResult = {
   readonly baselineIndex: number;
   readonly features: WireGapFeatures;
   readonly terminalProb: number;
+  readonly terminalProbAt: (turnOffset: number) => number;
   readonly missProbAtLife: (lifeSec: number) => number;
   readonly meanGapSec: number;
   readonly poolTopology: PoolTopology;
@@ -244,55 +251,114 @@ export type WireDecisionResult = {
   readonly gateOpened: boolean;
 };
 
+type PricingPack = {
+  settings: WireEvalSettings; scoringTurn: WireReplayTurn; topo: PoolTopology;
+  candidates: WireActionCandidate[]; baselineIndex: number; meanGapSec: number; livePoolIndex: number;
+  candEvals: WireTurnEval[]; evals: WireCandidateEval[];
+};
+
+const priceDecisionCandidates = (
+  input: WireDecisionInput, settings: WireEvalSettings, missProbAtLife: (s: number) => number,
+): PricingPack => {
+  const { profile, state, prevT, submittedMs } = input;
+  const scoringTurn: WireReplayTurn = { ...input.t, startMs: submittedMs, endMs: submittedMs + input.durMsEst, out: input.outEst };
+  const { candidates, baselineIndex } = wireCandidates(profile, { includeStaticMixed: input.t.staticPrefixTokens > 0 });
+  const candEvals = candidates.map((c) => evalWireTurn(cloneCacheState(state), profile, c.route, scoringTurn, prevT, submittedMs, c, settings));
+  const meanGapSec = expectedIdleGapSec(missProbAtLife);
+  const topo = poolTopologyOf(profile);
+  const evals = candEvals.map((ev, i) => candidateWireEval(ev, profile, candidates[i]!, scoringTurn, prevT, submittedMs, topo, meanGapSec, settings));
+  return { settings, scoringTurn, topo, candidates, baselineIndex, meanGapSec, livePoolIndex: livePoolIndexOf(profile, topo), candEvals, evals };
+};
+
+/* Cold start = no live cache entry readable by THIS lineage's keys in any
+   pool. Physical cache test (not gap count) handles resumed sessions too. */
+const isColdSession = (
+  input: WireDecisionInput, settings: WireEvalSettings, topo: PoolTopology,
+): boolean => {
+  const { profile, state, prevT, submittedMs } = input;
+  const facts = factsOf(input.t, profile, { submittedStartMs: submittedMs, prevT }, settings);
+  return topo.pools.every((pool, q) => poolLifeForFacts(state, profile.id, pool, facts, topo.minTokens[q]!, submittedMs) <= 0);
+};
+
+const allowedWireIndices = (input: WireDecisionInput, pack: PricingPack): number[] => {
+  const budgetSec = input.sessionWaitBudgetSec ?? 0;
+  const usedFrozen = input.usedFrozenWaitSec ?? 0;
+  return pack.candidates.map((_, i) => i).filter((i) => {
+    if (budgetSec <= 0) return true;
+    const tier = tierOf(input.profile, pack.candidates[i]!.route)!;
+    return !tier.freezeWhileWaiting || usedFrozen + pack.candEvals[i]!.priced.waitSeconds <= budgetSec;
+  });
+};
+
+const runSubGate = (
+  pack: PricingPack, allowedIndices: number[], incumbentPool: number, kappa: number, margin: number,
+  scoreBase: Pick<WireScoreOptions, 'missProbAtLife' | 'missProbAtStep' | 'terminalProb' | 'terminalProbAt'>,
+): { poolSwitchCostUsd: (f: number, t: number) => number; recreatePremium: number; subEvals: WireCandidateEval[]; gate: WireGateDetail } => {
+  const recreatePremium = Math.max(0, pack.evals[pack.baselineIndex]!.nextCostMissUsd - pack.evals[pack.baselineIndex]!.nextCostHitUsd);
+  const poolSwitchCostUsd = (from: number, to: number): number => (from === to ? 0 : kappa * recreatePremium);
+  const subEvals = allowedIndices.map((i) => pack.evals[i]!);
+  const scoreOpts: WireScoreOptions = { ...scoreBase, poolSwitchCostUsd, incumbentPool, rolloutCache: new Map() };
+  const subBaseline = allowedIndices.indexOf(pack.baselineIndex);
+  const scores = scoreWireCandidates(subEvals, scoreOpts);
+  const gate = wireGateFromScores(subEvals, scores, { ...scoreOpts, baselineIndex: subBaseline, margin });
+  return { poolSwitchCostUsd, recreatePremium, subEvals, gate };
+};
+
 /* Full Decision-A step: price candidates on cloned cache state, filter optional
    session wait budget, run common-mu rollout + Schmitt gate on the permitted set.
    `state` is never mutated. Pure-$ by default (no budget cap, kappa=0.2). */
-export const evaluateWireDecision = (input: WireDecisionInput): WireDecisionResult => {
-  const settings = input.settings ?? DEFAULT_WIRE_EVAL_SETTINGS;
-  const kappa = input.kappa ?? WIRE_POOL_SWITCH_KAPPA;
-  const margin = input.margin ?? DEFAULT_WIRE_MIN_MARGIN;
-  const budgetSec = input.sessionWaitBudgetSec ?? 0;
-  const usedFrozen = input.usedFrozenWaitSec ?? 0;
-  const { profile, model, t } = input;
-  const { state, prevT, submittedMs } = input;
-  const features = wireGapFeatures({
-    trigger: t.stepTrigger === 'user' ? 'user' : 'tool',
-    priorIdleGapSec: input.priorIdleGapSec,
-    pastIdleGapsSec: input.pastIdleGapsSec,
-  });
-  const scoringTurn: WireReplayTurn = { ...t, startMs: submittedMs, endMs: submittedMs + input.durMsEst, out: input.outEst };
-  const { candidates, baselineIndex } = wireCandidates(profile, { includeStaticMixed: t.staticPrefixTokens > 0 });
-  const candEvals = candidates.map((c) => evalWireTurn(cloneCacheState(state), profile, c.route, scoringTurn, prevT, submittedMs, c, settings));
-  const missProbAtLife = (lifeSec: number): number => model.lookupMissProb(features, lifeSec);
-  const meanGapSec = expectedIdleGapSec(missProbAtLife);
-  const topo = poolTopologyOf(profile);
-  const livePool = livePoolIndexOf(profile, topo);
-  const incumbentPool = input.incumbentPool ?? livePool;
-  const evals = candEvals.map((ev, i) => candidateWireEval(ev, profile, candidates[i]!, scoringTurn, prevT, submittedMs, topo, meanGapSec, settings));
-  const allowedIndices = candidates.map((_, i) => i).filter((i) => {
-    if (budgetSec <= 0) return true;
-    const tier = tierOf(profile, candidates[i]!.route)!;
-    return !tier.freezeWhileWaiting || usedFrozen + candEvals[i]!.priced.waitSeconds <= budgetSec;
-  });
-  const subEvals = allowedIndices.map((i) => evals[i]!);
-  const recreatePremium = Math.max(0, evals[baselineIndex]!.nextCostMissUsd - evals[baselineIndex]!.nextCostHitUsd);
-  const poolSwitchCostUsd = (from: number, to: number): number => (from === to ? 0 : kappa * recreatePremium);
-  const scoreOpts = {
-    missProbAtLife, terminalProb: model.terminalProbability(features.trigger),
-    poolSwitchCostUsd, incumbentPool,
-  };
-  const subBaseline = allowedIndices.indexOf(baselineIndex);
-  const scores = subEvals.map((_, i) => scoreWireCandidate(subEvals, i, scoreOpts));
-  const gate = wireGateFromScores(subEvals, scores, { ...scoreOpts, baselineIndex: subBaseline, margin });
+const decisionResultOf = (
+  pack: PricingPack, features: WireGapFeatures, missProbAtLife: WireDecisionResult['missProbAtLife'],
+  terminalProbAt: (k: number) => number, ctx: { allowedIndices: number[]; incumbentPool: number; kappa: number; margin: number },
+  missProbAtStep?: WireScoreOptions['missProbAtStep'],
+): WireDecisionResult => {
+  const { allowedIndices, incumbentPool, kappa, margin } = ctx;
+  const { poolSwitchCostUsd, recreatePremium, subEvals, gate } = runSubGate(pack, allowedIndices, incumbentPool, kappa, margin, { missProbAtLife, missProbAtStep, terminalProb: terminalProbAt(0), terminalProbAt });
   const chosenIndex = allowedIndices[gate.chosenIndex]!;
   return {
-    candidates, baselineIndex, features, terminalProb: scoreOpts.terminalProb, missProbAtLife, meanGapSec,
-    poolTopology: topo, livePoolIndex: livePool, incumbentPool, kappa, margin,
-    recreatePremiumUsd: recreatePremium, poolSwitchCostUsd, evals, candEvals, allowedIndices, subEvals,
-    scores: gate.scores, chosenSubIndex: gate.chosenIndex, chosenIndex,
+    candidates: pack.candidates, baselineIndex: pack.baselineIndex, features, terminalProb: terminalProbAt(0), terminalProbAt, missProbAtLife,
+    meanGapSec: pack.meanGapSec, poolTopology: pack.topo, livePoolIndex: pack.livePoolIndex,
+    incumbentPool, kappa, margin, recreatePremiumUsd: recreatePremium, poolSwitchCostUsd, evals: pack.evals, candEvals: pack.candEvals,
+    allowedIndices, subEvals, scores: gate.scores, chosenSubIndex: gate.chosenIndex, chosenIndex,
     rawBestSubIndex: gate.bestIndex, refSubIndex: gate.refIndex, gateScoreUsd: gate.gateScoreUsd,
     turnCostUsd: gate.turnCostUsd, gateOpened: gate.chosenIndex !== gate.bestIndex,
   };
+};
+
+/* Future rollout turns are not anchored to the just-observed pause: mean-revert
+   priorGapBand toward the model's expected-gap band (half-life 1 turn). LODO
+   train+test gain at 3h queue; cold sessions keep trigger-marginal survival. */
+const progressedMissProbFn = (
+  model: WireGapModel, features: WireGapFeatures, meanGapSec: number, cold: boolean,
+): WireScoreOptions['missProbAtStep'] => {
+  if (cold) return undefined;
+  const eqBand = wireGapBandOf(meanGapSec, PRIOR_GAP_BAND_EDGES);
+  return (offset, life) => {
+    if (life <= 0) return 1;
+    const w = 1 - 0.5 ** offset;
+    const pg = Math.round(features.priorGapBand + (eqBand - features.priorGapBand) * w);
+    return model.lookupMissProb({ ...features, priorGapBand: pg }, life);
+  };
+};
+
+export const evaluateWireDecision = (input: WireDecisionInput): WireDecisionResult => {
+  const settings = input.settings ?? DEFAULT_WIRE_EVAL_SETTINGS;
+  const { model, t } = input;
+  const features = wireGapFeatures({ trigger: t.stepTrigger === 'user' ? 'user' : 'tool', priorIdleGapSec: input.priorIdleGapSec, pastIdleGapsSec: input.pastIdleGapsSec });
+  const topo = poolTopologyOf(input.profile);
+  const cold = isColdSession(input, settings, topo);
+  const missProbAtLife = cold
+    ? (lifeSec: number): number => model.lookupTriggerSurvival(features.trigger, lifeSec)
+    : (lifeSec: number): number => model.lookupMissProb(features, lifeSec);
+  /* Decision for the turn at lineage index N faces exit hazard of the gap
+     AFTER that turn: k=0 hazard is for turnIndex N. */
+  const baseTurnIndex = input.pastIdleGapsSec.length;
+  const terminalProbAt = (turnOffset: number): number => model.terminalProbability(features.trigger, baseTurnIndex + turnOffset);
+  const pack = priceDecisionCandidates(input, settings, missProbAtLife);
+  /* Cold start has no warm incumbent: no kappa rebuild charge or Schmitt margin. */
+  const kappa = cold ? 0 : (input.kappa ?? WIRE_POOL_SWITCH_KAPPA), margin = cold ? 0 : (input.margin ?? DEFAULT_WIRE_MIN_MARGIN);
+  const ctx = { allowedIndices: allowedWireIndices(input, pack), incumbentPool: input.incumbentPool ?? pack.livePoolIndex, kappa, margin };
+  return decisionResultOf(pack, features, missProbAtLife, terminalProbAt, ctx, progressedMissProbFn(model, features, pack.meanGapSec, cold));
 };
 
 /* Narrow helper for UI labels keyed by trigger kind. */

@@ -199,3 +199,54 @@ test('training CLI rejects overlapping datasets, guards train split, and round-t
   assert.deepEqual(ft1.data.counts, ft2.data.counts, 'mutating held-out test sessions never alters train-only fine-tuned weights');
   assert.deepEqual(ft1.data.config, ft2.data.config);
 });
+
+test('expert-blended snapshot shifts weight toward marginal expert under regime shift and stays monotone/immutable', () => {
+  const samples: WireGapSample[] = [];
+  for (let i = 0; i < 200; i += 1) {
+    samples.push({ trigger: 'tool', priorGapBand: 0, cadenceBand: 0, turnIndex: 0, nextIdleGapSec: 3 });
+    samples.push({ trigger: 'tool', priorGapBand: 2, cadenceBand: 2, turnIndex: 4, nextIdleGapSec: 900 });
+  }
+  const prior = wireGapModelToData(accumulateWireGapCounts(samples), { priorN: 1 }, {
+    createdAt: '2026-12-31T00:00:00.000Z', split: 'all', sources: [{ id: 'syn', label: 'syn', turns: samples.length, sessions: 1 }],
+  });
+  const learner = new OnlineWireGapLearner(prior, { priorStrength: 1_000, expertLearningRate: 5 });
+  const w0 = learner.stats.fullExpertWeight;
+  assert.equal(w0, 0.5);
+
+  let turnStart = 10_000_000;
+  for (let i = 0; i < 60; i += 1) {
+    // Prior gaps that land in (pg=0, cb=0) band but now have long 900s next gaps.
+    const arrival = turnStart + 3_000;
+    learner.observe({ sessionId: `s${i}`, lineageId: `l${i}`, arrivalMs: arrival - 20_000, responseEndMs: arrival - 1_000, trigger: 'tool' });
+    learner.observe({ sessionId: `s${i}`, lineageId: `l${i}`, arrivalMs: arrival + 600_000, responseEndMs: arrival + 612_000, trigger: 'tool' });
+    learner.closeSession(`s${i}`);
+  }
+  assert.ok(learner.stats.fullExpertWeight < w0 - 0.05, `weight shifts away from full expert when its cell fails (${w0} -> ${learner.stats.fullExpertWeight})`);
+
+  const blended = learner.expertBlendedModelSnapshot();
+  const before = probeModel(blended);
+  for (let i = 60; i < 100; i += 1) {
+    learner.observe({ sessionId: `z${i}`, lineageId: `zl${i}`, arrivalMs: i * 1e7, responseEndMs: i * 1e7 + 1000, trigger: 'tool' });
+  }
+  assert.deepEqual(probeModel(blended), before, 'previously returned blended snapshot never mutates');
+  for (const f of [{ trigger: 'tool' as const, priorGapBand: 0, cadenceBand: 0 }, { trigger: 'user' as const, priorGapBand: 2, cadenceBand: 1 }]) {
+    let prev = 1;
+    for (const life of [1, 15, 60, 300, 1800, 3600]) {
+      const p = blended.lookupMissProb(f, life);
+      assert.ok(p >= 0 && p <= prev + 1e-12);
+      prev = p;
+    }
+  }
+});
+
+test('sample extractor assigns lineage turnIndex to emitted samples', () => {
+  const ex = new WireSampleExtractor();
+  const mk = (ms: number) => ({ sessionId: 's', lineageId: 'l', arrivalMs: ms, responseEndMs: ms + 1000, trigger: 'tool' as const });
+  assert.deepEqual(ex.observe(mk(0)), []);
+  const s1 = ex.observe(mk(10_000));
+  const s2 = ex.observe(mk(25_000));
+  const s3 = ex.closeSession('s');
+  assert.equal(s1[0]!.turnIndex, 0);
+  assert.equal(s2[0]!.turnIndex, 1);
+  assert.equal(s3[0]!.turnIndex, 2);
+});
