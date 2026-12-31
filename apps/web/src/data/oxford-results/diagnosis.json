@@ -1,0 +1,400 @@
+{
+  "anthropic": {
+    "oxford": {
+      "turns": 62214,
+      "reads": 11281967228,
+      "writes": 632585721,
+      "ordinary": 0,
+      "readAndWrite": 59535,
+      "partialPrior": 734,
+      "readUsd": 1128.196723,
+      "writeUsd": 1580.864951,
+      "outputUsd": 298.1186,
+      "ordinaryUsd": 0,
+      "usd": 3007.180274,
+      "actions": {
+        "live-default": 62123,
+        "batch-default": 91
+      }
+    },
+    "live5m": {
+      "turns": 62214,
+      "reads": 11282466710,
+      "writes": 632086239,
+      "ordinary": 0,
+      "readAndWrite": 59627,
+      "partialPrior": 735,
+      "readUsd": 1128.246671,
+      "writeUsd": 1580.215597,
+      "outputUsd": 298.6991,
+      "ordinaryUsd": 0,
+      "usd": 3007.161369,
+      "actions": {
+        "live-default": 62214
+      }
+    },
+    "live1h": {
+      "turns": 62214,
+      "reads": 11571390246,
+      "writes": 343162703,
+      "ordinary": 0,
+      "readAndWrite": 60687,
+      "partialPrior": 861,
+      "readUsd": 1157.139025,
+      "writeUsd": 1372.650812,
+      "outputUsd": 298.6991,
+      "ordinaryUsd": 0,
+      "usd": 2828.488937,
+      "actions": {
+        "live-1h": 62214
+      }
+    },
+    "byStartGap": {
+      "first user": {
+        "turns": 312,
+        "extraReadTurns": 0,
+        "extraReadTokens": 0,
+        "oxfordMinus1h": -31.676702,
+        "live5mMinus1h": -31.394931
+      },
+      "<5m tool": {
+        "turns": 58646,
+        "extraReadTurns": 44,
+        "extraReadTokens": 7252149,
+        "oxfordMinus1h": -251.586994,
+        "live5mMinus1h": -252.013762
+      },
+      "<5m user": {
+        "turns": 1950,
+        "extraReadTurns": 18,
+        "extraReadTokens": 1711694,
+        "oxfordMinus1h": -124.308734,
+        "live5mMinus1h": -124.24991
+      },
+      "5m–<1h user": {
+        "turns": 655,
+        "extraReadTurns": 512,
+        "extraReadTokens": 117876014,
+        "oxfordMinus1h": 245.936903,
+        "live5mMinus1h": 246.004171
+      },
+      "5m–<1h tool": {
+        "turns": 526,
+        "extraReadTurns": 486,
+        "extraReadTokens": 162083679,
+        "oxfordMinus1h": 378.357059,
+        "live5mMinus1h": 378.357059
+      },
+      ">=1h user": {
+        "turns": 107,
+        "extraReadTurns": 0,
+        "extraReadTokens": 0,
+        "oxfordMinus1h": -29.940177,
+        "live5mMinus1h": -29.940177
+      },
+      ">=1h tool": {
+        "turns": 18,
+        "extraReadTurns": 0,
+        "extraReadTokens": 0,
+        "oxfordMinus1h": -8.090017,
+        "live5mMinus1h": -8.090017
+      }
+    }
+  },
+  "openai": [
+    {
+      "slice": "cc-fi16",
+      "baseline": {
+        "turns": 11816,
+        "reads": 1665338537,
+        "writes": 76270105,
+        "ordinary": 0,
+        "readAndWrite": 11228,
+        "partialPrior": 85,
+        "readUsd": 448.083983,
+        "writeUsd": 858.36598,
+        "outputUsd": 117.95601,
+        "ordinaryUsd": 0,
+        "usd": 1424.405973,
+        "actions": {
+          "batch-12h": 11816
+        }
+      },
+      "strict": {
+        "turns": 11816,
+        "reads": 282684261,
+        "writes": 1458924381,
+        "ordinary": 0,
+        "readAndWrite": 1879,
+        "partialPrior": 1174,
+        "readUsd": 79.590257,
+        "writeUsd": 19283.05227,
+        "outputUsd": 117.95601,
+        "ordinaryUsd": 0,
+        "usd": 19480.598537,
+        "actions": {
+          "batch-12h": 11816
+        }
+      },
+      "strictLive": {
+        "turns": 11816,
+        "reads": 1276643430,
+        "writes": 464965212,
+        "ordinary": 0,
+        "readAndWrite": 8300,
+        "partialPrior": 7595,
+        "readUsd": 720.12998,
+        "writeUsd": 5259.31563,
+        "outputUsd": 235.91202,
+        "ordinaryUsd": 0,
+        "usd": 6215.35763,
+        "actions": {
+          "live-default": 11816
+        }
+      },
+      "strictMixed": {
+        "turns": 11816,
+        "reads": 1362747807,
+        "writes": 378860835,
+        "ordinary": 0,
+        "readAndWrite": 11306,
+        "partialPrior": 10659,
+        "readUsd": 756.197084,
+        "writeUsd": 4523.33865,
+        "outputUsd": 235.91202,
+        "ordinaryUsd": 0,
+        "usd": 5515.447754,
+        "actions": {
+          "live-30m-12h": 11816
+        }
+      },
+      "changedActions": 0,
+      "reducedPrefix": 10440,
+      "lostReadTurns": 10514,
+      "zeroedReads": 9349,
+      "lostReadTokens": 1382654276
+    },
+    {
+      "slice": "codex-fi16",
+      "baseline": {
+        "turns": 12479,
+        "reads": 997604788,
+        "writes": 88871037,
+        "ordinary": 0,
+        "readAndWrite": 11451,
+        "partialPrior": 620,
+        "readUsd": 202.367132,
+        "writeUsd": 914.78185,
+        "outputUsd": 122.84383,
+        "ordinaryUsd": 0,
+        "usd": 1239.992812,
+        "actions": {
+          "batch-12h": 12479
+        }
+      },
+      "strict": {
+        "turns": 12479,
+        "reads": 172183017,
+        "writes": 914292808,
+        "ordinary": 0,
+        "readAndWrite": 1934,
+        "partialPrior": 1232,
+        "readUsd": 35.225363,
+        "writeUsd": 9271.8703,
+        "outputUsd": 122.84383,
+        "ordinaryUsd": 0,
+        "usd": 9429.939493,
+        "actions": {
+          "batch-12h": 12479
+        }
+      },
+      "strictLive": {
+        "turns": 12479,
+        "reads": 743563476,
+        "writes": 342912349,
+        "ordinary": 0,
+        "readAndWrite": 8883,
+        "partialPrior": 8182,
+        "readUsd": 302.709226,
+        "writeUsd": 3465.40778,
+        "outputUsd": 245.68766,
+        "ordinaryUsd": 0,
+        "usd": 4013.804666,
+        "actions": {
+          "live-default": 12479
+        }
+      },
+      "strictMixed": {
+        "turns": 12479,
+        "reads": 789490623,
+        "writes": 296985202,
+        "ordinary": 0,
+        "readAndWrite": 12115,
+        "partialPrior": 11414,
+        "readUsd": 321.085582,
+        "writeUsd": 3079.50631,
+        "outputUsd": 245.68766,
+        "ordinaryUsd": 0,
+        "usd": 3646.279552,
+        "actions": {
+          "live-30m-12h": 12479
+        }
+      },
+      "changedActions": 0,
+      "reducedPrefix": 10134,
+      "lostReadTurns": 10697,
+      "zeroedReads": 9517,
+      "lostReadTokens": 825421771
+    },
+    {
+      "slice": "pi-fi16",
+      "baseline": {
+        "turns": 62214,
+        "reads": 11569569637,
+        "writes": 344982697,
+        "ordinary": 615,
+        "readAndWrite": 60607,
+        "partialPrior": 721,
+        "readUsd": 3570.278232,
+        "writeUsd": 5367.86843,
+        "outputUsd": 664.73256,
+        "ordinaryUsd": 0.00246,
+        "usd": 9602.881682,
+        "actions": {
+          "batch-12h": 62214
+        }
+      },
+      "strict": {
+        "turns": 62214,
+        "reads": 1931051052,
+        "writes": 9983501282,
+        "ordinary": 615,
+        "readAndWrite": 9999,
+        "partialPrior": 6375,
+        "readUsd": 599.431692,
+        "writeUsd": 153910.19541,
+        "outputUsd": 664.73256,
+        "ordinaryUsd": 0.00246,
+        "usd": 155174.362122,
+        "actions": {
+          "batch-12h": 62214
+        }
+      },
+      "strictLive": {
+        "turns": 62214,
+        "reads": 8919867052,
+        "writes": 2994685282,
+        "ordinary": 615,
+        "readAndWrite": 48739,
+        "partialPrior": 45120,
+        "readUsd": 5491.605003,
+        "writeUsd": 46591.65494,
+        "outputUsd": 1329.46512,
+        "ordinaryUsd": 0.00492,
+        "usd": 53412.729983,
+        "actions": {
+          "live-default": 62214
+        }
+      },
+      "strictMixed": {
+        "turns": 62214,
+        "reads": 9160305280,
+        "writes": 2754247054,
+        "ordinary": 615,
+        "readAndWrite": 61146,
+        "partialPrior": 57527,
+        "readUsd": 5612.865092,
+        "writeUsd": 43869.82371,
+        "outputUsd": 1329.46512,
+        "ordinaryUsd": 0.00492,
+        "usd": 50812.158842,
+        "actions": {
+          "live-30m-12h": 62214
+        }
+      },
+      "changedActions": 0,
+      "reducedPrefix": 56274,
+      "lostReadTurns": 56933,
+      "zeroedReads": 50609,
+      "lostReadTokens": 9638518585
+    },
+    {
+      "slice": "pi-local",
+      "baseline": {
+        "turns": 95099,
+        "reads": 7684281551,
+        "writes": 390490787,
+        "ordinary": 0,
+        "readAndWrite": 90215,
+        "partialPrior": 0,
+        "readUsd": 1687.487513,
+        "writeUsd": 4015.97541,
+        "outputUsd": 1371.61253,
+        "ordinaryUsd": 0,
+        "usd": 7075.075453,
+        "actions": {
+          "batch-12h": 95099
+        }
+      },
+      "strict": {
+        "turns": 95099,
+        "reads": 7684281551,
+        "writes": 390490787,
+        "ordinary": 0,
+        "readAndWrite": 90215,
+        "partialPrior": 0,
+        "readUsd": 1687.487513,
+        "writeUsd": 4015.97541,
+        "outputUsd": 1371.61253,
+        "ordinaryUsd": 0,
+        "usd": 7075.075453,
+        "actions": {
+          "batch-12h": 95099
+        }
+      },
+      "strictLive": {
+        "turns": 95099,
+        "reads": 7651285575,
+        "writes": 423486763,
+        "ordinary": 0,
+        "readAndWrite": 89861,
+        "partialPrior": 0,
+        "readUsd": 3360.4505,
+        "writeUsd": 4379.08857,
+        "outputUsd": 2743.22506,
+        "ordinaryUsd": 0,
+        "usd": 10482.76413,
+        "actions": {
+          "live-default": 95099
+        }
+      },
+      "strictMixed": {
+        "turns": 95099,
+        "reads": 7651285575,
+        "writes": 423486763,
+        "ordinary": 0,
+        "readAndWrite": 89861,
+        "partialPrior": 0,
+        "readUsd": 3360.4505,
+        "writeUsd": 4379.08857,
+        "outputUsd": 2743.22506,
+        "ordinaryUsd": 0,
+        "usd": 10482.76413,
+        "actions": {
+          "live-30m-12h": 95099
+        }
+      },
+      "changedActions": 0,
+      "reducedPrefix": 0,
+      "lostReadTurns": 0,
+      "zeroedReads": 0,
+      "lostReadTokens": 0
+    }
+  ],
+  "macro": {
+    "baseReadPct": 94.927386,
+    "strictReadPct": 35.862656,
+    "strictSavingPct": -126.594102,
+    "strictMixedSavingPct": 6.321581
+  }
+}
