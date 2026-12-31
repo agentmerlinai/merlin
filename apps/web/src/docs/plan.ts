@@ -137,7 +137,7 @@ const DOCUMENTS: DocumentNode[] = [
         kind: 'runtime-routing',
         title: 'Merlin runtime — routing & cost',
         description:
-          'Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.',
+          'Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, opt-in cache warming, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.',
       },
       {
         id: 'runtime-queueing',

@@ -67,6 +67,7 @@ export const RUNTIME_ROUTING_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'gap-model', label: 'Predicting idle gaps' },
   { id: 'candidates', label: 'Pricing the options' },
   { id: 'rollout-hysteresis', label: 'Rollout and switch gate' },
+  { id: 'cache-warming', label: 'Opt-in cache warming' },
   { id: 'lab', label: 'Interactive lab' },
   { id: 'cost-results', label: 'Results and limits' },
 ];

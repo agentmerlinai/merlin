@@ -17,6 +17,7 @@ import {
 } from '../../apps/web/src/data/wire-eval.ts';
 import {
   WIRE_BENCHMARK_ROWS, WIRE_SLICE_ORDER, WIRE_KAPPA_SENSITIVITY_OPENAI_3H, benchmarkRow, meanSavingsPct, kappa0OpenAi3hMean,
+  meanWarmingPct,
 } from '../../apps/web/src/pages/runtime-routing/wire-gap-benchmarks.ts';
 import { DEFAULT_LAB_INPUTS, LAB_PRESETS, runWireLab } from '../../apps/web/src/pages/runtime-routing/wire-gap-lab-model.ts';
 
@@ -131,6 +132,8 @@ test('wire-gap benchmark module holds 24 verified LODO rows and reduces means to
   assert.ok(Math.abs(sens[0]!.savingsAllPct - kappa0OpenAi3hMean('all')) < 1e-6);
   assert.ok(Math.abs(sens[1]!.savingsAllPct - meanSavingsPct('3h', 'openai-gpt-6.3-astra', 'wire-gap')) < 1e-6);
   assert.ok(sens[1]!.trainSavingsPct > sens[0]!.trainSavingsPct && sens[1]!.trainSavingsPct > sens[2]!.trainSavingsPct, 'shipped kappa beats k=0 and k=0.3 on train-only OpenAI 3h');
+  assert.ok(Math.abs(meanWarmingPct('pi15-b600', 'base', 'all') - meanSavingsPct('b600', 'anthropic-sonnet-5.6', 'wire-gap')) < 0.01, 'warming base arm matches main Anthropic b600 mean');
+  assert.ok(meanWarmingPct('pi15-b600', 'warm', 'all') > meanWarmingPct('pi15-b600', 'base', 'all'), 'opt-in pi15 warming net improves measured Anthropic b600 mean');
 });
 
 test('lab model is deterministic, pure on inputs, and decomposes Q scores consistently across presets', () => {

@@ -151,3 +151,81 @@ export const WIRE_KAPPA_SENSITIVITY_OPENAI_3H: readonly WireKappaSensitivity[] =
   { kappa: 0.3, savingsAllPct: 1.843004, savingsTestPct: 1.794210, trainSavingsPct: 1.835478, meanWallHours: 12.775797, ccFi16SavingsAllPct: 1.406126 },
   { kappa: 1.0, savingsAllPct: 4.140380, savingsTestPct: 5.317266, trainSavingsPct: 3.869246, meanWallHours: 46.484135, ccFi16SavingsAllPct: 0.833702 },
 ];
+
+export type WireWarmingVariantId = 'pi15-b600' | 'pi15-3h' | 'model-b600' | 'stream-b600';
+
+export type WireWarmingSliceRow = {
+  readonly slice: WireSliceId;
+  readonly baseAllPct: number;
+  readonly baseTestPct: number;
+  readonly warmAllPct: number;
+  readonly warmTestPct: number;
+  readonly warmCount: number;
+  readonly warmCostUsd: number;
+};
+
+export type WireWarmingVariant = {
+  readonly id: WireWarmingVariantId;
+  readonly label: string;
+  readonly rows: readonly WireWarmingSliceRow[];
+};
+
+/* Opt-in wire-gap-warm LODO replays on Anthropic Sonnet 5.6 (schema v2 engine,
+   fold priors, kappa 0.2, margin 0.02, pricing 2026-12-29); pure-$ wire-gap unwarmed
+   baseline per slice from the same runs. */
+export const WIRE_WARMING_LODO: readonly WireWarmingVariant[] = [
+  {
+    id: 'pi15-b600', label: "pi15 idle gate (p=0.15, 30m idle cap), 10m Batch queue",
+    rows: [
+      { slice: 'cc-fi16', baseAllPct: 33.522144, baseTestPct: 29.470517, warmAllPct: 33.520085, warmTestPct: 29.425832, warmCount: 842, warmCostUsd: 25.656052 },
+      { slice: 'codex-fi16', baseAllPct: 22.993879, baseTestPct: 23.919317, warmAllPct: 23.096581, warmTestPct: 23.892914, warmCount: 290, warmCostUsd: 6.523171 },
+      { slice: 'pi-fi16', baseAllPct: 27.018092, baseTestPct: 30.028838, warmAllPct: 28.962200, warmTestPct: 32.746553, warmCount: 4807, warmCostUsd: 189.146993 },
+      { slice: 'pi-local', baseAllPct: 25.680528, baseTestPct: 24.256770, warmAllPct: 25.680528, warmTestPct: 24.256770, warmCount: 0, warmCostUsd: 0.000000 },
+    ],
+  },
+  {
+    id: 'pi15-3h', label: "pi15 idle gate, 3h Batch queue",
+    rows: [
+      { slice: 'cc-fi16', baseAllPct: 30.570614, baseTestPct: 26.505435, warmAllPct: 30.707384, warmTestPct: 26.553674, warmCount: 393, warmCostUsd: 12.979088 },
+      { slice: 'codex-fi16', baseAllPct: 21.313174, baseTestPct: 22.678500, warmAllPct: 21.277859, warmTestPct: 22.610745, warmCount: 136, warmCostUsd: 2.987716 },
+      { slice: 'pi-fi16', baseAllPct: 26.075249, baseTestPct: 29.235002, warmAllPct: 26.564658, warmTestPct: 30.453486, warmCount: 2041, warmCostUsd: 81.358278 },
+      { slice: 'pi-local', baseAllPct: 19.528873, baseTestPct: 17.711386, warmAllPct: 19.528873, warmTestPct: 17.711386, warmCount: 0, warmCostUsd: 0.000000 },
+    ],
+  },
+  {
+    id: 'model-b600', label: "model continuation gate (p=1\u2212h), 10m Batch queue",
+    rows: [
+      { slice: 'cc-fi16', baseAllPct: 33.522144, baseTestPct: 29.470517, warmAllPct: 33.528338, warmTestPct: 29.469575, warmCount: 2878, warmCostUsd: 45.974244 },
+      { slice: 'codex-fi16', baseAllPct: 22.993879, baseTestPct: 23.919317, warmAllPct: 22.971298, warmTestPct: 23.894504, warmCount: 2320, warmCostUsd: 25.796629 },
+      { slice: 'pi-fi16', baseAllPct: 27.018092, baseTestPct: 30.028838, warmAllPct: 29.236413, warmTestPct: 33.164662, warmCount: 12302, warmCostUsd: 268.207945 },
+      { slice: 'pi-local', baseAllPct: 25.680528, baseTestPct: 24.256770, warmAllPct: 25.679334, warmTestPct: 24.259718, warmCount: 118, warmCostUsd: 0.539733 },
+    ],
+  },
+  {
+    id: 'stream-b600', label: "streaming prior sensitivity (p=1, 60m cap), 10m Batch queue",
+    rows: [
+      { slice: 'cc-fi16', baseAllPct: 33.522144, baseTestPct: 29.470517, warmAllPct: 32.330603, warmTestPct: 28.034592, warmCount: 5491, warmCostUsd: 86.354319 },
+      { slice: 'codex-fi16', baseAllPct: 22.993879, baseTestPct: 23.919317, warmAllPct: 22.212455, warmTestPct: 22.958827, warmCount: 3944, warmCostUsd: 43.421941 },
+      { slice: 'pi-fi16', baseAllPct: 27.018092, baseTestPct: 30.028838, warmAllPct: 28.505200, warmTestPct: 32.241473, warmCount: 20033, warmCostUsd: 417.965681 },
+      { slice: 'pi-local', baseAllPct: 25.680528, baseTestPct: 24.256770, warmAllPct: 25.535003, warmTestPct: 24.091634, warmCount: 4980, warmCostUsd: 40.272192 },
+    ],
+  },
+];
+
+export const warmingVariant = (id: WireWarmingVariantId): WireWarmingVariant => {
+  const v = WIRE_WARMING_LODO.find((x) => x.id === id);
+  if (!v) throw new Error(`missing warming variant ${id}`);
+  return v;
+};
+
+export const meanWarmingPct = (id: WireWarmingVariantId, policy: 'base' | 'warm', split: 'all' | 'test'): number => {
+  const rows = warmingVariant(id).rows;
+  const vals = rows.map((r) => policy === 'base' ? (split === 'all' ? r.baseAllPct : r.baseTestPct) : (split === 'all' ? r.warmAllPct : r.warmTestPct));
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+};
+
+export const totalWarmSpendUsd = (id: WireWarmingVariantId): number =>
+  warmingVariant(id).rows.reduce((a, r) => a + r.warmCostUsd, 0);
+
+export const totalWarmCount = (id: WireWarmingVariantId): number =>
+  warmingVariant(id).rows.reduce((a, r) => a + r.warmCount, 0);

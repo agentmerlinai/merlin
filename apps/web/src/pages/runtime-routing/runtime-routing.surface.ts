@@ -18,8 +18,9 @@ import { dateRun, formatTimeModel, formatTimeText, linkRun, mathRun, timeRun, ti
 import { callout, math, paragraph, prose, section, table, type TableRows } from '../runtime-helpers';
 import {
   benchmarkRow, meanSavingsPct, kappa0OpenAi3hMean, WIRE_BENCHMARK_PRICING_DATE, WIRE_BENCHMARK_PRIOR_N, WIRE_KAPPA_SENSITIVITY_OPENAI_3H,
-  type WireSliceId,
+  meanWarmingPct, totalWarmCount, totalWarmSpendUsd, type WireSliceId, type WireWarmingVariantId,
 } from './wire-gap-benchmarks';
+import { DEFAULT_WARMING_CONFIG } from '../../data/wire-warming';
 
 /* Plain-language guide to wire-gap: problem and intuition first, then the full
    math with a line-by-line reading, a runnable lab on the shared evaluator, and
@@ -233,11 +234,17 @@ const ANT_B6_BD_MEAN = meanSavingsPct('b600', ANT_ID, 'batch-default');
 const ANT_B6_WG_RANGE = sliceSavingsRange('b600', ANT_ID, 'wireGap');
 const GEM_B6_WG_MEAN = meanSavingsPct('b600', GEM_ID, 'wire-gap');
 const GEM_H3_WG_MEAN = meanSavingsPct('3h', GEM_ID, 'wire-gap');
+const warmPair = (id: WireWarmingVariantId, policy: 'base' | 'warm'): string =>
+  pairPct(meanWarmingPct(id, policy, 'all'), meanWarmingPct(id, policy, 'test'));
+const warmDeltaPair = (id: WireWarmingVariantId): string =>
+  `${signedPct(meanWarmingPct(id, 'warm', 'all') - meanWarmingPct(id, 'base', 'all'))} all / ${signedPct(meanWarmingPct(id, 'warm', 'test') - meanWarmingPct(id, 'base', 'test'))} test`;
+const WARM_CFG = DEFAULT_WARMING_CONFIG;
+const fmtUsd2 = (v: number): string => `$${v.toFixed(2)}`;
 
 const DECISION_DETAILS: DetailEntry[] = [
   {
     key: 'wire', nodes: ['wire'],
-    blocks: [paragraph("A request arrives on the wire — the exact moment Merlin sends it to the model provider. The pure-$ wire-gap router chooses two things for this request only: which API route to call (Live, Batch, Background, or Flex) and which cache write TTL to buy. The model itself never changes, and nothing is sent just to warm a cache.")],
+    blocks: [paragraph("A request arrives on the wire — the exact moment Merlin sends it to the model provider. The pure-$ wire-gap router chooses two things for this request only: which API route to call (Live, Batch, Background, or Flex) and which cache write TTL to buy. The model itself never changes, and pure-$ wire-gap never sends extra requests just to warm a cache (a separate opt-in wire-gap-warm policy is measured below).")],
     fields: [
       { term: 'Code entry', detail: [{ code: 'wireCandidates(profile, opts)' }, ' — index 0 is always live default write'] },
       { term: 'Uses only wire facts', detail: 'Reads request timing and size; never peeks at future turn durations, outputs, or pauses' },
@@ -497,6 +504,23 @@ export const runtimeRouting = defineNestedSurface({
         ], 'warning'),
       ], 'Bertsekas rollout with a shared base policy μ for value; a κ switch charge plus a margin deadband for stability.'),
 
+      section('cache-warming', 'Opt-in cache warming', 'Separate from pure-$ routing: pi-style warming priced and measured.', [
+        prose('warming-prose', [
+          paragraph('Pure-$ wire-gap itself never sends a warm request. Separately, the replay driver offers an opt-in policy wire-gap-warm that runs the same router on turns and, only after a Live turn on an explicit-cache tier, models pi-style cache warming. Every warm ping is executed through the real priceStatefulTurn cache-read refresh on the live pool and billed into total policy cost — never free TTL touches.'),
+          { kind: 'p', runs: ["Gate and timer: a warm fires only when expected net savings clear the dollar threshold from pi: p_continue × C_miss − C_warm ≥ $", { code: `${WARM_CFG.minExpectedSavingsUsd}` }, " where C_miss = (cacheWriteRate − cacheReadRate) × prefixTokens is the extra cost of losing the next cache read, and C_warm is the real expected price of the warm read plus output. Default mode pi15 uses the flat continuation probability from pi (p = ", mathRun(`${WARM_CFG.idleContinueProb}`), ' idle; 1 streaming — per-session estimates did not beat that flat idle constant). An alternative model mode passes p_continue = 1 − h_0 (1 minus the turn-band exit hazard after the last real turn, held fixed across that warm chain); it requires a finite model probability and throws otherwise.'] },
+          { kind: 'p', runs: ["Schedule and guards: timer at min(0.9 × TTL, TTL − 10s) after the last request start (Anthropic TTL clock starts at request start; chained from each warm start after that), capped by ", { code: `${WARM_CFG.maxIdleWarmAgeSec / 60}m` }, " idle / ", { code: `${WARM_CFG.maxStreamWarmAgeSec / 60}m` }, " streaming warm age, and never allowed to overlap the next observed real arrival (a 2s warm-execution margin guards sequencing; trailing idle warms up to the idle cap at lineage or session end are billed too). Preferred max_tokens is 0, falling back to 1 with streaming, forced tool choice, structured outputs, or --warming-max-tokens-one. Guards skip non-live/frozen routes, implicit-only cache tiers, and fixed thinking budget_tokens (which sits in the cache key). Warm reads count toward warmCount/warmCostUsd and billed costUsd, never toward fake real turns or real-turn token hit rate."] },
+        ]),
+        table('warming-lodo-table', 'Anthropic Sonnet 5.6 LODO mean savings (4 slices, all / test) vs unwarmed wire-gap', ['Policy variant and queue assumption', 'Mean savings all / test', 'Net change vs unwarmed wire-gap', 'Warm pings (4 slices sum)', 'Warm spend (4 slices sum)', 'Verdict'], [
+          ['Unwarmed pure-$ wire-gap · 10m queue', warmPair('pi15-b600', 'base'), 'Baseline (0 warm pings)', '0', '$0.00', 'Unchanged default policy'],
+          ['wire-gap-warm · pi15 default · 10m queue', warmPair('pi15-b600', 'warm'), warmDeltaPair('pi15-b600'), fmtInt(totalWarmCount('pi15-b600')), fmtUsd2(totalWarmSpendUsd('pi15-b600')), 'Net positive on test and all: driven mainly by Pi FI16 slice; CC and local Pi near zero'],
+          ['wire-gap-warm · pi15 default · 3h queue', warmPair('pi15-3h', 'warm'), warmDeltaPair('pi15-3h'), fmtInt(totalWarmCount('pi15-3h')), fmtUsd2(totalWarmSpendUsd('pi15-3h')), 'Small net positive; local Pi again executes 0 warms'],
+          ['wire-gap-warm · model continuation p=1−h · 10m queue', warmPair('model-b600', 'warm'), warmDeltaPair('model-b600'), fmtInt(totalWarmCount('model-b600')), fmtUsd2(totalWarmSpendUsd('model-b600')), 'About the same mean gain as pi15 for ~3× the warm spend — pi15 stays default'],
+          ['Streaming-prior sensitivity (p=1, 60m cap) · 10m queue', warmPair('stream-b600', 'warm'), warmDeltaPair('stream-b600'), fmtInt(totalWarmCount('stream-b600')), fmtUsd2(totalWarmSpendUsd('stream-b600')), 'Net negative: assuming p=1 on recorded pauses over-warms windows that do not return in time'],
+        ]),
+        callout('warming-limits-callout', 'Why warming gains are bounded on top of a pure-$ router.', [
+          paragraph('Two structural limits cap bolt-on warming gains. First, pure-$ wire-gap already avoids sitting on an expiring 5m Live cache during long pauses: it often routes those turns to Batch or writes a 1h TTL entry. A 1h entry timer of 54m lies outside the 30m idle warm-age cap — and that entry survives the whole 30m window on its own anyway. Second, the flat p = 0.15 idle break-even needs roughly a 200k+ token prompt on Sonnet 5.6 rates to clear the $0.05 threshold, so smaller prompts are skipped (below-break-even). The result is real but modest on Anthropic 10m-queue LODO and slice-concentrated — which is why pure-$ wire-gap stays the shipped default and wire-gap-warm remains an opt-in simulator policy, not silent background spend.'),
+        ]),
+      ], 'Warming is a billed policy choice, never free cache touches — and opt-in because measured net gains are modest and slice-specific.'),
 
       section('lab', 'Interactive lab', 'Try the real router in your browser.', [
         prose('lab-intro', [

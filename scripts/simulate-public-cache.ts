@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   ESTIMATION_DEFAULTS, chooseTurn, cloneCacheState, createCacheState, expectedFrozenCost,
   pruneCacheState, slackFeasibleProbability,
-  type CacheState, type CacheTurnOutcome, type TurnPrice,
+  longestSessionEntry, type CacheState, type CacheTurnOutcome, type TurnPrice,
 } from '../apps/web/src/data/batch-estimation.ts';
 import type { ProviderProfile, Route } from '../apps/web/src/data/batch-catalog-shared.ts';
 import { ALL } from './lib/replay-catalog.ts';
@@ -24,6 +24,9 @@ import {
   type WireEvalSettings, type WireReplayTurn, type WireTurnEval,
 } from '../apps/web/src/data/wire-eval.ts';
 import { sessionInTrain } from './lib/wire-telemetry-io.ts';
+import {
+  executeWarmPing, planNextWarm, type WarmEntryRef, type WarmingConfig,
+} from '../apps/web/src/data/wire-warming.ts';
 
 const HOME = process.env.HOME ?? '';
 const arg = (name: string, fallback: string): string => {
@@ -63,6 +66,14 @@ const HARNESSES = new Set(arg('harness', '').split(',').map((s) => s.trim()).fil
 const CLOCK = arg('clock', 'wire');
 if (CLOCK !== 'trace' && CLOCK !== 'wire') throw new Error(`--clock must be trace|wire, got '${CLOCK}'`);
 const WIRE_MIN_MARGIN = numArg('wire-min-margin', DEFAULT_WIRE_MIN_MARGIN);
+const WIRE_KAPPA = numArg('wire-kappa', WIRE_POOL_SWITCH_KAPPA);
+const WIRE_PRIOR_N = hasArg('wire-prior-n') ? numArg('wire-prior-n', 50) : undefined;
+const WARM_MODE = arg('warming-mode', 'pi15');
+if (WARM_MODE !== 'pi15' && WARM_MODE !== 'model') throw new Error(`--warming-mode must be pi15|model, got '${WARM_MODE}'`);
+const flagOn = (name: string): boolean => hasArg(name) || process.argv.includes(`--${name}`);
+const WARM_STREAMING = flagOn('warming-streaming');
+const WARM_MAX_TOKENS_ZERO = !flagOn('warming-max-tokens-one');
+const WARM_CONFIG: Partial<WarmingConfig> = { mode: WARM_MODE, maxTokensZeroSupported: WARM_MAX_TOKENS_ZERO };
 /* wire-gap: pure-$ wire-only Decision-A policy with unconditional pool-switch
    hysteresis WIRE_POOL_SWITCH_KAPPA. auto: causal static baseline. */
 /* Optional causal cap on cumulative frozen queue wait per session (seconds).
@@ -70,9 +81,9 @@ const WIRE_MIN_MARGIN = numArg('wire-min-margin', DEFAULT_WIRE_MIN_MARGIN);
 const SESSION_WAIT_BUDGET_SEC = numArg('session-wait-budget-sec', 0);
 const WIRE_MODEL_PATH = arg('wire-model', '');
 
-const POLICIES = ['live-default', 'live-short', 'live-long', 'live-mixed', 'batch-default', 'bg2h-default', 'bg8h-default', 'flex-default', 'auto', 'wire-gap'] as const;
+const POLICIES = ['live-default', 'live-short', 'live-long', 'live-mixed', 'batch-default', 'bg2h-default', 'bg8h-default', 'flex-default', 'auto', 'wire-gap', 'wire-gap-warm'] as const;
 type PolicyName = (typeof POLICIES)[number];
-const policyClassOf = (p: PolicyName): 'fixed' | 'causal' => (p === 'auto' || p === 'wire-gap') ? 'causal' : 'fixed';
+const policyClassOf = (p: PolicyName): 'fixed' | 'causal' => (p === 'auto' || p === 'wire-gap' || p === 'wire-gap-warm') ? 'causal' : 'fixed';
 const POLICY_FILTER = hasArg('policies') ? arg('policies', '').split(',').map((s) => s.trim()).filter(Boolean) : [...POLICIES];
 for (const p of POLICY_FILTER) if (!(POLICIES as readonly string[]).includes(p)) throw new Error(`unknown --policies entry '${p}' (valid: ${POLICIES.join(',')})`);
 const ACTIVE_POLICIES = POLICIES.filter((p) => POLICY_FILTER.includes(p));
@@ -191,6 +202,8 @@ type PolicyAcc = {
   addedDelaySecSum: number; delayHist: number[];
   responseLagSecSum: number; sessionWallSecSum: number; sessionWallCount: number;
   curSpanSession: string; curSpanStartMs: number; curSpanEndMs: number;
+  warmCount: number; warmCostUsd: number; testWarmCostUsd: number; warmReadTokens: number; warmWriteTokens: number;
+  warmStops: Record<string, number>;
 };
 const newAcc = (): PolicyAcc => ({
   turns: 0, testTurns: 0, costUsd: 0, testCostUsd: 0, readTokens: 0, writeTokens: 0, ordinaryTokens: 0,
@@ -198,6 +211,7 @@ const newAcc = (): PolicyAcc => ({
   diagCachedTokens: 0, writesByClass: {}, addedDelaySecSum: 0, delayHist: new Array<number>(DELAY_BUCKET_UPPER_SECONDS.length).fill(0),
   responseLagSecSum: 0, sessionWallSecSum: 0, sessionWallCount: 0,
   curSpanSession: '', curSpanStartMs: 0, curSpanEndMs: 0,
+  warmCount: 0, warmCostUsd: 0, testWarmCostUsd: 0, warmReadTokens: 0, warmWriteTokens: 0, warmStops: {},
 });
 const closeOpenSpan = (acc: PolicyAcc): void => {
   if (acc.curSpanSession === '') return;
@@ -213,6 +227,7 @@ type RunCtx = {
   pastOuts: number[]; pastDurMs: number[];
   slack: Map<string, SlackQuantiles>; pushRow: ((r: TurnRow) => void) | null;
   frozenWaitBySession: Map<string, number>;
+  warmPending: Map<string, PendingWarm>;
 };
 const ctxOf = (ctx: RunCtx, profileId: string, policy: PolicyName) => {
   const key = `${profileId}|${policy}`;
@@ -351,36 +366,110 @@ const runAuto = (ctx: RunCtx, profile: ProviderProfile, t: CanonTurn, prevT: Can
   commitFor(ctx, profile.id, 'auto', t, chosen.execEndMs, submitted);
   addOutcome(acc, profile.id, 'auto', t, chosen.outcome, chosen.priced, chosen.inputTokens, emitFor(ctx, 'auto'), submitted);
 };
+type PendingWarm = {
+  profile: ProviderProfile; sessionId: string; lineageKey: string;
+  entry: WarmEntryRef; realActivityAnchorMs: number; prevReadyMs: number;
+  modelPContinue: number;
+};
+const liveEntryRefOf = (state: CacheState, profile: ProviderProfile, prefixKey: string, execStartMs: number, atMs: number): WarmEntryRef | undefined => {
+  const tier = tierOf(profile, 'live')!;
+  const e = longestSessionEntry(state, profile.id, tier.cachePool ?? 'shared', { prefixKey }, tier.cache.minTokens, atMs);
+  return e ? { prefixKey, prefixTokens: e.prefixTokens, ttlSeconds: e.ttlSeconds, expiryMs: e.expiryMs, execStartMs } : undefined;
+};
+/* Runs all warm pings due strictly before nextArrivalMs on this lineage, each
+   billed and committed via real priceStatefulTurn cache reads on the pool. */
+const warmInputOf = (state: CacheState, pending: PendingWarm, nextArrivalMs: number) => ({
+  state, profile: pending.profile, settings: EVAL_SETTINGS, entry: pending.entry, nextArrivalMs,
+  realActivityAnchorMs: pending.realActivityAnchorMs, prevReadyMs: pending.prevReadyMs,
+  modelPContinue: pending.modelPContinue, isStreamingSession: WARM_STREAMING,
+  guards: { route: 'live' as const, stream: WARM_STREAMING, inMessageBatches: false }, config: WARM_CONFIG,
+});
+
+/* Bills one planned warm into policy totals; returns false when chain stops. */
+const billOneWarm = (ctx: RunCtx, pending: PendingWarm, nextArrivalMs: number): boolean => {
+  const { state, acc } = ctxOf(ctx, pending.profile.id, 'wire-gap-warm');
+  const input = warmInputOf(state, pending, nextArrivalMs);
+  const plan = planNextWarm(input);
+  if (!plan.fire) {
+    acc.warmStops[plan.reason] = (acc.warmStops[plan.reason] ?? 0) + 1;
+    return false;
+  }
+  const ex = executeWarmPing(input, plan.fire);
+  if (Math.abs(ex.costUsd - plan.fire.expectedWarmCostUsd) > 1e-12 || ex.execEndMs >= nextArrivalMs) {
+    throw new Error(`warm execution mismatch/overlap on ${pending.sessionId} (${ex.costUsd} vs ${plan.fire.expectedWarmCostUsd})`);
+  }
+  acc.costUsd += ex.costUsd; acc.warmCostUsd += ex.costUsd; acc.warmCount += 1;
+  acc.warmReadTokens += ex.readTokens; acc.warmWriteTokens += ex.writeTokens;
+  if (!sessionInTrain(pending.sessionId)) { acc.testCostUsd += ex.costUsd; acc.testWarmCostUsd += ex.costUsd; }
+  if (!ex.entry) return false;
+  pending.entry = { ...pending.entry, prefixTokens: ex.entry.prefixTokens, ttlSeconds: ex.entry.ttlSeconds, expiryMs: ex.entry.expiryMs, execStartMs: plan.fire.scheduledAtMs };
+  pending.prevReadyMs = ex.execEndMs;
+  return true;
+};
+
+const flushOneWarmChain = (ctx: RunCtx, pending: PendingWarm, nextArrivalMs: number): void => {
+  for (let guard = 0; guard < 32; guard += 1) if (!billOneWarm(ctx, pending, nextArrivalMs)) return;
+  throw new Error(`warming loop exceeded 32 iterations on lineage ${pending.lineageKey}`);
+};
+
+const recordWarmPending = (
+  ctx: RunCtx, profile: ProviderProfile, t: CanonTurn, state: CacheState,
+  route: Route, terminalProbAt: (k: number) => number, execStartMs: number, execEndMs: number,
+): void => {
+  const pKey = `${profile.id}|wire-gap-warm|${lineageOf(t)}`;
+  const entry = route === 'live' ? liveEntryRefOf(state, profile, lineageOf(t), execStartMs, execEndMs) : undefined;
+  if (!entry) { ctx.warmPending.delete(pKey); return; }
+  ctx.warmPending.set(pKey, {
+    profile, sessionId: t.session, lineageKey: lineageOf(t), entry,
+    realActivityAnchorMs: execStartMs, prevReadyMs: execEndMs,
+    modelPContinue: 1 - terminalProbAt(0),
+  });
+};
+const flushWarmsBeforeArrival = (ctx: RunCtx, profile: ProviderProfile, t: CanonTurn, submitted: number): void => {
+  const key = `${profile.id}|wire-gap-warm|${lineageOf(t)}`;
+  const p = ctx.warmPending.get(key);
+  if (p) flushOneWarmChain(ctx, p, submitted);
+};
+const flushAllTrailingWarms = (ctx: RunCtx): void => {
+  for (const pending of ctx.warmPending.values()) flushOneWarmChain(ctx, pending, Number.POSITIVE_INFINITY);
+};
+
 /* --- Wire decision policy: evaluation and rollout selection live in shared
    browser-safe wire-eval.ts; this driver owns only session clock, cache commit,
    optional wait-budget accounting and outcome aggregation. --- */
-const runWirePolicy = (
-  ctx: RunCtx, profile: ProviderProfile, t: CanonTurn, prevT: CanonTurn | null, model: WireGapModel,
+const commitWirePolicyTurn = (
+  ctx: RunCtx, profile: ProviderProfile, policy: 'wire-gap' | 'wire-gap-warm', t: CanonTurn,
+  submitted: number, decision: ReturnType<typeof evaluateWireDecision>, committed: ReturnType<typeof evalOn>,
 ): void => {
-  const policy = 'wire-gap' as const;
   const { key, state, acc } = ctxOf(ctx, profile.id, policy);
-  const submitted = arrivalFor(ctx, profile.id, policy, t);
-  const wc = wireClockFor(ctx, profile.id, policy).get(lineageOf(t));
   const budgetKey = `${profile.id}|${policy}|${t.session}`;
-  const usedFrozenWait = ctx.frozenWaitBySession.get(budgetKey) ?? 0;
-  const decision = evaluateWireDecision({
-    profile, state, t, prevT, submittedMs: submitted,
-    durMsEst: causalDurationMs(ctx), outEst: causalOutTokens(ctx),
-    priorIdleGapSec: wc ? Math.max(0, (submitted - wc.readyMs) / 1000) : 0,
-    pastIdleGapsSec: wc?.gapsSec ?? [],
-    model, settings: EVAL_SETTINGS, margin: WIRE_MIN_MARGIN, kappa: WIRE_POOL_SWITCH_KAPPA,
-    incumbentPool: wc?.poolIndex,
-    sessionWaitBudgetSec: SESSION_WAIT_BUDGET_SEC, usedFrozenWaitSec: usedFrozenWait,
-  });
   const idx = decision.chosenIndex;
-  const committed = evalOn(state, profile, decision.candidates[idx]!.route, t, prevT, submitted, decision.candidates[idx]!);
-  if (committed.priced.tier.freezeWhileWaiting) {
-    ctx.frozenWaitBySession.set(budgetKey, usedFrozenWait + committed.priced.waitSeconds);
-  }
+  if (committed.priced.tier.freezeWhileWaiting) ctx.frozenWaitBySession.set(budgetKey, (ctx.frozenWaitBySession.get(budgetKey) ?? 0) + committed.priced.waitSeconds);
   ctx.states.set(key, committed.state);
   commitFor(ctx, profile.id, policy, t, committed.execEndMs, submitted);
   wireClockFor(ctx, profile.id, policy).get(lineageOf(t))!.poolIndex = decision.evals[idx]!.poolIndex;
   addOutcome(acc, profile.id, policy, t, committed.outcome, committed.priced, committed.inputTokens, emitFor(ctx, policy), submitted);
+  if (policy === 'wire-gap-warm') recordWarmPending(ctx, profile, t, state, decision.candidates[idx]!.route, decision.terminalProbAt, committed.outcome.execStartMs, committed.execEndMs);
+};
+
+const runWirePolicy = (
+  ctx: RunCtx, profile: ProviderProfile, t: CanonTurn, prevT: CanonTurn | null, model: WireGapModel,
+  policy: 'wire-gap' | 'wire-gap-warm' = 'wire-gap',
+): void => {
+  const { state } = ctxOf(ctx, profile.id, policy);
+  const submitted = arrivalFor(ctx, profile.id, policy, t);
+  if (policy === 'wire-gap-warm') flushWarmsBeforeArrival(ctx, profile, t, submitted);
+  const wc = wireClockFor(ctx, profile.id, policy).get(lineageOf(t));
+  const usedFrozenWait = ctx.frozenWaitBySession.get(`${profile.id}|${policy}|${t.session}`) ?? 0;
+  const decision = evaluateWireDecision({
+    profile, state, t, prevT, submittedMs: submitted, durMsEst: causalDurationMs(ctx), outEst: causalOutTokens(ctx),
+    priorIdleGapSec: wc ? Math.max(0, (submitted - wc.readyMs) / 1000) : 0, pastIdleGapsSec: wc?.gapsSec ?? [], model,
+    settings: EVAL_SETTINGS, margin: WIRE_MIN_MARGIN, kappa: WIRE_KAPPA, incumbentPool: wc?.poolIndex,
+    sessionWaitBudgetSec: SESSION_WAIT_BUDGET_SEC, usedFrozenWaitSec: usedFrozenWait,
+  });
+  const idx = decision.chosenIndex;
+  const committed = evalOn(state, profile, decision.candidates[idx]!.route, t, prevT, submitted, decision.candidates[idx]!);
+  commitWirePolicyTurn(ctx, profile, policy, t, submitted, decision, committed);
 };
 const causalDurationMs = (ctx: RunCtx): number => medianOf(ctx.pastDurMs) || 15_000;
 const causalOutTokens = (ctx: RunCtx): number => Math.max(1, Math.round(medianOf(ctx.pastOuts) || 512));
@@ -399,13 +488,14 @@ const loadModelFile = (source: string | URL): { data: WireGapModelData; sha256: 
 const resolveWireModelForRun = (): { model: WireGapModel; info: Record<string, unknown> } => {
   const source: string | URL = WIRE_MODEL_PATH ? path.resolve(WIRE_MODEL_PATH) : new URL('../apps/web/src/data/wire-gap-prior.json', import.meta.url);
   const prior = loadModelFile(source);
-  return { model: wireGapModelFromData(prior.data).model, info: { source: WIRE_MODEL_PATH || 'bundled:wire-gap-prior.json', priorSha256: prior.sha256 } };
+  const override = WIRE_PRIOR_N !== undefined ? { priorN: WIRE_PRIOR_N } : undefined;
+  return { model: wireGapModelFromData(prior.data, override).model, info: { source: WIRE_MODEL_PATH || 'bundled:wire-gap-prior.json', priorSha256: prior.sha256 } };
 };
 
 const runTurn = (ctx: RunCtx, profiles: ProviderProfile[], t: CanonTurn, prevT: CanonTurn | null, model: WireGapModel | null): void => {
   for (const profile of profiles) {
     for (const policy of ACTIVE_POLICIES) {
-      if (policy === 'wire-gap' && model) runWirePolicy(ctx, profile, t, prevT, model);
+      if ((policy === 'wire-gap' || policy === 'wire-gap-warm') && model) runWirePolicy(ctx, profile, t, prevT, model, policy);
       else if (policy === 'auto') runAuto(ctx, profile, t, prevT);
       else runFixed(ctx, profile, policy, t, prevT);
     }
@@ -469,14 +559,14 @@ const ASSUMPTIONS = [
   'Gemini post-2027-01-12 writes: 1.25x with 5m TTL via catalog futureWrite when pricing-date >= effectiveDate; cache_control mode=off (writeEnabled=false) still allows reads.',
   'GPT-6.2+ top-level instructions are billed uncached on every request when --openai-instructions=top-level (trailingUncachedTokens = static prefix).',
   'Wire clock (--clock=wire): per-lineage arrivals advance by realized response-ready time + trace post-response silence (trace timestamps under all-live).',
-  'wire-gap is a pure-dollar wire-only Decision-A policy with unconditional pool-switch hysteresis kappa=0.2: zero latency shadow price and zero deadline penalty; continuation priced on candidate route/pool with candidate writeId/staticWriteId (cold branch on empty cache), lifeLeftAfterResponseSec net of route queue wait; no warming, no nextT or current realized out/endMs in decisions, survival loaded only from baked prior or an explicit --wire-model artifact (never fitted on replay --input). auto is the causal static baseline.',
+  `wire-gap is a pure-dollar wire-only Decision-A policy with pool-switch hysteresis kappa=${WIRE_KAPPA} (--wire-kappa overridable; 0 on cold cache): zero latency shadow price and zero deadline penalty; continuation priced on candidate route/pool with candidate writeId/staticWriteId (cold branch on empty cache), lifeLeftAfterResponseSec net of route queue wait; no warming, no nextT or current realized out/endMs in decisions, survival loaded only from baked prior or an explicit --wire-model artifact (never fitted on replay --input). auto is the causal static baseline.`,
 ];
 const main = async (): Promise<void> => {
   const files = inputFiles(INPUT);
   if (files.length === 0) throw new Error(`no turns.ndjson under ${INPUT}`);
   const profiles = profilesOf();
   const slack = ACTIVE_POLICIES.includes('auto') ? await fitSlackQuantiles(files) : new Map<string, SlackQuantiles>();
-  const needWireModel = ACTIVE_POLICIES.includes('wire-gap');
+  const needWireModel = ACTIVE_POLICIES.includes('wire-gap') || ACTIVE_POLICIES.includes('wire-gap-warm');
   const wireResolved = needWireModel ? resolveWireModelForRun() : { model: null, info: null };
   const wireModel = wireResolved.model;
   mkdirSync(outResolved, { recursive: true });
@@ -489,7 +579,7 @@ const main = async (): Promise<void> => {
   const ctx: RunCtx = {
     states: new Map(), sched: new Map(), accs: new Map(),
     wireClocks: new Map(), prevTraceByLineage: new Map(), pastOuts: [], pastDurMs: [], slack,
-    frozenWaitBySession: new Map(),
+    frozenWaitBySession: new Map(), warmPending: new Map(),
     pushRow: turnsFd < 0 ? null : (r) => { rowBuffer.push(JSON.stringify(r)); if (rowBuffer.length >= 20_000) flushRows(); },
   };
   let turnCount = 0;
@@ -502,6 +592,8 @@ const main = async (): Promise<void> => {
     const t = cur.value;
     const nxt = await it.next();
     if (t.session !== session) {
+      if (prevSession !== '') flushAllTrailingWarms(ctx);
+      ctx.warmPending.clear();
       prevSession = session; session = t.session; prevT = null;
       /* Session-scoped keys only: clearing is semantics-preserving and
          bounds clone cost. Harness scope keeps cross-session static entries. */
@@ -524,10 +616,14 @@ const main = async (): Promise<void> => {
     prevT = t;
     cur = nxt;
   }
+  flushAllTrailingWarms(ctx);
   flushRows();
   if (turnsFd >= 0) closeSync(turnsFd);
   for (const acc of ctx.accs.values()) closeOpenSpan(acc);
   const rows = summaryRows(ctx, profiles);
+  if (ACTIVE_POLICIES.includes('wire-gap-warm')) {
+    ASSUMPTIONS.push(`wire-gap-warm is opt-in and separate from pure-$ wire-gap: warms only the live explicit-cache pool after a live turn, scheduled at min(0.9TTL, TTL-10s) from request start, max_tokens ${WARM_MAX_TOKENS_ZERO ? '0 (or 1 on guarded shapes)' : '1'}, gate mode ${WARM_MODE}, streaming=${WARM_STREAMING}, max idle/stream warm age 30m/60m; every warm is a real billed cache-read refresh via priceStatefulTurn (never warmerTouchesMs), billed into costUsd/testCostUsd (net savings) and reported separately in warmCount/warmCostUsd while real-turn hitRateTokens excludes warm pings; warms must finish before next real arrival and are dropped otherwise; trailing idle warms up to 30m cap are billed at lineage end; non-frozen live tier has zero modeled queue wait so cross-session rate-limit contention is bounded to lineage serialization.`);
+  }
   writeFileSync(path.join(outResolved, 'summary.json'), JSON.stringify({ turns: turnCount, pricingDate: PRICING_DATE, policies: rows }, null, 2));
   writeFileSync(path.join(outResolved, 'manifest.json'), JSON.stringify({
     input: INPUT, files, pricingDate: PRICING_DATE, profiles: PROFILE_IDS, suite: SUITE, policies: ACTIVE_POLICIES,
@@ -537,8 +633,8 @@ const main = async (): Promise<void> => {
       openaiInstructions: OPENAI_INSTRUCTIONS,
       batchCacheScale: BATCH_CACHE_SCALE, batchPool: BATCH_POOL, tierWaitSeconds: TIER_WAIT, limitTurns: LIMIT_TURNS ?? null,
       harnessFilter: [...HARNESSES],
-      clock: CLOCK, wireMinMargin: WIRE_MIN_MARGIN, wireSwitchKappa: WIRE_POOL_SWITCH_KAPPA,
-      sessionWaitBudgetSec: SESSION_WAIT_BUDGET_SEC, wireModelCells: wireModel?.cellsBuilt ?? null, wireModelSource: wireResolved.info,
+      clock: CLOCK, wireMinMargin: WIRE_MIN_MARGIN, wireSwitchKappa: WIRE_KAPPA,
+      sessionWaitBudgetSec: SESSION_WAIT_BUDGET_SEC, warmingConfig: ACTIVE_POLICIES.includes('wire-gap-warm') ? { ...WARM_CONFIG, streaming: WARM_STREAMING } : null, wireModelCells: wireModel?.cellsBuilt ?? null, wireModelSource: wireResolved.info, wirePriorNOverride: WIRE_PRIOR_N ?? null,
     },
     basis: 'pure vendor PAYG list price; snapshotCostOverrideUsd=0 (no Merlin snapshot/hold overhead)',
     tiers: Object.fromEntries(profiles.map((p) => [p.id, tierManifest(p)])),

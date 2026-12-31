@@ -150,7 +150,7 @@
       "path": "/runtime/routing/",
       "kind": "runtime-routing",
       "title": "Merlin runtime — routing & cost",
-      "description": "Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.",
+      "description": "Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, opt-in cache warming, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.",
       "sections": [
         {
           "id": "same-agent",
@@ -171,6 +171,10 @@
         {
           "id": "rollout-hysteresis",
           "label": "Rollout and switch gate"
+        },
+        {
+          "id": "cache-warming",
+          "label": "Opt-in cache warming"
         },
         {
           "id": "lab",
