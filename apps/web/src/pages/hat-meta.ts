@@ -6,7 +6,7 @@ export const HAT_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'thesis', label: 'Product thesis' },
   { id: 'merlin-fit', label: 'Hat in Merlin' },
   { id: 'layers', label: 'Layers' },
-  { id: 'step', label: 'Step and outcomes' },
+  { id: 'step', label: 'Run and outcomes' },
   { id: 'contracts', label: 'Contracts' },
   { id: 'compose', label: 'Composition' },
   { id: 'durability', label: 'Durability' },

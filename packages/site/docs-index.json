@@ -279,7 +279,7 @@
       "path": "/hat/",
       "kind": "hat",
       "title": "Hat — Rust agent SDK design",
-      "description": "MVP design for a minimal Rust agent SDK: code-owned loops, typed contracts, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.",
+      "description": "MVP design for a minimal Rust agent SDK: caller-contract structured output, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.",
       "sections": [
         {
           "id": "thesis",
@@ -295,7 +295,7 @@
         },
         {
           "id": "step",
-          "label": "Step and outcomes"
+          "label": "Run and outcomes"
         },
         {
           "id": "contracts",

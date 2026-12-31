@@ -186,7 +186,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'hat',
     title: 'Hat — Rust agent SDK design',
     description:
-      'MVP design for a minimal Rust agent SDK: code-owned loops, typed contracts, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.',
+      'MVP design for a minimal Rust agent SDK: caller-contract structured output, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.',
   },
   {
     id: 'process',

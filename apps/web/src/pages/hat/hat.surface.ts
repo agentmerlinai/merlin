@@ -19,21 +19,21 @@ const RUST_EXAMPLE: SurfaceComponentProps['CodeBlock']['code'] = `// MVP design 
 let def = Builder::new()
     .with_provider(provider)
     .with_model(model)
+    .with_contract(contract) // caller's Contract<Verdict, ReviewCtx>
     .build();
 
-let mut run = Run::new(&def, state);
-let proposal = step(&mut run).await?;
-let results = execute(&mut run, proposal).await?;
+// Hat runs the kernel loop. It returns the payload only after the
+// caller's validate passes; acceptance decisions stay in calling code.
 let verdict: Verdict = run_once(&def, state).await?;`;
 
 const WORKLOAD_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Interactive', 'Human steers and approves; harness owns the loop and UI', 'Prose for a person; approval and steering stay in the harness'],
-  ['Non-interactive', 'Code owns loop, context, governance, and stop conditions', 'Typed structured data for downstream code; deterministic verification in code'],
+  ['Non-interactive', 'Hat runs the kernel loop; calling code owns workflow decisions', 'Typed structured payload; the caller\'s own checks decide acceptance'],
 ];
 
 const VALUE_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  ['Public step and execute boundaries for code-owned loops', 'Interactive UI, steering, or a second harness'],
-  ['Typed output guarded by caller contracts', 'A library session store or durable object store'],
+  ['Typed structured output under a caller-supplied contract', 'Interactive UI, steering, or a second harness'],
+  ['Post-run decisions in calling code: re-validate, merge, gate, assemble', 'A library session store or durable object store'],
   ['Explicit policy, budget, and idempotency keys', 'Host credential ownership or a guest security boundary'],
   ['Merlin guest durability and broker delegation', 'A local child-agent fork/join runtime'],
 ];
@@ -41,13 +41,13 @@ const VALUE_ROWS: SurfaceComponentProps['Table']['rows'] = [
 const OWNERSHIP_ROWS: SurfaceComponentProps['Table']['rows'] = [
   ['Merlin host', 'Credentials, traffic proxy, VM kernel, snapshots, broker lifecycle', 'Guest loop decisions and caller contract semantics', 'Trusted base; host proxy and VM kernel enforce isolation'],
   ['Hat (proposed)', 'Rust agent loop, typed proposals, policy and budget gates, tool calls', 'Host secrets, child VM lifecycle, durable session storage', 'Runs inside the guest OCI image'],
-  ['Caller', 'Runtime creation, credential source, contract context, global telemetry install', 'Merlin host broker arbitration and VM snapshot mechanics', 'Owns composition root and external verification'],
+  ['Caller', 'Runtime creation, credential source, contract and its verification logic, global telemetry install', 'Merlin host broker arbitration and VM snapshot mechanics', 'Owns composition root, acceptance checks, and every downstream decision'],
   ['External service', 'Tool effects and deduplication by idempotency key', 'Guest memory, transcript, or broker exit records', 'Effects can be UNKNOWN after resume'],
 ];
 
 const LAYER_ROWS: SurfaceComponentProps['Table']['rows'] = [
   [{ runs: [code('L2 · Compose')] }, 'derive, parse, pipe, fan_out, ensemble, route', 'Serial composition and declarative delegated parallel work', 'L1 Kernel'],
-  [{ runs: [code('L1 · Kernel')] }, { runs: [code('AgentDef<P,A,Pol,B>'), ', ', code('Run'), ', step, execute, run, run_once'] }, 'Typestate definition, per-step state, policy, budget, limits, outcomes', 'L0 Ports'],
+  [{ runs: [code('L1 · Kernel')] }, { runs: [code('AgentDef<P,A,Pol,B>'), ', ', code('Run'), ', ', code('run'), ', ', code('run_once')] }, 'Typestate definition, per-step state, policy, budget, limits, outcomes', 'L0 Ports'],
   [{ runs: [code('L0 · Ports')] }, 'Provider, Tool, types, error taxonomy, Structured blanket trait', 'Native async provider and tool boundaries; genai and rmcp adapters', 'No adapter types in core names'],
 ];
 
@@ -63,8 +63,8 @@ const AGENT_FIELDS: SurfaceComponentProps['DefinitionList']['items'] = [
 ];
 
 const OUTCOME_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  [{ runs: [code('Completed { text }')] }, 'Model finished with text', 'Caller consumes the text'],
-  [{ runs: [code('Structured<T>')] }, 'Typed success after the contract gate', 'Caller receives trusted T only after validation'],
+  [{ runs: [code('Completed { text }')] }, 'Model finished with text', 'Caller consumes unverified text; no contract ran'],
+  [{ runs: [code('Structured<T>')] }, 'Typed success after caller validate passes', 'Caller receives T that passed its own validate; use remains the caller\'s decision'],
   [{ runs: [code('Refused')] }, 'Model refused the request', 'Terminal outcome; no repair retry'],
   [{ runs: [code('Incomplete { reason }')] }, 'Model response was incomplete', 'Terminal outcome with a reason'],
   [{ runs: [code('BudgetExhausted')] }, 'Atomic budget reserve failed', 'Stop; settle/refund ownership is deferred'],
@@ -81,13 +81,13 @@ const ERROR_ROWS: SurfaceComponentProps['Table']['rows'] = [
 
 const CONTRACT_ROWS: SurfaceComponentProps['Table']['rows'] = [
   [{ runs: [code('provider_schema(ctx)')] }, 'Default schema_for!(T); overrides can strip host-only keywords and narrow enums to caller ctx ids', 'Schema describes shape; it does not prove exactness'],
-  [{ runs: [code('validate(value, ctx)')] }, 'Shape plus cross-field rules over caller ctx: membership, coverage, anchoring', 'Dynamic rules are the safety gate; opt-in garde covers literal shape only'],
+  [{ runs: [code('validate(value, ctx)')] }, 'Caller code: shape plus cross-field rules over caller ctx — membership, coverage, anchoring', 'Caller dynamic rules are the acceptance gate; opt-in garde covers literal shape only'],
   [{ runs: [code('repair_prompt(issues, ctx)')] }, 'Restates violations and the still-valid facts from caller ctx', 'The model cannot re-derive host context on its own'],
 ];
 
 const CONTRACT_LEVEL_ROWS: SurfaceComponentProps['Table']['rows'] = [
-  ['Level 1 · in-loop', { runs: [code('OutputTool<T,Ctx>'), ' submit tool in the registry via ', code('execute')] }, 'Rejected tool result carries issues; model resubmits in-step, capped at 2', 'Policy and budget apply; success ends the run with typed T'],
-  ['Level 2 · orchestration', { runs: [code('run_once'), ' or parallel batch post-guard; host ', code('map'), ' merges and gates'] }, 'Same validate; repair is a fresh run with repair_prompt, capped at 2 passes', 'Host owns merge/gate; no in-run repair resume'],
+  ['Level 1 · at submission', { runs: [code('OutputTool<T,Ctx>'), ' submit tool; Hat runs the caller\'s ', code('validate'), ' at submission'] }, 'Rejected tool result carries the caller\'s issues; model resubmits, capped at 2', 'Pass yields T to calling code; caller decides use'],
+  ['Level 2 · after the run', { runs: [code('run_once'), ' or parallel batch; caller ', code('map'), ' re-validates, merges, and gates'] }, 'Same caller validate; repair is a fresh run with repair_prompt, capped at 2 passes', 'Caller owns re-validation, merge/gate, and assembly from payload fields; no in-run repair resume'],
 ];
 
 const TELEMETRY_ROWS: SurfaceComponentProps['Table']['rows'] = [
@@ -134,7 +134,7 @@ export const hatSurface = defineNestedSurface({
           spacing: 'hero',
           eyebrow: 'Hat',
           title: 'Code owns the loop. The model proposes.',
-          lead: 'Hat is an MVP design for a minimal Rust agent SDK, not an implemented crate. Your Docker/OCI image runs inside Merlin\'s guest microVM; Hat is the Rust agent loop compiled into that image. Code owns the loop, context, governance, and stop conditions while the model proposes.',
+          lead: 'Hat is an MVP design for a minimal Rust agent SDK, not an implemented crate. Your Docker/OCI image runs inside Merlin\'s guest microVM; Hat is the Rust agent loop compiled into that image. Hat returns typed structured output to calling code — calling code supplies the contract checks that decide acceptance and owns every downstream decision.',
         },
         children: [
           {
@@ -153,8 +153,8 @@ export const hatSurface = defineNestedSurface({
           paragraph('No Hat crates, benchmarks, or tested guarantees exist yet. The APIs and boundaries here are proposed design; Merlin runtime behaviors are described separately from that proposal.'),
         ], 'warning'),
         prose('thesis-prose', [
-          paragraph('Interactive work lets a human steer and approve while the harness owns the loop and UI. Non-interactive work runs unattended in a cloud: code owns the loop, context, governance, and stop conditions, and downstream code consumes typed structured data with deterministic verification. In the MVP design, Hat serves only the second workload: no UI, no steering, and no library session store.'),
-          paragraph('The rule is LLM proposes. Code disposes. In the MVP design Hat runs as the Merlin guest; Merlin owns inference-boundary durability and host credentials and traffic. Hat will expose explicit step and execution boundaries so callers can verify decisions in code rather than trust a model narrative.'),
+          paragraph('Interactive work lets a human steer and approve while the harness owns the loop and UI. Non-interactive work runs unattended in a cloud: Hat runs the kernel loop, and calling code consumes typed structured data under contract checks it supplies itself. In the MVP design, Hat serves only the second workload: no UI, no steering, and no library session store.'),
+          paragraph('Hat is the courier, not the inspector. It returns a typed payload to calling code, enforces submission, shape, and a bounded resubmission cap, and stops there. Calling code injects the verification logic — membership, coverage, anchoring, any rule over its own facts — and decides what an accepted payload means downstream. In the MVP design Hat runs as the Merlin guest; Merlin owns inference-boundary durability and host credentials and traffic.'),
         ]),
         table('thesis-workloads', 'Two workloads, two owners', ['Workload', 'Loop and context', 'Output and verification'], WORKLOAD_ROWS),
         table('thesis-value', 'Value and deliberate non-goals', ['Hat proposes', 'Hat excludes'], VALUE_ROWS),
@@ -173,7 +173,7 @@ export const hatSurface = defineNestedSurface({
       ], 'Hat proposes inside the guest; Merlin owns credentials, snapshots, and child lifecycle.'),
       section('layers', 'Layers', 'Compose over kernel over ports.', [
         prose('layers-prose', [
-          paragraph('Dependency direction is L2 → L1 → L0. L2 Compose provides derive, parse, pipe, fan_out, ensemble, and route names; its parallel names declare requests delegated to Merlin rather than local task loops. L1 Kernel owns AgentDef, Run, step, execute, run, run_once, policy, budget, and limits. L0 Ports owns the Provider native async fn trait, Tool trait, types, error taxonomy, and the Structured blanket trait.'),
+          paragraph('Dependency direction is L2 → L1 → L0. L2 Compose provides derive, parse, pipe, fan_out, ensemble, and route names; its parallel names declare requests delegated to Merlin rather than local task loops. L1 Kernel owns AgentDef, Run, run, run_once, policy, budget, and limits. Internally, each step proposes, policy and budget gate tool execution, and results append — those phases are kernel mechanics, not a caller verification surface. L0 Ports owns the Provider native async fn trait, Tool trait, types, error taxonomy, and the Structured blanket trait.'),
           richParagraph(['Structured auto-implements for ', code('JsonSchema + DeserializeOwned + Send + Sync + \'static'), '. The ', code('genai'), ' adapter is behind the default ', code('provider-genai'), ' feature; ', code('rmcp'), ' is behind ', code('mcp'), '. Provider futures are explicitly ', code('+ Send'), ' through trait_variant or RPITIT.' ]),
           paragraph('Core names contain no adapter types, read no environment, create no runtime, and call no global init. The caller owns runtime creation, credential source, global install, sink, and flush. Adapters export type DefaultAgent; core names stay adapter-free. ErasedProvider uses dyn and async-trait only at a runtime-heterogeneous boundary.'),
         ]),
@@ -194,7 +194,7 @@ export const hatSurface = defineNestedSurface({
           children: [],
         },
       ], 'Static dispatch stays monomorphized; erasure appears only at the heterogeneous boundary.'),
-      section('step', 'Step and outcomes', 'One model call. Explicit gates. No hidden tool path.', [
+      section('step', 'Run and outcomes', 'One model call per step. Policy gates tools. Your validate gates acceptance.', [
         {
           id: 'step-sequence',
           type: 'NumberedList',
@@ -202,16 +202,16 @@ export const hatSurface = defineNestedSurface({
             label: 'Per-step execution contract',
             items: [
               inlineRuns('Assemble: the `assembler` reads state and may compact or rewrite transcript inside the step.'),
-              inlineRuns('Propose: make one model call. `step` returns `Proposal` — `Text | ToolCalls(Vec<ToolCall>) | Structured(Value)` — and executes nothing.'),
+              inlineRuns('Propose: make one model call. The kernel holds a `Proposal` — `Text | ToolCalls(Vec<ToolCall>) | Structured(Value)` — and executes nothing yet.'),
               inlineRuns('Gate: handle `Refused` and `Incomplete` before parse. `Refused` has no repair retry; `Incomplete` carries its reason.'),
-              inlineRuns('Execute: for each tool call, authorize with `Policy` always before execute, reserve `Budget`, execute, and append results. `execute` is the sole tool path after `Allow`.'),
-              inlineRuns('Loop or stop: `run` loops; callers may own a loop with public `step` and `execute`. `run_once` returns `Result<T>` with type inference and no turbofish.'),
+              inlineRuns('Execute: for each tool call, authorize with `Policy` always before execution, reserve `Budget`, run the tool, and append results. Execution is the sole tool path after `Allow`.'),
+              inlineRuns('Loop or stop: `run` loops internally. Calling code loops over `run_once` calls — rounds, repairs, batches — when its workflow needs to. `run_once` returns `Result<T>` with type inference and no turbofish.'),
             ],
           },
           children: [],
         },
         prose('step-proposal', [
-          richParagraph(['Proposal is deliberately untyped at the model boundary: ', code('Structured(Value)'), ' is a value, not yet trusted T. RunOutcome is the typed result of the loop, including ', code('Structured<T>'), ' only after the contract gate. The proposed ', code('step(&mut run) -> Proposal'), ' and ', code('execute(&mut run, proposal) -> Vec<ToolResult>'), ' boundaries separate model proposal from tool execution. ', code('run_once(state) -> Result<T>'), ' infers T without a turbofish; L2 uses ', code('run'), ', while callers may own a loop with public ', code('step'), ' and ', code('execute'), '. Provider schema handling is pass-through only.' ]),
+          richParagraph(['Proposal is deliberately untyped at the model boundary: ', code('Structured(Value)'), ' is a value, not yet a passed T. RunOutcome is the typed result of the loop, including ', code('Structured<T>'), ' only after the caller\'s validate passes. Proposal and tool execution stay separate internal phases: a structured value executes no tools, and tools run only past policy authorization. That split is kernel mechanics, not where acceptance is decided. Acceptance has two caller-owned moments: the injected ', code('validate'), ' at submission, then calling code\'s merge, gate, branch, or discard over the payload fields. ', code('run_once(state) -> Result<T>'), ' infers T without a turbofish; L2 uses ', code('run'), '. Provider schema handling is pass-through only.' ]),
           richParagraph([code('Policy::authorize(call, state)'), ' is pure and executes nothing: ', code('Allow'), ', ', code('Deny { reason }'), ', or ', code('Ask { reason }'), '. Deny defaults to an error tool result returned to the model; Abort configuration ends in Denied. Ask ends the run in ', code('PendingApproval { call }'), ' at a round boundary only. The caller or Merlin host owns the wait; the next round starts a fresh Run, never an in-run resume.' ]),
           richParagraph(['Budget reserve, settle, and remaining are atomic. Settle/refund and retry ownership are deferred. ', code('call(args, ctx { deadline, idempotency_key })'), ' receives the tool arguments and context; the kernel mints the key from ', code('(agent_id, seq, tool_call_id)'), '. The driver assigns monotonic seq and tags per-step events with ', code('(agent_id, seq)'), ' for telemetry as well.' ]),
         ]),
@@ -223,29 +223,30 @@ export const hatSurface = defineNestedSurface({
         callout('step-refused', 'Refused is terminal, not a repair prompt.', [
           paragraph('The Refused/Incomplete gate runs before parsing. No repair retry is allowed on Refused; contract repair belongs to the explicit bounded contract paths.'),
         ], 'note'),
-      ], 'The model proposes; policy, budget, tools, and typed outcomes remain under code control.'),
-      section('contracts', 'Contracts', 'A schema is a shape. Validation earns trust.', [
+      ], 'Model proposes. Policy and budget gate tools. Caller validate gates acceptance.'),
+      section('contracts', 'Contracts', 'A schema is a shape. Your validate decides acceptance.', [
         prose('contracts-prose', [
           richParagraph([code('with_tools'), ' and ', code('with_mcp(peer)'), ' extend the registry; ', code('with_instructions(s)'), ' appends static instructions; ', code('with_contract::<T,Ctx>(contract)'), ' attaches one caller-implemented ', code('Contract<T,Ctx>'), '. ', code('T'), ' satisfies ', code('Structured'), ', with the caller deriving ', code('Serialize'), ', ', code('Deserialize'), ', and ', code('JsonSchema'), '.' ]),
-          paragraph('Contract<T,Ctx> is an L0 port with one contract for both enforcement levels. provider_schema defaults to schema_for!(T), while overrides can remove host-only keywords and narrow values to caller context. For example, a non-blank trim rule stays host-only, and an enum can be narrowed to ctx ids. validate checks shape and cross-field rules over that context. repair_prompt restates violations plus keep-valid facts the model cannot re-derive.'),
+          paragraph('Contract<T,Ctx> is an L0 port with one contract for both enforcement levels. provider_schema defaults to schema_for!(T), while overrides can remove host-only keywords and narrow values to caller context. For example, a non-blank trim rule stays host-only, and an enum can be narrowed to ctx ids. validate is caller code: it checks shape plus cross-field rules over that context. Hat runs it at submission and returns its issues — Hat neither invents nor owns those rules. repair_prompt restates violations plus keep-valid facts the model cannot re-derive.'),
+          richParagraph(['This is the submit pattern pi-schematic workflows use: the schema settles shape, a caller-supplied validator settles acceptance, violations feed a bounded repair, and calling code assembles downstream output from payload fields — never from model prose. Hat supplies the submit channel and the cap. The rules, and every decision after acceptance, stay in calling code.' ]),
         ]),
         table('contracts-methods', 'One contract, three methods', ['Method', 'Purpose', 'Trust rule'], CONTRACT_ROWS),
         table('contracts-levels', 'Two enforcement levels, both bounded', ['Level', 'Mechanism', 'Repair bound', 'Success and ownership'], CONTRACT_LEVEL_ROWS),
         figure('contracts-figure', 'hat-contract-gate'),
         prose('contracts-example', [
-          richParagraph(['For a review verdict, Ctx can carry allowed reviewer ids and required evidence anchors. provider_schema narrows the verdict enum to those ids; validate checks membership, coverage, and anchoring; repair_prompt restates the valid reviewer and evidence facts. The host map can merge or gate batch results before downstream code consumes them.' ]),
+          richParagraph(['For a review verdict, Ctx can carry allowed reviewer ids and required evidence anchors. provider_schema narrows the verdict enum to those ids; validate checks membership, coverage, and anchoring; repair_prompt restates the valid reviewer and evidence facts. Calling code then re-validates, merges, and gates batch results from the payload fields before downstream use — Hat does not assemble that decision.' ]),
         ]),
-        callout('contracts-trust', 'T is trusted only after validate passes.', [
-          paragraph('Schema guarantees shape only. Exactness belongs to the caller’s compiler and tests; dynamic context rules are the safety gate. The kernel stays schema pass-through, and Level 2 repair always starts a fresh run rather than resuming the old one.'),
+        callout('contracts-trust', 'Hat vouches for one thing: your validate passed.', [
+          paragraph('Schema guarantees shape only — never semantic correctness. The caller’s validate is the acceptance gate, and exactness of use belongs to the caller’s compiler and tests. The kernel stays schema pass-through, and Level 2 repair always starts a fresh run rather than resuming the old one.'),
         ], 'warning'),
-      ], 'Level 1 submits through OutputTool; Level 2 post-guards and repairs in fresh runs.'),
+      ], 'Submit-time validate bounces bad payloads. Post-run caller checks re-validate, merge, gate, and assemble.'),
       section('compose', 'Composition', 'Serial code stays local. Child fan-out crosses to Merlin.', [
         prose('compose-serial', [
           richParagraph(['Serial ', code('pipe(a, b, map)'), ' runs A, parses its output, uses ', code('map(out, input)'), ' to produce B state, and runs B; B sees A only through that map. ', code('route(input, pick)'), ' selects a definition by input predicate and then runs serially.' ]),
-          richParagraph(['Runtime route uses erased definitions: ', code('ErasedProvider'), ' plus erased A, Pol, and B. The static path never routes at runtime, and ErasedProvider appears only at the runtime-heterogeneous boundary. Derivations return a new AgentDef and never mutate running definitions; L2 never bypasses execute or the contract gate.' ]),
+          richParagraph(['Runtime route uses erased definitions: ', code('ErasedProvider'), ' plus erased A, Pol, and B. The static path never routes at runtime, and ErasedProvider appears only at the runtime-heterogeneous boundary. Derivations return a new AgentDef and never mutate running definitions; L2 never bypasses the submit-time caller validate.' ]),
         ]),
         prose('compose-delegated', [
-          richParagraph([code('fan_out'), ' and ', code('ensemble'), ' are Hat-facing declarative design names for a delegated request, not local task loops. In the MVP design, Hat specifies child runs and payloads and consumes typed results; ensemble derives child definitions and a merge closure, while execution still delegates. Merlin’s broker owns spawn/fork/join, waiting, arbitration, cancellation and stop, and child VM lifecycle through ', code('spawn'), ', ', code('wait'), ', ', code('message'), ', and ', code('stop'), ' verbs exposed as profile-named MCP orchestrator tools over the in-guest proxy control port.' ]),
+          richParagraph([code('fan_out'), ' and ', code('ensemble'), ' are Hat-facing declarative design names for a delegated request, not local task loops. In the MVP design, Hat specifies child runs and payloads and consumes typed results; ensemble derives child definitions and a caller merge closure — assembly and gating logic stays in calling code — while execution still delegates. Merlin’s broker owns spawn/fork/join, waiting, arbitration, cancellation and stop, and child VM lifecycle through ', code('spawn'), ', ', code('wait'), ', ', code('message'), ', and ', code('stop'), ' verbs exposed as profile-named MCP orchestrator tools over the in-guest proxy control port.' ]),
           richParagraph(['Hat will not use ', code('futures::join_all'), ', ', code('FuturesUnordered'), ', or ', code('JoinSet'), ' for child-agent fan-out. All, FirstOk, and Quorum(k) are design names for broker-owned arbitration outcomes or constraints, not Hat-local join loops; the broker contract decides which policies are available.' ]),
         ]),
         figure('compose-figure', 'hat-broker-fanout'),

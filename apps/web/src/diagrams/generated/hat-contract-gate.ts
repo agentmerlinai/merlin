@@ -30,7 +30,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "validate",
-        "title": "Validate?",
+        "title": "Caller validate?",
         "icon": "shield-check",
         "size": "md",
         "shape": "diamond",
@@ -45,7 +45,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "trusted",
-        "title": "Trusted T",
+        "title": "Payload to caller",
         "icon": "check-circle",
         "size": "md",
         "shape": "stadium",
@@ -92,7 +92,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "validate2",
-        "title": "Validate?",
+        "title": "Caller validate?",
         "icon": "shield-check",
         "size": "md",
         "shape": "diamond",
@@ -382,8 +382,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "A model classifier proposes an untrusted Value. A deterministic control check runs validate with the caller context: on pass the value becomes trusted T, on fail the issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same validate check runs again: on pass the value becomes trusted T, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; T is trusted only after validate passes.",
-      "caption": "The model proposes twice at most. Only a passed validate earns a trusted T.",
+      "alt": "A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller's validate passed — calling code decides use.",
+      "caption": "Hat runs your validate. Your code decides what the payload means.",
       "legend": [
         {
           "mark": "role",
@@ -412,19 +412,19 @@ export const readings: DiagramDrawing['readings'] = [
       ],
       "structure": [
         "Model classifier — Model proposes: Value · untrusted",
-        "Decision — Deterministic control plane — Validate?",
-        "Start / end — Deterministic control plane — Trusted T",
+        "Decision — Deterministic control plane — Caller validate?",
+        "Start / end — Deterministic control plane — Payload to caller",
         "Deterministic control plane — Repair prompt: Rejected · valid facts",
         "Model classifier — Model resubmits: pass 2 of 2",
-        "Decision — Deterministic control plane — Validate?",
+        "Decision — Deterministic control plane — Caller validate?",
         "Start / end — Deterministic control plane — Exhausted",
-        "Model proposes → Validate?",
-        "Validate? → Trusted T (pass)",
-        "Validate? → Repair prompt (fail · Rejected)",
+        "Model proposes → Caller validate?",
+        "Caller validate? → Payload to caller (pass)",
+        "Caller validate? → Repair prompt (fail · Rejected)",
         "Repair prompt → Model resubmits (repair prompt)",
-        "Model resubmits → Validate?",
-        "Validate? → Trusted T (pass)",
-        "Validate? → Exhausted (fail · cap 2)"
+        "Model resubmits → Caller validate?",
+        "Caller validate? → Payload to caller (pass)",
+        "Caller validate? → Exhausted (fail · cap 2)"
       ]
     }
   },
@@ -456,7 +456,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "validate",
-        "title": "Validate?",
+        "title": "Caller validate?",
         "icon": "shield-check",
         "size": "md",
         "shape": "diamond",
@@ -471,7 +471,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "trusted",
-        "title": "Trusted T",
+        "title": "Payload to caller",
         "icon": "check-circle",
         "size": "md",
         "shape": "stadium",
@@ -518,7 +518,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "validate2",
-        "title": "Validate?",
+        "title": "Caller validate?",
         "icon": "shield-check",
         "size": "md",
         "shape": "diamond",
@@ -816,8 +816,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "A model classifier proposes an untrusted Value. A deterministic control check runs validate with the caller context: on pass the value becomes trusted T, on fail the issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same validate check runs again: on pass the value becomes trusted T, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; T is trusted only after validate passes.",
-      "caption": "The model proposes twice at most. Only a passed validate earns a trusted T.",
+      "alt": "A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller's validate passed — calling code decides use.",
+      "caption": "Hat runs your validate. Your code decides what the payload means.",
       "legend": [
         {
           "mark": "role",
@@ -846,19 +846,19 @@ export const readings: DiagramDrawing['readings'] = [
       ],
       "structure": [
         "Model classifier — Model proposes: Value · untrusted",
-        "Decision — Deterministic control plane — Validate?",
-        "Start / end — Deterministic control plane — Trusted T",
+        "Decision — Deterministic control plane — Caller validate?",
+        "Start / end — Deterministic control plane — Payload to caller",
         "Deterministic control plane — Repair prompt: Rejected · valid facts",
         "Model classifier — Model resubmits: pass 2 of 2",
-        "Decision — Deterministic control plane — Validate?",
+        "Decision — Deterministic control plane — Caller validate?",
         "Start / end — Deterministic control plane — Exhausted",
-        "Model proposes → Validate?",
-        "Validate? → Trusted T (pass)",
-        "Validate? → Repair prompt (fail · Rejected)",
+        "Model proposes → Caller validate?",
+        "Caller validate? → Payload to caller (pass)",
+        "Caller validate? → Repair prompt (fail · Rejected)",
         "Repair prompt → Model resubmits (repair prompt)",
-        "Model resubmits → Validate?",
-        "Validate? → Trusted T (pass)",
-        "Validate? → Exhausted (fail · cap 2)"
+        "Model resubmits → Caller validate?",
+        "Caller validate? → Payload to caller (pass)",
+        "Caller validate? → Exhausted (fail · cap 2)"
       ]
     }
   },
@@ -890,7 +890,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "validate",
-        "title": "Validate?",
+        "title": "Caller validate?",
         "icon": "shield-check",
         "size": "md",
         "shape": "diamond",
@@ -905,7 +905,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "trusted",
-        "title": "Trusted T",
+        "title": "Payload to caller",
         "icon": "check-circle",
         "size": "md",
         "shape": "stadium",
@@ -952,7 +952,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "validate2",
-        "title": "Validate?",
+        "title": "Caller validate?",
         "icon": "shield-check",
         "size": "md",
         "shape": "diamond",
@@ -1250,8 +1250,8 @@ export const readings: DiagramDrawing['readings'] = [
     ],
     "stops": [],
     "text": {
-      "alt": "A model classifier proposes an untrusted Value. A deterministic control check runs validate with the caller context: on pass the value becomes trusted T, on fail the issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same validate check runs again: on pass the value becomes trusted T, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; T is trusted only after validate passes.",
-      "caption": "The model proposes twice at most. Only a passed validate earns a trusted T.",
+      "alt": "A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller's issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller's validate passed — calling code decides use.",
+      "caption": "Hat runs your validate. Your code decides what the payload means.",
       "legend": [
         {
           "mark": "role",
@@ -1280,19 +1280,19 @@ export const readings: DiagramDrawing['readings'] = [
       ],
       "structure": [
         "Model classifier — Model proposes: Value · untrusted",
-        "Decision — Deterministic control plane — Validate?",
-        "Start / end — Deterministic control plane — Trusted T",
+        "Decision — Deterministic control plane — Caller validate?",
+        "Start / end — Deterministic control plane — Payload to caller",
         "Deterministic control plane — Repair prompt: Rejected · valid facts",
         "Model classifier — Model resubmits: pass 2 of 2",
-        "Decision — Deterministic control plane — Validate?",
+        "Decision — Deterministic control plane — Caller validate?",
         "Start / end — Deterministic control plane — Exhausted",
-        "Model proposes → Validate?",
-        "Validate? → Trusted T (pass)",
-        "Validate? → Repair prompt (fail · Rejected)",
+        "Model proposes → Caller validate?",
+        "Caller validate? → Payload to caller (pass)",
+        "Caller validate? → Repair prompt (fail · Rejected)",
         "Repair prompt → Model resubmits (repair prompt)",
-        "Model resubmits → Validate?",
-        "Validate? → Trusted T (pass)",
-        "Validate? → Exhausted (fail · cap 2)"
+        "Model resubmits → Caller validate?",
+        "Caller validate? → Payload to caller (pass)",
+        "Caller validate? → Exhausted (fail · cap 2)"
       ]
     }
   }

@@ -1,4 +1,4 @@
-/* One bounded contract gate, drawn twice in sequence so the cap is a place in
+/* One bounded caller validate, drawn twice in sequence so the cap is a place in
    the drawing, not a loop back edge: a second failure reaches the exhausted
    terminal instead of resubmitting again. Every diamond exit is labelled. */
 import type { DiagramSpec } from '@merlin/ui/diagram-contract';
@@ -8,15 +8,15 @@ const spec: DiagramSpec = {
   kind: 'flow',
   direction: 'DOWN',
   size: 'md',
-  alt: 'A model classifier proposes an untrusted Value. A deterministic control check runs validate with the caller context: on pass the value becomes trusted T, on fail the issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same validate check runs again: on pass the value becomes trusted T, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; T is trusted only after validate passes.',
-  caption: 'The model proposes twice at most. Only a passed validate earns a trusted T.',
+  alt: 'A model classifier proposes an untrusted Value. Hat runs the caller-supplied validate over caller context: on pass the payload goes to calling code, on fail the caller\'s issues return as a Rejected tool result and a repair prompt restates the violations plus the still-valid facts the caller context owns. The model resubmits as pass two of two and the same caller validate runs again: on pass the payload goes to calling code, on fail the bounded cap of two passes is exhausted and the run ends without a third proposal. There is no open-ended loop; Hat vouches only that the caller\'s validate passed — calling code decides use.',
+  caption: 'Hat runs your validate. Your code decides what the payload means.',
   nodes: [
     { id: 'propose', title: 'Model proposes', meta: 'Value · untrusted', icon: 'chat-circle', role: 'classifier' },
-    { id: 'validate', title: 'Validate?', shape: 'diamond', icon: 'shield-check', role: 'control' },
-    { id: 'trusted', title: 'Trusted T', shape: 'stadium', icon: 'check-circle', role: 'control' },
+    { id: 'validate', title: 'Caller validate?', shape: 'diamond', icon: 'shield-check', role: 'control' },
+    { id: 'trusted', title: 'Payload to caller', shape: 'stadium', icon: 'check-circle', role: 'control' },
     { id: 'repair', title: 'Repair prompt', meta: 'Rejected · valid facts', icon: 'pencil-simple', role: 'control' },
     { id: 'resubmit', title: 'Model resubmits', meta: 'pass 2 of 2', icon: 'chat-circle', role: 'classifier' },
-    { id: 'validate2', title: 'Validate?', shape: 'diamond', icon: 'shield-check', role: 'control' },
+    { id: 'validate2', title: 'Caller validate?', shape: 'diamond', icon: 'shield-check', role: 'control' },
     { id: 'exhausted', title: 'Exhausted', shape: 'stadium', icon: 'x', role: 'control' },
   ],
   edges: [
