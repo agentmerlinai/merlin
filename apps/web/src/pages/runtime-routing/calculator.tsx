@@ -5,7 +5,7 @@ import { CatalogDetails } from './calculator-catalog.tsx';
 import { CalculatorSummary, OutputBreakdown } from './calculator-output.tsx';
 import type { Patch, SettingsPatch } from './calculator-types.ts';
 import {
-  DEFAULT_WIRE_CALCULATOR_INPUTS, runWireCalculator, type WireCalculatorInputs,
+  DEFAULT_WIRE_CALCULATOR_INPUTS, inputsWithConversation, runWireCalculator, type WireCalculatorInputs,
 } from './wire-gap-calculator-model.ts';
 
 const cloneDefaults = (): WireCalculatorInputs => ({
@@ -26,7 +26,12 @@ export function CostModelCalculator() {
   const profile = out.profile;
   const patch: Patch = (next) => {
     if (next.conversationId !== undefined) setSelectedTurn(0);
-    setInputs((prev) => ({ ...prev, ...next }));
+    /* A conversation change also aligns the profile to its slice default;
+       an explicit profileId in the same patch still wins. */
+    setInputs((prev) => ({
+      ...(next.conversationId !== undefined ? inputsWithConversation(prev, next.conversationId) : prev),
+      ...next,
+    }));
   };
   const patchSettings: SettingsPatch = (next) => {
     setInputs((prev) => ({ ...prev, settings: { ...prev.settings, ...next } }));

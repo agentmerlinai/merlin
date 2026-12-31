@@ -20,9 +20,10 @@ import {
   meanWarmingPct,
 } from '../../apps/web/src/pages/runtime-routing/wire-gap-benchmarks.ts';
 import {
-  DEFAULT_WIRE_CALCULATOR_INPUTS, WIRE_CONVERSATIONS, conversationById, runWireCalculator,
-  type WireCalculatorInputs,
+  DEFAULT_PROFILE_BY_SLICE, DEFAULT_WIRE_CALCULATOR_INPUTS, WIRE_CONVERSATIONS, conversationById,
+  inputsWithConversation, runWireCalculator, type WireCalculatorInputs,
 } from '../../apps/web/src/pages/runtime-routing/wire-gap-calculator-model.ts';
+import { WIRE_GAP_BEST, findBestWireGap } from '../../apps/web/src/pages/runtime-routing/wire-gap-best.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const priorData = JSON.parse(readFileSync(path.join(ROOT, 'apps/web/src/data/wire-gap-prior.json'), 'utf8')) as WireGapModelData;
@@ -199,6 +200,51 @@ test('wire routability is fact-based: a profile is routable iff it has a non-Liv
     ['deepseek-flash', 'openrouter-glm-5.4'],
     'only the two Live-only profiles are non-routable',
   );
+});
+
+test('wire calculator conversation switch aligns the slice-default profile without mutating prior inputs', () => {
+  assert.deepEqual(DEFAULT_PROFILE_BY_SLICE, {
+    'cc-fi16': 'anthropic-sonnet-5.6',
+    'codex-fi16': 'openai-gpt-6.3-astra',
+    'pi-fi16': 'anthropic-sonnet-5.6',
+    'pi-local': 'anthropic-sonnet-5.6',
+  });
+  for (const slice of WIRE_SLICE_ORDER) {
+    const conversation = WIRE_CONVERSATIONS.find((c) => c.sliceId === slice)!;
+    const before = structuredClone(DEFAULT_WIRE_CALCULATOR_INPUTS);
+    const next = inputsWithConversation(DEFAULT_WIRE_CALCULATOR_INPUTS, conversation.id);
+    assert.equal(next.conversationId, conversation.id);
+    assert.equal(next.profileId, DEFAULT_PROFILE_BY_SLICE[slice], `${slice} opens on its slice-default profile`);
+    assert.deepEqual(next.settings, DEFAULT_WIRE_CALCULATOR_INPUTS.settings, 'conversation switch preserves settings');
+    assert.equal(next.kappa, DEFAULT_WIRE_CALCULATOR_INPUTS.kappa);
+    assert.equal(next.margin, DEFAULT_WIRE_CALCULATOR_INPUTS.margin);
+    assert.equal(next.sessionWaitBudgetSec, DEFAULT_WIRE_CALCULATOR_INPUTS.sessionWaitBudgetSec);
+    assert.deepEqual(DEFAULT_WIRE_CALCULATOR_INPUTS, before, 'inputsWithConversation must not mutate its input');
+  }
+  assert.equal(DEFAULT_WIRE_CALCULATOR_INPUTS.conversationId, WIRE_GAP_BEST.conversationId, 'calculator opens on the generated best preset');
+  assert.equal(DEFAULT_WIRE_CALCULATOR_INPUTS.profileId, WIRE_GAP_BEST.profileId, 'opening preset profile comes from the generated best');
+  assert.throws(() => inputsWithConversation(DEFAULT_WIRE_CALCULATOR_INPUTS, 'missing-conversation'), /unknown conversation/);
+});
+
+test('generated wire-gap best is the argmax native pairing and the calculator default replays it', () => {
+  const storedOnDisk = JSON.parse(readFileSync(path.join(ROOT, 'apps/web/src/data/wire-gap-best.json'), 'utf8'));
+  assert.deepEqual(storedOnDisk, WIRE_GAP_BEST, 'checked-in JSON is the imported best');
+  assert.deepEqual(findBestWireGap(), storedOnDisk, 're-derivation matches the generated JSON; regenerate via npm run generate:wire-gap-best');
+  /* Independent argmax over the public calculator surface: every native
+     pairing (conversation on its slice-default profile) at shipped settings. */
+  let winner = { id: '', pct: -Infinity, saved: -Infinity };
+  for (const conversation of WIRE_CONVERSATIONS) {
+    const { result } = runWireCalculator(inputsWithConversation(DEFAULT_WIRE_CALCULATOR_INPUTS, conversation.id));
+    const saved = result.liveDefaultCostUsd - result.totalCostUsd;
+    if (result.savingsVsLivePct > winner.pct || (result.savingsVsLivePct === winner.pct && saved > winner.saved)) {
+      winner = { id: conversation.id, pct: result.savingsVsLivePct, saved };
+    }
+  }
+  assert.equal(winner.id, WIRE_GAP_BEST.conversationId, 'stored best wins the native-pairing search');
+  assert.equal(winner.pct, WIRE_GAP_BEST.savingsVsLivePct);
+  const opening = runWireCalculator(DEFAULT_WIRE_CALCULATOR_INPUTS);
+  assert.equal(opening.result.savingsVsLivePct, WIRE_GAP_BEST.savingsVsLivePct, 'opening preset replays at the stored saving');
+  assert.equal(opening.result.liveDefaultCostUsd - opening.result.totalCostUsd, WIRE_GAP_BEST.savedUsd);
 });
 
 test('wire calculator cold-start first turn zeroes kappa and margin, and switching conversations changes totals', () => {

@@ -1,12 +1,14 @@
 import { Chart } from '@merlin/ui';
-import { COST_TOTALS } from '../../../../data/batch-simulation.ts';
+/* Best native Oxford calculator replay (generated single source, see
+   wire-gap-best.ts); the JSON import keeps the 367K example corpus out. */
+import wireGapBest from '../../../../data/wire-gap-best.json';
 import { siteHref } from '../../../../data/site';
 import { useReveal } from '../reveal';
 
-/* The bars compare the modelled automatic route with live-only inference.
+/* The bars compare the best Oxford replay with live-only inference.
    The reveal plays once; reduced motion shows the final pose. */
 
-const SAVING = COST_TOTALS.savingVsLive;
+const SAVING = wireGapBest.savingsVsLivePct / 100;
 const KEPT = 1 - SAVING;
 
 export function CostCut() {
@@ -16,7 +18,7 @@ export function CostCut() {
   return (
     <Chart
       id="cost-cut"
-      label={`In the cost model example, automatic routing costs approximately ${String(savingPercent)}% less than live-only inference.`}
+      label={`In the best Oxford calculator replay, Oxford routing costs approximately ${String(savingPercent)}% less than live-only inference.`}
       series={[
         { label: 'Live only', series: 1 },
         { label: 'Merlin auto', series: 2 },

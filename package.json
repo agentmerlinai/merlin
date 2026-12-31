@@ -11,8 +11,8 @@
   },
   "scripts": {
     "dev": "npm run dev -w @merlin/web",
-    "generate": "npm run generate:site && npm run generate:registry && npm run generate:brand",
-    "generate:check": "npm run generate:check:site && npm run generate:check:registry && npm run generate:check:brand",
+    "generate": "npm run generate:wire-gap-best && npm run generate:site && npm run generate:registry && npm run generate:brand",
+    "generate:check": "npm run generate:check:wire-gap-best && npm run generate:check:site && npm run generate:check:registry && npm run generate:check:brand",
     "generate:report": "node --import tsx tools/site.ts report --config apps/web/merlin.config.ts",
     "lint": "node --import tsx node_modules/stylelint/bin/stylelint.mjs \"packages/**/*.css\" \"apps/**/*.css\"",
     "lint:fix": "node --import tsx node_modules/stylelint/bin/stylelint.mjs --fix \"packages/**/*.css\" \"apps/**/*.css\"",
@@ -58,7 +58,9 @@
     "generate:check:site": "node --import tsx tools/site.ts check --config apps/web/merlin.config.ts",
     "generate:check:registry": "node --import tsx tools/registry.ts --check",
     "generate:brand": "node --import tsx scripts/gen-brand.ts",
-    "generate:check:brand": "node --import tsx scripts/gen-brand.ts --check"
+    "generate:check:brand": "node --import tsx scripts/gen-brand.ts --check",
+    "generate:wire-gap-best": "node --import tsx scripts/gen-wire-gap-best.ts",
+    "generate:check:wire-gap-best": "node --import tsx scripts/gen-wire-gap-best.ts --check"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

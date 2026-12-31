@@ -4,7 +4,6 @@
 /* Direct pure-module import (no @merlin/ui barrel) keeps this model free of React/CSS runtime imports. */
 import { formatTimeText } from '../../../../../packages/ui/src/components/Time/format.ts';
 import { profileById, type ProviderProfile } from '../../data/batch-catalog.ts';
-import { ESTIMATION_DEFAULTS } from '../../data/batch-estimation.ts';
 import {
   DEFAULT_WIRE_EVAL_SETTINGS, runWireConversation, type WireConversationResult, type WireEvalSettings, type WireReplayTurn,
 } from '../../data/wire-eval.ts';
@@ -14,6 +13,9 @@ import {
 import { WIRE_SLICE_LABELS, type WireSliceId } from './wire-gap-benchmarks.ts';
 import { conversations as exampleConversations } from '../../data/wire-gap-examples.json';
 import { counts as priorCounts, config as priorConfig } from '../../data/wire-gap-prior.json';
+/* Opening preset = generated best native pairing (wire-gap-best.ts owns the
+   search definition; scripts/gen-wire-gap-best.ts is the only JSON writer). */
+import wireGapBestJson from '../../data/wire-gap-best.json';
 
 /* Named JSON import lets Rollup tree-shake the top-level schemaVersion key out
    of client bundles (pages-static gate reserves it for the docs model). */
@@ -56,22 +58,42 @@ export const WIRE_CONVERSATIONS: readonly WireCalculatorConversation[] = (
   exampleConversations as unknown as readonly ExampleConversationRaw[]
 ).map((c) => ({ ...c, label: conversationLabel(c) }));
 
-const FIRST_CC_CONVERSATION = WIRE_CONVERSATIONS.find((c) => c.sliceId === 'cc-fi16');
-if (!FIRST_CC_CONVERSATION) throw new Error('wire-gap examples: no cc-fi16 conversation');
+
+/* Conversation slice sets the starting profile so each replay opens on its
+   native provider; the user may change provider/model freely afterwards. */
+export const DEFAULT_PROFILE_BY_SLICE: Record<WireSliceId, string> = {
+  'cc-fi16': 'anthropic-sonnet-5.6',
+  'codex-fi16': 'openai-gpt-6.3-astra',
+  'pi-fi16': 'anthropic-sonnet-5.6',
+  'pi-local': 'anthropic-sonnet-5.6',
+};
+for (const profileId of Object.values(DEFAULT_PROFILE_BY_SLICE)) profileById(profileId);
+
+export const conversationById = (id: string): WireCalculatorConversation => {
+  const found = WIRE_CONVERSATIONS.find((c) => c.id === id);
+  if (!found) throw new Error(`wire calculator: unknown conversation "${id}"`);
+  return found;
+};
+
+/* Fail loud at load if the generated preset names a conversation/profile
+   the catalog no longer has; the guard test catches a stale winner before
+   this can silently open on the wrong replay. */
+const bestConversation = conversationById(wireGapBestJson.conversationId);
+profileById(wireGapBestJson.profileId);
 
 export const DEFAULT_WIRE_CALCULATOR_INPUTS: WireCalculatorInputs = {
-  conversationId: FIRST_CC_CONVERSATION.id,
-  profileId: ESTIMATION_DEFAULTS.profileId,
+  conversationId: bestConversation.id,
+  profileId: wireGapBestJson.profileId,
   settings: { ...DEFAULT_WIRE_EVAL_SETTINGS },
   kappa: WIRE_POOL_SWITCH_KAPPA,
   margin: DEFAULT_WIRE_MIN_MARGIN,
   sessionWaitBudgetSec: 0,
 };
 
-export const conversationById = (id: string): WireCalculatorConversation => {
-  const found = WIRE_CONVERSATIONS.find((c) => c.id === id);
-  if (!found) throw new Error(`wire calculator: unknown conversation "${id}"`);
-  return found;
+/* Pure: returns new inputs with the conversation and its slice-default profile. */
+export const inputsWithConversation = (inputs: WireCalculatorInputs, id: string): WireCalculatorInputs => {
+  const conversation = conversationById(id);
+  return { ...inputs, conversationId: conversation.id, profileId: DEFAULT_PROFILE_BY_SLICE[conversation.sliceId] };
 };
 
 export function runWireCalculator(inputs: WireCalculatorInputs): WireCalculatorResult {

@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 import type { ViteDevServer } from 'vite';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { launchChromium } from '../support/browser-launch.ts';
-import { DEFAULT_PROFILE } from '../../apps/web/src/data/batch-catalog.ts';
+import { DEFAULT_PROFILE, profileById } from '../../apps/web/src/data/batch-catalog.ts';
 import { ESTIMATION_DEFAULTS } from '../../apps/web/src/data/batch-estimation.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -140,6 +140,34 @@ test('kappa slider changes inspector decision facts', async () => {
   assert.equal(await statText('Effective κ (switch penalty)'), '1.00');
 });
 
+test('conversation switch aligns provider and model to the slice, and the calculator offers only routable profiles', async () => {
+  const page = activePage();
+  const openai = profileById('openai-gpt-6.3-astra');
+  const providerOptions = await page.locator('#batch-calc-provider option').evaluateAll((options) =>
+    options.map((option) => option.textContent?.trim() ?? ''));
+  assert.ok(!providerOptions.includes('DeepSeek'), 'no DeepSeek provider option: its direct profile is Live-only and wire-gap cannot route it');
+
+  await page.selectOption('#batch-calc-conversation', 'example-codex-fi16-1');
+  await page.waitForFunction((expected) =>
+    (document.querySelector('#batch-calc-model') as HTMLInputElement | null)?.value === expected, openai.id);
+  assert.equal(await page.locator('#batch-calc-provider').inputValue(), openai.provider);
+  assert.equal(await page.locator('#batch-calc-model').inputValue(), openai.id);
+
+  await page.selectOption('#batch-calc-conversation', 'example-cc-fi16-1');
+  await page.waitForFunction((expected) =>
+    (document.querySelector('#batch-calc-model') as HTMLInputElement | null)?.value === expected, DEFAULT_PROFILE.id);
+  assert.equal(await page.locator('#batch-calc-provider').inputValue(), DEFAULT_PROFILE.provider);
+  assert.equal(await page.locator('#batch-calc-model').inputValue(), DEFAULT_PROFILE.id);
+
+  /* Filtering is by routability, not provider: under OpenRouter the Live-only
+     GLM profile is absent while the batch-routable DeepSeek profile remains. */
+  await page.selectOption('#batch-calc-provider', profileById('openrouter-deepseek-v4.1-flash-1214').provider);
+  const modelValues = await page.locator('#batch-calc-model option').evaluateAll((options) =>
+    options.map((option) => (option as HTMLOptionElement).value));
+  assert.ok(!modelValues.includes('openrouter-glm-5.4'), 'Live-only OpenRouter GLM must not be offered');
+  assert.ok(modelValues.includes('openrouter-deepseek-v4.1-flash-1214'), 'batch-routable OpenRouter DeepSeek must stay offered');
+});
+
 test('savings headline is visible on open, above the conversation controls, with expert details closed', async () => {
   const page = activePage();
   const summary = calculator().locator('.batch-calc-outputs');
@@ -161,13 +189,17 @@ test('reset restores defaults after conversation, profile, kappa and wait change
   const initialPrimary = await primaryValue();
   await page.selectOption('#batch-calc-conversation', 'example-pi-local-3');
   await page.waitForFunction((start) => document.querySelector('.batch-calc-primary-value')?.textContent !== start, initialPrimary);
+  await page.selectOption('#batch-calc-conversation', 'example-codex-fi16-1');
+  await page.waitForFunction(() => (document.querySelector('#batch-calc-model') as HTMLInputElement | null)?.value === 'openai-gpt-6.3-astra');
   const kappa = page.locator('#batch-calc-kappa');
   await kappa.focus();
   await page.keyboard.press('End');
   await page.waitForFunction(() => (document.querySelector('#batch-calc-kappa') as HTMLInputElement | null)?.value === '1');
   await page.getByRole('button', { name: 'Reset to defaults', exact: true }).click();
   await page.waitForFunction((start) => document.querySelector('.batch-calc-primary-value')?.textContent === start, initialPrimary);
-  assert.equal(await page.locator('#batch-calc-conversation').inputValue(), 'example-cc-fi16-1');
+  assert.equal(await page.locator('#batch-calc-conversation').inputValue(), 'example-pi-fi16-3', 'reset restores the generated best opening preset');
+  assert.equal(await page.locator('#batch-calc-provider').inputValue(), DEFAULT_PROFILE.provider);
+  assert.equal(await page.locator('#batch-calc-model').inputValue(), ESTIMATION_DEFAULTS.profileId);
   assert.equal(await page.locator('#batch-calc-kappa').inputValue(), '0.2');
 });
 
