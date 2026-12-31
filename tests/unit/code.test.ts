@@ -64,6 +64,7 @@ test('code: each supported language maps its lexical constructs to roles', async
     { lang: 'yaml', source: 'name: merlin\nenabled: true\ncount: 3\n', expected: [['name', 'keyword'], ['merlin', 'string'], ['true', 'constant']] },
     { lang: 'bash', source: '# note\nif [ -f "$HOME/file" ]; then echo "ok"; fi', expected: [['# note', 'comment'], ['if', 'keyword'], ['echo', 'fn'], ['"ok"', 'string']] },
     { lang: 'markdown', source: '# Heading\n\nBody with `code` and [link](https://x.test).', expected: [['Heading', 'keyword'], ['`code`', 'string'], ['link', 'string']] },
+    { lang: 'rust', source: '// typed contract\nstruct Verdict { ok: bool }\nfn check(v: &Verdict) -> bool { let label = "ok"; v.ok }', expected: [['// typed contract', 'comment'], ['struct', 'keyword'], ['Verdict', 'type'], ['check', 'fn'], ['"ok"', 'string']] },
   ];
 
   for (const { lang, source, expected } of cases) {
@@ -80,6 +81,7 @@ test('code: aliases and plain text stay deterministic', async () => {
   const ts = highlight('const a = 1', 'ts');
   const js = highlight('const a = 1', 'javascript');
   assert.deepEqual(ts, highlight('const a = 1', 'typescript'));
+  assert.deepEqual(highlight('fn main() {}', 'rs'), highlight('fn main() {}', 'rust'));
   assert.ok(js.length === 1);
   assert.deepEqual(highlight('a\n\nb', 'text'), [[{ content: 'a' }], [], [{ content: 'b' }]]);
 });

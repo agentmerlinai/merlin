@@ -51,6 +51,7 @@ export const KINDS: Record<string, PageKind> = {
   'runtime-queueing': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-routing': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'runtime-tooling': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
+  hat: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   diagrams: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   engine: { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
   'engine-contracts': { entry: '/src/pages/client-entry.tsx', styles: ['/src/styles/base.css'] },
@@ -176,6 +177,16 @@ const DOCUMENTS: DocumentNode[] = [
           'Host state in one SQLite database with one writer, the REST API server over it, and CLI and MCP adapters shaped to each harness.',
       },
     ],
+  },
+  {
+    id: 'hat',
+    group: 'How work runs',
+    label: 'Hat',
+    path: '/hat/',
+    kind: 'hat',
+    title: 'Hat — Rust agent SDK design',
+    description:
+      'MVP design for a minimal Rust agent SDK: code-owned loops, typed contracts, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.',
   },
   {
     id: 'process',

@@ -15,19 +15,22 @@ import drawing11 from './doc-repeats';
 import drawing12 from './doc-roles';
 import drawing13 from './doc-states';
 import drawing14 from './engine-pipeline';
-import drawing15 from './home-pipeline';
-import drawing16 from './precommit-round';
-import drawing17 from './process-chain';
-import drawing18 from './process-loop';
-import drawing19 from './process-premise';
-import drawing20 from './process-split';
-import drawing21 from './review-pipeline';
-import drawing22 from './showcase-flow';
-import drawing23 from './showcase-shapes';
-import drawing24 from './surface-gap';
-import drawing25 from './surface-layers';
-import drawing26 from './surface-packet';
-import drawing27 from './work-product-trust';
+import drawing15 from './hat-broker-fanout';
+import drawing16 from './hat-contract-gate';
+import drawing17 from './hat-merlin-fit';
+import drawing18 from './home-pipeline';
+import drawing19 from './precommit-round';
+import drawing20 from './process-chain';
+import drawing21 from './process-loop';
+import drawing22 from './process-premise';
+import drawing23 from './process-split';
+import drawing24 from './review-pipeline';
+import drawing25 from './showcase-flow';
+import drawing26 from './showcase-shapes';
+import drawing27 from './surface-gap';
+import drawing28 from './surface-layers';
+import drawing29 from './surface-packet';
+import drawing30 from './work-product-trust';
 
 export const DIAGRAMS: Readonly<Record<string, DiagramDrawing>> = {
   'batch-architecture': drawing0,
@@ -45,17 +48,20 @@ export const DIAGRAMS: Readonly<Record<string, DiagramDrawing>> = {
   'doc-roles': drawing12,
   'doc-states': drawing13,
   'engine-pipeline': drawing14,
-  'home-pipeline': drawing15,
-  'precommit-round': drawing16,
-  'process-chain': drawing17,
-  'process-loop': drawing18,
-  'process-premise': drawing19,
-  'process-split': drawing20,
-  'review-pipeline': drawing21,
-  'showcase-flow': drawing22,
-  'showcase-shapes': drawing23,
-  'surface-gap': drawing24,
-  'surface-layers': drawing25,
-  'surface-packet': drawing26,
-  'work-product-trust': drawing27,
+  'hat-broker-fanout': drawing15,
+  'hat-contract-gate': drawing16,
+  'hat-merlin-fit': drawing17,
+  'home-pipeline': drawing18,
+  'precommit-round': drawing19,
+  'process-chain': drawing20,
+  'process-loop': drawing21,
+  'process-premise': drawing22,
+  'process-split': drawing23,
+  'review-pipeline': drawing24,
+  'showcase-flow': drawing25,
+  'showcase-shapes': drawing26,
+  'surface-gap': drawing27,
+  'surface-layers': drawing28,
+  'surface-packet': drawing29,
+  'work-product-trust': drawing30,
 };

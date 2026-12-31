@@ -184,6 +184,24 @@
     "canonical": "https://agentmerlin.ai/runtime/tooling/"
   },
   {
+    "id": "hat",
+    "nav": {
+      "label": "Hat",
+      "parent": null,
+      "group": "How work runs"
+    },
+    "path": "/hat/",
+    "out": "hat/index.html",
+    "kind": "hat",
+    "entry": "/src/pages/client-entry.tsx",
+    "styles": [
+      "/src/styles/base.css"
+    ],
+    "title": "Hat — Rust agent SDK design",
+    "description": "MVP design for a minimal Rust agent SDK: code-owned loops, typed contracts, explicit policy and budget, and Merlin-owned durability and child broker delegation. No Hat implementation exists yet.",
+    "canonical": "https://agentmerlin.ai/hat/"
+  },
+  {
     "id": "process",
     "nav": {
       "label": "Development process",

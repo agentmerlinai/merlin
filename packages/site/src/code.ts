@@ -20,6 +20,7 @@ const LANGUAGES = [
   'markdown',
   'yaml',
   'bash',
+  'rust',
 ] as const;
 
 const ALIASES: Readonly<Record<string, string>> = {
@@ -29,6 +30,7 @@ const ALIASES: Readonly<Record<string, string>> = {
   shell: 'bash',
   yml: 'yaml',
   md: 'markdown',
+  rs: 'rust',
   txt: 'text',
   plaintext: 'text',
   text: 'text',

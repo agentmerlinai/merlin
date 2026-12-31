@@ -7313,6 +7313,11 @@
       "route": "/engine/reference/"
     },
     {
+      "id": "hat",
+      "primaryAction": null,
+      "route": "/hat/"
+    },
+    {
       "id": "home",
       "primaryAction": "/runtime/",
       "route": "/"

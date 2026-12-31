@@ -90,7 +90,7 @@ test('nav: roots are grouped into the runtime and presentation domains', () => {
   assert.deepEqual(navGroups.map((group) => group.label), ['How work runs', 'Presentation system']);
   assert.deepEqual(navGroups.flatMap((group) => group.items.map((item) => item.id)), roots.map((node) => node.id));
   assert.deepEqual(navGroups.map((group) => group.items.map((item) => item.label)), [
-    ['Runtime', 'Development process', 'Engine'],
+    ['Runtime', 'Hat', 'Development process', 'Engine'],
     ['Design system', 'Surface compiler', 'Diagrams'],
   ]);
   for (const node of navNodes) {

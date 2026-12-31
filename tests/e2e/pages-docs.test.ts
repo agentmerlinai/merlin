@@ -380,7 +380,7 @@ test('docs: the tree is a phone sheet that names the page', async () => {
     expanded: document.querySelector('.docs-menu-toggle')?.getAttribute('aria-expanded')
   })`);
   assert.equal(opened.open, true, 'a tap opens the sheet');
-  assert.equal(opened.rows, 12 + TIER_COUNT('blocks'), 'the trail, the sibling tiers, and the block rows');
+  assert.equal(opened.rows, 13 + TIER_COUNT('blocks'), 'the trail, the sibling tiers, and the block rows');
   assert.ok(opened.shortest >= 44, `every row is a touch target (${opened.shortest})`);
   assert.ok((opened.close ?? 0) >= 44, `the close control is a touch target (${opened.close})`);
   assert.equal(opened.role, 'dialog', 'the open sheet announces itself as a dialog');
