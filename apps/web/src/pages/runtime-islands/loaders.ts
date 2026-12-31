@@ -7,5 +7,4 @@ import type { RuntimeIsland } from './names';
 export const RUNTIME_LOADERS = {
   'runtime-calculator': async () => ({ default: (await import('../runtime-routing/calculator')).CostModelCalculator }),
   'runtime-spawn-illustration': async () => ({ default: (await import('../runtime-spawning/SpawnIllustration')).SpawnIllustration }),
-  'wire-gap-lab': async () => ({ default: (await import('../runtime-routing/wire-gap-lab')).WireGapLab }),
 } satisfies Record<RuntimeIsland, () => Promise<{ default: ComponentType }>>;

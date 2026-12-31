@@ -19,7 +19,10 @@ import {
   WIRE_BENCHMARK_ROWS, WIRE_SLICE_ORDER, WIRE_KAPPA_SENSITIVITY_OPENAI_3H, benchmarkRow, meanSavingsPct, kappa0OpenAi3hMean,
   meanWarmingPct,
 } from '../../apps/web/src/pages/runtime-routing/wire-gap-benchmarks.ts';
-import { DEFAULT_LAB_INPUTS, LAB_PRESETS, runWireLab } from '../../apps/web/src/pages/runtime-routing/wire-gap-lab-model.ts';
+import {
+  DEFAULT_WIRE_CALCULATOR_INPUTS, WIRE_CONVERSATIONS, conversationById, runWireCalculator,
+  type WireCalculatorInputs,
+} from '../../apps/web/src/pages/runtime-routing/wire-gap-calculator-model.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const priorData = JSON.parse(readFileSync(path.join(ROOT, 'apps/web/src/data/wire-gap-prior.json'), 'utf8')) as WireGapModelData;
@@ -136,30 +139,79 @@ test('wire-gap benchmark module holds 24 verified LODO rows and reduces means to
   assert.ok(meanWarmingPct('pi15-b600', 'warm', 'all') > meanWarmingPct('pi15-b600', 'base', 'all'), 'opt-in pi15 warming net improves measured Anthropic b600 mean');
 });
 
-test('lab model is deterministic, pure on inputs, and decomposes Q scores consistently across presets', () => {
-  const a = runWireLab(DEFAULT_LAB_INPUTS);
-  const b = runWireLab(DEFAULT_LAB_INPUTS);
-  for (const key of ['scoreRows', 'poolRows', 'gate', 'trace', 'survival', 'labels'] as const) {
-    assert.deepEqual(a[key], b[key], `repeated runWireLab calls must be deterministic in ${key}`);
-  }
-  for (const preset of LAB_PRESETS) {
-    const inputs = { ...DEFAULT_LAB_INPUTS, ...preset.patch, presetId: preset.id };
-    const r = runWireLab(inputs);
-    assert.ok(r.decision.allowedIndices.includes(r.decision.chosenIndex));
-    assert.equal(r.scoreRows.length, r.decision.allowedIndices.length);
-    for (const row of r.scoreRows) {
-      assert.ok(Number.isFinite(row.totalQUsd));
-      assert.ok(Math.abs(row.costNowUsd + row.switchNowUsd + row.rolloutUsd - row.totalQUsd) < 1e-9, 'Q decomposition sums to totalQ');
+test('wire calculator is deterministic and its totals match the shared conversation runner', () => {
+  const inputs: WireCalculatorInputs = {
+    ...DEFAULT_WIRE_CALCULATOR_INPUTS,
+    settings: { ...DEFAULT_WIRE_CALCULATOR_INPUTS.settings, tierWaitSeconds: { batch: 600 } },
+  };
+  const a = runWireCalculator(inputs);
+  const b = runWireCalculator(inputs);
+  assert.deepEqual(a.result.rows, b.result.rows, 'repeated runs produce identical rows');
+  assert.deepEqual(a.labels, b.labels, 'repeated runs produce identical candidate labels');
+  assert.equal(a.result.totalCostUsd, b.result.totalCostUsd);
+  assert.equal(a.result.liveDefaultCostUsd, b.result.liveDefaultCostUsd);
+  assert.equal(a.result.waitSecTotal, b.result.waitSecTotal);
+
+  const conversation = conversationById(inputs.conversationId);
+  const direct = runWireConversation({
+    profile: profileById(inputs.profileId), turns: conversation.turns, model: MODEL, settings: inputs.settings,
+    kappa: inputs.kappa, margin: inputs.margin, sessionWaitBudgetSec: inputs.sessionWaitBudgetSec,
+  });
+  assert.deepEqual(a.result, direct, 'calculator totals and rows are the shared runner output');
+});
+
+test('wire calculator example conversations cover four slices with deterministic, sorted, zero-based traces', () => {
+  const raw = JSON.parse(readFileSync(path.join(ROOT, 'apps/web/src/data/wire-gap-examples.json'), 'utf8')) as {
+    schemaVersion: number;
+    provenance: { sources: { id: string }[] };
+    conversations: { id: string; sliceId: string; turns: WireReplayTurn[] }[];
+  };
+  assert.equal(raw.schemaVersion, 1);
+  const sourceIds = raw.provenance.sources.map((s) => s.id).sort();
+  assert.deepEqual(sourceIds, ['freeinference-16w', 'pi-local']);
+  assert.equal(raw.conversations.length, 12);
+  assert.equal(WIRE_CONVERSATIONS.length, 12);
+  const perSlice = new Map<string, number>();
+  for (const conversation of raw.conversations) {
+    assert.match(conversation.id, /^example-(cc-fi16|codex-fi16|pi-fi16|pi-local)-\d+$/);
+    perSlice.set(conversation.sliceId, (perSlice.get(conversation.sliceId) ?? 0) + 1);
+    assert.ok(conversation.turns.length > 0, `${conversation.id} has turns`);
+    assert.equal(conversation.turns[0]!.startMs, 0, `${conversation.id} starts at 0`);
+    for (let i = 1; i < conversation.turns.length; i += 1) {
+      assert.ok(conversation.turns[i]!.startMs >= conversation.turns[i - 1]!.startMs, `${conversation.id} turns sorted`);
     }
-    assert.equal(r.trace.length, 2);
-    assert.equal(r.trace[0]!.kappa, inputs.kappa === 0 ? WIRE_POOL_SWITCH_KAPPA : inputs.kappa);
-    assert.equal(r.trace[1]!.kappa, 0);
-    for (const run of r.trace) {
-      assert.equal(run.rows.length, 6);
-      assert.ok(Number.isFinite(run.totalCostUsd));
-    }
-    assert.equal(r.poolRows.filter((p) => p.isIncumbent).length, 1);
   }
+  assert.deepEqual([...perSlice.keys()].sort(), ['cc-fi16', 'codex-fi16', 'pi-fi16', 'pi-local']);
+  for (const count of perSlice.values()) assert.equal(count, 3);
+});
+
+test('wire calculator cold-start first turn zeroes kappa and margin, and switching conversations changes totals', () => {
+  const base = runWireCalculator(DEFAULT_WIRE_CALCULATOR_INPUTS);
+  const first = base.result.rows[0]!;
+  assert.equal(first.kappa, 0, 'observed: first turn starts cold with effective kappa 0');
+  assert.equal(first.margin, 0, 'observed: first turn starts cold with effective margin 0');
+  assert.equal(first.gateOpened, false);
+
+  const other = WIRE_CONVERSATIONS.find((c) => c.id !== DEFAULT_WIRE_CALCULATOR_INPUTS.conversationId && c.turns.length > 30)!;
+  const switched = runWireCalculator({ ...DEFAULT_WIRE_CALCULATOR_INPUTS, conversationId: other.id });
+  assert.ok(switched.result.rows.length > 0);
+  assert.notEqual(switched.result.totalCostUsd, base.result.totalCostUsd);
+  assert.throws(() => runWireCalculator({ ...DEFAULT_WIRE_CALCULATOR_INPUTS, conversationId: 'missing-conversation' }));
+  assert.throws(() => runWireCalculator({ ...DEFAULT_WIRE_CALCULATOR_INPUTS, profileId: 'missing-profile' }));
+});
+
+test('wire calculator batch wait knob changes decisions or totals on the default conversation', () => {
+  const at = (seconds: number) => runWireCalculator({
+    ...DEFAULT_WIRE_CALCULATOR_INPUTS,
+    settings: { ...DEFAULT_WIRE_CALCULATOR_INPUTS.settings, tierWaitSeconds: { batch: seconds } },
+  });
+  const quick = at(600);
+  const deferred = at(10_800);
+  const routes = (r: ReturnType<typeof runWireCalculator>) => r.result.rows.map((row) => row.chosenLabelRoute).join(',');
+  assert.ok(
+    quick.result.totalCostUsd !== deferred.result.totalCostUsd || routes(quick) !== routes(deferred),
+    'batch wait 10m vs 3h must move chosen routes or totals',
+  );
 });
 
 test('cold start drops kappa and margin, uses trigger-marginal survival, and warm cache restores hysteresis', () => {

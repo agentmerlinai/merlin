@@ -23,9 +23,10 @@ import {
 import { DEFAULT_WARMING_CONFIG } from '../../data/wire-warming';
 
 /* Plain-language guide to wire-gap: problem and intuition first, then the full
-   math with a line-by-line reading, a runnable lab on the shared evaluator, and
-   zero-shot LODO results with negative cells disclosed. Algorithm constants come
-   from wire-router.ts; benchmark figures reduce wire-gap-benchmarks.ts rows. */
+   math with a line-by-line reading, an interactive calculator on the shared
+   evaluator, and zero-shot LODO results with negative cells disclosed. Algorithm
+   constants come from wire-router.ts; benchmark figures reduce
+   wire-gap-benchmarks.ts rows. */
 
 type DetailEntry = NonNullable<SurfaceComponentProps['Diagram']['details']>[number];
 
@@ -522,14 +523,6 @@ export const runtimeRouting = defineNestedSurface({
         ]),
       ], 'Warming is a billed policy choice, never free cache touches — and opt-in because measured net gains are modest and slice-specific.'),
 
-      section('lab', 'Interactive lab', 'Try the real router in your browser.', [
-        prose('lab-intro', [
-          { kind: 'p', runs: ['This lab runs the exact shared decision code used by the replay simulator (', { code: 'evaluateWireDecision' }, ' in ', { code: 'apps/web/src/data/wire-eval.ts' }, ', which calls ', { code: 'priceStatefulTurn' }, ', ', { code: 'wireCandidates' }, ', ', { code: 'scoreWireCandidate' }, ', and the ', { code: 'wireGateFromScores' }, ' Schmitt gate) with the baked prior bundled into the page. Every slider change re-prices every candidate and re-runs the 12-turn rollout live.'] },
-          { kind: 'p', runs: ['What to try: (1) The default OpenAI 3h batch queue trap preset stays on warm Live even though Batch is cheaper on turn 1. Drag Batch queue wait down to 10 minutes and watch it switch into Batch once that pool can stay warm. (2) Load the Reclaim live pool preset with κ turned toward ', { code: '0' }, ' to compare 6-turn traces with and without the switch penalty. (3) Load Cold start (turn 1, no cache) to see effective κ and margin fall to 0 with trigger-marginal survival until a live cache entry exists. Lab ', mathRun('\\kappa'), ' and margin sliders only affect the lab; shipped defaults are ', mathRun(`\\kappa = ${WIRE_POOL_SWITCH_KAPPA}`), ' and ', mathRun(`\\mathrm{margin} = ${DEFAULT_WIRE_MIN_MARGIN}`), '.'] },
-        ]),
-        { id: 'wire-gap-lab-mount', type: 'Mount', props: { island: 'wire-gap-lab' }, children: [] },
-      ], 'Real pricing, real rollout, real gate — re-computed on every input change.'),
-
       section('cost-results', 'Results and limits', 'Replay results — losing baselines and κ sensitivity left in.', [
         prose('lodo-results-prose', [
           { kind: 'p', runs: ['All wire-gap figures come from replaying recorded agent sessions at provider list prices dated ', dateRun(WIRE_BENCHMARK_PRICING_DATE), ', priced through ', { code: 'priceStatefulTurn' }, ', against each slice\'s Live default policy (', timeRun(300), ' writes for Anthropic, ', timeRun(1800), ' for OpenAI, implicit caching for Gemini). To prove the model generalizes to datasets it was not trained on, we use leave-one-dataset-out (LODO) priors (schema ', { code: `${WIRE_GAP_SCHEMA_VERSION}` }, '): FreeInference (FI16) slices are scored with a prior trained only on local Pi, and local Pi slices with a prior trained only on FI16. Shipped settings are used: ', mathRun(`\\mathrm{margin} = ${DEFAULT_WIRE_MIN_MARGIN}`), ', ', mathRun(`\\kappa = ${WIRE_POOL_SWITCH_KAPPA}`), ', priorN = ', { code: `${WIRE_BENCHMARK_PRIOR_N}` }, ', and no session wait budget cap.'] },
@@ -555,7 +548,7 @@ export const runtimeRouting = defineNestedSurface({
           paragraph('These are replays of recorded sessions, not live vendor A/B tests. OpenAI Batch cache hits are best-effort in vendor docs and modelled from pool state here; Gemini 24h implicit retention is a planning assumption, not a guaranteed vendor lease; Claude Code subscription users often default to 1-hour cache writes, whereas the Anthropic baseline here uses 5-minute API-key defaults (compare against 1-hour defaults separately before quoting savings to a subscription user). Wall hours assume frozen VMs incur zero extra compute charges, and real vendors may throttle or rate-limit deferred queues differently from our fixed queue-wait assumptions. Changing queue waits or pricing dates will move the numbers.'),
         ], 'warning'),
         prose('cost-model-next', [
-          { kind: 'p', runs: ['Need fleet sizing instead — RAM, disk, VM slots and snapshot rates? The queue planner below is a separate model from wire-gap. Its Auto route picker (', { code: 'chooseTurn' }, ' in ', { code: 'batch-estimation.ts' }, ') weighs queue waits, measured cache shares, deadline slack and a near-tie margin for workflow jobs; it does not run wire-gap\'s 12-step pool-life rollout.'] },
+          { kind: 'p', runs: ['Need fleet sizing instead — RAM, disk, VM slots and snapshot rates? The queue planner tables below are a separate fleet-sizing model, not wire-gap replay. Their Auto route picker (', { code: 'chooseTurn' }, ' in ', { code: 'batch-estimation.ts' }, ') weighs queue waits, measured cache shares, deadline slack and a near-tie margin for workflow jobs; it does not run wire-gap\'s 12-step pool-life rollout.'] },
           { kind: 'p', runs: ['Once a request is deferred to a Batch queue, its frozen VM still needs somewhere cheap to wait. ', linkRun('/runtime/queueing/', 'Queueing'), ' covers slots and disk, and ', linkRun('/runtime/freeze-and-resume/', 'Freeze and resume'), ' explains why the harness never times out.'] },
         ]),
         table('cost-rates-table', `Token rates used by the workload estimator (${DEFAULT_PROFILE.model})`, ['Per million tokens', 'Live', 'Batch'], RATE_ROWS),
@@ -574,7 +567,7 @@ export const runtimeRouting = defineNestedSurface({
           ],
         },
         prose('calculator-mount-intro', [
-          paragraph('Adjust provider profile, workload preset, measured cache shares, tool speeds, and deferral waits to estimate cost and host use per workflow run with the queue planner. Open Tune assumptions for cache write share, host, and deferral details.'),
+          paragraph('The calculator replays recorded example conversations through the same wire-gap Decision-A code as the replay simulator (evaluateWireDecision in apps/web/src/data/wire-eval.ts with the baked prior). The example conversations are derived from the FreeInference-16w and Pi calibration datasets in the provenance table on this page: 4 slices, 3 conversations per slice. Choose a conversation, provider profile, queue waits, and switch penalty; every knob change re-prices every candidate and re-runs the rollout live. The queue planner tables in this section are a separate fleet-sizing model.'),
         ]),
         { id: 'calculator-mount', type: 'Mount', props: { island: 'runtime-calculator' }, children: [] },
       ], 'Validated LODO replay savings of wire-gap, its stated limits, and the separate fleet queue cost estimator.'),

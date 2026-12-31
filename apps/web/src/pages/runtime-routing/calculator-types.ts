@@ -1,22 +1,15 @@
 import type { ProviderProfile } from '../../data/batch-catalog.ts';
-import type {
-  EstimationInputs,
-  WorkloadAggregates,
-  WorkloadSelection,
-} from '../../data/batch-estimation.ts';
+import type { WireEvalSettings } from '../../data/wire-eval.ts';
+import type { WireCalculatorInputs } from './wire-gap-calculator-model.ts';
 
-export type Patch = (patch: Partial<EstimationInputs>) => void;
-export type AggregatePatch = (patch: Partial<WorkloadAggregates>) => void;
+export type Patch = (patch: Partial<WireCalculatorInputs>) => void;
+export type SettingsPatch = (patch: Partial<WireEvalSettings>) => void;
 
 export type CalculatorState = {
-  selection: WorkloadSelection;
-  aggregates: WorkloadAggregates;
-  inputs: EstimationInputs;
-  patch: Patch;
-  aggregatePatch: AggregatePatch;
+  inputs: WireCalculatorInputs;
   profile: ProviderProfile;
+  patch: Patch;
+  patchSettings: SettingsPatch;
 };
 
-export type WorkloadFieldsProps = Pick<
-  CalculatorState, 'selection' | 'aggregates' | 'inputs' | 'patch' | 'aggregatePatch'
->;
+export type Slice = Pick<CalculatorState, 'inputs' | 'profile' | 'patch' | 'patchSettings'>;
