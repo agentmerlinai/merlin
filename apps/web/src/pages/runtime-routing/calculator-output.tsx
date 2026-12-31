@@ -13,7 +13,7 @@ const cumulativeCosts = (rows: readonly WireConversationRow[]): number[] => {
 };
 
 const summaryNote = (out: WireCalculatorResult): string =>
-  `${out.conversation.label} replayed through the shared wire-gap simulator. Live-default is the same conversation with every turn forced to Live.`;
+  `${out.conversation.label} replayed through the shared Oxford simulator. Live-default is the same conversation with every turn forced to Live.`;
 
 export function CalculatorSummary({ out, onReset }: {
   out: WireCalculatorResult;
@@ -22,9 +22,9 @@ export function CalculatorSummary({ out, onReset }: {
   const { result } = out;
   const savedUsd = result.liveDefaultCostUsd - result.totalCostUsd;
   return (
-    <section className="batch-calc-outputs" aria-live="polite" aria-label="Wire-gap saving and queue wait">
+    <section className="batch-calc-outputs" aria-live="polite" aria-label="Oxford saving and queue wait">
       <div className="batch-calc-step-row">
-        <h3 className="batch-calc-step">3 · What wire-gap saves on this conversation</h3>
+        <h3 className="batch-calc-step">What Oxford saves on this conversation</h3>
         <Button type="button" variant="outline" size="sm" onClick={onReset}>Reset to defaults</Button>
       </div>
       <div className="batch-calc-primary">
@@ -32,7 +32,7 @@ export function CalculatorSummary({ out, onReset }: {
         <span className="batch-calc-primary-value">{`${pct(result.savingsVsLivePct / 100, 1)} · ${usd4(savedUsd)}`}</span>
       </div>
       <dl className="batch-calc-stats">
-        <Stat label="Wire-gap total" value={usd4(result.totalCostUsd)} />
+        <Stat label="Oxford total" value={usd4(result.totalCostUsd)} />
         <Stat label="Live-default total" value={usd4(result.liveDefaultCostUsd)} />
         <Stat label="Saving vs live" value={pct(result.savingsVsLivePct / 100, 1)} />
         <Stat label="Turns" value={String(result.rows.length)} />
@@ -74,7 +74,7 @@ function TurnTable({ out, selectedTurn, onSelectTurn }: {
       ],
     };
   });
-  return <Table size="sm" label="Per-turn wire-gap decisions and cost" columns={TURN_COLUMNS} rows={rows} />;
+  return <Table size="sm" label="Per-turn Oxford decisions and cost" columns={TURN_COLUMNS} rows={rows} />;
 }
 
 const Q_COLUMNS = [
@@ -173,7 +173,7 @@ export function OutputBreakdown({ out, selectedTurn, onSelectTurn }: {
     <details className="batch-calc-details">
       <summary className="batch-calc-summary">
         Show the work: per-turn decisions &amp; chosen-turn inspector{' '}
-        <span className="batch-calc-synopsis">{`${result.rows.length} turns · ${usd(result.totalCostUsd)} wire-gap · ${usd(result.liveDefaultCostUsd)} live-default`}</span>
+        <span className="batch-calc-synopsis">{`${result.rows.length} turns · ${usd(result.totalCostUsd)} Oxford · ${usd(result.liveDefaultCostUsd)} live-default`}</span>
       </summary>
       <TurnTable out={out} selectedTurn={selectedTurn} onSelectTurn={onSelectTurn} />
       <TurnInspector out={out} selectedTurn={selectedTurn} />

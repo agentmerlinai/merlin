@@ -83,7 +83,7 @@ test('default render shows wire-gap totals and conversation select, with no queu
   const text = ((await calculator().textContent()) ?? '').replace(/\s+/g, ' ');
   assert.match(text, /Expected saving vs live-only/);
   assert.match(await primaryValue(), /^\d+\.\d+% · \$/);
-  assert.match(text, /Wire-gap total/);
+  assert.match(text, /Oxford total/);
   assert.match(text, /Live-default total/);
   assert.match(text, /Total queue wait/);
   assert.doesNotMatch(text, /Not feasible|undefined|NaN/);

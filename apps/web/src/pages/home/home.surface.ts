@@ -87,7 +87,7 @@ export const home = defineNestedSurface({
         {
           eyebrow: '01 · Lower cost per job',
           title: 'Warm cache on Live. Half price on Batch.',
-          lead: 'A warm cache read costs far less than the 50% Batch API discount. Merlin’s traffic optimizer keeps warm calls Live and sends cold ones to Batch when waiting pays. Your model never changes.',
+          lead: 'A warm cache read costs far less than the 50% Batch API discount. Oxford, Merlin’s first automatic routing policy, keeps warm calls Live and sends cold ones to Batch when waiting pays. Your model never changes.',
         },
         [
           { id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] },

@@ -112,7 +112,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — routing & cost",
-    "description": "Plain-language guide to wire-gap routing: separate cache pools and Batch traps, pause prediction with full math explained, shared-playbook rollout and the switch margin gate, opt-in cache warming, a live interactive lab, zero-shot cross-dataset results with limits, and the queue cost calculator.",
+    "description": "Merlin’s first automatic routing policy, Oxford: separate cache pools and Batch traps, pause survival prediction, rollout math and switch margins, Oxford Warm cache warming, a live replay calculator, zero-shot cross-dataset results with limits, and the separate fleet queue estimator.",
     "canonical": "https://agentmerlin.ai/runtime/routing/"
   },
   {

@@ -114,9 +114,9 @@ test('render: home exposes one heading and its mounted story region', () => {
   for (const term of ['kubernetes', 'orchestrator', 'model your workload', 'how the fleet runs']) {
     assert.ok(!text.includes(term), `home copy names "${term}"`);
   }
-  /* Positioning: outcomes, not mechanisms — a model-preserving traffic
-     optimizer, density beyond RAM, zero standing secrets. */
-  for (const term of ['traffic optimizer', 'harness-agnostic runtime', 'sandbox boundary', 'never switches', 'cheapest safe path', 'zero standing secrets']) {
+  /* Positioning: outcomes, not mechanisms — a model-preserving automatic
+     routing policy, density beyond RAM, zero standing secrets. */
+  for (const term of ['automatic routing policy', 'harness-agnostic runtime', 'sandbox boundary', 'never switches', 'cheapest safe path', 'zero standing secrets']) {
     assert.ok(text.includes(term), `home copy states "${term}"`);
   }
   assert.ok(!text.includes('work can wait'), 'home copy drops the waiting frame');
