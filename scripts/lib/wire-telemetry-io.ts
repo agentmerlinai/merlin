@@ -2,6 +2,7 @@ import { createReadStream, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import type { WireTurnEvent } from '../../apps/web/src/data/wire-gap-learn.ts';
+import { wireDurationMs } from '../../apps/web/src/data/wire-router.ts';
 
 export const sessionInTrain = (session: string): boolean => {
   let h = 0;
@@ -51,19 +52,22 @@ const parseJsonLine = (text: string, file: string, lineNumber: number): unknown 
   }
 };
 
-const canonicalEvent = (row: unknown, file: string, lineNumber: number): WireTurnEvent => {
+type CanonicalEvent = WireTurnEvent & { harness: string };
+const canonicalEvent = (row: unknown, file: string, lineNumber: number): CanonicalEvent => {
   if (typeof row !== 'object' || row === null) throw new Error(`${file}:${lineNumber}: canonical turn must be an object`);
   const t = row as Record<string, unknown>;
-  const sessionId = t.session === null || t.session === undefined ? '' : String(t.session);
-  const arrivalMs = Number(t.startMs);
-  const responseEndMs = Number(t.endMs);
+  const sessionId = typeof t.session === 'string' ? t.session : '';
+  const { startMs: arrivalMs, endMs: responseEndMs } = t;
   if (!sessionId) throw new Error(`${file}:${lineNumber}: canonical turn has an empty session`);
-  if (!Number.isFinite(arrivalMs) || !Number.isFinite(responseEndMs)) {
-    throw new Error(`${file}:${lineNumber}: canonical turn requires finite startMs and endMs`);
+  if (typeof arrivalMs !== 'number' || typeof responseEndMs !== 'number') {
+    throw new Error(`${file}:${lineNumber}: canonical turn requires numeric startMs and endMs`);
   }
+  wireDurationMs(arrivalMs, responseEndMs);
+  const lineage = t.lineageId ?? sessionId;
+  if (typeof lineage !== 'string') throw new Error(`${file}:${lineNumber}: invalid lineageId`);
   return {
-    sessionId,
-    lineageId: String(t.lineageId || t.session),
+    sessionId, harness: typeof t.harness === 'string' ? t.harness : '',
+    lineageId: lineage || sessionId,
     arrivalMs,
     responseEndMs,
     trigger: t.stepTrigger === 'user' ? 'user' : 'tool',
@@ -72,13 +76,10 @@ const canonicalEvent = (row: unknown, file: string, lineNumber: number): WireTur
 
 export const canonicalEventsFromFiles = async function* (
   files: readonly string[],
-  onTurn?: (t: { sessionId: string; arrivalMs: number }) => void,
-): AsyncGenerator<WireTurnEvent> {
+): AsyncGenerator<CanonicalEvent> {
   for (const file of files) {
     for await (const line of lineStream(file)) {
-      const event = canonicalEvent(parseJsonLine(line.text, file, line.lineNumber), file, line.lineNumber);
-      onTurn?.({ sessionId: event.sessionId, arrivalMs: event.arrivalMs });
-      yield event;
+      yield canonicalEvent(parseJsonLine(line.text, file, line.lineNumber), file, line.lineNumber);
     }
   }
 };

@@ -112,38 +112,39 @@ const nonEmptyFiles = (input: string): string[] => {
   return files;
 };
 
-const addSamples = (counts: WireGapCounts, samples: Iterable<WireGapSample>): number => {
-  let added = 0;
-  for (const sample of samples) {
-    addWireGapSample(counts, sample);
-    added += 1;
-  }
-  return added;
-};
-
-const consumeCanonical = async (
-  files: readonly string[], split: Split, counts: WireGapCounts,
+export const forEachWireSample = async (
+  input: string, split: Split, visit: (sample: WireGapSample, session: string, harness: string) => void,
 ): Promise<Consumption> => {
-  const extractor = new WireSampleExtractor(split === 'train' ? { includeSession: sessionInTrain } : {});
-  const sessionIds = new Set<string>();
-  let turns = 0;
-  let samples = 0;
-  const onTurn = ({ sessionId }: { sessionId: string; arrivalMs: number }): void => {
-    sessionIds.add(sessionId);
-    turns += 1;
+  const extractor = new WireSampleExtractor();
+  const sessions = new Map<string, string>();
+  let turns = 0, samples = 0;
+  const emit = (id: string, labels: WireGapSample[]) => {
+    for (const label of labels) visit(label, id, sessions.get(id) ?? '');
+    samples += labels.length;
   };
-  for await (const event of canonicalEventsFromFiles(files, onTurn)) samples += addSamples(counts, extractor.observe(event));
-  samples += addSamples(counts, extractor.flushAll());
-  return { turns, sessionIds, samples };
+  for await (const ev of canonicalEventsFromFiles(nonEmptyFiles(input))) {
+    if (split === 'train' && !sessionInTrain(ev.sessionId)) continue;
+    if (!sessions.has(ev.sessionId)) sessions.set(ev.sessionId, ev.harness);
+    turns++;
+    emit(ev.sessionId, extractor.observe(ev));
+  }
+  for (const id of sessions.keys()) emit(id, extractor.closeSession(id));
+  if (samples !== turns) throw new Error(`Expected ${turns} labelled samples, got ${samples}`);
+  return { turns, sessionIds: new Set(sessions.keys()), samples };
 };
 
-const trainSource = async (
-  spec: SourceSpec, split: Split, counts: WireGapCounts,
-): Promise<{ summary: WireSourceSummary; sessionIds: Set<string> }> => {
-  const consumed = await consumeCanonical(nonEmptyFiles(spec.path), split, counts);
-  const base = path.basename(path.resolve(spec.path));
-  const summary = { id: spec.id, label: base === 'turns.ndjson' ? spec.id : base, turns: consumed.turns, sessions: consumed.sessionIds.size };
-  return { summary, sessionIds: consumed.sessionIds };
+const consumeCanonical = (input: string, split: Split, counts: WireGapCounts) =>
+  forEachWireSample(input, split, sample => addWireGapSample(counts, sample));
+
+/* Never publish filesystem labels, custom source names or extra metadata from a prior. */
+const PUBLIC_LABELS = new Map([['freeinference-16w', 'freeinference'], ['fi16', 'freeinference'], ['pi-local', 'pi']]);
+export const publicWireSource = (
+  { id, turns, sessions }: Pick<WireSourceSummary, 'id' | 'turns' | 'sessions'>, index: number,
+): WireSourceSummary => {
+  if (![turns, sessions].every(n => Number.isSafeInteger(n) && n >= 0)) throw new Error('Invalid wire source counts');
+  const label = PUBLIC_LABELS.get(id);
+  const alias = `source-${index + 1}`;
+  return { id: label ? id : alias, label: label ?? alias, turns, sessions };
 };
 
 const pretrain = async (argv: readonly string[], out: string) => {
@@ -154,9 +155,10 @@ const pretrain = async (argv: readonly string[], out: string) => {
   const seen = new Map<string, Set<string>>();
   const summaries: WireSourceSummary[] = [];
   for (const spec of parseSources(argv)) {
-    const trained = await trainSource(spec, split, counts);
-    mergeSourceOverlapGuard(seen, spec.id, trained.sessionIds, allowOverlap);
-    summaries.push(trained.summary);
+    const { turns, sessionIds, samples } = await consumeCanonical(spec.path, split, counts);
+    if (!samples) throw new Error(`No samples for source '${spec.id}' in split '${split}'`);
+    mergeSourceOverlapGuard(seen, spec.id, sessionIds, allowOverlap);
+    summaries.push(publicWireSource({ id: spec.id, turns, sessions: sessionIds.size }, summaries.length));
   }
   const provenance = { createdAt: new Date().toISOString(), sources: summaries, split };
   return writeModel(out, 'pretrain', wireGapModelToData(counts, { priorN }, provenance));
@@ -182,17 +184,29 @@ const finetune = async (argv: readonly string[], out: string) => {
   const split = splitArg(argv, 'train');
   const priorData = readPrior(priorPath);
   const localCounts = emptyWireGapCounts();
-  const local = await consumeCanonical(nonEmptyFiles(telemetryPath), split, localCounts);
-  const notes = `local fine-tune telemetry=${telemetryPath} localTurns=${local.turns} localSessions=${local.sessionIds.size} localSamples=${local.samples}`;
+  const local = await consumeCanonical(telemetryPath, split, localCounts);
+  const notes = `local fine-tune localTurns=${local.turns} localSessions=${local.sessionIds.size} localSamples=${local.samples}`;
   const provenance = {
-    createdAt: new Date().toISOString(), sources: priorData.provenance.sources, split,
-    priorStrength, fineTunedFrom: priorPath, notes,
+    createdAt: new Date().toISOString(), sources: priorData.provenance.sources.map(publicWireSource), split, priorStrength, notes,
   };
-  const data = fineTuneWireGapModelData(priorData, localCounts, { priorStrength, provenance });
-  return writeModel(out, 'finetune', data);
+  const data = fineTuneWireGapModelData(priorData, localCounts, { priorStrength });
+  // Blending inherits prior metadata, including private paths from older training runs.
+  return writeModel(out, 'finetune', { ...data, provenance });
+};
+
+/* Model validation accepts trailing segments in feature keys and extra fields on
+   terminal cells. The zero-local-sample path copies those cells from the prior. */
+const checkPublicCounts = ({ cells, termByTrigger, termByTurn }: WireGapCounts) => {
+  const keys = [...Object.keys(cells), ...Object.keys(termByTurn)];
+  if (keys.some(key => !/^[a-z]+(?::[a-z]+)?(?:\|\d){0,2}$/.test(key))) throw new Error('Noncanonical wire count key');
+  const terminals = [...Object.values(termByTrigger), ...Object.values(termByTurn)];
+  if (terminals.some(cell => Object.keys(cell).length !== 2)) throw new Error('Unexpected wire terminal metadata');
 };
 
 const writeModel = (out: string, mode: TrainMode, data: WireGapModelData) => {
+  const problems = wireGapModelDataProblems(data);
+  if (problems.length) throw new Error(`invalid trained model: ${problems.join('; ')}`);
+  checkPublicCounts(data.counts);
   const outResolved = path.resolve(out);
   mkdirSync(path.dirname(outResolved), { recursive: true });
   writeFileSync(outResolved, `${JSON.stringify(data, null, 2)}\n`);

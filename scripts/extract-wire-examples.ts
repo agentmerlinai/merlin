@@ -7,11 +7,12 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import type { WireReplayTurn } from '../apps/web/src/data/wire-eval.ts';
+import { publicWireSource } from './train-wire-model.ts';
 import { collectNdjsonFiles, sessionInTrain, type WireSourceSummary } from './lib/wire-telemetry-io.ts';
 
 type SourceSpec = { id: string; path: string };
 type SliceDef = { sliceId: string; sourceId: string; harness: string | null };
-type ExampleTurn = WireReplayTurn;
+type ExampleTurn = Omit<WireReplayTurn, 'session'>;
 
 /* Slice ids/harness values mirror wire-gap-benchmarks.ts WIRE_SLICE_ORDER/WIRE_HARNESS_BY_SLICE; pi-local = any harness. */
 const SLICES: readonly SliceDef[] = [
@@ -32,12 +33,13 @@ const BUCKETS = [
   { name: 'long', min: 61, max: 120 },
 ] as const;
 
-/* Whitelist = WireReplayTurn fields (wire-eval.ts); never copy raw rows. Optionals omitted when undefined. */
-const REQUIRED_FIELDS = [
-  'session', 'lineageId', 'step', 'startMs', 'endMs', 'tot', 'out', 'diagCached',
-  'staticPrefixTokens', 'mutation', 'mutationCause', 'stepTrigger', 'lcpTokensVsPrevSameSession', 'harness',
-] as const;
-const OPTIONAL_FIELDS = ['lcpTokensRawO200k', 'roleTokens'] as const;
+const ROLES = new Set(['system', 'user', 'assistant', 'tool', 'tool_definitions']);
+const CATEGORIES = {
+  mutation: [null, 'append', 'mutation', 'switch', 'none', 'compaction'],
+  mutationCause: [null, 'system_prompt', 'tool_definitions', 'injection', 'dropped_turns', 'other', 'compaction'],
+  stepTrigger: ['user', 'tool', null],
+  harness: SLICES.flatMap(s => s.harness === null ? [] : [s.harness]),
+} as const;
 
 const arg = (argv: readonly string[], name: string, fallback: string): string => {
   const prefix = `--${name}=`;
@@ -79,7 +81,7 @@ const nonEmptyFiles = (input: string): string[] => {
   return files;
 };
 
-const sliceOf = (sourceId: string, harness: string): SliceDef | null =>
+const sliceOf = (sourceId: string, harness: unknown): SliceDef | null =>
   SLICES.find((s) => s.sourceId === sourceId && (s.harness === null || s.harness === harness)) ?? null;
 
 const groupKey = (sliceId: string, session: string): string => `${sliceId}\0${session}`;
@@ -94,9 +96,8 @@ const forEachRow = async (file: string, onRow: (row: Record<string, unknown>, wh
       lineNumber += 1;
       if (!line.trim()) continue;
       let parsed: unknown;
-      try { parsed = JSON.parse(line) as unknown; } catch (error) {
-        const detail = error instanceof Error ? error.message : String(error);
-        throw new Error(`${file}:${lineNumber}: invalid JSON: ${detail}`, { cause: error });
+      try { parsed = JSON.parse(line) as unknown; } catch {
+        throw new Error(`${file}:${lineNumber}: invalid JSON`);
       }
       if (typeof parsed !== 'object' || parsed === null) throw new Error(`${file}:${lineNumber}: turn must be an object`);
       onRow(parsed as Record<string, unknown>, `${file}:${lineNumber}`);
@@ -112,21 +113,17 @@ const scanSourcePass1 = async (spec: SourceSpec): Promise<SourceScan> => {
   let turns = 0;
   for (const file of nonEmptyFiles(spec.path)) {
     await forEachRow(file, (row, where) => {
-      if (row.session === undefined || row.session === null || String(row.session) === '') {
-        throw new Error(`${where}: canonical turn has an empty session`);
-      }
-      const session = String(row.session);
+      const session = identifier(row.session, where);
       sessions.add(session);
       turns += 1;
       if (sessionInTrain(session)) return;
-      const slice = sliceOf(spec.id, String(row.harness ?? ''));
+      const slice = sliceOf(spec.id, row.harness);
       if (slice === null) return;
       const key = groupKey(slice.sliceId, session);
       counts.set(key, (counts.get(key) ?? 0) + 1);
     });
   }
-  const base = path.basename(path.resolve(spec.path));
-  const summary = { id: spec.id, label: base === 'turns.ndjson' ? spec.id : base, turns, sessions: sessions.size };
+  const summary = publicWireSource({ id: spec.id, turns, sessions: sessions.size }, EXPECTED_SOURCE_IDS.indexOf(spec.id));
   return { summary, counts };
 };
 
@@ -168,14 +165,42 @@ const selectSlice = (slice: SliceDef, counts: ReadonlyMap<string, number>, perSl
   return chosen;
 };
 
-const whitelistTurn = (row: Record<string, unknown>, where: string): ExampleTurn => {
-  for (const field of REQUIRED_FIELDS) {
-    if (row[field] === undefined) throw new Error(`${where}: turn missing required WireReplayTurn field '${field}'`);
+const identifier = (value: unknown, where: string): string => {
+  if (typeof value !== 'string' || !value) throw new Error(`${where}: invalid trace identifier`);
+  return value;
+};
+
+const count = (value: unknown, where: string): number => {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error(`${where}: invalid count`);
+  return value;
+};
+
+const roleCounts = (value: unknown, where: string): Record<string, number> => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${where}: invalid roleTokens`);
+  const out: Record<string, number> = {};
+  for (const [role, tokens] of Object.entries(value)) {
+    // Dropping an unknown role would silently change prefix scaling.
+    if (!ROLES.has(role)) throw new Error(`${where}: unknown roleTokens key`);
+    out[role] = count(tokens, `${where}: roleTokens`);
   }
-  const turn = {} as Record<string, unknown>;
-  for (const field of REQUIRED_FIELDS) turn[field] = row[field];
-  for (const field of OPTIONAL_FIELDS) if (row[field] !== undefined) turn[field] = row[field];
-  return turn as unknown as ExampleTurn;
+  return out;
+};
+
+const whitelistTurn = (row: Record<string, unknown>, where: string): ExampleTurn => {
+  const numeric = (field: string) => count(row[field], `${where}: ${field}`);
+  const category = <K extends keyof typeof CATEGORIES>(field: K): (typeof CATEGORIES)[K][number] => {
+    const value = CATEGORIES[field].find(option => option === row[field]);
+    if (value === undefined) throw new Error(`${where}: invalid ${field}`);
+    return value;
+  };
+  return {
+    lineageId: identifier(row.lineageId, where), step: numeric('step'), startMs: numeric('startMs'), endMs: numeric('endMs'),
+    tot: numeric('tot'), out: numeric('out'), diagCached: numeric('diagCached'), staticPrefixTokens: numeric('staticPrefixTokens'),
+    mutation: category('mutation'), mutationCause: category('mutationCause'), stepTrigger: category('stepTrigger'),
+    lcpTokensVsPrevSameSession: numeric('lcpTokensVsPrevSameSession'), harness: category('harness'),
+    ...(row.lcpTokensRawO200k === undefined ? {} : { lcpTokensRawO200k: numeric('lcpTokensRawO200k') }),
+    ...(row.roleTokens === undefined ? {} : { roleTokens: roleCounts(row.roleTokens, where) }),
+  };
 };
 
 const collectTurnsPass2 = async (
@@ -184,9 +209,9 @@ const collectTurnsPass2 = async (
   const grouped = new Map<string, ExampleTurn[]>();
   for (const file of nonEmptyFiles(spec.path)) {
     await forEachRow(file, (row, where) => {
-      const slice = sliceOf(spec.id, String(row.harness ?? ''));
+      const slice = sliceOf(spec.id, row.harness);
       if (slice === null) return;
-      const key = groupKey(slice.sliceId, String(row.session ?? ''));
+      const key = groupKey(slice.sliceId, identifier(row.session, where));
       if (!wanted.has(key)) return;
       const bucket = grouped.get(key) ?? [];
       bucket.push(whitelistTurn(row, where));
@@ -202,11 +227,11 @@ const anonymiseConversation = (slice: SliceDef, index: number, rawTurns: readonl
   const id = `example-${slice.sliceId}-${index}`;
   const lineageIds = new Map<string, string>();
   const turns = sorted.map((t) => {
-    const originalLineage = String(t.lineageId);
+    const originalLineage = t.lineageId;
     if (!lineageIds.has(originalLineage)) lineageIds.set(originalLineage, `lineage-${lineageIds.size + 1}`);
     return {
-      ...t,
       session: id,
+      ...t,
       lineageId: lineageIds.get(originalLineage)!,
       startMs: t.startMs - baseMs,
       endMs: t.endMs - baseMs,
@@ -214,7 +239,7 @@ const anonymiseConversation = (slice: SliceDef, index: number, rawTurns: readonl
   });
   return {
     id, sliceId: slice.sliceId, sourceId: slice.sourceId,
-    harness: turns.length > 0 ? String(turns[0].harness) : slice.harness,
+    harness: turns[0].harness,
     turnCount: turns.length, turns,
   };
 };

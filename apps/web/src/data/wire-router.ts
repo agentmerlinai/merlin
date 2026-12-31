@@ -5,20 +5,19 @@
    (callers price via engine). Safe for browser and Node (no node:* imports). */
 import type { ProviderProfile, Route } from './batch-catalog-shared.ts';
 
+import { GAP_BINS, gapBin, gapDistribution, OVERFLOW_EDGE_SEC, WIRE_GAP_EDGES_SECONDS, type WireGapDistribution } from './wire-gap-distribution.ts';
+export { WIRE_GAP_EDGES_SECONDS, type WireGapDistribution };
 export type WireTrigger = 'user' | 'tool';
+export const assertWireTrigger = (trigger: string): void => {
+  if (trigger !== 'user' && trigger !== 'tool') throw new Error(`Invalid wire trigger '${trigger}'`);
+};
 
-/* Bucket edges include provider TTL boundaries (300s, 1800s, 3600s) and fine
-   resolution below 1m because agent tool silences concentrate there. Changing
-   edges, feature bands, or GAP_WINDOW changes feature/label semantics and
-   requires a schemaVersion bump and prior retrain. */
-export const WIRE_GAP_EDGES_SECONDS: readonly number[] = [
-  0, 1, 5, 15, 30, 60, 120, 240, 300, 600, 900, 1800, 3600, 7200, 14_400, 43_200,
-];
+/* Changes to edges, bands, or window require a schema bump and retrain. */
 export const PRIOR_GAP_BAND_EDGES: readonly number[] = [15, 300, 1800];
 export const CADENCE_BAND_EDGES: readonly number[] = [30, 300];
 export const GAP_WINDOW = 8;
 export const DEFAULT_PRIOR_N = 50;
-export const WIRE_GAP_SCHEMA_VERSION = 2;
+export const WIRE_GAP_SCHEMA_VERSION = 3;
 /* Session-age bands (completed prior turns on lineage) for exit hazard:
    0-3 opening turns, 4-15 established loop, 16-63 long session, 64+ tail. */
 export const WIRE_TURN_BAND_EDGES: readonly number[] = [4, 16, 64];
@@ -32,7 +31,7 @@ export type WireGapFeatures = {
 export const medianOf = (values: readonly number[]): number => {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)]!;
+  return sorted[Math.floor(sorted.length / 2)];
 };
 
 export const wireGapBandOf = (valueSec: number, edges: readonly number[]): number => {
@@ -50,6 +49,30 @@ export const wireGapFeatures = (input: {
   priorGapBand: wireGapBandOf(input.priorIdleGapSec, PRIOR_GAP_BAND_EDGES),
   cadenceBand: wireGapBandOf(medianOf(input.pastIdleGapsSec.slice(-GAP_WINDOW)), CADENCE_BAND_EDGES),
 });
+
+export const wireDurationMs = (startMs: number, endMs: number): number => {
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs < 0 || endMs < startMs) {
+    throw new Error(`Invalid wire clock: ${startMs}–${endMs}`);
+  }
+  return endMs - startMs;
+};
+
+/* Trace overlaps serialize at zero idle; reversed arrivals are not overlaps. */
+export const wireIdleGapMs = (previousStartMs: number, previousEndMs: number, arrivalMs: number): number => {
+  wireDurationMs(previousStartMs, previousEndMs);
+  wireDurationMs(previousStartMs, arrivalMs);
+  return Math.max(0, arrivalMs - previousEndMs);
+};
+
+export const appendWireGap = (past: readonly number[], gapSec: number): number[] =>
+  [...past.slice(1 - GAP_WINDOW), gapSec];
+
+/* The immediately preceding gap is a separate predictor. Cadence uses the
+   preceding window; lineage age never saturates when that window fills. */
+export const wireLineageFeatures = (input: Parameters<typeof wireGapFeatures>[0] & { turnIndex: number }) => {
+  if (!Number.isSafeInteger(input.turnIndex) || input.turnIndex < 0) throw new Error('Invalid wire turnIndex');
+  return { ...wireGapFeatures(input), turnIndex: input.turnIndex };
+};
 
 export type WireGapSample = {
   readonly trigger: WireTrigger;
@@ -76,6 +99,7 @@ export type WireGapCounts = {
   termByTurn: Record<string, WireTermCell>;
   globalN: number;
   globalTerm: number;
+  overflowSumSec: number;
 };
 
 export type WireGapModelConfig = { readonly priorN: number };
@@ -102,6 +126,8 @@ export type WireGapModelData = {
 };
 
 export type WireGapModel = {
+  /** Pass a trigger for the cold marginal or observed features for a warm lineage. */
+  readonly distribution: (context: WireGapFeatures | WireTrigger) => WireGapDistribution;
   readonly lookupMissProb: (features: WireGapFeatures, lifeLeftSeconds: number) => number;
   /* Trigger-marginal survival P(G >= t | trigger, non-terminal): cold-start
      lookup that never confuses turn 0 with the real 0-15s prior-gap band. */
@@ -141,6 +167,7 @@ export const emptyWireGapCounts = (): WireGapCounts => ({
   termByTurn: {},
   globalN: 0,
   globalTerm: 0,
+  overflowSumSec: 0,
 });
 
 const validFeatureKey = (key: string): boolean => {
@@ -156,7 +183,7 @@ const validFeatureKey = (key: string): boolean => {
 };
 
 const assertSample = (s: WireGapSample): void => {
-  if (s.trigger !== 'user' && s.trigger !== 'tool') throw new Error(`invalid sample trigger '${s.trigger}'`);
+  assertWireTrigger(s.trigger);
   if (!Number.isInteger(s.priorGapBand) || s.priorGapBand < 0 || !Number.isInteger(s.cadenceBand) || s.cadenceBand < 0) {
     throw new Error('sample bands must be non-negative integers');
   }
@@ -168,13 +195,7 @@ const assertSample = (s: WireGapSample): void => {
   }
 };
 
-const bumpHist = (cell: WireCountCell, gapSec: number): void => {
-  const edges = WIRE_GAP_EDGES_SECONDS;
-  let b = 0;
-  while (b + 1 < edges.length && gapSec >= edges[b + 1]!) b += 1;
-  cell.n += 1;
-  cell.hist[b] = (cell.hist[b] ?? 0) + 1;
-};
+const newCell = (): WireCountCell => ({ n: 0, hist: new Array<number>(GAP_BINS).fill(0) });
 
 const bumpTermCell = (cell: WireTermCell, isTerm: boolean): WireTermCell => {
   cell.n += 1;
@@ -191,12 +212,13 @@ export const addWireGapSample = (counts: WireGapCounts, s: WireGapSample): void 
   bumpTermCell(counts.termByTrigger[s.trigger], isTerm);
   const turnKey = `${s.trigger}|${wireGapBandOf(s.turnIndex ?? 0, WIRE_TURN_BAND_EDGES)}`;
   counts.termByTurn[turnKey] = bumpTermCell(counts.termByTurn[turnKey] ?? { n: 0, term: 0 }, isTerm);
-  if (isTerm || s.nextIdleGapSec === null) return;
-  const f: WireGapFeatures = { trigger: s.trigger, priorGapBand: s.priorGapBand, cadenceBand: s.cadenceBand };
-  for (const key of featureKeys(f)) {
-    const cell = counts.cells[key] ?? { n: 0, hist: new Array<number>(WIRE_GAP_EDGES_SECONDS.length).fill(0) };
-    bumpHist(cell, s.nextIdleGapSec);
-    counts.cells[key] = cell;
+  if (isTerm) return;
+  const bin = gapBin(s.nextIdleGapSec);
+  if (bin === GAP_BINS - 1) counts.overflowSumSec += s.nextIdleGapSec;
+  for (const key of featureKeys(s)) {
+    const cell = counts.cells[key] ??= newCell();
+    cell.n++;
+    cell.hist[bin]++;
   }
 };
 
@@ -206,72 +228,50 @@ export const accumulateWireGapCounts = (samples: Iterable<WireGapSample>): WireG
   return counts;
 };
 
-/* Raw survival P(G >= edge_k) per edge from histogram suffix sums. */
-const rawSurvivalOf = (cell: WireCountCell): number[] => {
-  const out = new Array<number>(WIRE_GAP_EDGES_SECONDS.length).fill(0);
-  let suffix = 0;
-  for (let b = cell.hist.length - 1; b >= 0; b -= 1) {
-    suffix += cell.hist[b] ?? 0;
-    if (b < out.length) out[b] = suffix / Math.max(1, cell.n);
+/* Mix probability mass, not summaries: quantiles do not average. Empty
+   cells back off and fractional pseudo-counts keep their true denominator. */
+const massesOf = (cells: WireGapCounts['cells'], priorN: number) => {
+  const table = new Map<string, number[]>();
+  for (const key of Object.keys(cells).sort((a, b) => depthRank(a) - depthRank(b))) {
+    const { n, hist } = cells[key];
+    if (hist.length !== GAP_BINS) throw new Error('Incompatible wire gap histogram; retrain the prior');
+    if (!n) continue;
+    const parent = table.get(parentKeyOf(key) ?? '');
+    table.set(key, hist.map((m, i) => parent ? (m + priorN * parent[i]) / (n + priorN) : m / n));
+  }
+  return table;
+};
+
+const sparse = <T>(cells: Record<string, T>, key: string): T | undefined => cells[key];
+const overflowCount = (cells: WireGapCounts['cells']) => sparse(cells, 'all')?.hist[GAP_BINS - 1] ?? 0;
+
+const distributionsOf = (counts: WireGapCounts, priorN: number, fullWeight: number) => {
+  const table = massesOf(counts.cells, priorN);
+  const n = overflowCount(counts.cells);
+  const overflow = n ? counts.overflowSumSec / n : 0;
+  if (!Number.isFinite(overflow)) throw new Error('Non-finite wire gap overflow mean');
+  const out = new Map<string, WireGapDistribution>();
+  for (const [key, mass] of table) {
+    const marginal = fullWeight < 1 && depthRank(key) > 1 && table.get(`tr:${key.split(':')[1].split('|')[0]}`);
+    const mixed = marginal ? mass.map((m, i) => fullWeight * m + (1 - fullWeight) * marginal[i]) : mass;
+    out.set(key, gapDistribution(mixed, overflow));
   }
   return out;
 };
 
-/* Backoff chain built root-first so each child shrinks toward its parent and
-   survival stays monotone non-increasing across edge boundaries. */
-const buildSurvivalTable = (cells: Record<string, WireCountCell>, priorN: number): Map<string, number[]> => {
-  const survival = new Map<string, number[]>();
-  const ordered = Object.keys(cells).sort((a, b) => depthRank(a) - depthRank(b) || a.localeCompare(b));
-  for (const key of ordered) {
-    const cell = cells[key]!;
-    const raw = rawSurvivalOf(cell);
-    const parent = survival.get(parentKeyOf(key) ?? '') ?? raw;
-    let prev = 1;
-    survival.set(key, raw.map((p, i) => {
-      prev = Math.min(prev, (p * cell.n + parent[i]! * priorN) / Math.max(1e-12, cell.n + priorN));
-      return prev;
-    }));
+const lookupDistribution = (table: Map<string, WireGapDistribution>): WireGapModel['distribution'] => context => {
+  const keys = typeof context === 'string' ? [`tr:${context}`, 'all'] : featureKeys(context);
+  for (const key of keys) {
+    const law = table.get(key);
+    if (law) return law;
   }
-  return survival;
+  throw new Error('Cannot predict an idle gap without nonterminal observations');
 };
-
-const interpEdge = (arr: readonly number[], xSec: number): number => {
-  const edges = WIRE_GAP_EDGES_SECONDS;
-  if (xSec <= edges[0]!) return arr[0]!;
-  for (let i = 1; i < edges.length; i += 1) {
-    if (xSec > edges[i]!) continue;
-    const f = (xSec - edges[i - 1]!) / (edges[i]! - edges[i - 1]!);
-    return arr[i - 1]! + (arr[i]! - arr[i - 1]!) * f;
-  }
-  return arr[arr.length - 1]!;
-};
-
-const survivalAt = (arr: readonly number[], lifeLeftSeconds: number): number =>
-  lifeLeftSeconds <= 0 ? 1 : Math.min(1, Math.max(0, interpEdge(arr, lifeLeftSeconds)));
-
-const lookupMissFn = (survival: ReadonlyMap<string, readonly number[]>): WireGapModel['lookupMissProb'] =>
-  (features, lifeLeftSeconds) => {
-    if (lifeLeftSeconds <= 0) return 1;
-    for (const key of featureKeys(features)) {
-      const arr = survival.get(key);
-      if (arr) return survivalAt(arr, lifeLeftSeconds);
-    }
-    return 1;
-  };
-
-const lookupTriggerSurvivalFn = (
-  survival: ReadonlyMap<string, readonly number[]>,
-): WireGapModel['lookupTriggerSurvival'] =>
-  (trigger, lifeLeftSeconds) => {
-    if (lifeLeftSeconds <= 0) return 1;
-    const arr = survival.get(`tr:${trigger}`) ?? survival.get('all');
-    return arr ? survivalAt(arr, lifeLeftSeconds) : 1;
-  };
 
 const pooledTermProb = (counts: WireGapCounts, priorN: number, trigger: WireTrigger): number => {
   const g = counts.globalN > 0 ? counts.globalTerm / counts.globalN : 0;
   const t = counts.termByTrigger[trigger];
-  if (!t || t.n === 0) return g;
+  if (t.n === 0) return g;
   return (t.term + priorN * g) / (t.n + priorN);
 };
 
@@ -279,21 +279,23 @@ const terminalProbFn = (counts: WireGapCounts, priorN: number): WireGapModel['te
   (trigger, turnIndex) => {
     const pooled = pooledTermProb(counts, priorN, trigger);
     if (turnIndex === undefined) return pooled;
-    const cell = counts.termByTurn[`${trigger}|${wireGapBandOf(turnIndex, WIRE_TURN_BAND_EDGES)}`];
+    const cell = sparse(counts.termByTurn, `${trigger}|${wireGapBandOf(turnIndex, WIRE_TURN_BAND_EDGES)}`);
     if (!cell || cell.n === 0) return pooled;
     return (cell.term + priorN * pooled) / (cell.n + priorN);
   };
 
 export const compileWireGapModel = (
   counts: WireGapCounts,
-  config: WireGapModelConfig = { priorN: DEFAULT_PRIOR_N },
+  config: WireGapModelConfig = { priorN: DEFAULT_PRIOR_N }, fullWeight = 1,
 ): WireGapModel => {
   if (!Number.isFinite(config.priorN) || config.priorN < 0) throw new Error(`priorN must be finite >= 0, got ${config.priorN}`);
-  const survival = buildSurvivalTable(counts.cells, config.priorN);
+  if (!(fullWeight >= 0 && fullWeight <= 1)) throw new Error('Invalid expert weight');
+  const table = distributionsOf(counts, config.priorN, fullWeight);
+  const distribution = lookupDistribution(table);
   return {
-    cellsBuilt: survival.size,
-    lookupMissProb: lookupMissFn(survival),
-    lookupTriggerSurvival: lookupTriggerSurvivalFn(survival),
+    cellsBuilt: table.size, distribution,
+    lookupMissProb: (f, life) => distribution(f).survival(life),
+    lookupTriggerSurvival: (trigger, life) => distribution(trigger).survival(life),
     terminalProbability: terminalProbFn(counts, config.priorN),
   };
 };
@@ -306,15 +308,16 @@ export const fitWireGapModel = (
 const cloneCountsSorted = (counts: WireGapCounts): WireGapCounts => {
   const cells: Record<string, WireCountCell> = {};
   for (const key of Object.keys(counts.cells).sort()) {
-    const c = counts.cells[key]!;
+    const c = counts.cells[key];
     cells[key] = { n: c.n, hist: [...c.hist] };
   }
   return {
     cells,
     termByTrigger: { user: { ...counts.termByTrigger.user }, tool: { ...counts.termByTrigger.tool } },
-    termByTurn: Object.fromEntries(Object.keys(counts.termByTurn).sort().map((k) => [k, { ...counts.termByTurn[k]! }])),
+    termByTurn: Object.fromEntries(Object.keys(counts.termByTurn).sort().map((k) => [k, { ...counts.termByTurn[k] }])),
     globalN: counts.globalN,
     globalTerm: counts.globalTerm,
+    overflowSumSec: counts.overflowSumSec,
   };
 };
 
@@ -344,17 +347,21 @@ const histCellProblems = (key: string, cell: unknown): string[] => {
   if (!isRecord(cell)) return [`cell ${key} must be an object`];
   const { n, hist } = cell;
   if (!isNonNegNum(n) || !Array.isArray(hist)) return [`cell ${key} invalid`];
-  if (hist.length !== WIRE_GAP_EDGES_SECONDS.length) return [`cell ${key} hist length ${hist.length} != ${WIRE_GAP_EDGES_SECONDS.length}`];
+  if (hist.length !== GAP_BINS) return [`cell ${key} hist length ${hist.length} != ${GAP_BINS}`];
   if (!hist.every(isNonNegNum)) return [`cell ${key} has non-finite/negative hist bins`];
   let sum = 0;
-  for (const b of hist) sum += b as number;
-  return Math.abs(sum - n) > 1e-6 * Math.max(1, n) ? [`cell ${key} n (${n}) != sum(hist) (${sum})`] : [];
+  for (const b of hist) sum += b;
+  return Math.abs(sum - n) > 1e-10 * n ? [`cell ${key} n (${n}) != sum(hist) (${sum})`] : [];
 };
 
 const validTurnKey = (key: string): boolean => {
-  const [tg, band, extra] = key.split('|');
-  return (tg === 'user' || tg === 'tool') && extra === undefined
-    && band !== undefined && /^\d+$/.test(band) && Number(band) <= WIRE_TURN_BAND_EDGES.length;
+  return /^(user|tool)\|\d+$/.test(key) && Number(key.split('|')[1]) <= WIRE_TURN_BAND_EDGES.length;
+};
+
+const overflowProblems = (cells: WireGapCounts['cells'], sum: unknown): string[] => {
+  const n = overflowCount(cells);
+  if (isNonNegNum(sum) && (n ? sum / n > OVERFLOW_EDGE_SEC && Number.isFinite(sum / n) : sum === 0)) return [];
+  return ['invalid overflowSumSec'];
 };
 
 const countsProblems = (counts: unknown): string[] => {
@@ -373,7 +380,7 @@ const countsProblems = (counts: unknown): string[] => {
     problems.push(...histCellProblems(key, cell));
     if (problems.length > 20) break;
   }
-  return problems.slice(0, 25);
+  return problems.length ? problems.slice(0, 25) : overflowProblems(cells as WireGapCounts['cells'], counts.overflowSumSec);
 };
 
 export const wireGapModelDataProblems = (data: unknown): string[] => {
@@ -438,15 +445,15 @@ export const fineTuneWireGapModelData = (
   };
 };
 
-const ZERO_CELL: WireCountCell = { n: 0, hist: new Array<number>(WIRE_GAP_EDGES_SECONDS.length).fill(0) };
+const ZERO_CELL = newCell();
 
 type TermCellMix = (p: WireTermCell | undefined, l: WireTermCell | undefined) => WireTermCell;
 
 const blendCells = (prior: WireGapCounts['cells'], local: WireGapCounts['cells'], s: number): WireGapCounts['cells'] => {
   const cells: WireGapCounts['cells'] = {};
   for (const key of [...new Set([...Object.keys(prior), ...Object.keys(local)])].sort()) {
-    const p = prior[key] ?? ZERO_CELL, l = local[key];
-    cells[key] = { n: s * p.n + (l?.n ?? 0), hist: WIRE_GAP_EDGES_SECONDS.map((_, i) => s * (p.hist[i] ?? 0) + (l?.hist[i] ?? 0)) };
+    const p = prior[key] ?? ZERO_CELL, l = local[key] ?? ZERO_CELL;
+    cells[key] = { n: s * p.n + l.n, hist: p.hist.map((m, i) => s * m + l.hist[i]) };
   }
   return cells;
 };
@@ -465,6 +472,7 @@ const blendCounts = (prior: WireGapCounts, local: WireGapCounts, s: number): Wir
     termByTurn: blendTermByTurn(prior.termByTurn, local.termByTurn, mix),
     globalN: s * prior.globalN + local.globalN,
     globalTerm: s * prior.globalTerm + local.globalTerm,
+    overflowSumSec: s * prior.overflowSumSec + local.overflowSumSec,
   };
 };
 
@@ -475,7 +483,7 @@ export type WireActionCandidate = {
   readonly writeEnabled?: boolean;
 };
 
-/* Single identity key shared by candidate dedupe and external tests. */
+/* Stable identity for explicit route and write settings. */
 export const wireCandidateKey = (c: WireActionCandidate): string =>
   `${c.route}|${c.writeId ?? ''}|${c.staticWriteId ?? ''}|${c.writeEnabled ?? ''}`;
 
@@ -485,12 +493,10 @@ const pickWriteId = (profile: ProviderProfile, route: Route, pick: 'short' | 'lo
   const tier = profile.tiers.find((t) => t.id === route);
   if (!tier || tier.cache.writes.length === 0) return undefined;
   const sorted = [...tier.cache.writes].sort((a, b) => a.ttlSeconds - b.ttlSeconds);
-  return (pick === 'long' ? sorted[sorted.length - 1] : sorted[0])!.id;
+  return (pick === 'long' ? sorted[sorted.length - 1] : sorted[0]).id;
 };
 
-/* Anthropic officially recommends 1h cache blocks for cross-batch reuse.
-   Read-only/no-cache candidate variants were LODO-refuted (hit-rate collapse
-   under mean-field rollout) and deliberately excluded. */
+/* Only Batch offers an explicit long-write alternative outside Live. */
 const nonLiveCandidatesOf = (profile: ProviderProfile): WireActionCandidate[] => {
   const out: WireActionCandidate[] = [];
   for (const route of NONLIVE_ROUTES) {
@@ -504,8 +510,7 @@ const nonLiveCandidatesOf = (profile: ProviderProfile): WireActionCandidate[] =>
   return out;
 };
 
-/* Routable iff wire-gap has a non-Live action to choose: a candidate-count
-   test would wrongly admit Live-only profiles that emit duplicate writes. */
+/* Different Live write classes alone do not provide an alternate route. */
 export const isWireRoutable = (profile: ProviderProfile): boolean => nonLiveCandidatesOf(profile).length > 0;
 
 export const wireCandidates = (
@@ -514,197 +519,24 @@ export const wireCandidates = (
   const candidates: WireActionCandidate[] = [{ route: 'live' }];
   const shortId = pickWriteId(profile, 'live', 'short');
   const longId = pickWriteId(profile, 'live', 'long');
-  if (longId !== undefined && longId !== shortId) candidates.push({ route: 'live', writeId: longId });
-  if (opts.includeStaticMixed && shortId !== undefined && longId !== undefined) {
-    candidates.push({ route: 'live', writeId: shortId, staticWriteId: longId });
+  if (longId !== undefined && shortId !== undefined && longId !== shortId) {
+    candidates.push({ route: 'live', writeId: longId });
+    if (opts.includeStaticMixed) candidates.push({ route: 'live', writeId: shortId, staticWriteId: longId });
   }
   return { candidates: [...candidates, ...nonLiveCandidatesOf(profile)], baselineIndex: 0 };
 };
 
-export const WIRE_ROLLOUT_STEPS = 12;
-/* Horizon of the fixed base policy mu used inside rollout; >=4 turns so mu
-   crosses the amortization break-even of long-TTL cache writes. */
-export const WIRE_BASE_POLICY_HORIZON = 6;
-/* Validated switch-hysteresis default: stays inside the positive band below
-   the kappa=0.3 cliff where pool-switch chattering resumes. */
-export const WIRE_POOL_SWITCH_KAPPA = 0.2;
-/* Horizon-invariant Schmitt margin default: fraction of ONE baseline turn cost. */
-export const DEFAULT_WIRE_MIN_MARGIN = 0.02;
-/* Caps the geometric session tail when terminalProb is tiny (bounds mean tail to 100 turns). */
-const WIRE_TAIL_MIN_TERM_PROB = 0.01;
+export const WIRE_ROLLOUT_STEPS = 4;
+export const WIRE_POOL_SWITCH_KAPPA = 0;
+export const DEFAULT_WIRE_MIN_MARGIN = 0;
 
-/* Pool-structured continuation state. Candidates sharing poolIndex share one
-   physical cache pool (route tiers of a pool may carry different queue waits).
-   Pool lives are wall-clock seconds of remaining pool entry life at the
-   reference response-ready time BEFORE subtracting queue wait: a later read
-   on candidate j survives iff idle gap G < R_pool - queueWaitSec_j. */
 export type WireCandidateEval = {
   readonly costNowUsd: number;
-  readonly nextCostHitUsd: number;
-  readonly nextCostMissUsd: number;
   readonly poolIndex: number;
-  readonly poolLivesAfterSec: readonly number[];
-  readonly freshLifeSec: number;
-  readonly floorLifeSec: number;
+  readonly poolLivesAfterSec: number[];
   readonly queueWaitSec: number;
-  /* Mean wall seconds from previous response-ready to this turn's response-ready. */
-  readonly wallAdvanceSec: number;
 };
 
-export type WireScoreOptions = {
-  readonly terminalProb: number;
-  /* Turn-indexed exit hazard after turn offset k (k=0 = gap after current
-     candidate turn). Defaults to constant terminalProb when omitted. */
-  readonly terminalProbAt?: (turnOffset: number) => number;
-  /* Miss probability P(G > lifeLeftSec) at current features (= survival tail
-     of non-terminal gap length beyond remaining cache life). */
-  readonly missProbAtLife: (lifeLeftSec: number) => number;
-  /* Optional miss probability P(G > life) at future rollout turn offset
-     (feature progression). Defaults to missProbAtLife when omitted. */
-  readonly missProbAtStep?: (futureTurnOffset: number, lifeLeftSec: number) => number;
-  /* Unconditional pool-switch charge s(from,to): paid by candidates leaving
-     incumbentPool and by base policy mu at every rollout pool change, so
-     augmented-state rollout Q includes switching cost consistently. */
-  readonly poolSwitchCostUsd: (fromPool: number, toPool: number) => number;
-  /* Current pool; Schmitt gate compares best candidate vs best on this pool. */
-  readonly incumbentPool: number;
-  /* Per-decision memo for common-mu rollout keyed by (startPool, initialLives).
-     Rollout depends only on those inputs plus shared opts/evals — never on
-     candidate index — so equivalent candidates reuse one trajectory. */
-  readonly rolloutCache?: Map<string, number>;
-};
-
-const expectedTurnCostUsd = (a: WireCandidateEval, missProb: number): number =>
-  (1 - missProb) * a.nextCostHitUsd + missProb * a.nextCostMissUsd;
-
-/* Pool max entry life never shrinks from writing a shorter-TTL entry: old entries
-   stay until their own expiry, hit refreshes to at least floor, miss writes fresh. */
-const nextPoolLifeSec = (a: WireCandidateEval, life: number, missProb: number): number => {
-  const aged = life - a.wallAdvanceSec;
-  return (1 - missProb) * Math.max(a.floorLifeSec, aged) + missProb * Math.max(a.freshLifeSec, aged);
-};
-
-type RolloutCtx = { opts: WireScoreOptions; weights: readonly number[] };
-
-const hazardAt = (opts: WireScoreOptions, k: number): number => (opts.terminalProbAt ? opts.terminalProbAt(k) : opts.terminalProb);
-const missAtOffset = (opts: WireScoreOptions, offset: number, life: number): number =>
-  opts.missProbAtStep ? opts.missProbAtStep(offset, life) : opts.missProbAtLife(life);
-
-/* weights[r] = P(session survives to future turn r): product of (1 - hazard_k)
-   for k=0..r-1 (equals survival^r for constant hazard). Must extend to
-   (R+1) + (H-1) so inner mu lookahead never indexes past the array. */
-const rolloutWeightsOf = (opts: WireScoreOptions): readonly number[] => {
-  const lastIndex = WIRE_ROLLOUT_STEPS + WIRE_BASE_POLICY_HORIZON + 1;
-  const weights = [1];
-  for (let r = 1; r <= lastIndex; r += 1) weights.push(weights[r - 1]! * (1 - hazardAt(opts, r - 1)));
-  return weights;
-};
-
-/* Expected cost of repeating one candidate for H turns from scalar pool life. */
-const pinnedHorizonCostUsd = (
-  a: WireCandidateEval, initialLife: number, baseOffset: number, rc: RolloutCtx,
-): number => {
-  const w0 = rc.weights[baseOffset] ?? 1;
-  let life = initialLife;
-  let total = 0;
-  for (let r = 0; r < WIRE_BASE_POLICY_HORIZON; r += 1) {
-    const m = missAtOffset(rc.opts, baseOffset + r, Math.max(0, life - a.queueWaitSec));
-    total += (rc.weights[baseOffset + r]! / w0) * expectedTurnCostUsd(a, m);
-    life = nextPoolLifeSec(a, life, m);
-  }
-  return total;
-};
-
-/* Fixed base policy mu shared by ALL candidates (Bertsekas rollout requires a
-   common mu): greedy over H-turn lookahead on pool life PLUS pool-switch charge
-   from prevPool, so mu cannot hop pools inside rollout for free. */
-const pickBaseAction = (
-  evals: readonly WireCandidateEval[], lives: readonly number[], prevPool: number, baseOffset: number, rc: RolloutCtx,
-): number => {
-  let best = 0;
-  let bestCost = Infinity;
-  for (let j = 0; j < evals.length; j += 1) {
-    const ev = evals[j]!;
-    const cost = pinnedHorizonCostUsd(ev, lives[ev.poolIndex]!, baseOffset, rc) + rc.opts.poolSwitchCostUsd(prevPool, ev.poolIndex);
-    if (cost < bestCost - 1e-12) { best = j; bestCost = cost; }
-  }
-  return best;
-};
-
-type BaseStepResult = { ev: WireCandidateEval; turnCostUsd: number; switchCostUsd: number; missProb: number };
-
-const baseStep = (
-  evals: readonly WireCandidateEval[], lives: readonly number[], prevPool: number, turnOffset: number, rc: RolloutCtx,
-): BaseStepResult => {
-  const ev = evals[pickBaseAction(evals, lives, prevPool, turnOffset, rc)]!;
-  const missProb = missAtOffset(rc.opts, turnOffset, Math.max(0, lives[ev.poolIndex]! - ev.queueWaitSec));
-  return { ev, turnCostUsd: expectedTurnCostUsd(ev, missProb), switchCostUsd: rc.opts.poolSwitchCostUsd(prevPool, ev.poolIndex), missProb };
-};
-
-const advanceVector = (lives: readonly number[], a: WireCandidateEval, missProb: number): number[] =>
-  lives.map((life, p) => (p !== a.poolIndex ? Math.max(0, life - a.wallAdvanceSec) : nextPoolLifeSec(a, life, missProb)));
-
-const rolloutLoopUsd = (
-  evals: readonly WireCandidateEval[], initialLives: readonly number[], startPool: number, rc: RolloutCtx,
-): { total: number; lives: number[]; prevPool: number } => {
-  let lives = [...initialLives];
-  let prevPool = startPool;
-  let total = 0;
-  for (let r = 1; r <= WIRE_ROLLOUT_STEPS; r += 1) {
-    const step = baseStep(evals, lives, prevPool, r, rc);
-    total += rc.weights[r]! * (step.turnCostUsd + step.switchCostUsd);
-    lives = advanceVector(lives, step.ev, step.missProb);
-    prevPool = step.ev.poolIndex;
-  }
-  return { total, lives, prevPool };
-};
-
-/* Deterministic mean-field rollout of base policy mu after action i. Weights
-   on r-th future turn = P(session reaches global turn r+1): pure-$ */
-const rolloutBasePolicyUsd = (
-  evals: readonly WireCandidateEval[], initialLives: readonly number[], startPool: number, opts: WireScoreOptions,
-): number => {
-  const key = `${startPool}|${initialLives.join(',')}`;
-  const hit = opts.rolloutCache?.get(key);
-  if (hit !== undefined) return hit;
-  const rc: RolloutCtx = { opts, weights: rolloutWeightsOf(opts) };
-  const run = rolloutLoopUsd(evals, initialLives, startPool, rc);
-  const end = baseStep(evals, run.lives, run.prevPool, WIRE_ROLLOUT_STEPS + 1, rc);
-  const tailWeight = (rc.weights[WIRE_ROLLOUT_STEPS + 1] ?? 0) / Math.max(hazardAt(opts, WIRE_ROLLOUT_STEPS), WIRE_TAIL_MIN_TERM_PROB);
-  /* Tail charges steady-state per-turn cost only: a one-time pool-switch fee
-     must never be multiplied into every remaining turn of the session. */
-  const value = run.total + tailWeight * end.turnCostUsd;
-  opts.rolloutCache?.set(key, value);
-  return value;
-};
-
-export const scoreWireCandidate = (
-  evals: readonly WireCandidateEval[], index: number, opts: WireScoreOptions,
-): number => {
-  const a = evals[index]!;
-  return a.costNowUsd + opts.poolSwitchCostUsd(opts.incumbentPool, a.poolIndex)
-    + rolloutBasePolicyUsd(evals, a.poolLivesAfterSec, a.poolIndex, opts);
-};
-
-export const scoreWireCandidates = (evals: readonly WireCandidateEval[], opts: WireScoreOptions): number[] => {
-  const shared: WireScoreOptions = { ...opts, rolloutCache: opts.rolloutCache ?? new Map() };
-  return evals.map((_, i) => scoreWireCandidate(evals, i, shared));
-};
-
-export const bestOnPool = (evals: readonly WireCandidateEval[], scores: readonly number[], pool: number, fallback: number): number => {
-  let best = fallback;
-  let bestScore = Infinity;
-  for (let i = 0; i < evals.length; i += 1) {
-    if (evals[i]!.poolIndex === pool && scores[i]! < bestScore - 1e-12) { best = i; bestScore = scores[i]!; }
-  }
-  return best;
-};
-
-/* Pick the lowest expected-cost candidate unless the best candidate is on a
-   different pool than the incumbent and fails the Schmitt gate: switch only if
-   it beats the best candidate ON the incumbent pool by margin. margin is a
-   fraction of ONE typical baseline turn cost (not whole-session sum) so the
-   noise gate is horizon-invariant. */
 export type WireGateDetail = {
   readonly scores: number[];
   readonly bestIndex: number;
@@ -714,32 +546,25 @@ export type WireGateDetail = {
   readonly chosenIndex: number;
 };
 
-/* Pure gate arithmetic over precomputed rollout scores: shared by chooseWireAction
-   and UI inspectors so displayed thresholds match the decision bit-for-bit. */
+/* The wait budget can exclude the entire incumbent pool. In that case
+   there is no option to stay, so no saving is required to switch. */
 export const wireGateFromScores = (
-  evals: readonly WireCandidateEval[], scores: readonly number[], opts: WireScoreOptions & {
-    readonly baselineIndex: number;
-    readonly margin: number;
-  },
+  evals: readonly WireCandidateEval[], scores: readonly number[],
+  { incumbentPool, baselineIndex, margin }: { incumbentPool: number; baselineIndex: number; margin: number },
 ): WireGateDetail => {
-  const base = evals[opts.baselineIndex]!;
-  let best = 0;
-  for (let i = 1; i < scores.length; i += 1) if (scores[i]! < scores[best]!) best = i;
-  const bLife = Math.max(0, base.poolLivesAfterSec[base.poolIndex]! - base.queueWaitSec);
-  const turnCost = expectedTurnCostUsd(base, opts.missProbAtLife(bLife));
-  /* Schmitt gate: switch only if another pool beats the best candidate ON the
-     incumbent pool (switch charge already in scores). */
-  const ref = bestOnPool(evals, scores, opts.incumbentPool, opts.baselineIndex);
-  const gate = scores[ref]! - opts.margin * turnCost - 1e-12;
-  return { scores: [...scores], bestIndex: best, refIndex: ref, turnCostUsd: turnCost, gateScoreUsd: gate, chosenIndex: best !== ref && scores[best]! < gate ? best : ref };
-};
-
-export const chooseWireAction = (
-  evals: readonly WireCandidateEval[], opts: WireScoreOptions & {
-    readonly baselineIndex: number;
-    readonly margin: number;
-  },
-): number => {
-  const scores = scoreWireCandidates(evals, opts);
-  return wireGateFromScores(evals, scores, opts).chosenIndex;
+  if (scores.length !== evals.length || !evals[baselineIndex]) throw new Error('Invalid wire gate candidates');
+  if (!isNonNegNum(margin)) throw new Error('Invalid wire gate margin');
+  const better = (i: number, j: number) => scores[i] < scores[j] ||
+    (margin === 0 && scores[i] === scores[j] && evals[i].queueWaitSec < evals[j].queueWaitSec);
+  let bestIndex = 0, refIndex = -1;
+  for (let i = 0; i < scores.length; i++) {
+    if (!Number.isFinite(scores[i])) throw new Error(`Invalid wire score at index ${i}`);
+    if (better(i, bestIndex)) bestIndex = i;
+    if (evals[i].poolIndex === incumbentPool && (refIndex < 0 || better(i, refIndex))) refIndex = i;
+  }
+  if (refIndex < 0) refIndex = bestIndex;
+  const turnCostUsd = evals[baselineIndex].costNowUsd;
+  const gateScoreUsd = scores[refIndex] - (bestIndex === refIndex ? 0 : margin * turnCostUsd);
+  const chosenIndex = margin === 0 || scores[bestIndex] < gateScoreUsd ? bestIndex : refIndex;
+  return { scores: [...scores], bestIndex, refIndex, turnCostUsd, gateScoreUsd, chosenIndex };
 };
