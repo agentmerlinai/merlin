@@ -650,20 +650,17 @@ const cacheSplit = (tier: Tier, step: Step, input: EstimationInputs, profile: Pr
   return { price, cached, cachedSd: 0, written, writePrice: byClass?.writePrice ?? writePriceFor(tier, price, input), ordinary: Math.max(0, step.inputTokens - cached - written) };
 };
 
-/* ---- Stateful cache replay: the model owns cache semantics; simulation
-   drivers supply only factual turn inputs and price the outcome. TTL
-   clocks run from request START; entries become readable at createdMs
-   (execStartMs + availabilityDelayMs) and never before. A read refreshes
-   an explicit entry to max(expiry, now + refreshFloorMs); a '12h' entry
-   read extends only by the tier's 30m floor — the 12h clock never restarts.
-   Entries are namespaced per (profile, cache pool, key): cross-model and
-   cross-pool cache is never shared. ---- */
+/* One state per lineage. Pool isolation limits reads, not evidence: an
+   edit breaks continuity even in pools the current turn does not use. */
 export type CacheTurnFacts = {
   readonly submittedStartMs: number;
   readonly inputTokens: number;
-  /* Longest common prefix (tokens) with any prior request: caps the
-     matchable cached prefix. Distinct from the write target below. */
+  /* Common prefix with the immediately preceding prompt, not a write target. */
   readonly prefixTokens: number;
+  /* FI block evidence and provider billing use different tokenizers. */
+  readonly rawPrefixTokens?: number;
+  readonly rawInputTokens?: number;
+  readonly rawStaticPrefixTokens?: number;
   /* Cache breakpoint position this turn (tokens newly eligible to be
      written). Defaults to inputTokens (end-of-prompt breakpoint). */
   readonly writeTargetTokens?: number;
@@ -687,6 +684,11 @@ export type CacheTurnFacts = {
   readonly availabilityDelayMs?: number;
   /* Bracket TTL (seconds) for best-effort 'implicit' classes. */
   readonly implicitTtlSeconds?: number;
+  /* Retention sensitivities: by default a paid suffix renews the whole
+     breakpoint, a 12h read gets the short floor, and implicit hits refresh. */
+  readonly suffixOnly?: boolean;
+  readonly fullLongRefresh?: boolean;
+  readonly implicitRefresh?: boolean;
 };
 export type CacheWriteSlice = { readonly classId: string; readonly tokens: number };
 export type CacheTurnOutcome = {
@@ -699,76 +701,89 @@ export type CacheTurnOutcome = {
   readonly hit: boolean;
   readonly execStartMs: number;
 };
+type CacheKeys = Pick<CacheTurnFacts, 'prefixKey' | 'staticPrefixKey'> &
+  Partial<Pick<CacheTurnFacts, 'prefixTokens' | 'rawPrefixTokens' | 'rawStaticPrefixTokens' | 'staticPrefixTokens' | 'compaction' | 'inputTokens' | 'trailingUncachedTokens'>>;
 export type CacheEntryState = {
-  prefixTokens: number;
-  classId: string;
-  ttlSeconds: number;
-  expiryMs: number;
-  createdMs: number;
-  refreshFloorMs: number;
+  readonly prefixKey: string;
+  readonly staticPrefixKey?: string;
+  readonly prefixTokens: number;
+  readonly rawTokens?: number;
+  readonly classId: string;
+  readonly ttlSeconds: number;
+  readonly expiryMs: number;
+  readonly createdMs: number;
+  readonly refreshFloorMs: number;
 };
-export type CacheState = Map<string, CacheEntryState[]>;
-
+/* Replace changed entries and lists. Candidate clones can share everything else. */
+export type CacheState = Map<string, readonly CacheEntryState[]> & {
+  /* A lineage's tokenizer estimate survives pool switches and expiry. */
+  staticAnchor?: { readonly raw: number; readonly tokens: number };
+};
 export const createCacheState = (): CacheState => new Map();
+export const cloneCacheState = (state: CacheState): CacheState => Object.assign(new Map(state), state);
+const poolKey = (profileId: string, pool: string): string => `${profileId}|${pool}`;
+const readable = (e: CacheEntryState, atMs: number): boolean => e.createdMs <= atMs && atMs < e.expiryMs;
+const eligibleInput = (keys: CacheKeys): number =>
+  Math.max(0, (keys.inputTokens ?? Infinity) - Math.max(0, keys.trailingUncachedTokens ?? 0));
+const commonTokens = (keys: CacheKeys): number => Math.min(keys.prefixTokens ?? Infinity, eligibleInput(keys));
 
-const REFRESH_12H_FLOOR_MS = 1_800_000;
-const MAX_ENTRIES_PER_KEY = 16;
-const cacheEntryKey = (profileId: string, pool: string, key: string): string => `${profileId}|${pool}|${key}`;
-const refreshFloorMsFor = (classId: string, ttlSeconds: number): number =>
-  classId === '12h' ? REFRESH_12H_FLOOR_MS : ttlSeconds * 1000;
-const refreshCacheEntry = (entry: CacheEntryState, atMs: number): void => {
-  entry.expiryMs = Math.max(entry.expiryMs, atMs + entry.refreshFloorMs);
+/* An explicit write proves exactly one boundary. Implicit caching can
+   reuse a shorter common prefix, but cannot recover discarded tokens. */
+const coverage = (e: CacheEntryState, keys: CacheKeys, cap: number): number => {
+  if (e.prefixKey !== keys.prefixKey) return 0;
+  const raw = keys.rawPrefixTokens ?? Infinity;
+  if (e.staticPrefixKey !== undefined) {
+    if (e.staticPrefixKey !== keys.staticPrefixKey || (e.rawTokens ?? 0) > (keys.rawStaticPrefixTokens ?? Infinity)) return 0;
+    // A proven static position is more precise than the changing whole-prompt ratio.
+    if (e.rawTokens && e.rawTokens === keys.rawStaticPrefixTokens && (keys.rawPrefixTokens ?? 0) >= e.rawTokens) cap = eligibleInput(keys);
+    cap = Math.min(cap, keys.staticPrefixTokens ?? (keys.compaction ? 0 : Infinity));
+  } else if (keys.compaction) return 0;
+  if (e.rawTokens && e.rawTokens > raw) cap = Math.min(cap, Math.floor(raw * e.prefixTokens / e.rawTokens));
+  if (e.prefixTokens <= cap) return e.prefixTokens;
+  return e.classId === 'implicit' ? cap : 0;
 };
-const applyCacheTouches = (entries: readonly CacheEntryState[], touches: readonly number[]): void => {
-  for (const atMs of [...touches].sort((a, b) => a - b)) {
-    for (const entry of entries) {
-      if (entry.createdMs <= atMs && atMs < entry.expiryMs) refreshCacheEntry(entry, atMs);
-    }
-  }
+const clipped = (e: CacheEntryState, keys: CacheKeys, n: number): CacheEntryState => {
+  if (n === e.prefixTokens) return e;
+  const rawTokens = e.rawTokens && Math.min(e.rawTokens, keys.rawPrefixTokens ?? Infinity);
+  return { ...e, prefixTokens: n, rawTokens };
 };
-const bestCacheEntry = (entries: readonly CacheEntryState[], capTokens: number, atMs: number): CacheEntryState | undefined =>
-  entries
-    .filter((e) => e.createdMs <= atMs && atMs < e.expiryMs && e.prefixTokens <= capTokens)
-    .sort((a, b) => b.prefixTokens - a.prefixTokens)[0];
-/* Remaining life (seconds past atMs) of the longest live entry under THIS
-   lineage's conv/static keys — never another lineage's or session's entries.
-   Pool lease life is independent of one turn's transient LCP cap. */
+
+/* Longest remaining lease. Pass current facts before execution and just
+   the keys afterwards: the previous LCP does not cap a new write. */
 export const longestSessionEntry = (
-  state: CacheState, profileId: string, pool: string,
-  keys: Pick<CacheTurnFacts, 'prefixKey' | 'staticPrefixKey'>,
-  minTokens: number, atMs: number,
+  state: CacheState, profileId: string, pool: string, keys: CacheKeys, minTokens: number, atMs: number,
 ): CacheEntryState | undefined => {
-  const convKey = cacheEntryKey(profileId, pool, keys.prefixKey);
-  const statKey = keys.staticPrefixKey ? cacheEntryKey(profileId, pool, keys.staticPrefixKey) : convKey;
-  const keyList = statKey === convKey ? [convKey] : [convKey, statKey];
+  const cap = commonTokens(keys);
   let best: CacheEntryState | undefined;
-  for (const k of keyList) {
-    for (const e of state.get(k) ?? []) {
-      if (e.createdMs <= atMs && atMs < e.expiryMs && e.prefixTokens >= minTokens && (!best || e.expiryMs > best.expiryMs)) best = e;
+  for (const e of state.get(poolKey(profileId, pool)) ?? []) {
+    if (!readable(e, atMs)) continue;
+    const n = coverage(e, keys, cap);
+    if (n <= 0 || n < minTokens) continue;
+    if (!best || e.expiryMs > best.expiryMs || (e.expiryMs === best.expiryMs && n > best.prefixTokens)) {
+      best = clipped(e, keys, n);
     }
   }
   return best;
 };
 
 export const sessionPoolWallLifeSec = (
-  state: CacheState, profileId: string, pool: string,
-  keys: Pick<CacheTurnFacts, 'prefixKey' | 'staticPrefixKey'>,
-  minTokens: number, atMs: number,
+  state: CacheState, profileId: string, pool: string, keys: CacheKeys, minTokens: number, atMs: number,
 ): number => {
   const e = longestSessionEntry(state, profileId, pool, keys, minTokens, atMs);
   return e ? (e.expiryMs - atMs) / 1000 : 0;
 };
 
-const pruneCacheEntries = (state: CacheState, key: string, atMs: number): CacheEntryState[] => {
-  const kept = (state.get(key) ?? []).filter((e) => atMs < e.expiryMs);
-  if (kept.length > 0) state.set(key, kept); else state.delete(key);
-  return kept;
+const replacePool = (state: CacheState, key: string, entries: CacheEntryState[]): void => {
+  if (entries.length) state.set(key, entries); else state.delete(key);
 };
-/* Drop entries expired at atMs and remove empty keys; called by drivers
-   once per committed turn so clones stay cheap. */
 export const pruneCacheState = (state: CacheState, atMs: number): void => {
-  for (const key of [...state.keys()]) pruneCacheEntries(state, key, atMs);
+  for (const [key, entries] of state) {
+    if (entries.some(e => e.expiryMs <= atMs)) replacePool(state, key, entries.filter(e => e.expiryMs > atMs));
+  }
 };
+
+const refreshFloorMsFor = (tier: Tier, write: CacheWrite): number =>
+  (write.id === '12h' ? tier.cache.retentionSeconds ?? write.ttlSeconds : write.ttlSeconds) * 1000;
 const resolveWriteById = (
   tier: Tier, id: string | undefined, input: EstimationInputs, implicitTtlSeconds?: number,
 ): CacheWrite => {
@@ -776,160 +791,178 @@ const resolveWriteById = (
   const targetId = id ?? writes[0]?.id;
   const write = writes.find((w) => w.id === targetId);
   if (!write) throw new Error(`cache write '${targetId}' not found on ${tier.id}`);
-  return write.id === 'implicit' && implicitTtlSeconds ? { ...write, ttlSeconds: implicitTtlSeconds } : write;
-};
-const resolveStatefulWrite = (tier: Tier, facts: CacheTurnFacts, input: EstimationInputs): CacheWrite =>
-  resolveWriteById(tier, facts.writeId, input, facts.implicitTtlSeconds);
-/* Refresh floor of a candidate's write class: single source for the 12h 30m floor. */
-export const cacheWriteRefreshFloorMs = (
-  tier: Tier, id: string | undefined, input: EstimationInputs, implicitTtlSeconds?: number,
-): number => {
-  const write = resolveWriteById(tier, id, input, implicitTtlSeconds);
-  return refreshFloorMsFor(write.id, write.ttlSeconds);
-};
-const makeCacheEntry = (
-  prefixTokens: number, write: CacheWrite, execStartMs: number, availabilityDelayMs: number,
-): CacheEntryState => ({
-  prefixTokens, classId: write.id, ttlSeconds: write.ttlSeconds,
-  expiryMs: execStartMs + write.ttlSeconds * 1000,
-  createdMs: execStartMs + availabilityDelayMs,
-  refreshFloorMs: refreshFloorMsFor(write.id, write.ttlSeconds),
-});
-const storeCacheEntry = (state: CacheState, key: string, entry: CacheEntryState): void => {
-  if (entry.expiryMs <= entry.createdMs) return;
-  const list = (state.get(key) ?? []).filter((e) => e.expiryMs > entry.createdMs);
-  list.push(entry);
-  state.set(key, list.slice(-MAX_ENTRIES_PER_KEY));
-};
-const addWriteSlice = (slices: CacheWriteSlice[], classId: string, tokens: number): void => {
-  if (tokens <= 0) return;
-  const prior = slices.find((s) => s.classId === classId);
-  if (prior) slices[slices.indexOf(prior)] = { classId, tokens: prior.tokens + tokens };
-  else slices.push({ classId, tokens });
-};
-const staticBreakpointCovered = (
-  staticTokens: number, convMatch: CacheEntryState | undefined, statMatch: CacheEntryState | undefined,
-): boolean =>
-  (statMatch !== undefined && statMatch.prefixTokens >= staticTokens)
-  || (convMatch !== undefined && convMatch.classId === '12h' && convMatch.prefixTokens >= staticTokens);
-const mixedWriteCounts = (
-  tier: Tier, writeEnabled: boolean, staticTokens: number, staticCovered: boolean,
-  effectiveTarget: number, matchedTokens: number,
-): { staticTokens: number; tailTokens: number } => {
-  if (!writeEnabled || effectiveTarget < tier.cache.minTokens) return { staticTokens: 0, tailTokens: 0 };
-  const staticEligible = staticTokens >= tier.cache.minTokens && !staticCovered;
-  const staticWrite = staticEligible ? Math.max(0, Math.min(staticTokens, effectiveTarget) - matchedTokens) : 0;
-  return { staticTokens: staticWrite, tailTokens: Math.max(0, effectiveTarget - (matchedTokens + staticWrite)) };
+  if (write.id !== 'implicit' || implicitTtlSeconds === undefined) return write;
+  if (!Number.isFinite(implicitTtlSeconds) || implicitTtlSeconds < 0) throw new Error('Invalid implicit TTL');
+  return { ...write, ttlSeconds: implicitTtlSeconds };
 };
 
-type MatchedEntries = {
-  matched: CacheEntryState | undefined;
-  convMatch: CacheEntryState | undefined;
-  statMatch: CacheEntryState | undefined;
-  matchedTokens: number;
+const refresh = (e: CacheEntryState, atMs: number, facts: CacheTurnFacts): CacheEntryState => {
+  if (e.classId === 'implicit' && facts.implicitRefresh === false) return e;
+  const restart = facts.fullLongRefresh && e.classId === '12h' &&
+    (facts.writeId === '12h' || (facts.staticWriteId === '12h' && e.prefixTokens <= (facts.staticPrefixTokens ?? 0)));
+  const expiryMs = atMs + (restart ? e.ttlSeconds * 1000 : e.refreshFloorMs);
+  return expiryMs > e.expiryMs ? { ...e, expiryMs } : e;
 };
 
-const matchCacheEntries = (
-  state: CacheState, profile: ProviderProfile, tier: Tier, facts: CacheTurnFacts,
-  execStartMs: number, trailing: number,
-): { convKey: string; statKey: string; found: MatchedEntries } => {
-  const pool = tier.cachePool ?? 'shared';
-  const convKey = cacheEntryKey(profile.id, pool, facts.prefixKey);
-  const statKey = facts.staticPrefixKey ? cacheEntryKey(profile.id, pool, facts.staticPrefixKey) : convKey;
-  if (facts.compaction) state.delete(convKey);
-  const touches = facts.warmerTouchesMs ?? [];
-  applyCacheTouches(state.get(convKey) ?? [], touches);
-  if (statKey !== convKey) applyCacheTouches(state.get(statKey) ?? [], touches);
-  const conv = pruneCacheEntries(state, convKey, execStartMs);
-  const stat = statKey === convKey ? conv : pruneCacheEntries(state, statKey, execStartMs);
-  const staticTokens = Math.min(facts.staticPrefixTokens ?? 0, Math.max(0, facts.inputTokens - trailing));
-  const capTokens = Math.max(0, facts.prefixTokens - trailing);
-  const convMatch = facts.compaction ? undefined : bestCacheEntry(conv, capTokens, execStartMs);
-  const statMatch = bestCacheEntry(stat, staticTokens, execStartMs);
-  const matched = statMatch && (!convMatch || statMatch.prefixTokens > convMatch.prefixTokens) ? statMatch : convMatch;
-  const matchedTokens = matched && matched.prefixTokens >= tier.cache.minTokens ? matched.prefixTokens : 0;
-  return { convKey, statKey, found: { matched, convMatch, statMatch, matchedTokens } };
-};
-
-type TurnWritePlan = {
-  writeEnabled: boolean; mixed: boolean; effectiveTarget: number; staticTokens: number;
-  writeClass: CacheWrite; staticWriteClass: CacheWrite; counts: { staticTokens: number; tailTokens: number };
-  writeClasses: CacheWriteSlice[]; writeTokens: number; writeClassId: string | undefined;
-};
-
-const writeCountsOf = (
-  tier: Tier, staticTokens: number, effectiveTarget: number, matchedTokens: number,
-  writeEnabled: boolean, mixed: boolean, found: MatchedEntries,
-): { staticTokens: number; tailTokens: number } => {
-  if (!mixed) return { staticTokens: 0, tailTokens: writeEnabled && effectiveTarget >= tier.cache.minTokens ? Math.max(0, effectiveTarget - matchedTokens) : 0 };
-  return mixedWriteCounts(tier, writeEnabled, staticTokens, staticBreakpointCovered(staticTokens, found.convMatch, found.statMatch), effectiveTarget, matchedTokens);
-};
-
-const turnWritePlan = (
-  tier: Tier, facts: CacheTurnFacts, input: EstimationInputs, trailing: number, found: MatchedEntries,
-): TurnWritePlan => {
-  const writeClass = resolveStatefulWrite(tier, facts, input);
-  const staticWriteClass = facts.staticWriteId === undefined ? writeClass : resolveWriteById(tier, facts.staticWriteId, input, facts.implicitTtlSeconds);
-  const writeEnabled = facts.writeEnabled !== false;
-  const staticTokens = Math.min(facts.staticPrefixTokens ?? 0, Math.max(0, facts.inputTokens - trailing));
-  const effectiveTarget = Math.min(facts.writeTargetTokens ?? facts.inputTokens, Math.max(0, facts.inputTokens - trailing));
-  const mixed = facts.staticWriteId !== undefined;
-  const counts = writeCountsOf(tier, staticTokens, effectiveTarget, found.matchedTokens, writeEnabled, mixed, found);
-  const writeClasses: CacheWriteSlice[] = [];
-  if (mixed) addWriteSlice(writeClasses, staticWriteClass.id, counts.staticTokens);
-  addWriteSlice(writeClasses, writeClass.id, counts.tailTokens);
-  const writeTokens = writeClasses.reduce((total, slice) => total + slice.tokens, 0);
-  const writeClassId = writeClasses.reduce<CacheWriteSlice | undefined>((l, s) => (!l || s.tokens > l.tokens ? s : l), undefined)?.classId;
-  return { writeEnabled, mixed, effectiveTarget, staticTokens, writeClass, staticWriteClass, counts, writeClasses, writeTokens, writeClassId };
-};
-
-const refreshFoundEntries = (tier: Tier, found: MatchedEntries, execStartMs: number): void => {
-  if (found.matchedTokens <= 0) return;
-  if (found.matched) refreshCacheEntry(found.matched, execStartMs);
-  const s = found.statMatch;
-  if (s && s !== found.matched && s.prefixTokens >= tier.cache.minTokens) refreshCacheEntry(s, execStartMs);
-};
-
-const storePlanWrites = (
-  state: CacheState, convKey: string, statKey: string, facts: CacheTurnFacts, tierMinTokens: number,
-  execStartMs: number, p: TurnWritePlan,
-): void => {
-  const store = (key: string, prefixTokens: number, write: CacheWrite): void =>
-    storeCacheEntry(state, key, makeCacheEntry(prefixTokens, write, execStartMs, facts.availabilityDelayMs ?? 0));
-  if (!p.writeEnabled) return;
-  if (p.counts.tailTokens > 0) store(convKey, p.effectiveTarget, p.writeClass);
-  if (p.counts.staticTokens > 0) store(statKey, p.staticTokens, p.staticWriteClass);
-  if (!p.mixed && p.counts.tailTokens > 0 && statKey !== convKey
-    && p.staticTokens >= tierMinTokens && p.staticTokens < p.effectiveTarget) {
-    store(statKey, p.staticTokens, p.writeClass);
+/* Apply adjacent evidence even to pending writes and idle pools. Only
+   copy an idle list if this turn changed what it can still match. */
+const continuousEntries = (
+  entries: readonly CacheEntryState[], facts: CacheTurnFacts, cap: number, active: boolean, atMs: number,
+): CacheEntryState[] | undefined => {
+  const touches = active && facts.warmerTouchesMs ? [...facts.warmerTouchesMs].sort((a, b) => a - b) : undefined;
+  let kept: CacheEntryState[] | undefined = active ? [] : undefined;
+  for (let i = 0; i < entries.length; i++) {
+    let e = entries[i];
+    const n = coverage(e, facts, cap);
+    if (touches) for (const t of touches) if (t <= atMs && readable(e, t)) e = refresh(e, t, facts);
+    if (!kept && n === e.prefixTokens) continue;
+    kept ??= entries.slice(0, i);
+    if (n > 0 && (!active || atMs < e.expiryMs)) kept.push(clipped(e, facts, n));
   }
+  return kept;
+};
+const currentPool = (state: CacheState, key: string, facts: CacheTurnFacts, atMs: number): CacheEntryState[] => {
+  const cap = commonTokens(facts);
+  let current: CacheEntryState[] | undefined;
+  for (const [k, entries] of state) {
+    const kept = continuousEntries(entries, facts, cap, k === key, atMs);
+    if (k === key) current = kept;
+    else if (kept) replacePool(state, k, kept);
+  }
+  return current ?? [];
+};
+
+const breakpoints = (tier: Tier, facts: CacheTurnFacts, input: EstimationInputs) => {
+  const tail = resolveWriteById(tier, facts.writeId, input, facts.implicitTtlSeconds);
+  const target = Math.min(eligibleInput(facts), facts.writeTargetTokens ?? Infinity);
+  const selected = facts.staticWriteId === undefined ? undefined : resolveWriteById(tier, facts.staticWriteId, input);
+  const n = facts.staticPrefixTokens ?? 0;
+  const boundary = selected && selected.id !== 'implicit' && n >= tier.cache.minTokens && n <= target ? n : 0;
+  if (boundary && selected?.id === '5m' && tail.id === '1h') throw new Error('1h breakpoint must precede 5m');
+  // OpenAI applies the longest overlapping lifetime to each selected write.
+  const head = boundary && selected && tail.id !== '12h' ? selected : tail;
+  const enabled = facts.writeEnabled !== false && target >= tier.cache.minTokens;
+  const longEnd = tail.id === '12h' || tail.id === '1h' ? target : boundary;
+  return { tail, head, target, boundary, enabled, longEnd: enabled ? longEnd : 0 };
+};
+type Breakpoints = ReturnType<typeof breakpoints>;
+const wider = (e: CacheEntryState, best?: CacheEntryState): boolean => !best || e.prefixTokens > best.prefixTokens ||
+  (e.prefixTokens === best.prefixTokens && (e.ttlSeconds > best.ttlSeconds || (e.ttlSeconds === best.ttlSeconds && e.expiryMs > best.expiryMs)));
+
+const lookup = (entries: CacheEntryState[], plan: Breakpoints, atMs: number, minimum: number) => {
+  let hit: CacheEntryState | undefined;
+  let long: CacheEntryState | undefined;
+  let stat: CacheEntryState | undefined;
+  for (const e of entries) {
+    if (!readable(e, atMs) || e.prefixTokens > plan.target || e.prefixTokens < minimum) continue;
+    if (wider(e, hit)) hit = e;
+    if ((e.classId === '12h' || e.classId === '1h') && wider(e, long)) long = e;
+    if (e.staticPrefixKey !== undefined && wider(e, stat)) stat = e;
+  }
+  // Anthropic excludes a 5m hit only if a later 1h breakpoint misses.
+  if (hit?.classId === '5m' && hit.prefixTokens < plan.longEnd && plan.head.id === '1h') hit = long;
+  const matched = hit?.prefixTokens ?? 0;
+  // OpenAI bills upgrades, not the already-long portion or a short tail beyond the upgrade.
+  const upgrade = plan.head.id === '12h' ? Math.max(0, Math.min(matched, plan.longEnd) - (long?.prefixTokens ?? 0)) : 0;
+  return { hit, long, stat, matched, upgrade };
+};
+type Lookup = ReturnType<typeof lookup>;
+
+const refreshHits = (entries: CacheEntryState[], found: Lookup, facts: CacheTurnFacts, atMs: number): number => {
+  const { hit, long, stat, matched, upgrade } = found;
+  if (matched === upgrade) return Infinity;
+  let dependency = Infinity;
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if ((e !== hit && e !== long && e !== stat) || e.prefixTokens > matched) continue;
+    if (upgrade && e.classId === '30m' && e.prefixTokens <= upgrade + (long?.prefixTokens ?? 0)) continue;
+    const updated = refresh(e, atMs, facts);
+    entries[i] = updated;
+    if (e === long || e.classId === 'implicit') dependency = updated.expiryMs;
+  }
+  return dependency;
+};
+
+/* Assume the most recent 20 conversation writes are reachable lookup
+   positions. Static breakpoints are selected separately. Implicit matches
+   need only the longest currently available prefix and pending writes. */
+const LOOKBACK = 20;
+const retainEntry = (entries: CacheEntryState[], next: CacheEntryState, atMs: number): void => {
+  if (next.createdMs >= next.expiryMs) return;
+  if (next.classId === 'implicit') {
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const e = entries[i];
+      if (e.prefixTokens <= next.prefixTokens && e.expiryMs <= next.expiryMs && next.createdMs <= Math.max(atMs, e.createdMs)) entries.splice(i, 1);
+    }
+  } else if (entries.length >= LOOKBACK) {
+    const stat = next.staticPrefixKey !== undefined;
+    let count = 0;
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if ((entries[i].staticPrefixKey !== undefined) === stat && ++count >= LOOKBACK) entries.splice(i, 1);
+    }
+  }
+  entries.push(next);
+};
+
+const storeWrite = (
+  entries: CacheEntryState[], tier: Tier, facts: CacheTurnFacts, atMs: number, dependency: number,
+  prefixTokens: number, write: CacheWrite, staticPrefixKey?: string,
+): void => {
+  const restricted = (write.id === '12h' && facts.suffixOnly) || (write.id === 'implicit' && facts.implicitRefresh === false);
+  const expiryMs = Math.min(atMs + write.ttlSeconds * 1000, restricted ? dependency : Infinity);
+  retainEntry(entries, {
+    prefixKey: facts.prefixKey, staticPrefixKey, prefixTokens, classId: write.id, ttlSeconds: write.ttlSeconds,
+    rawTokens: staticPrefixKey ? facts.rawStaticPrefixTokens : facts.rawInputTokens,
+    expiryMs, createdMs: atMs + (facts.availabilityDelayMs ?? 0), refreshFloorMs: refreshFloorMsFor(tier, write),
+  }, atMs);
+};
+
+const billWrites = (plan: Breakpoints, found: Lookup) => {
+  const { head, tail, boundary, target, enabled } = plan;
+  const covered = head.id === '12h' ? found.long?.prefixTokens ?? 0 : found.matched;
+  const first = enabled ? Math.max(0, boundary - covered) : 0;
+  const writeTokens = enabled ? target - found.matched + found.upgrade : 0;
+  const last = writeTokens - first;
+  const writeClasses: CacheWriteSlice[] = [];
+  if (first && last && head.id !== tail.id) writeClasses.push({ classId: head.id, tokens: first }, { classId: tail.id, tokens: last });
+  else if (writeTokens) writeClasses.push({ classId: first ? head.id : tail.id, tokens: writeTokens });
+  const writeClassId = writeTokens ? (first >= last ? head.id : tail.id) : undefined;
+  return { first, last, writeTokens, writeClassId, writeClasses };
+};
+
+const executionStart = (tier: Tier, facts: CacheTurnFacts, input: EstimationInputs): number => {
+  const atMs = facts.submittedStartMs + (tier.freezeWhileWaiting ? tierWait(tier, input) * 1000 : 0);
+  const delay = facts.availabilityDelayMs ?? 0;
+  if (!Number.isFinite(atMs + delay) || atMs < facts.submittedStartMs || delay < 0) throw new Error('Invalid cache clock');
+  return atMs;
 };
 
 export const advanceCacheTurn = (
   state: CacheState, profile: ProviderProfile, tier: Tier, facts: CacheTurnFacts, input: EstimationInputs,
 ): CacheTurnOutcome => {
-  const execStartMs = facts.submittedStartMs + (tier.freezeWhileWaiting ? tierWait(tier, input) * 1000 : 0);
-  const trailing = Math.min(facts.inputTokens, Math.max(0, facts.trailingUncachedTokens ?? 0));
-  const { convKey, statKey, found } = matchCacheEntries(state, profile, tier, facts, execStartMs, trailing);
-  const readTokens = found.matchedTokens > 0 ? cacheableReadTokens(tier, found.matchedTokens, facts.inputTokens - found.matchedTokens) : 0;
-  const plan = turnWritePlan(tier, facts, input, trailing, found);
-  refreshFoundEntries(tier, found, execStartMs);
-  storePlanWrites(state, convKey, statKey, facts, tier.cache.minTokens, execStartMs, plan);
-  return {
-    readTokens, writeTokens: plan.writeTokens, writeClasses: plan.writeClasses, writeClassId: plan.writeClassId,
-    ordinaryTokens: Math.max(0, facts.inputTokens - readTokens - plan.writeTokens),
-    matchedTokens: found.matchedTokens, hit: readTokens > 0, execStartMs,
-  };
+  const execStartMs = executionStart(tier, facts, input);
+  const key = poolKey(profile.id, tier.cachePool ?? 'shared');
+  const plan = breakpoints(tier, facts, input);
+  const entries = currentPool(state, key, facts, execStartMs);
+  const found = lookup(entries, plan, execStartMs, tier.cache.minTokens);
+  const { first, last, writeTokens, writeClasses, writeClassId } = billWrites(plan, found);
+  const dependency = refreshHits(entries, found, facts, execStartMs);
+  if (first && facts.staticPrefixKey) storeWrite(entries, tier, facts, execStartMs, dependency, plan.boundary, plan.head, facts.staticPrefixKey);
+  if (last) storeWrite(entries, tier, facts, execStartMs, dependency, plan.target, plan.tail);
+  replacePool(state, key, entries);
+  const matchedTokens = found.matched;
+  const reads = cacheableReadTokens(tier, matchedTokens, facts.inputTokens - matchedTokens) - found.upgrade;
+  const readTokens = tier.freezeWhileWaiting ? reads * clamp01(input.batchCacheScale) : reads;
+  const ordinaryTokens = facts.inputTokens - readTokens - writeTokens;
+  return { readTokens, writeTokens, writeClasses, writeClassId, ordinaryTokens, matchedTokens, hit: readTokens > 0, execStartMs };
 };
 
 /* Measured-mode Step carrying a stateful outcome's exact token split. */
 export const cacheOutcomeStep = (base: Step, outcome: CacheTurnOutcome): Step => {
   const inputTokens = outcome.readTokens + outcome.writeTokens + outcome.ordinaryTokens;
   const share = (n: number): number => (inputTokens > 0 ? n / inputTokens : 0);
-  const classes = outcome.writeClasses ?? [];
-  const writeSharesByClass = classes.length > 0
-    ? Object.fromEntries(classes.filter((slice) => slice.tokens > 0).map((slice) => [slice.classId, share(slice.tokens)]))
-    : outcome.writeTokens > 0 && outcome.writeClassId ? { [outcome.writeClassId]: share(outcome.writeTokens) } : undefined;
+  const writeSharesByClass: Record<string, number> | undefined = outcome.writeTokens ? {} : undefined;
+  if (writeSharesByClass) for (const slice of outcome.writeClasses) writeSharesByClass[slice.classId] = share(slice.tokens);
   return {
     ...base, inputTokens, liveCache: share(outcome.readTokens), batchCache: share(outcome.readTokens),
     newTokenShare: share(outcome.writeTokens), liveCacheSd: 0, batchCacheSd: 0,
@@ -1144,9 +1177,6 @@ export const priceTurn = (
   return { breakdown: ev.cost, face: ev.face, expectedCost: ev.expectedCost, expectedCostSd: ev.expectedCostSd, faceCost: ev.faceCost, tier, hold, waitSeconds: tierWait(tier, input) };
 };
 
-export const cloneCacheState = (state: CacheState): CacheState =>
-  new Map([...state.entries()].map(([k, v]) => [k, v.map((e) => ({ ...e }))]));
-
 /* Advance a stateful cache turn and price it in measured mode. Advances
    the GIVEN state: callers evaluating alternative routes for one turn
    pass cloneCacheState copies and commit only the chosen copy. */
@@ -1157,7 +1187,8 @@ export const priceStatefulTurn = (
   const tier = tierById(profile, route);
   const outcome = advanceCacheTurn(state, profile, tier, facts, input);
   const shaped: EstimationInputs = {
-    ...input, profileId: profile.id, cacheMode: 'measured',
+    // The stateful outcome already moved degraded reads into ordinary input.
+    ...input, profileId: profile.id, cacheMode: 'measured', batchCacheScale: 1,
     cacheWriteIds: outcome.writeClassId ? { ...input.cacheWriteIds, [route]: outcome.writeClassId } : input.cacheWriteIds,
   };
   const priced = priceTurn(profile, route, cacheOutcomeStep(baseStep, outcome), shaped, hold, holdRatePerSecond);

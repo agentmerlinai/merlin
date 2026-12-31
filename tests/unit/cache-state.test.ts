@@ -12,6 +12,8 @@ import {
   advanceCacheTurn,
   cloneCacheState,
   createCacheState,
+  longestSessionEntry,
+  sessionPoolWallLifeSec,
   priceStatefulTurn,
   priceTurn,
   pruneCacheState,
@@ -117,7 +119,7 @@ test('cross-model switch never reads prior model cache; switching back reuses it
 test('compaction invalidates conversation prefix but static prefix still reads', () => {
   const p = profileById(SONNET);
   const s = createCacheState();
-  turn(s, p, 'live', {});
+  turn(s, p, 'live', { staticWriteId: '1h' });
   const o = turn(s, p, 'live', { submittedStartMs: MIN, compaction: true, prefixTokens: 6000, writeTargetTokens: 6000, inputTokens: 9000, staticPrefixTokens: 4000 });
   assert.equal(o.readTokens, 4000);
   assert.equal(o.writeTokens, 2000);
@@ -198,6 +200,15 @@ test('entry is unreadable before availabilityDelayMs and after expiry', () => {
   const b = createCacheState();
   turn(b, p, 'live', { availabilityDelayMs: 5000 });
   assert.equal(turn(b, p, 'live', { submittedStartMs: 300_000, writeEnabled: false }).readTokens, 0);
+});
+
+test('invalid cache clocks and retention fail before they can invalidate an earlier write', () => {
+  const s = createCacheState();
+  turn(s, gemini, 'live', {});
+  for (const over of [{ availabilityDelayMs: -1 }, { submittedStartMs: NaN }, { implicitTtlSeconds: Infinity }]) {
+    assert.throws(() => turn(s, gemini, 'live', { ...over, prefixTokens: 0 }), /Invalid/);
+  }
+  assert.ok(turn(s, gemini, 'live', { submittedStartMs: MIN }).hit);
 });
 
 test('OpenAI live, background, and batch pools never read each other', () => {
@@ -312,16 +323,185 @@ test('implicit write price honours futureWrite multiplier identically in measure
   }
 });
 
-test('pruneCacheState removes only expired entries and empty keys', () => {
-  const p = profileById(SONNET);
+const sol = profileById('openai-gpt-6.2-sol');
+const claude = profileById(SONNET);
+const gemini = profileById('gemini-helium');
+const keys = { prefixKey: 's1', staticPrefixKey: 's1-static' };
+const life = (s: CacheState, p: ProviderProfile, atMs: number, over: Partial<CacheTurnFacts> = {}) => {
+  const tier = tierById(p, 'live');
+  return sessionPoolWallLifeSec(s, p.id, tier.cachePool ?? 'shared', { ...keys, ...over }, tier.cache.minTokens, atMs);
+};
+
+test('pruning a mixed write leaves its longer lease until exact expiry', () => {
   const s = createCacheState();
-  turn(s, p, 'live', { prefixKey: 'a', staticPrefixKey: 'a-static' });
-  turn(s, p, 'live', { prefixKey: 'b', staticPrefixKey: 'b-static', submittedStartMs: 200_000 });
-  assert.equal(s.size, 4);
+  turn(s, claude, 'live', { staticWriteId: '1h' });
   pruneCacheState(s, 300_000);
-  assert.equal(s.size, 2);
-  assert.equal([...s.values()].flat().length, 2);
-  assert.ok([...s.values()].flat().every((e) => e.expiryMs > 300_000));
-  pruneCacheState(s, 500_000);
+  assert.equal(life(s, claude, 300_000), 3300);
+  assert.equal(turn(s, claude, 'live', { submittedStartMs: 300_000, writeEnabled: false }).readTokens, 4000);
+  pruneCacheState(s, 3900_000);
   assert.equal(s.size, 0);
+});
+
+test('a full write never invents a shorter explicit breakpoint, even at the same static length', () => {
+  for (const p of [claude, sol]) {
+    const s = createCacheState();
+    turn(s, p, 'live', {});
+    assert.equal(life(s, p, 0), tierById(p, 'live').cache.retentionSeconds);
+    for (const over of [{ prefixTokens: 4000 }, { compaction: true }, { prefixKey: 'different' }]) {
+      assert.equal(life(s, p, 0, over), 0);
+      assert.equal(turn(cloneCacheState(s), p, 'live', over).readTokens, 0);
+    }
+  }
+});
+
+test('a static hit needs the written boundary, both identities, static coverage and common-prefix evidence', () => {
+  const s = createCacheState();
+  turn(s, sol, 'live', { staticWriteId: '12h', prefixTokens: 0 });
+  const compact = { compaction: true, staticPrefixTokens: 4000, prefixTokens: 4000 };
+  assert.equal(life(s, sol, MIN, compact), 43140);
+  for (const changed of [{ prefixTokens: 3999 }, { staticPrefixTokens: 3999 }, { staticPrefixKey: 'other' }, { prefixKey: 'other' }]) {
+    const over = { ...compact, ...changed };
+    assert.equal(life(s, sol, MIN, over), 0);
+    assert.equal(turn(cloneCacheState(s), sol, 'live', over).readTokens, 0);
+  }
+});
+
+test('a turn in another pool breaks continuity for all older boundaries, including pending writes', () => {
+  for (const mutation of [{ prefixTokens: 0 }, { compaction: true, staticPrefixTokens: 0 }]) {
+    const s = createCacheState();
+    turn(s, sol, 'live', { writeId: '12h', staticWriteId: '12h', availabilityDelayMs: 40 * MIN });
+    const batch = turn(s, sol, 'batch', { ...mutation, inputTokens: 22_000 });
+    assert.equal(batch.readTokens, 0);
+    assert.equal(life(s, sol, 45 * MIN), 0);
+    const back = turn(s, sol, 'live', { submittedStartMs: 45 * MIN, inputTokens: 23_000, prefixTokens: 22_000 });
+    assert.equal(back.readTokens, 0);
+    assert.equal(back.writeTokens, 23_000);
+  }
+});
+
+test('inactive pools retain only the earlier, actually written common boundary', () => {
+  const s = createCacheState();
+  turn(s, sol, 'live', { writeId: '12h', inputTokens: 7000 });
+  turn(s, sol, 'live', { writeId: '12h', prefixTokens: 7000 });
+  turn(s, sol, 'batch', { prefixTokens: 8000 });
+  assert.equal(turn(s, sol, 'live', { submittedStartMs: 45 * MIN }).readTokens, 7000);
+});
+
+test('OpenAI charges an upgrade only on short coverage, preserving reads of the long portion', () => {
+  const s = createCacheState();
+  turn(s, sol, 'live', { staticWriteId: '12h' });
+  const upgrade = turn(s, sol, 'live', { writeId: '12h', inputTokens: 23_000 });
+  assert.equal(upgrade.readTokens, 4000);
+  assert.deepEqual(upgrade.writeClasses, [{ classId: '12h', tokens: 19_000 }]);
+  conserved(upgrade, 23_000);
+  assert.equal(turn(s, sol, 'live', { submittedStartMs: 60 * MIN, prefixTokens: 23_000, inputTokens: 23_000 }).readTokens, 23_000);
+});
+
+test('OpenAI mixed upgrade excludes the upgraded prefix from reads; a later long breakpoint covers both writes', () => {
+  const s = createCacheState();
+  turn(s, sol, 'live', {});
+  const upgrade = turn(s, sol, 'live', { staticWriteId: '12h', inputTokens: 21_000 });
+  assert.equal(upgrade.readTokens, 16_000);
+  assert.deepEqual(upgrade.writeClasses, [{ classId: '12h', tokens: 4000 }, { classId: '30m', tokens: 1000 }]);
+  conserved(upgrade, 21_000);
+  const short = createCacheState();
+  turn(short, sol, 'live', {});
+  const reversed = turn(short, sol, 'live', { staticWriteId: '30m', writeId: '12h' });
+  assert.deepEqual(reversed.writeClasses, [{ classId: '12h', tokens: 20_000 }]);
+  assert.equal(turn(short, sol, 'live', { submittedStartMs: 60 * MIN }).readTokens, 20_000);
+});
+
+test('Anthropic excludes earlier short hits on a later long miss, not an equal or later hit', () => {
+  const s = createCacheState();
+  turn(s, claude, 'live', { staticWriteId: '1h' });
+  const longer = turn(cloneCacheState(s), claude, 'live', { inputTokens: 21_000, writeId: '1h' });
+  assert.equal(longer.readTokens, 4000);
+  assert.deepEqual(longer.writeClasses, [{ classId: '1h', tokens: 17_000 }]);
+  const same = turn(s, claude, 'live', { writeId: '1h' });
+  assert.equal(same.readTokens, 20_000);
+  const earlier = turn(s, claude, 'live', { staticWriteId: '1h', staticPrefixTokens: 8000 });
+  assert.equal(earlier.readTokens, 20_000);
+  assert.equal(earlier.writeTokens, 0);
+  assert.throws(() => turn(s, claude, 'live', { staticWriteId: '5m', writeId: '1h' }), /precede/);
+});
+
+test('a delayed upgrade does not hide the old short entry or reset TTL at availability', () => {
+  const s = createCacheState();
+  turn(s, sol, 'live', {});
+  const paid = turn(s, sol, 'live', { submittedStartMs: MIN, writeId: '12h', availabilityDelayMs: 40 * MIN });
+  assert.equal(paid.writeTokens, 20_000);
+  assert.equal(paid.readTokens, 0);
+  assert.equal(life(s, sol, 2 * MIN), 1680);
+  assert.equal(life(s, sol, 40 * MIN), 0);
+  assert.equal(life(s, sol, 41 * MIN), 40800);
+});
+
+test('OpenAI long-read and paid suffix renewal are independent assumptions; a short read always gets the floor', () => {
+  const s = createCacheState();
+  turn(s, sol, 'live', { writeId: '12h' });
+  const at = 710 * MIN;
+  const after = (over: Partial<CacheTurnFacts>) => {
+    const branch = cloneCacheState(s);
+    turn(branch, sol, 'live', { submittedStartMs: at, writeId: '12h', ...over });
+    return life(branch, sol, at);
+  };
+  assert.equal(after({}), 1800);
+  assert.equal(after({ fullLongRefresh: true }), 43200);
+  assert.equal(after({ fullLongRefresh: true, writeId: '30m' }), 1800);
+  assert.equal(after({ inputTokens: 21_000 }), 43200);
+  assert.equal(after({ inputTokens: 21_000, suffixOnly: true }), 1800);
+  assert.equal(life(s, sol, at), 600);
+});
+
+test('Batch sensitivity moves reads to ordinary input once, without changing physical matches or fleet pricing', () => {
+  const s = createCacheState(), input = { ...inputFor(sol.id), batchCacheScale: 0.4, tierWaitSeconds: { batch: 10 } };
+  const step: Step = {
+    id: 't', workload: 'triage', label: 't', inputTokens: 25_000, outputTokens: 0,
+    liveCache: 0.8, batchCache: 0.8, newTokenShare: 0.2, toolSeconds: 0,
+  };
+  for (const route of ['batch', 'live'] as const) {
+    turn(s, sol, route, { writeId: '12h' });
+    const next = facts({ submittedStartMs: 60 * MIN, inputTokens: step.inputTokens });
+    const { outcome, priced } = priceStatefulTurn(s, sol, route, step, next, input);
+    const read = route === 'batch' ? 8000 : 20_000;
+    assert.deepEqual([outcome.matchedTokens, outcome.readTokens, outcome.writeTokens, outcome.ordinaryTokens], [20_000, read, 5000, 20_000 - read]);
+    const fleet = priceTurn(sol, route, step, input).face;
+    assert.ok(Math.abs(fleet.cacheRead - read * priceFor(sol, route, step.inputTokens).cacheRead / 1e6) < 1e-12);
+    assert.ok(Math.abs(priced.face.cacheRead - fleet.cacheRead) < 1e-12);
+    assert.ok(Math.abs(priced.face.ordinary - fleet.ordinary) < 1e-12);
+  }
+});
+
+test('implicit hits respect both raw and provider boundaries, and cannot recover a clipped suffix', () => {
+  const s = createCacheState();
+  turn(s, gemini, 'live', { inputTokens: 100_000, rawInputTokens: 100_000 });
+  const check = { inputTokens: 160_000, prefixTokens: 100_000, rawPrefixTokens: 80_000, writeEnabled: false };
+  assert.equal(turn(s, gemini, 'live', check).readTokens, 80_000);
+  assert.equal(turn(s, gemini, 'live', { ...check, rawPrefixTokens: 130_000 }).readTokens, 80_000);
+});
+
+test('Gemini can reuse a partial leading match; the minimum and trailing recompute cliff apply to that match', () => {
+  const s = createCacheState();
+  turn(s, gemini, 'live', {});
+  const tier = tierById(gemini, 'live');
+  for (const [prefixTokens, growth, expected] of [[4095, 2050, 0], [4096, 2049, 2046], [4096, 2050, 4096]]) {
+    const over = { prefixTokens, inputTokens: prefixTokens + growth };
+    const e = longestSessionEntry(s, gemini.id, tier.cachePool ?? 'shared', { ...keys, ...over }, tier.cache.minTokens, MIN);
+    assert.equal(e?.prefixTokens ?? 0, expected ? prefixTokens : 0);
+    const o = turn(cloneCacheState(s), gemini, 'live', over);
+    assert.equal(o.readTokens, expected);
+    conserved(o, over.inputTokens);
+  }
+  turn(s, gemini, 'live', { prefixTokens: 5000, writeEnabled: false });
+  assert.equal(turn(s, gemini, 'live', {}).readTokens, 5000);
+});
+
+test('implicit reads refresh by default; a zero TTL cannot leave a readable entry', () => {
+  for (const [ttl, implicitRefresh, expected] of [[0, true, 0], [300, false, 0], [300, undefined, 240]] as const) {
+    const s = createCacheState();
+    const opts = { implicitTtlSeconds: ttl, implicitRefresh };
+    turn(s, gemini, 'live', opts);
+    turn(s, gemini, 'live', { ...opts, submittedStartMs: 4 * MIN });
+    assert.equal(life(s, gemini, 5 * MIN), expected);
+  }
 });
