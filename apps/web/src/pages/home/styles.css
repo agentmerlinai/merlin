@@ -412,7 +412,10 @@
 [data-art] .lockers {
   --lockers-gap: clamp(var(--space-1_5), 1.2cqw, var(--space-3));
   --lockers-cell-pad: clamp(var(--space-1_5), 1.3cqw, var(--space-2));
-  --lockers-pod: clamp(var(--space-5), 4.4cqw, var(--space-10));
+  /* Glyph size floors at the art-role minimum (--icon-size-7xl = 20px):
+     the floor sits on the icon itself, never on a wrapper it then shrinks
+     inside, so the robot cannot fall below legibility on narrow cells. */
+  --lockers-agent: clamp(var(--icon-size-7xl), 4.4cqw, var(--icon-size-8xl));
   display: flex;
   flex-direction: column;
   gap: clamp(var(--space-3), 2.4cqw, var(--space-5));
@@ -493,34 +496,35 @@
 }
 [data-art] .lockers__lock .icon {
   /* Art role floor: the duotone fill stays legible at 20px. */
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--icon-size-7xl);
+  height: var(--icon-size-7xl);
 }
 [data-art] .lockers__agent {
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--lockers-pod);
-  block-size: var(--lockers-pod);
+  inline-size: var(--lockers-agent);
+  block-size: var(--lockers-agent);
   color: var(--art-ink-contrast);
 }
 [data-art] .lockers__agent--breach {
-  inline-size: calc(var(--lockers-pod) * 1.15);
-  block-size: calc(var(--lockers-pod) * 1.15);
+  inline-size: calc(var(--lockers-agent) * 1.15);
+  block-size: calc(var(--lockers-agent) * 1.15);
   color: var(--color-error-fg);
 }
 [data-art] .lockers__agent .icon {
-  width: 62%;
-  height: 62%;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 /* Rogue agent: the canonical robot icon in red plus two slanted brows. The
    icon supplies the exact head, antenna, eyes, mouth and stroke weight. */
 [data-art] .lockers__rogue {
   position: relative;
   display: block;
-  inline-size: 62%;
-  block-size: 62%;
+  inline-size: 100%;
+  block-size: 100%;
 }
 [data-art] .lockers__agent .lockers__rogue .icon {
   position: absolute;
@@ -533,7 +537,9 @@
   position: absolute;
   inset-block-start: 34.0278%;
   inline-size: 18.0556%;
-  block-size: 5.5556%;
+  /* Fixed token height, not a percentage: a proportional brow goes
+     subpixel on narrow cells and merges into the head as one blob. */
+  block-size: var(--space-0_5);
   background: currentColor;
   transform: translate(-50%, -50%) rotate(22deg);
 }
@@ -855,9 +861,28 @@
   [data-art] .hosts__crossing { gap: var(--space-1); }
   [data-art] .hosts__bay { padding: var(--space-1); gap: var(--space-1); }
   [data-art] .hosts__slot { flex-basis: calc((100% - var(--space-1)) / 2); block-size: var(--space-8); }
-  [data-art] .hosts__flyer::before { inline-size: var(--space-3); }
-  [data-art] .hosts__flyer::after { inline-size: var(--space-2); }
-  [data-art] .hosts__flyer .icon { width: var(--icon-size-7xl); height: var(--icon-size-7xl); }
+  /* Streak reach (2px gap + 6px streak = 8px) must stay below the smallest
+     inter-flyer gap; the 12px flight inset keeps the first tip in-stream. */
+  [data-art] .hosts__flight { inset-inline: var(--space-3); }
+  [data-art] .hosts__flyer::before,
+  [data-art] .hosts__flyer::after { inset-inline-end: calc(100% + var(--space-0_5)); }
+  [data-art] .hosts__flyer::before { inline-size: var(--space-1_5); }
+  [data-art] .hosts__flyer::after { inline-size: var(--space-1); }
+  [data-art] .hosts__flyer .icon { width: var(--icon-size-6xl); height: var(--icon-size-6xl); }
+}
+
+/* Smallest phones: narrower bays widen the stream enough for the 8px reach
+   (label already wraps below 340px at the desktop bay share). */
+@container (max-width: 340px) {
+  [data-art] .hosts { --hosts-bay: 24%; }
+}
+
+/* 481-563px: desktop reach (24px) exceeds the gap here; shortened streaks
+   keep the 28px robots clear until the desktop geometry fits at 564px. */
+@container (min-width: 481px) and (max-width: 563px) {
+  [data-art] .hosts__flight { inset-inline: var(--space-4); }
+  [data-art] .hosts__flyer::before { inline-size: var(--space-1_5); }
+  [data-art] .hosts__flyer::after { inline-size: var(--space-1); }
 }
 
 /* Compatibility wall: any harness that speaks to a local endpoint runs

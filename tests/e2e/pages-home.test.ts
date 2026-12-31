@@ -426,6 +426,43 @@ test('nav: desktop keeps the inline header and retires the menu trigger', async 
 
 
 
+/* The sealed-lockers fleet: every agent glyph holds the art-role floor
+   (20px) at every width, the rogue brows never go subpixel, and no glyph
+   leaves its cell. The floor is measured on the rendered glyph, so a
+   wrapper-relative shrink cannot pass by construction. */
+test('home: locker agents hold the art size floor at every width', async () => {
+  for (const [width, height] of [[320, 700], [375, 812], [390, 844], [768, 1024], [1440, 900]] as const) {
+    await setViewport(width, height);
+    await navigate('/');
+    await waitFor(() => evaluate('document.documentElement.dataset.islands === "ready"'), 5000, 'islands');
+    await evaluate('document.querySelector(".lockers__cells")?.scrollIntoView({ block: "center" })');
+    await waitFor(() => evaluate('document.querySelectorAll(".lockers__agent svg").length === 24'), 5000, 'locker agents');
+    const probe = await evaluate<{ agents: number; minGlyph: number; brows: number; minBrow: number; escaped: number }>(`(() => {
+      const boxes = [...document.querySelectorAll('.lockers__agent svg')].map((svg) => svg.getBoundingClientRect());
+      const brows = [...document.querySelectorAll('.lockers__rogue-brow')].map((brow) => brow.getBoundingClientRect().height);
+      const escaped = [...document.querySelectorAll('.lockers__sandbox')].filter((cell) => {
+        const box = cell.getBoundingClientRect();
+        const glyph = cell.querySelector('.lockers__agent svg')?.getBoundingClientRect();
+        return !glyph || glyph.left < box.left || glyph.right > box.right || glyph.top < box.top || glyph.bottom > box.bottom;
+      }).length;
+      return {
+        agents: boxes.length,
+        minGlyph: Math.min(...boxes.map((box) => Math.min(box.width, box.height))),
+        brows: brows.length,
+        minBrow: Math.min(...brows),
+        escaped,
+      };
+    })()`);
+    const at = `${width}x${height}`;
+    assert.equal(probe.agents, 24, `${at}: the fleet renders 24 agents`);
+    assert.ok(probe.minGlyph >= 19.5, `${at}: smallest agent glyph is ${probe.minGlyph}px, under the 20px art floor`);
+    assert.equal(probe.brows, 2, `${at}: the rogue wears two brows`);
+    assert.ok(probe.minBrow >= 1.9, `${at}: thinnest brow is ${probe.minBrow}px, under the 2px floor`);
+    assert.equal(probe.escaped, 0, `${at}: no agent glyph leaves its cell`);
+  }
+  assert.deepEqual(errors, []);
+});
+
 test('home: one named heading fits the phone viewport', async () => {
   await setViewport(390, 844);
   await navigate('/');
