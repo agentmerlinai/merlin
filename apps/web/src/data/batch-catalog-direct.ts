@@ -46,7 +46,7 @@ const OPENAI_TIER_FACTS = {
     sources: [S.openaiPricing, S.openaiCaching], options: { note: 'Standard processing.' },
   },
   background2h: {
-    endpoint: 'https://api.openai.com/v1/responses · background=true · completion_window="2h" · service_tier="default"',
+    endpoint: 'https://api.openai.com/v1/responses · background=true · background_options.completion_window="2h" · service_tier="default"',
     sources: [S.openaiPricing, S.openaiBackground, S.openaiCaching],
     options: {
       typicalWaitSeconds: 7_200, targetSeconds: 7_200, freezeWhileWaiting: true, cachePool: 'openai-background',
@@ -54,7 +54,7 @@ const OPENAI_TIER_FACTS = {
     },
   },
   background8h: {
-    endpoint: 'https://api.openai.com/v1/responses · background=true · completion_window="8h" · service_tier="default"',
+    endpoint: 'https://api.openai.com/v1/responses · background=true · background_options.completion_window="8h" · service_tier="default"',
     sources: [S.openaiPricing, S.openaiBackground, S.openaiCaching],
     options: {
       typicalWaitSeconds: 28_800, targetSeconds: 28_800, freezeWhileWaiting: true, cachePool: 'openai-background',
