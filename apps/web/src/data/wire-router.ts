@@ -504,6 +504,10 @@ const nonLiveCandidatesOf = (profile: ProviderProfile): WireActionCandidate[] =>
   return out;
 };
 
+/* Routable iff wire-gap has a non-Live action to choose: a candidate-count
+   test would wrongly admit Live-only profiles that emit duplicate writes. */
+export const isWireRoutable = (profile: ProviderProfile): boolean => nonLiveCandidatesOf(profile).length > 0;
+
 export const wireCandidates = (
   profile: ProviderProfile, opts: { includeStaticMixed: boolean },
 ): { candidates: WireActionCandidate[]; baselineIndex: number } => {

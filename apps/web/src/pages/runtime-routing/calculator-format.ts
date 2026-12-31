@@ -1,5 +1,6 @@
 import { PROVIDER_PROFILES, type ProviderProfile, type Route } from '../../data/batch-catalog.ts';
 import { formatNumber, formatPercent, formatUsd } from '../../data/batch-workloads.ts';
+import { isWireRoutable } from '../../data/wire-router.ts';
 
 /* Formatting and catalog-derived lookups shared by the calculator UI modules. */
 
@@ -18,10 +19,14 @@ export const rate = (value: number): string =>
 
 export const multiplier = (value: number): string => `${formatNumber(value, 2)}×`;
 
-export const PROVIDERS: readonly string[] = [...new Set(PROVIDER_PROFILES.map((profile) => profile.provider))];
+/* Calculator offers only profiles wire-gap can route off Live; the catalog
+   itself keeps Live-only profiles for other pages. */
+const ROUTABLE_PROFILES: readonly ProviderProfile[] = PROVIDER_PROFILES.filter(isWireRoutable);
+
+export const PROVIDERS: readonly string[] = [...new Set(ROUTABLE_PROFILES.map((profile) => profile.provider))];
 
 export const MODELS_BY_PROVIDER: ReadonlyMap<string, readonly ProviderProfile[]> = new Map(
-  PROVIDERS.map((provider) => [provider, PROVIDER_PROFILES.filter((profile) => profile.provider === provider)]),
+  PROVIDERS.map((provider) => [provider, ROUTABLE_PROFILES.filter((profile) => profile.provider === provider)]),
 );
 
 const routeLabels = new Map<Route, string>();

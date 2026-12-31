@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createCacheState, cloneCacheState } from '../../apps/web/src/data/batch-estimation.ts';
-import { profileById } from '../../apps/web/src/data/batch-catalog.ts';
+import { PROVIDER_PROFILES, profileById } from '../../apps/web/src/data/batch-catalog.ts';
 import {
-  DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA, chooseWireAction, wireGapModelFromData,
+  DEFAULT_WIRE_MIN_MARGIN, WIRE_POOL_SWITCH_KAPPA, chooseWireAction, isWireRoutable, wireGapModelFromData,
   type WireGapModelData,
 } from '../../apps/web/src/data/wire-router.ts';
 import {
@@ -183,6 +183,22 @@ test('wire calculator example conversations cover four slices with deterministic
   }
   assert.deepEqual([...perSlice.keys()].sort(), ['cc-fi16', 'codex-fi16', 'pi-fi16', 'pi-local']);
   for (const count of perSlice.values()) assert.equal(count, 3);
+});
+
+test('wire routability is fact-based: a profile is routable iff it has a non-Live tier', () => {
+  assert.equal(isWireRoutable(profileById('deepseek-flash')), false, 'direct DeepSeek Flash is Live-only');
+  assert.equal(isWireRoutable(profileById('openrouter-glm-5.4')), false, 'OpenRouter GLM 5.4 is Live-only');
+  assert.equal(isWireRoutable(profileById('openrouter-deepseek-v4.1-flash-1214')), true, 'OpenRouter DeepSeek Flash has a batch tier and stays routable');
+  assert.equal(isWireRoutable(profileById('anthropic-sonnet-5.6')), true);
+  const nonLive = new Set(['batch', 'background2h', 'background8h', 'flex']);
+  for (const profile of PROVIDER_PROFILES) {
+    assert.equal(isWireRoutable(profile), profile.tiers.some((tier) => nonLive.has(tier.id)), `${profile.id} routability must match its tiers`);
+  }
+  assert.deepEqual(
+    PROVIDER_PROFILES.filter((profile) => !isWireRoutable(profile)).map((profile) => profile.id).sort(),
+    ['deepseek-flash', 'openrouter-glm-5.4'],
+    'only the two Live-only profiles are non-routable',
+  );
 });
 
 test('wire calculator cold-start first turn zeroes kappa and margin, and switching conversations changes totals', () => {
