@@ -6,7 +6,7 @@
       "path": "/",
       "kind": "home",
       "title": "Merlin — Cheaper agents. Sealed sandboxes. Factory magic.",
-      "description": "Agent factory runtime that never switches your model: warm cache stays Live, cold work uses Batch. Spot hosts, zero standing secrets.",
+      "description": "An agent factory runtime that keeps your model and compares API costs before each request. Spot hosts, zero standing secrets.",
       "sections": []
     },
     {
@@ -14,7 +14,7 @@
       "path": "/runtime/",
       "kind": "runtime-overview",
       "title": "Merlin runtime — architecture",
-      "description": "Your model never changes: warm cache on Live, Batch when waiting pays, paused agents while waiting, Spot hosts, no keys inside.",
+      "description": "Your model never changes. Compare route and cache costs, pause agents during deferred calls, and run on Spot hosts without guest credentials.",
       "sections": [
         {
           "id": "freeze-and-resume",
@@ -150,7 +150,7 @@
       "path": "/runtime/routing/",
       "kind": "runtime-routing",
       "title": "Merlin runtime — routing & cost",
-      "description": "Merlin’s first automatic routing policy, Oxford: separate cache pools and Batch traps, pause survival prediction, rollout math and switch margins, Oxford Warm cache warming, a live replay calculator, zero-shot cross-dataset results with limits, and the separate fleet queue estimator.",
+      "description": "Oxford compares route and cache costs without changing the model. Replay a conversation, compare fixed policies, and check how prefix assumptions, queue waits and optional cache warming affect the results.",
       "sections": [
         {
           "id": "calculator",
@@ -158,35 +158,31 @@
         },
         {
           "id": "same-agent",
-          "label": "Why Batch traps routers"
+          "label": "Queue time and cache life"
         },
         {
           "id": "routing",
           "label": "How a decision works"
         },
         {
+          "id": "cost-results",
+          "label": "Results and limits"
+        },
+        {
           "id": "gap-model",
-          "label": "Predicting idle gaps"
+          "label": "Forecast calibration"
         },
         {
-          "id": "candidates",
-          "label": "Pricing the options"
-        },
-        {
-          "id": "rollout-hysteresis",
-          "label": "Rollout and switch gate"
+          "id": "sensitivity",
+          "label": "Sensitivity checks"
         },
         {
           "id": "cache-warming",
           "label": "Opt-in cache warming"
         },
         {
-          "id": "lab",
-          "label": "Interactive lab"
-        },
-        {
-          "id": "cost-results",
-          "label": "Results and limits"
+          "id": "fleet",
+          "label": "Fleet costs"
         }
       ]
     },

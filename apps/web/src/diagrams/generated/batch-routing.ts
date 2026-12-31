@@ -8,14 +8,14 @@ export const readings: DiagramDrawing['readings'] = [
     "direction": "DOWN",
     "bounds": {
       "width": 416,
-      "height": 742.83
+      "height": 797.66
     },
     "groups": [],
     "nodes": [
       {
         "id": "wire",
-        "title": "Request on wire",
-        "meta": "Model unchanged",
+        "title": "Fixed model",
+        "meta": "Route + write TTL",
         "icon": "lightning",
         "size": "md",
         "shape": "card",
@@ -30,8 +30,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "feat",
-        "title": "Read the pause",
-        "meta": "3 simple bands",
+        "title": "Forecast turns",
+        "meta": "Gaps, growth, triggers",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -47,7 +47,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "pools",
         "title": "Price each option",
-        "meta": "Pool life & cost",
+        "meta": "Separate cache copies",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -61,9 +61,9 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "mu",
-        "title": "Simulate ahead",
-        "meta": "12 turns · μ 6t",
+        "id": "path",
+        "title": "Repeat option",
+        "meta": "Branch survival weight",
         "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
@@ -78,7 +78,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "gate",
-        "title": "Switch gate",
+        "title": "Lowest cost?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -87,14 +87,14 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 150,
-        "y": 448,
+        "y": 502.83,
         "width": 116,
         "height": 116
       },
       {
         "id": "stay",
-        "title": "Stay on pool",
-        "meta": "Best on pool",
+        "title": "Keep pool",
+        "meta": "This turn only",
         "icon": "shield-check",
         "size": "md",
         "shape": "card",
@@ -103,14 +103,14 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 16,
-        "y": 658.83,
+        "y": 713.66,
         "width": 184,
         "height": 68
       },
       {
         "id": "move",
         "title": "Switch pool",
-        "meta": "Commit turn 1",
+        "meta": "This turn only",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -119,7 +119,7 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 216,
-        "y": 658.83,
+        "y": 713.66,
         "width": 184,
         "height": 68
       }
@@ -164,7 +164,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "edge-2",
         "from": "pools",
-        "to": "mu",
+        "to": "path",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -181,7 +181,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-3",
-        "from": "mu",
+        "from": "path",
         "to": "gate",
         "arrow": "end",
         "channel": "solid",
@@ -193,9 +193,32 @@ export const readings: DiagramDrawing['readings'] = [
           ],
           [
             208,
-            448
+            418
+          ],
+          [
+            269.58,
+            418
+          ],
+          [
+            269.58,
+            472.83
+          ],
+          [
+            208,
+            472.83
+          ],
+          [
+            208,
+            502.83
           ]
-        ]
+        ],
+        "label": "within wait budget",
+        "labelBox": {
+          "x": 145.42,
+          "y": 448,
+          "width": 122.16,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-4",
@@ -207,34 +230,34 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             188.67,
-            544.67
+            599.5
           ],
           [
             188.67,
-            574
-          ],
-          [
-            196.63,
-            574
-          ],
-          [
-            196.63,
             628.83
           ],
           [
-            108,
+            196.62,
             628.83
           ],
           [
+            196.62,
+            683.66
+          ],
+          [
             108,
-            658.83
+            683.66
+          ],
+          [
+            108,
+            713.66
           ]
         ],
-        "label": "below margin",
+        "label": "same pool",
         "labelBox": {
-          "x": 113.02,
-          "y": 604,
-          "width": 81.61,
+          "x": 133.29,
+          "y": 658.83,
+          "width": 61.33,
           "height": 14.83
         }
       },
@@ -248,42 +271,42 @@ export const readings: DiagramDrawing['readings'] = [
         "points": [
           [
             227.33,
-            544.67
+            599.5
           ],
           [
             227.33,
-            574
-          ],
-          [
-            211.63,
-            574
-          ],
-          [
-            211.63,
             628.83
           ],
           [
-            308,
+            211.62,
             628.83
           ],
           [
+            211.62,
+            683.66
+          ],
+          [
             308,
-            658.83
+            683.66
+          ],
+          [
+            308,
+            713.66
           ]
         ],
-        "label": "clears margin",
+        "label": "other pool",
         "labelBox": {
-          "x": 214.63,
-          "y": 604,
-          "width": 88.36,
+          "x": 214.62,
+          "y": 658.83,
+          "width": 68.09,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
-      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
+      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
+      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
       "legend": [
         {
           "mark": "role",
@@ -306,19 +329,19 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Request on wire: Model unchanged",
-        "Deterministic control plane — Read the pause: 3 simple bands",
-        "Deterministic control plane — Price each option: Pool life & cost",
-        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
-        "Decision — Deterministic control plane — Switch gate",
-        "Product system — Stay on pool: Best on pool",
-        "Product system — Switch pool: Commit turn 1",
-        "Request on wire → Read the pause",
-        "Read the pause → Price each option",
-        "Price each option → Simulate ahead",
-        "Simulate ahead → Switch gate",
-        "Switch gate → Stay on pool (below margin)",
-        "Switch gate → Switch pool (clears margin)"
+        "Product system — Fixed model: Route + write TTL",
+        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
+        "Deterministic control plane — Price each option: Separate cache copies",
+        "Deterministic control plane — Repeat option: Branch survival weight",
+        "Decision — Deterministic control plane — Lowest cost?",
+        "Product system — Keep pool: This turn only",
+        "Product system — Switch pool: This turn only",
+        "Fixed model → Forecast turns",
+        "Forecast turns → Price each option",
+        "Price each option → Repeat option",
+        "Repeat option → Lowest cost? (within wait budget)",
+        "Lowest cost? → Keep pool (same pool)",
+        "Lowest cost? → Switch pool (other pool)"
       ]
     }
   },
@@ -334,8 +357,8 @@ export const readings: DiagramDrawing['readings'] = [
     "nodes": [
       {
         "id": "wire",
-        "title": "Request on wire",
-        "meta": "Model unchanged",
+        "title": "Fixed model",
+        "meta": "Route + write TTL",
         "icon": "lightning",
         "size": "md",
         "shape": "card",
@@ -350,8 +373,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "feat",
-        "title": "Read the pause",
-        "meta": "3 simple bands",
+        "title": "Forecast turns",
+        "meta": "Gaps, growth, triggers",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -367,7 +390,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "pools",
         "title": "Price each option",
-        "meta": "Pool life & cost",
+        "meta": "Separate cache copies",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -381,9 +404,9 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "mu",
-        "title": "Simulate ahead",
-        "meta": "12 turns · μ 6t",
+        "id": "path",
+        "title": "Repeat option",
+        "meta": "Branch survival weight",
         "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
@@ -398,7 +421,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "gate",
-        "title": "Switch gate",
+        "title": "Lowest cost?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -413,8 +436,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "stay",
-        "title": "Stay on pool",
-        "meta": "Best on pool",
+        "title": "Keep pool",
+        "meta": "This turn only",
         "icon": "shield-check",
         "size": "md",
         "shape": "card",
@@ -430,7 +453,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "move",
         "title": "Switch pool",
-        "meta": "Commit turn 1",
+        "meta": "This turn only",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -516,7 +539,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "edge-2",
         "from": "pools",
-        "to": "mu",
+        "to": "path",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -541,7 +564,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-3",
-        "from": "mu",
+        "from": "path",
         "to": "gate",
         "arrow": "end",
         "channel": "solid",
@@ -579,7 +602,14 @@ export const readings: DiagramDrawing['readings'] = [
             94,
             382
           ]
-        ]
+        ],
+        "label": "within wait budget",
+        "labelBox": {
+          "x": 220,
+          "y": 272,
+          "width": 122.16,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-4",
@@ -606,11 +636,11 @@ export const readings: DiagramDrawing['readings'] = [
             340
           ]
         ],
-        "label": "below margin",
+        "label": "same pool",
         "labelBox": {
           "x": 210,
           "y": 374,
-          "width": 81.61,
+          "width": 61.33,
           "height": 14.83
         }
       },
@@ -639,19 +669,19 @@ export const readings: DiagramDrawing['readings'] = [
             424
           ]
         ],
-        "label": "clears margin",
+        "label": "other pool",
         "labelBox": {
-          "x": 132,
+          "x": 152,
           "y": 440,
-          "width": 88.36,
+          "width": 68.09,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
-      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
+      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
+      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
       "legend": [
         {
           "mark": "role",
@@ -674,19 +704,19 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Request on wire: Model unchanged",
-        "Deterministic control plane — Read the pause: 3 simple bands",
-        "Deterministic control plane — Price each option: Pool life & cost",
-        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
-        "Decision — Deterministic control plane — Switch gate",
-        "Product system — Stay on pool: Best on pool",
-        "Product system — Switch pool: Commit turn 1",
-        "Request on wire → Read the pause",
-        "Read the pause → Price each option",
-        "Price each option → Simulate ahead",
-        "Simulate ahead → Switch gate",
-        "Switch gate → Stay on pool (below margin)",
-        "Switch gate → Switch pool (clears margin)"
+        "Product system — Fixed model: Route + write TTL",
+        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
+        "Deterministic control plane — Price each option: Separate cache copies",
+        "Deterministic control plane — Repeat option: Branch survival weight",
+        "Decision — Deterministic control plane — Lowest cost?",
+        "Product system — Keep pool: This turn only",
+        "Product system — Switch pool: This turn only",
+        "Fixed model → Forecast turns",
+        "Forecast turns → Price each option",
+        "Price each option → Repeat option",
+        "Repeat option → Lowest cost? (within wait budget)",
+        "Lowest cost? → Keep pool (same pool)",
+        "Lowest cost? → Switch pool (other pool)"
       ]
     }
   },
@@ -702,8 +732,8 @@ export const readings: DiagramDrawing['readings'] = [
     "nodes": [
       {
         "id": "wire",
-        "title": "Request on wire",
-        "meta": "Model unchanged",
+        "title": "Fixed model",
+        "meta": "Route + write TTL",
         "icon": "lightning",
         "size": "md",
         "shape": "card",
@@ -718,8 +748,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "feat",
-        "title": "Read the pause",
-        "meta": "3 simple bands",
+        "title": "Forecast turns",
+        "meta": "Gaps, growth, triggers",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -735,7 +765,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "pools",
         "title": "Price each option",
-        "meta": "Pool life & cost",
+        "meta": "Separate cache copies",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -749,9 +779,9 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "mu",
-        "title": "Simulate ahead",
-        "meta": "12 turns · μ 6t",
+        "id": "path",
+        "title": "Repeat option",
+        "meta": "Branch survival weight",
         "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
@@ -766,7 +796,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "gate",
-        "title": "Switch gate",
+        "title": "Lowest cost?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -781,8 +811,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "stay",
-        "title": "Stay on pool",
-        "meta": "Best on pool",
+        "title": "Keep pool",
+        "meta": "This turn only",
         "icon": "shield-check",
         "size": "md",
         "shape": "card",
@@ -798,7 +828,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "move",
         "title": "Switch pool",
-        "meta": "Commit turn 1",
+        "meta": "This turn only",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -868,7 +898,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "edge-2",
         "from": "pools",
-        "to": "mu",
+        "to": "path",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -917,7 +947,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-3",
-        "from": "mu",
+        "from": "path",
         "to": "gate",
         "arrow": "end",
         "channel": "solid",
@@ -931,7 +961,14 @@ export const readings: DiagramDrawing['readings'] = [
             469,
             134
           ]
-        ]
+        ],
+        "label": "within wait budget",
+        "labelBox": {
+          "x": 470,
+          "y": 94,
+          "width": 122.16,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-4",
@@ -958,11 +995,11 @@ export const readings: DiagramDrawing['readings'] = [
             290
           ]
         ],
-        "label": "below margin",
+        "label": "same pool",
         "labelBox": {
           "x": 450,
           "y": 266,
-          "width": 81.61,
+          "width": 61.33,
           "height": 14.83
         }
       },
@@ -991,19 +1028,19 @@ export const readings: DiagramDrawing['readings'] = [
             290
           ]
         ],
-        "label": "clears margin",
+        "label": "other pool",
         "labelBox": {
           "x": 570,
           "y": 246,
-          "width": 88.36,
+          "width": 68.09,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
-      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
+      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
+      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
       "legend": [
         {
           "mark": "role",
@@ -1026,19 +1063,19 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Request on wire: Model unchanged",
-        "Deterministic control plane — Read the pause: 3 simple bands",
-        "Deterministic control plane — Price each option: Pool life & cost",
-        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
-        "Decision — Deterministic control plane — Switch gate",
-        "Product system — Stay on pool: Best on pool",
-        "Product system — Switch pool: Commit turn 1",
-        "Request on wire → Read the pause",
-        "Read the pause → Price each option",
-        "Price each option → Simulate ahead",
-        "Simulate ahead → Switch gate",
-        "Switch gate → Stay on pool (below margin)",
-        "Switch gate → Switch pool (clears margin)"
+        "Product system — Fixed model: Route + write TTL",
+        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
+        "Deterministic control plane — Price each option: Separate cache copies",
+        "Deterministic control plane — Repeat option: Branch survival weight",
+        "Decision — Deterministic control plane — Lowest cost?",
+        "Product system — Keep pool: This turn only",
+        "Product system — Switch pool: This turn only",
+        "Fixed model → Forecast turns",
+        "Forecast turns → Price each option",
+        "Price each option → Repeat option",
+        "Repeat option → Lowest cost? (within wait budget)",
+        "Lowest cost? → Keep pool (same pool)",
+        "Lowest cost? → Switch pool (other pool)"
       ]
     }
   },
@@ -1054,8 +1091,8 @@ export const readings: DiagramDrawing['readings'] = [
     "nodes": [
       {
         "id": "wire",
-        "title": "Request on wire",
-        "meta": "Model unchanged",
+        "title": "Fixed model",
+        "meta": "Route + write TTL",
         "icon": "lightning",
         "size": "md",
         "shape": "card",
@@ -1070,8 +1107,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "feat",
-        "title": "Read the pause",
-        "meta": "3 simple bands",
+        "title": "Forecast turns",
+        "meta": "Gaps, growth, triggers",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -1087,7 +1124,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "pools",
         "title": "Price each option",
-        "meta": "Pool life & cost",
+        "meta": "Separate cache copies",
         "icon": "hard-drive",
         "size": "md",
         "shape": "card",
@@ -1101,9 +1138,9 @@ export const readings: DiagramDrawing['readings'] = [
         "height": 68
       },
       {
-        "id": "mu",
-        "title": "Simulate ahead",
-        "meta": "12 turns · μ 6t",
+        "id": "path",
+        "title": "Repeat option",
+        "meta": "Branch survival weight",
         "icon": "clock-countdown",
         "size": "md",
         "shape": "card",
@@ -1118,7 +1155,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "gate",
-        "title": "Switch gate",
+        "title": "Lowest cost?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -1133,8 +1170,8 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "stay",
-        "title": "Stay on pool",
-        "meta": "Best on pool",
+        "title": "Keep pool",
+        "meta": "This turn only",
         "icon": "shield-check",
         "size": "md",
         "shape": "card",
@@ -1150,7 +1187,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "move",
         "title": "Switch pool",
-        "meta": "Commit turn 1",
+        "meta": "This turn only",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -1220,7 +1257,7 @@ export const readings: DiagramDrawing['readings'] = [
       {
         "id": "edge-2",
         "from": "pools",
-        "to": "mu",
+        "to": "path",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
@@ -1269,7 +1306,7 @@ export const readings: DiagramDrawing['readings'] = [
       },
       {
         "id": "edge-3",
-        "from": "mu",
+        "from": "path",
         "to": "gate",
         "arrow": "end",
         "channel": "solid",
@@ -1283,7 +1320,14 @@ export const readings: DiagramDrawing['readings'] = [
             295.33,
             237
           ]
-        ]
+        ],
+        "label": "within wait budget",
+        "labelBox": {
+          "x": 88,
+          "y": 188,
+          "width": 122.16,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-4",
@@ -1310,11 +1354,11 @@ export const readings: DiagramDrawing['readings'] = [
             195
           ]
         ],
-        "label": "below margin",
+        "label": "same pool",
         "labelBox": {
           "x": 412,
-          "y": 230,
-          "width": 81.61,
+          "y": 180,
+          "width": 61.33,
           "height": 14.83
         }
       },
@@ -1343,19 +1387,19 @@ export const readings: DiagramDrawing['readings'] = [
             279
           ]
         ],
-        "label": "clears margin",
+        "label": "other pool",
         "labelBox": {
-          "x": 356,
-          "y": 296,
-          "width": 88.36,
+          "x": 412,
+          "y": 230,
+          "width": 68.09,
           "height": 14.83
         }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "A model request arrives on the wire; the model never changes. Merlin reads three pause facts: user or tool trigger, previous pause band, and typical pause band. Each physical cache pool carries its remaining life, and each route plus cache write TTL option is priced on turn one. All options are then simulated for twelve future turns under one shared reference playbook (base policy mu), plus a capped tail. A switch gate compares the global cheapest option against the best option on the current pool: switch pools only if it wins by more than the margin after the switch charge. Only this turn commits; the next request re-solves from scratch. Pure dollar objective.",
-      "caption": "What happens per request: price options on their pools, simulate one shared playbook ahead, commit this turn only. Switch pools only when savings clear the switch charge plus margin.",
+      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
+      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
       "legend": [
         {
           "mark": "role",
@@ -1378,19 +1422,19 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Request on wire: Model unchanged",
-        "Deterministic control plane — Read the pause: 3 simple bands",
-        "Deterministic control plane — Price each option: Pool life & cost",
-        "Deterministic control plane — Simulate ahead: 12 turns · μ 6t",
-        "Decision — Deterministic control plane — Switch gate",
-        "Product system — Stay on pool: Best on pool",
-        "Product system — Switch pool: Commit turn 1",
-        "Request on wire → Read the pause",
-        "Read the pause → Price each option",
-        "Price each option → Simulate ahead",
-        "Simulate ahead → Switch gate",
-        "Switch gate → Stay on pool (below margin)",
-        "Switch gate → Switch pool (clears margin)"
+        "Product system — Fixed model: Route + write TTL",
+        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
+        "Deterministic control plane — Price each option: Separate cache copies",
+        "Deterministic control plane — Repeat option: Branch survival weight",
+        "Decision — Deterministic control plane — Lowest cost?",
+        "Product system — Keep pool: This turn only",
+        "Product system — Switch pool: This turn only",
+        "Fixed model → Forecast turns",
+        "Forecast turns → Price each option",
+        "Price each option → Repeat option",
+        "Repeat option → Lowest cost? (within wait budget)",
+        "Lowest cost? → Keep pool (same pool)",
+        "Lowest cost? → Switch pool (other pool)"
       ]
     }
   }
