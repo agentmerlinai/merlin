@@ -30,7 +30,7 @@ test('measure: a reading override validates', () => {
     assert.throws(() => resolveMeasure({ reading: value }), /measure\.reading/);
   }
   for (const role of ['prose', 'lede', 'heading', 'display', 'title', 'subhead', 'narrow']) {
-    assert.throws(() => resolveMeasure({ [role]: '60ch' } as never), /measure: unknown role/);
+    assert.throws(() => resolveMeasure({ [role]: '60ch' }), /measure: unknown role/);
   }
 });
 
