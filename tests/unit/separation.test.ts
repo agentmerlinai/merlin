@@ -3,7 +3,7 @@
    see one tone; separation proves a reader can tell two tones apart. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeTheme, MIN_DISTINCTION, SEPARATION_PAIRS, separationReport } from '../../packages/theme/tokens.ts';
+import { CHART_SERIES_MIN_DISTINCTION, computeTheme, MIN_DISTINCTION, SEPARATION_PAIRS, separationReport } from '../../packages/theme/tokens.ts';
 import { deltaEOk, oklchToHex } from '../../packages/theme/oklch.ts';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -18,11 +18,24 @@ test('separation: the composed role pairs stay perceptually apart', () => {
   assert.equal(report.readings.length, SEPARATION_PAIRS.length * 2, 'one reading per pair per mode');
   assert.deepEqual([...new Set(report.readings.map((entry) => entry.theme))].sort(), ['dark', 'light'],
     'both modes are read');
+  const floors = new Map(SEPARATION_PAIRS.map((pair) => [`${pair.a}|${pair.b}`, pair.min]));
   for (const reading of report.readings) {
     assert.ok(reading.deltaE >= 0 && reading.deltaL >= 0, 'a distance is never negative');
-    assert.equal(reading.min, MIN_DISTINCTION);
+    assert.equal(reading.min, floors.get(`${reading.a}|${reading.b}`), 'reading lost its declared floor');
   }
   assert.equal(report.ok, report.shortfalls.length === 0 && report.unmeasured.length === 0);
+});
+
+test('separation: every chart series pair holds the chart floor in both modes', () => {
+  const chartPairs = SEPARATION_PAIRS.filter((pair) => pair.a.startsWith('--chart-series-'));
+  assert.equal(chartPairs.length, 28, 'the eight chart slots owe every pairwise separation');
+  for (const pair of chartPairs) assert.equal(pair.min, CHART_SERIES_MIN_DISTINCTION);
+  const theme = computeTheme();
+  const report = separationReport(theme);
+  for (const mode of ['light', 'dark']) {
+    const readings = report.readings.filter((entry) => entry.theme === mode && entry.a.startsWith('--chart-series-'));
+    assert.equal(readings.length, chartPairs.length, `${mode}: chart pairs are not all swept`);
+  }
 });
 
 test('separation: a quiet fill clears its surfaces and never repeats the other highlight', () => {

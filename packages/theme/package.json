@@ -36,6 +36,7 @@
     "./measure": "./measure.ts",
     "./layers": "./layers.ts",
     "./graphics": "./graphics.ts",
+    "./chart-palette": "./chart-palette.ts",
     "./diagram": "./diagram.ts",
     "./code": "./code.ts",
     "./label-metrics": "./label-metrics.ts",

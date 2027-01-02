@@ -73,6 +73,27 @@ const FIXTURES: Record<string, Record<string, unknown>> = {
       { label: 'Beta', series: 2 },
     ],
   },
+  ChartBarMark: {
+    series: 1,
+    share: 0.6,
+  },
+  ChartBars: {
+    rows: [
+      { id: 'alpha', label: 'Alpha', value: 2, display: '2', series: 1 },
+      { id: 'beta', label: 'Beta', value: 4, display: '4', series: 2 },
+      { id: 'gamma', label: 'Gamma', value: 6, display: '6', series: 3 },
+    ],
+    domainMax: 6,
+  },
+  ChartColumns: {
+    steps: [
+      { id: 'start', label: 'Start', kind: 'total', value: 8, display: '8' },
+      { id: 'first', label: 'First', kind: 'delta', value: -3, display: '-3' },
+      { id: 'second', label: 'Second', kind: 'delta', value: 2, display: '2' },
+      { id: 'end', label: 'End', kind: 'total', value: 8, display: '8' },
+    ],
+    domain: { min: -5, max: 10 },
+  },
   /* seconds only (no unit) so kind/unit variants inherit a valid span; kind
      and unitDisplay=none pin their required companions in VARIANT_FIXTURES. */
   Time: {
@@ -119,6 +140,63 @@ const VARIANT_FIXTURES: Record<string, Record<string, unknown>> = {
     inspector: Array.from({ length: 7 }, (_, index) => (
       <p key={index}>Band {String(index + 1)}</p>
     )),
+  },
+};
+
+/* Chart parts carry no variant groups, so VARIANT_FIXTURES (top-level
+   instances only) cannot reach them. Extremes render as extra part
+   instances over the FIXTURES props: a 0.5%-of-domain delta paints the
+   thin-band case, and a band whose top equals domainMax paints the
+   tick/label-at-max case. Closing totals reconcile start + deltas and no
+   band exceeds domainMax, per chart-scale / assertWithinDomain. */
+const PART_EXTREME_FIXTURES: Record<string, Record<string, Record<string, unknown>>> = {
+  ChartBarMark: {
+    'tiny-share': { series: 1, share: 0.005 },
+    'full-share': { series: 2, share: 1 },
+  },
+  ChartBars: {
+    'tiny-and-full': {
+      rows: [
+        { id: 'tiny', label: 'Tiny', value: 0.05, display: '0.05', series: 1 },
+        { id: 'full', label: 'Full', value: 10, display: '10', series: 2 },
+      ],
+      domainMax: 10,
+    },
+  },
+  ChartColumns: {
+    'tiny-delta': {
+      steps: [
+        { id: 'start', label: 'Start', kind: 'total', value: 40, display: '40' },
+        { id: 'tiny', label: 'Tiny', kind: 'delta', value: -0.5, display: '-0.5' },
+        { id: 'end', label: 'End', kind: 'total', value: 39.5, display: '39.5' },
+      ],
+      domain: { min: -20, max: 40 },
+    },
+    'zero-delta': {
+      steps: [
+        { id: 'start', label: 'Start', kind: 'total', value: 8, display: '8' },
+        { id: 'flat', label: 'Flat', kind: 'delta', value: 0, display: '$0.00' },
+        { id: 'end', label: 'End', kind: 'total', value: 8, display: '8' },
+      ],
+      domain: { min: 0, max: 8 },
+    },
+    'max-domain': {
+      steps: [
+        { id: 'start', label: 'Start', kind: 'total', value: 4, display: '4' },
+        { id: 'rise', label: 'Rise', kind: 'delta', value: 4, display: '4' },
+        { id: 'end', label: 'End', kind: 'total', value: 8, display: '8' },
+      ],
+      domain: { min: 0, max: 8 },
+    },
+    'active-step': {
+      steps: [
+        { id: 'start', label: 'Start', kind: 'total', value: 8, display: '8' },
+        { id: 'drop', label: 'Drop', kind: 'delta', value: -2, display: '-2' },
+        { id: 'recover', label: 'Recover', kind: 'delta', value: 2, display: '+2', active: true },
+        { id: 'end', label: 'End', kind: 'total', value: 8, display: '8' },
+      ],
+      domain: { min: -5, max: 10 },
+    },
   },
 };
 
@@ -239,21 +317,32 @@ function PartProbe({ name, part, main }: { name: string; part: Part; main: unkno
   const props = propsFor(part, {}, name);
   if (!props) return null;
   const Element = PartComponent as (props: Record<string, unknown>) => ReactNode;
-  /* Chart parts (ChartPatternDefs in particular) read context only a real
-     <Chart> provides. Probe them inside one so the guard does not fire. */
+  const extremes = PART_EXTREME_FIXTURES[part.name] ?? {};
+  return (
+    <div data-probe-part={part.name}>
+      <ProbeBoundary name={name} onError={record}>{partContent(name, Element, props)}</ProbeBoundary>
+      {Object.entries(extremes).map(([label, overrides]) => (
+        <ProbeBoundary name={name} onError={record} key={label}>
+          <div data-probe-instance data-probe-variant={`${part.name}:${label}`}>
+            {partContent(name, Element, { ...props, ...overrides })}
+          </div>
+        </ProbeBoundary>
+      ))}
+    </div>
+  );
+}
+
+/* Chart parts (ChartPatternDefs in particular) read context only a real
+   <Chart> provides. Probe them inside one so the guard does not fire. */
+function partContent(name: string, Element: (props: Record<string, unknown>) => ReactNode, props: Record<string, unknown>) {
   const Chart = (name === 'Chart' ? modules['Chart']?.['Chart'] : undefined) as
     ((props: Record<string, unknown>) => ReactNode) | undefined;
-  const content = Chart ? (
+  return Chart ? (
     <Chart label="Label" framed={true}>
       <Element {...props} />
     </Chart>
   ) : (
     <Element {...props} />
-  );
-  return (
-    <ProbeBoundary name={name} onError={record}>
-      <div data-probe-part={part.name}>{content}</div>
-    </ProbeBoundary>
   );
 }
 

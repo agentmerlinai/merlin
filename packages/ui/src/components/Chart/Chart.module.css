@@ -1,5 +1,11 @@
 /* Chart frame and legend. Geometry and marks read the shared graphics and
    chart tokens; a page never maps a series to a raw color. */
+.frame {
+  /* Plot fills the slot track; copy below spans the figure at the same
+     content inset instead of shrink-wrapping inside auto margins. */
+  --art-frame-column: 100%;
+}
+
 .chart {
   display: flex;
   flex-direction: column;
@@ -24,7 +30,7 @@
   min-inline-size: 0;
   font: var(--text-caption);
   letter-spacing: var(--text-caption-tracking);
-  color: var(--text-secondary);
+  color: var(--chart-muted);
 }
 
 .legendLabel {
@@ -34,7 +40,7 @@
   text-overflow: ellipsis;
 }
 
-.legendValue { color: var(--text-primary); }
+.legendValue { color: var(--chart-ink); }
 
 .swatch {
   display: block;
@@ -44,10 +50,9 @@
   border-radius: var(--radius-sm);
 }
 
-
 /* Point marks. The glyph box is sized in graphics units; its nested viewBox
    scales the 16-unit shape set while pattern coordinates stay local. */
-.markerBox { color: var(--text-primary); }
+.markerBox { color: var(--chart-ink); }
 .sm { --_marker-size: var(--graphics-marker-sm); }
 .md { --_marker-size: var(--graphics-marker); }
 .lg { --_marker-size: var(--graphics-marker-lg); }
@@ -66,3 +71,186 @@
   stroke: none;
   pointer-events: none;
 }
+
+/* DOM bar marks. One uniform hairline ring on every mark; active differs
+   by label weight, never by casing. Series color arrives inline; the inner
+   fill window paints the shared graphics pattern inside that ring. */
+.barMark {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 var(--border-width) var(--chart-axis);
+}
+
+.barFill {
+  position: absolute;
+  inset: var(--border-width);
+  border-radius: inherit;
+  background-repeat: repeat;
+  background-size: var(--graphics-pattern-tile) var(--graphics-pattern-tile);
+  pointer-events: none;
+}
+
+/* Thin bands get square-ish corners: radius-sm would consume the band. */
+.barThin { border-radius: var(--border-width); }
+.barThin .barFill { inset: calc(var(--border-width) / 2); }
+
+/* Directly labelled bar rows on one shared domain. */
+.bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--graphics-gap-wide);
+  row-gap: var(--graphics-gap-wide);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barsRow {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+/* In-situ bar labels ride the note rung: the same identity the footer
+   ledger states as rowheads, at the same size, in the same figure. The name
+   stacks its label over a hidden semibold copy: the track width is the widest
+   semibold label in every state, so an active row never resizes its neighbours. */
+.barsName { display: inline-grid; font: var(--text-note); color: var(--chart-ink); min-inline-size: 0; }
+.barsNameText, .barsNameSizer { grid-area: 1 / 1; min-inline-size: 0; }
+.barsNameSizer { visibility: hidden; font-weight: var(--weight-semibold); }
+
+.barsName[data-active] { font-weight: var(--weight-semibold); }
+
+.barsTrack {
+  position: relative;
+  display: block;
+  block-size: var(--graphics-chart-track-block);
+  min-inline-size: 0;
+}
+
+.barsValue {
+  font: var(--text-note);
+  color: var(--chart-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  /* Reserved value column: swapping the number never changes the track. */
+  min-inline-size: var(--graphics-chart-value-inline);
+  white-space: nowrap;
+}
+
+/* Signed column plot: one shared grid track owns gutter, stage, and
+   categories. The body row is a subgrid (gutter + stage); the stage reserves
+   a label band above and below the fixed plot block, so rising labels clear
+   the top and falling value labels sit below the zero axis, and cats
+   subdivide the same column, so each category centre aligns with its column
+   by construction. */
+.columns {
+  display: grid;
+  grid-template-columns: var(--graphics-chart-gutter) minmax(var(--graphics-chart-plot-min-inline), 1fr);
+  column-gap: var(--graphics-gap-wide);
+  row-gap: var(--graphics-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.columnBody { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
+.columnGutter {
+  position: relative;
+  min-inline-size: 0;
+  block-size: var(--graphics-chart-plot-block);
+  align-self: end;
+  margin-block-end: var(--graphics-chart-label-band);
+}
+
+.columnGutterTick {
+  position: absolute;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: var(--graphics-chart-tick-block);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--chart-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.columnStage {
+  position: relative;
+  grid-column: 2;
+  inline-size: 100%;
+  block-size: calc(var(--graphics-chart-plot-block) + var(--graphics-chart-label-band) + var(--graphics-chart-label-band));
+  min-inline-size: 0;
+}
+
+.columnPlot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--graphics-chart-label-band);
+  block-size: var(--graphics-chart-plot-block);
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: visible;
+}
+.columnPlot .columnBar { position: absolute; }
+.columnPlot .columnZeroTick {
+  position: absolute;
+  block-size: var(--border-width);
+  border-radius: var(--border-width);
+  box-shadow: none;
+  transform: translateY(50%);
+}
+.columnZeroTick .barFill { display: none; }
+.columnAxis {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--border-width);
+  transform: translateY(50%);
+  background: var(--chart-axis);
+}
+.columnGridline {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--border-width);
+  transform: translateY(50%);
+  background: var(--chart-grid);
+  pointer-events: none;
+}
+
+.columnValue {
+  position: absolute;
+  transform: translateX(-50%);
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--chart-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.columnValueDown { transform: translate(-50%, 100%); }
+.columnValue[data-active] { font-weight: var(--weight-semibold); }
+
+/* Cats row in the shared plot column: auto columns give each category an
+   equal fraction of the plot track. */
+.columnCats {
+  grid-column: 2;
+  inline-size: 100%;
+  min-inline-size: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.columnCat {
+  min-inline-size: 0;
+  text-align: center;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  font: var(--text-caption);
+  letter-spacing: var(--text-caption-tracking);
+  color: var(--chart-muted);
+}
+
+.columnCat[data-active] { font-weight: var(--weight-semibold); }

@@ -213,44 +213,56 @@ button { font: inherit; }
 }
 .batch-calc-stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); width: 100%; margin: 0; }
 .batch-calc-stat { flex: 1 1 40%; min-width: 0; }
-.batch-calc-stat dt {
+.pr-walk-stat { min-width: 0; }
+.batch-calc-stat dt, .pr-walk-stat dt {
   font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase; color: var(--text-secondary);
 }
-.batch-calc-stat dd {
-  margin: var(--space-1) 0 0; font-family: var(--font-code); font-size: var(--font-size-label); line-height: var(--font-leading-label);
+.batch-calc-stat dd, .pr-walk-stat dd {
+  margin: var(--space-1) 0 0; font: var(--text-label); letter-spacing: var(--text-label-tracking);
   color: var(--text-primary); font-variant-numeric: tabular-nums;
 }
-.batch-calc-status { margin: 0; font: var(--text-note); letter-spacing: var(--text-note-tracking); color: var(--text-primary); }
 .batch-calc-details { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
 .batch-calc-summary {
   font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
   text-transform: uppercase; color: var(--text-secondary); cursor: pointer; padding-block: var(--space-1_5);
 }
-.batch-calc-primary { display: flex; flex-direction: column; gap: var(--space-1); }
-.batch-calc-primary-label {
-  font: var(--text-meta); letter-spacing: var(--text-meta-tracking);
-  text-transform: uppercase; color: var(--text-secondary);
+.pr-walk { display: flex; flex-direction: column; gap: var(--space-4); }
+/* Stats sit on the layout grid tracks (.grid); the calculator keeps its flex
+   recipe above. */
+.pr-walk-stats { row-gap: var(--space-4); margin: 0; width: 100%; }
+.pr-walk-note { margin: var(--space-2) 0 0; padding-block-end: var(--space-2); font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-secondary); }
+/* Lever deck: equal-width buttons hold their boxes while the live deltas in
+   them change, so flipping a knob moves no neighbour. */
+.pr-walk-levers { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pr-walk-lever {
+  flex: 1 1 calc(var(--space-24) * 2); min-width: 0;
+  justify-content: space-between; gap: var(--space-3);
 }
-.batch-calc-primary-value {
-  font: var(--text-title); letter-spacing: var(--text-title-tracking); color: var(--text-primary); font-variant-numeric: tabular-nums;
+.pr-walk-lever-delta { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* Fixed ledger columns below the kit Table stack threshold (700px): the same
+   threshold Table.module.css queries, so a row keeps its column edges while
+   a lever swaps the target text. */
+@container (min-width: 701px) {
+  .pr-walk-lane-table table { table-layout: fixed; }
+  .pr-walk-lane-table th:nth-child(1) { inline-size: 18%; }
+  .pr-walk-lane-table th:nth-child(2) { inline-size: 44%; }
+  .pr-walk-lane-table th:nth-child(3) { inline-size: 38%; }
+  .ttl-roles-table table { table-layout: fixed; }
+  .ttl-roles-table th:nth-child(1) { inline-size: 15%; }
+  .ttl-roles-table th:nth-child(2) { inline-size: 16%; }
+  .ttl-roles-table th:nth-child(3), .ttl-roles-table th:nth-child(4) { inline-size: 12%; }
+  .ttl-roles-table th:nth-child(5) { inline-size: 25%; }
+  .ttl-roles-table th:nth-child(6) { inline-size: 20%; }
 }
-.batch-calc-breakdown { margin: 0; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-/* Trade bars: width is data; hues read the closed series registry and hatches
-   use separator ink, so the non-color channel survives at any bar width. */
-.batch-calc-trade { margin: 0; display: flex; flex-direction: column; gap: var(--space-1_5); inline-size: 100%; }
-.batch-calc-trade-row { display: flex; align-items: center; gap: var(--space-3); }
-.batch-calc-trade-name { flex: 0 0 calc(var(--space-24) * 1); font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-secondary); }
-.batch-calc-trade-track { flex: 1; min-width: 0; height: var(--space-4); background: var(--surface-2); border-radius: var(--radius-sm); overflow: hidden; }
-/* Shared DOM bar-mark paint: the series registry token plus its pattern, so
-   meaning never rides on color alone. Pages own layout, never the pattern. */
-.chart-bar { display: block; height: 100%; }
-.chart-bar--1 { background-color: var(--chart-series-1); background-image: repeating-linear-gradient(45deg, transparent 0, transparent var(--space-1), var(--chart-separator) var(--space-1), var(--chart-separator) calc(var(--space-1) + var(--border-width))); }
-.chart-bar--2 { background-color: var(--chart-series-2); background-image: repeating-linear-gradient(-45deg, transparent 0, transparent var(--space-1), var(--chart-separator) var(--space-1), var(--chart-separator) calc(var(--space-1) + var(--border-width))); }
-.chart-bar--3 { background-color: var(--chart-series-3); background-image: radial-gradient(var(--chart-separator) var(--border-width), transparent var(--border-width)); background-size: var(--space-2) var(--space-2); }
-.batch-calc-trade-value { flex: 0 0 auto; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.batch-calc-routes { flex-direction: column; align-items: flex-start; gap: var(--space-1); font: var(--text-caption); color: var(--text-muted); }
-.batch-calc-synopsis { text-transform: none; font: var(--text-caption); letter-spacing: var(--text-caption-tracking); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* TTL role panel: fixed column widths and equal toggle tracks keep every row
+   on the same edges while role choices change the bills. */
+.ttl-roles { display: flex; flex-direction: column; gap: var(--space-4); }
+.ttl-roles-toggle { display: flex; gap: var(--space-1); min-width: 0; }
+.ttl-roles-toggle > * { flex: 1 1 0; min-width: 0; }
+.ttl-roles-table td, .ttl-roles-table th { font-variant-numeric: tabular-nums; }
+.ttl-roles-notes { display: flex; flex-direction: column; gap: var(--space-1); }
+.ttl-roles-notes .pr-walk-note { margin: 0; padding-block-end: 0; }
 /* ── Responsive ────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

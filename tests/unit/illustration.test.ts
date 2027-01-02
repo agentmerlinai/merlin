@@ -172,7 +172,7 @@ test('illustration: the scene grid owns layout and reads graphics units', () => 
   assert.doesNotMatch(sheet, /--icon-size-/);
   assert.doesNotMatch(sheet, /\dpx\b/);
   assert.doesNotMatch(component, /preserveAspectRatio="none"/);
-  assert.match(sheet, /--illustration-icon-hero: calc\(22 \* var\(--graphics-unit\)\)/);
+  assert.match(sheet, /--illustration-icon-hero: var\(--graphics-illustration-icon-hero\)/);
   assert.match(sheet, /--illustration-link-lane: minmax\(.+fr\)/, 'link lanes grow with the scene');
   for (const marker of [
     'data-art-body', 'data-art-badge', 'data-art-link-mark', 'data-art-link-copy',

@@ -68,17 +68,25 @@ cannot rename the meaning.
 
 ### Chart roles
 
-Charts never read a raw brand role directly. They use the ordered chart series
-family in `packages/ui/src/graphics/chart-series.ts`: `--chart-series-1`
-through `--chart-series-8` derive from the solved role inks and text inks, so a
-brand re-hue carries into charts without a second palette. Every series also owns
-a pattern, marker, and line channel; this is the redundant encoding that keeps
-meaning when two brand hues collapse or a reader cannot separate hues. Every
-series holds 3:1 against `--chart-surface`. Adjacent marks are cut with
+Charts never read a raw brand role or a UI text ink. `packages/theme/chart-palette.ts`
+solves one dedicated categorical palette: seven chromatic inks anchored to the
+primary hue and kept clear of the resolved error, warning, and success hue
+windows, plus one neutral ink for slot 8. Each ink is solved against the mode's
+`--chart-surface` for 3:1, and every pair clears the chart separation floor
+(`CHART_SERIES_MIN_DISTINCTION`, 0.04 OKLab ΔE). The ordered registry in
+`packages/ui/src/graphics/chart-series.ts` stays closed: a chart never invents a
+ninth series or reorders the sequence. Every series also owns a pattern, marker,
+and line channel; this is the redundant encoding that keeps meaning when two
+hues collapse or a reader cannot separate hues. Adjacent marks are cut with
 `--chart-separator` (the chart surface), never a text ink. Structure reads
-`--chart-grid` and `--chart-axis`; labels read `--chart-ink` and
-`--chart-muted`. The registry is closed: a chart never invents a ninth series
-or reorders the sequence.
+`--chart-grid` and `--chart-axis`; connectors read `--chart-connector` at 3:1;
+labels read `--chart-ink` and `--chart-muted`. `ChartColumns` maps totals to
+slot 1, the favorable delta to slot 2, the adverse delta to slot 3, and zero to
+the neutral slot 8 — the same leading slots a series chart uses. Meaning is
+chart-local; in-situ labels and axis position name each role: every column
+anchors on the zero axis, positive values grow up, negative
+values grow down below the zero axis, and a zero delta paints a flat axis tick,
+never a floating minimum slab.
 
 ### Action fill
 

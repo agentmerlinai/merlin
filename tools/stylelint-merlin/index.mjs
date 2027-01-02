@@ -16,6 +16,7 @@ const RULES = {
   'merlin/type-carries-leading': CHECKS.typeCarriesLeading,
   'merlin/variant-no-type-metric': CHECKS.variantNoTypeMetric,
   'merlin/rhythm-token': CHECKS.rhythmToken,
+  'merlin/graphics-literal': CHECKS.graphicsLiteral,
   'merlin/surface-role': CHECKS.surfaceRole,
   'merlin/surface-stack': CHECKS.surfaceStack,
   'merlin/composition-law': CHECKS.compositionLaw,

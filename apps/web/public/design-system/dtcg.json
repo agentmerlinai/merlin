@@ -4446,73 +4446,145 @@
   "chart": {
     "series-1": {
       "$type": "color",
-      "$value": "{color.primary-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3843,
+          0.3882,
+          0.749
+        ],
+        "hex": "#6263bf"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-1"
+          "cssVar": "--chart-series-1",
+          "cssValue": "#6263bf"
         }
       }
     },
     "series-2": {
       "$type": "color",
-      "$value": "{color.accent-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5451,
+          0.3294,
+          0.6667
+        ],
+        "hex": "#8b54aa"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-2"
+          "cssVar": "--chart-series-2",
+          "cssValue": "#8b54aa"
         }
       }
     },
     "series-3": {
       "$type": "color",
-      "$value": "{color.tertiary-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.651,
+          0.2863,
+          0.5176
+        ],
+        "hex": "#a64984"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-3"
+          "cssVar": "--chart-series-3",
+          "cssValue": "#a64984"
         }
       }
     },
     "series-4": {
       "$type": "color",
-      "$value": "{color.error-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.498,
+          0.4392,
+          0.0902
+        ],
+        "hex": "#7f7017"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-4"
+          "cssVar": "--chart-series-4",
+          "cssValue": "#7f7017"
         }
       }
     },
     "series-5": {
       "$type": "color",
-      "$value": "{color.warning-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1059,
+          0.502,
+          0.4627
+        ],
+        "hex": "#1b8076"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-5"
+          "cssVar": "--chart-series-5",
+          "cssValue": "#1b8076"
         }
       }
     },
     "series-6": {
       "$type": "color",
-      "$value": "{color.success-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1059,
+          0.4863,
+          0.5686
+        ],
+        "hex": "#1b7c91"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-6"
+          "cssVar": "--chart-series-6",
+          "cssValue": "#1b7c91"
         }
       }
     },
     "series-7": {
       "$type": "color",
-      "$value": "{color.neutral-900}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.098,
+          0.4549,
+          0.7294
+        ],
+        "hex": "#1974ba"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-7"
+          "cssVar": "--chart-series-7",
+          "cssValue": "#1974ba"
         }
       }
     },
     "series-8": {
       "$type": "color",
-      "$value": "{color.neutral-600}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2549,
+          0.2588,
+          0.3059
+        ],
+        "hex": "#41424e"
+      },
       "$extensions": {
         "dev.merlin": {
-          "cssVar": "--chart-series-8"
+          "cssVar": "--chart-series-8",
+          "cssValue": "#41424e"
         }
       }
     },
@@ -4585,6 +4657,33 @@
       "$extensions": {
         "dev.merlin": {
           "cssVar": "--chart-muted"
+        }
+      }
+    },
+    "connector": {
+      "$type": "color",
+      "$value": "{color.neutral-500}",
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-connector"
+        }
+      }
+    },
+    "pattern-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7608,
+          0.7647,
+          0.7922
+        ],
+        "hex": "#c2c3ca"
+      },
+      "$extensions": {
+        "dev.merlin": {
+          "cssVar": "--chart-pattern-ink",
+          "cssValue": "#c2c3ca"
         }
       }
     },

@@ -21,6 +21,7 @@ export default {
     'merlin/type-carries-leading': true,
     'merlin/variant-no-type-metric': true,
     'merlin/rhythm-token': true,
+    'merlin/graphics-literal': true,
     'merlin/surface-role': true,
     'merlin/surface-stack': true,
     'merlin/composition-law': true,

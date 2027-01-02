@@ -44,7 +44,18 @@ const ART_SELECTOR = /\[data-art\b|\[data-art-backdrop\b|\[data-contrast-mark\b|
 
 /* A deliberate non-ink foreground names itself here, with the reason. A stale
    entry fails the gate, so the list cannot outlive its exception. */
-export const INK_EXCEPTIONS: Readonly<Record<string, string>> = Object.freeze({});
+const CHART_COPY_REASON =
+  'Chart copy reads the chart-family ink tokens (--chart-ink / --chart-muted) named by the chart colour contract.';
+const CHART_COPY_SELECTORS = [
+  '.legendItem', '.legendValue', '.markerBox', '.barsName',
+  '.barsValue', '.columnGutterTick', '.columnValue', '.columnCat',
+] as const;
+export const INK_EXCEPTIONS: Readonly<Record<string, string>> = Object.freeze(
+  Object.fromEntries(CHART_COPY_SELECTORS.map((selector) => [
+    `packages/ui/src/components/Chart/Chart.module.css:${selector}`,
+    CHART_COPY_REASON,
+  ])),
+);
 
 export interface InkPairViolation {
   id: string;

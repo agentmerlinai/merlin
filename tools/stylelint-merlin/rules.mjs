@@ -311,6 +311,19 @@ function surfaceStack({ root, file, reject }) {
   });
 }
 
+/* A kit sheet reads a named graphics length. A literal unit multiple is a
+   second scale the theme cannot move; the var-by-var form stays legal
+   because it scales a measured size, not a spelled one. */
+const GRAPHICS_LITERAL = /-?\d+(?:\.\d+)?\s*\*\s*var\(--graphics-unit\)|var\(--graphics-unit\)\s*\*\s*-?\d+(?:\.\d+)?/;
+
+function graphicsLiteral({ root, file, reject }) {
+  if (!isKitSheet(file)) return;
+  root.walkDecls((decl) => {
+    if (!GRAPHICS_LITERAL.test(decl.value)) return;
+    reject(decl, decl.value, 'A kit sheet reads a --graphics-* token, not a unit literal.');
+  });
+}
+
 function rhythmToken({ root, file, reject }) {
   if (!isKitSheet(file)) return;
   root.walkDecls((decl) => {
@@ -467,6 +480,7 @@ export const CHECKS = {
   typeCarriesLeading,
   variantNoTypeMetric,
   rhythmToken,
+  graphicsLiteral,
   surfaceRole,
   surfaceStack,
   compositionLaw,

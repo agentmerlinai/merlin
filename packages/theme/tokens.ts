@@ -36,10 +36,13 @@ import { diagramVars } from './diagram.ts';
 import { codeVars } from './code.ts';
 import { graphicsVars } from './graphics.ts';
 import { MIN_DISTINCTION, separationReport } from './separation.ts';
+import { CHART_SERIES_COUNT, CHART_SERIES_MIN_DISTINCTION, chartPalette } from './chart-palette.ts';
 import type { ThemeSeparation } from './separation.ts';
 
 export { MIN_DISTINCTION, SEPARATION_PAIRS, separationReport } from './separation.ts';
 export type { SeparationReading, SeparationShortfall, ThemeSeparation } from './separation.ts';
+export { CHART_SERIES_COUNT, CHART_SERIES_MIN_DISTINCTION, CHART_SERIES_CONTRAST, chartPalette } from './chart-palette.ts';
+export type { ChartMode, ChartPaletteInput } from './chart-palette.ts';
 
 export { resolveSemanticHues, snapTheme, SEMANTIC_FIELDS, MIN_BRAND_GAP, MIN_SEMANTIC_GAP } from './semantic-fields.ts';
 export {
@@ -1069,32 +1072,40 @@ function artTokens(semantic: Record<string, string>): Record<string, string> {
   return tokens;
 }
 
-/* Chart semantics derive from the solved theme roles, never from raw hues.
-   The ordered sequence stays fixed; non-color channels in the chart registry
-   carry the distinction when a theme collapses two roles to one tone. */
-function chartTokens(semantic: Record<string, string>): Record<string, string> {
+/* Chart tokens read the dedicated categorical solver for series paint and
+   structural tokens for everything else. They never alias UI role or text inks
+   for series. A pinned semantic chart token wins over the solved value. */
+function chartTokens(semantic: Record<string, string>, series: readonly string[]): Record<string, string> {
+  if (series.length !== CHART_SERIES_COUNT) {
+    throw new Error(`theme: chart palette returned ${String(series.length)} series`);
+  }
   const read = (name: string): string => {
     const value = semantic[name];
     if (value === undefined) throw new Error(`theme: chart needs ${name}`);
     return value;
   };
-  return {
-    '--chart-series-1': read('--color-primary-fg'),
-    '--chart-series-2': read('--color-accent-fg'),
-    '--chart-series-3': read('--color-tertiary-fg'),
-    '--chart-series-4': read('--color-error-fg'),
-    '--chart-series-5': read('--color-warning-fg'),
-    '--chart-series-6': read('--color-success-fg'),
-    '--chart-series-7': read('--text-primary'),
-    '--chart-series-8': read('--text-secondary'),
-    '--chart-surface': read('--surface-2'),
-    '--chart-separator': read('--surface-2'),
-    '--chart-grid': read('--border-muted'),
-    '--chart-axis': read('--text-secondary'),
-    '--chart-ink': read('--text-primary'),
-    '--chart-muted': read('--text-secondary'),
-    '--chart-focus': read('--focus-ring'),
-  };
+  /* Pattern ink is a quiet tone-on-tone wash of the chart ink into the chart
+     surface, solved in OKLab like the art washes. Alpha would fail @property
+     initial values and DTCG round trips, so the tone is solved opaque here. */
+  const patternInk = mixOklab(read('--text-primary'), read('--surface-2'), 0.24);
+  if (patternInk === null) throw new Error('theme: chart pattern ink needs tone tokens');
+  const entries: Array<[string, string]> = [
+    ...series.map((value, index): [string, string] => [`--chart-series-${String(index + 1)}`, value]),
+    ['--chart-surface', read('--surface-2')],
+    ['--chart-separator', read('--surface-2')],
+    ['--chart-grid', read('--border-muted')],
+    ['--chart-axis', read('--text-secondary')],
+    ['--chart-ink', read('--text-primary')],
+    ['--chart-muted', read('--text-secondary')],
+    ['--chart-connector', read('--border-default')],
+    ['--chart-pattern-ink', patternInk],
+    ['--chart-focus', read('--focus-ring')],
+  ];
+  const out: Record<string, string> = {};
+  for (const [key, value] of entries) {
+    if (semantic[key] === undefined) out[key] = value;
+  }
+  return out;
 }
 
 export function computeTheme({
@@ -1248,8 +1259,17 @@ export function computeTheme({
      re-hue carries into charts without a second palette. */
   Object.assign(semanticLight, artTokens(semanticLight));
   Object.assign(semanticDark, artTokens(semanticDark));
-  Object.assign(semanticLight, chartTokens(semanticLight));
-  Object.assign(semanticDark, chartTokens(semanticDark));
+  const statusHues = ['error', 'warning', 'success']
+    .map((role) => hues[role])
+    .filter((hue): hue is number => Number.isFinite(hue));
+  const lightSurface = semanticLight['--surface-2'] ?? primitive(primitives, '--color-neutral-50');
+  const darkSurface = semanticDark['--surface-2'] ?? primitive(primitives, '--color-neutral-900');
+  Object.assign(semanticLight, chartTokens(semanticLight, chartPalette({
+    primaryHue, surface: lightSurface, mode: 'light', statusHues,
+  })));
+  Object.assign(semanticDark, chartTokens(semanticDark, chartPalette({
+    primaryHue, surface: darkSurface, mode: 'dark', statusHues,
+  })));
 
   const spacingSemantic: Record<string, string> = {
     '--space-inline-xs': primitive(primitives, '--space-1'),
@@ -1424,13 +1444,15 @@ export const CONTRAST_PAIRS: Array<{ fg: string; bg: string; min?: number; ink?:
      still owes 3:1 against its painted backdrop under `art.scene`. */
   { fg: '--brand-body', bg: '--surface-2', min: 3, ink: false },
   /* Chart marks hold the 3:1 non-text floor against the chart surface. The
-     ordered series list is the one categorical palette; a theme may re-hue it. */
-  ...Array.from({ length: 8 }, (_, index) => ({
+     ordered series list is the one categorical palette; a theme may re-hue it.
+     Connectors share the mark floor so they stay visible across the plot. */
+  ...Array.from({ length: CHART_SERIES_COUNT }, (_, index) => ({
     fg: `--chart-series-${String(index + 1)}`,
     bg: '--surface-2',
     min: 3,
     ink: false,
   })),
+  { fg: '--chart-connector', bg: '--surface-2', min: 3, ink: false },
 ];
 
 export function contrastReport({

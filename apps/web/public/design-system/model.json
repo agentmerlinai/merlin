@@ -2098,20 +2098,22 @@
           "--art-wash-accent": "#f8f2e3",
           "--art-wash-tertiary": "#e8ebff",
           "--art-wash-next": "#f8f4ea",
-          "--chart-series-1": "#574ecf",
-          "--chart-series-2": "#7d6203",
-          "--chart-series-3": "#9f3d6f",
-          "--chart-series-4": "#aa3a41",
-          "--chart-series-5": "#995003",
-          "--chart-series-6": "#057956",
-          "--chart-series-7": "#292b34",
-          "--chart-series-8": "#636575",
+          "--chart-series-1": "#6263bf",
+          "--chart-series-2": "#8b54aa",
+          "--chart-series-3": "#a64984",
+          "--chart-series-4": "#7f7017",
+          "--chart-series-5": "#1b8076",
+          "--chart-series-6": "#1b7c91",
+          "--chart-series-7": "#1974ba",
+          "--chart-series-8": "#41424e",
           "--chart-surface": "#f9faff",
           "--chart-separator": "#f9faff",
           "--chart-grid": "#b4b6c7",
           "--chart-axis": "#636575",
           "--chart-ink": "#292b34",
           "--chart-muted": "#636575",
+          "--chart-connector": "#7d7f90",
+          "--chart-pattern-ink": "#c2c3ca",
           "--chart-focus": "#574ecf",
           "--color-primary-quiet": "#e3e6ff",
           "--color-accent-quiet": "#ffe6a4",
@@ -2210,20 +2212,22 @@
           "--art-wash-accent": "#56524d",
           "--art-wash-tertiary": "#54576a",
           "--art-wash-next": "#4f4c4c",
-          "--chart-series-1": "#a9affe",
-          "--chart-series-2": "#deb111",
-          "--chart-series-3": "#fb90c2",
-          "--chart-series-4": "#fe9595",
-          "--chart-series-5": "#fe9c50",
-          "--chart-series-6": "#4ed3a1",
-          "--chart-series-7": "#f3f4ff",
-          "--chart-series-8": "#b4b6c7",
+          "--chart-series-1": "#9ea4f9",
+          "--chart-series-2": "#ca92ed",
+          "--chart-series-3": "#ea87c3",
+          "--chart-series-4": "#c3ad30",
+          "--chart-series-5": "#31c6b5",
+          "--chart-series-6": "#30c0de",
+          "--chart-series-7": "#67b3f9",
+          "--chart-series-8": "#dddfee",
           "--chart-surface": "#3a3c49",
           "--chart-separator": "#3a3c49",
           "--chart-grid": "#636575",
           "--chart-axis": "#b4b6c7",
           "--chart-ink": "#f3f4ff",
           "--chart-muted": "#b4b6c7",
+          "--chart-connector": "#989aab",
+          "--chart-pattern-ink": "#626471",
           "--chart-focus": "#a9affe",
           "--color-primary-quiet": "#33268f",
           "--color-accent-quiet": "#4c3b00",
@@ -2360,6 +2364,37 @@
           "--graphics-marker": "calc(5 * var(--graphics-unit))",
           "--graphics-marker-lg": "calc(8 * var(--graphics-unit))",
           "--graphics-shadow-gutter": "20px",
+          "--graphics-pattern-ink": "var(--chart-pattern-ink)",
+          "--graphics-pattern-pitch": "calc(4 * var(--graphics-unit))",
+          "--graphics-pattern-tile": "calc(8 * var(--graphics-unit))",
+          "--graphics-chart-plot-block": "calc(96 * var(--graphics-unit))",
+          "--graphics-chart-label-band": "calc(24 * var(--graphics-unit))",
+          "--graphics-chart-min-mark": "calc(3 * var(--graphics-unit))",
+          "--graphics-chart-plot-min-inline": "calc(260 * var(--graphics-unit))",
+          "--graphics-chart-gutter": "calc(32 * var(--graphics-unit))",
+          "--graphics-chart-track-block": "calc(24 * var(--graphics-unit))",
+          "--graphics-chart-tick-block": "calc(16 * var(--graphics-unit))",
+          "--graphics-chart-value-inline": "calc(56 * var(--graphics-unit))",
+          "--graphics-pattern-diagonal": "repeating-linear-gradient(-45deg, var(--chart-pattern-ink) 0, var(--chart-pattern-ink) calc(var(--border-width) / 2), transparent calc(var(--border-width) / 2), transparent calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit)))",
+          "--graphics-pattern-diagonal-reverse": "repeating-linear-gradient(45deg, var(--chart-pattern-ink) 0, var(--chart-pattern-ink) calc(var(--border-width) / 2), transparent calc(var(--border-width) / 2), transparent calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit)))",
+          "--graphics-pattern-dots": "radial-gradient(circle at calc(2 * var(--graphics-unit)) calc(2 * var(--graphics-unit)), var(--chart-pattern-ink) calc(1 * var(--graphics-unit)), transparent calc(1 * var(--graphics-unit))), radial-gradient(circle at calc(6 * var(--graphics-unit)) calc(6 * var(--graphics-unit)), var(--chart-pattern-ink) calc(1 * var(--graphics-unit)), transparent calc(1 * var(--graphics-unit)))",
+          "--graphics-pattern-horizontal": "repeating-linear-gradient(180deg, transparent 0, transparent calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(4 * var(--graphics-unit)))",
+          "--graphics-pattern-vertical": "repeating-linear-gradient(90deg, transparent 0, transparent calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(4 * var(--graphics-unit)))",
+          "--graphics-pattern-grid": "repeating-linear-gradient(180deg, transparent 0, transparent calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(4 * var(--graphics-unit))), repeating-linear-gradient(90deg, transparent 0, transparent calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(2 * var(--graphics-unit) + var(--border-width) / 2), transparent calc(4 * var(--graphics-unit)))",
+          "--graphics-pattern-cross": "repeating-linear-gradient(-45deg, var(--chart-pattern-ink) 0, var(--chart-pattern-ink) calc(var(--border-width) / 2), transparent calc(var(--border-width) / 2), transparent calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit))), repeating-linear-gradient(45deg, var(--chart-pattern-ink) 0, var(--chart-pattern-ink) calc(var(--border-width) / 2), transparent calc(var(--border-width) / 2), transparent calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit) - var(--border-width) / 2), var(--chart-pattern-ink) calc(5.656854 * var(--graphics-unit)))",
+          "--graphics-pattern-zigzag": "conic-gradient(from 0deg at calc(4 * var(--graphics-unit)) calc(2 * var(--graphics-unit)), transparent 0deg, transparent 129.9488deg, var(--chart-pattern-ink) 129.9488deg 140.0512deg, transparent 140.0512deg, transparent 219.9488deg, var(--chart-pattern-ink) 219.9488deg 230.0512deg, transparent 230.0512deg, transparent 360deg), radial-gradient(circle at calc(4 * var(--graphics-unit)) calc(2 * var(--graphics-unit)), var(--chart-pattern-ink) calc(0.5 * var(--graphics-unit)), transparent calc(0.5 * var(--graphics-unit)))",
+          "--graphics-illustration-u12": "calc(12 * var(--graphics-unit))",
+          "--graphics-illustration-u16": "calc(16 * var(--graphics-unit))",
+          "--graphics-illustration-u24": "calc(24 * var(--graphics-unit))",
+          "--graphics-illustration-u28": "calc(28 * var(--graphics-unit))",
+          "--graphics-illustration-u48": "calc(48 * var(--graphics-unit))",
+          "--graphics-illustration-icon": "calc(20 * var(--graphics-unit))",
+          "--graphics-illustration-icon-hero": "calc(22 * var(--graphics-unit))",
+          "--graphics-illustration-medallion-hero": "calc(30 * var(--graphics-unit))",
+          "--graphics-illustration-link-lane": "calc(72 * var(--graphics-unit))",
+          "--graphics-illustration-horizon": "calc(80 * var(--graphics-unit))",
+          "--graphics-illustration-arrow-half": "calc(6 * var(--graphics-unit))",
+          "--graphics-illustration-arrow-height": "calc(10 * var(--graphics-unit))",
           "--diagram-icon": "calc(20 * var(--graphics-unit))",
           "--diagram-shape-icon": "calc(16 * var(--graphics-unit))",
           "--diagram-band-inset": "calc(32 * var(--graphics-unit))",
@@ -3061,6 +3096,286 @@
               "min": 0.02
             },
             {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-2",
+              "aValue": "#6263bf",
+              "bValue": "#8b54aa",
+              "deltaE": 0.077,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-3",
+              "aValue": "#6263bf",
+              "bValue": "#a64984",
+              "deltaE": 0.148,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-4",
+              "aValue": "#6263bf",
+              "bValue": "#7f7017",
+              "deltaE": 0.245,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-5",
+              "aValue": "#6263bf",
+              "bValue": "#1b8076",
+              "deltaE": 0.173,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-6",
+              "aValue": "#6263bf",
+              "bValue": "#1b7c91",
+              "deltaE": 0.129,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-7",
+              "aValue": "#6263bf",
+              "bValue": "#1974ba",
+              "deltaE": 0.077,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-1",
+              "b": "--chart-series-8",
+              "aValue": "#6263bf",
+              "bValue": "#41424e",
+              "deltaE": 0.201,
+              "deltaL": 0.161,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-2",
+              "b": "--chart-series-3",
+              "aValue": "#8b54aa",
+              "bValue": "#a64984",
+              "deltaE": 0.077,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-2",
+              "b": "--chart-series-4",
+              "aValue": "#8b54aa",
+              "bValue": "#7f7017",
+              "deltaE": 0.235,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-2",
+              "b": "--chart-series-5",
+              "aValue": "#8b54aa",
+              "bValue": "#1b8076",
+              "deltaE": 0.207,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-2",
+              "b": "--chart-series-6",
+              "aValue": "#8b54aa",
+              "bValue": "#1b7c91",
+              "deltaE": 0.174,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-2",
+              "b": "--chart-series-7",
+              "aValue": "#8b54aa",
+              "bValue": "#1974ba",
+              "deltaE": 0.147,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-2",
+              "b": "--chart-series-8",
+              "aValue": "#8b54aa",
+              "bValue": "#41424e",
+              "deltaE": 0.203,
+              "deltaL": 0.161,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-3",
+              "b": "--chart-series-4",
+              "aValue": "#a64984",
+              "bValue": "#7f7017",
+              "deltaE": 0.208,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-3",
+              "b": "--chart-series-5",
+              "aValue": "#a64984",
+              "bValue": "#1b8076",
+              "deltaE": 0.226,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-3",
+              "b": "--chart-series-6",
+              "aValue": "#a64984",
+              "bValue": "#1b7c91",
+              "deltaE": 0.208,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-3",
+              "b": "--chart-series-7",
+              "aValue": "#a64984",
+              "bValue": "#1974ba",
+              "deltaE": 0.205,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-3",
+              "b": "--chart-series-8",
+              "aValue": "#a64984",
+              "bValue": "#41424e",
+              "deltaE": 0.209,
+              "deltaL": 0.161,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-4",
+              "b": "--chart-series-5",
+              "aValue": "#7f7017",
+              "bValue": "#1b8076",
+              "deltaE": 0.132,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-4",
+              "b": "--chart-series-6",
+              "aValue": "#7f7017",
+              "bValue": "#1b7c91",
+              "deltaE": 0.166,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-4",
+              "b": "--chart-series-7",
+              "aValue": "#7f7017",
+              "bValue": "#1974ba",
+              "deltaE": 0.231,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-4",
+              "b": "--chart-series-8",
+              "aValue": "#7f7017",
+              "bValue": "#41424e",
+              "deltaE": 0.203,
+              "deltaL": 0.161,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-5",
+              "b": "--chart-series-6",
+              "aValue": "#1b8076",
+              "bValue": "#1b7c91",
+              "deltaE": 0.049,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-5",
+              "b": "--chart-series-7",
+              "aValue": "#1b8076",
+              "bValue": "#1974ba",
+              "deltaE": 0.124,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-5",
+              "b": "--chart-series-8",
+              "aValue": "#1b8076",
+              "bValue": "#41424e",
+              "deltaE": 0.185,
+              "deltaL": 0.16,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-6",
+              "b": "--chart-series-7",
+              "aValue": "#1b7c91",
+              "bValue": "#1974ba",
+              "deltaE": 0.075,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-6",
+              "b": "--chart-series-8",
+              "aValue": "#1b7c91",
+              "bValue": "#41424e",
+              "deltaE": 0.18,
+              "deltaL": 0.16,
+              "min": 0.04
+            },
+            {
+              "theme": "light",
+              "a": "--chart-series-7",
+              "b": "--chart-series-8",
+              "aValue": "#1974ba",
+              "bValue": "#41424e",
+              "deltaE": 0.201,
+              "deltaL": 0.162,
+              "min": 0.04
+            },
+            {
               "theme": "dark",
               "a": "--color-primary-container",
               "b": "--color-accent-container",
@@ -3129,6 +3444,286 @@
               "deltaE": 0.114,
               "deltaL": 0.07,
               "min": 0.02
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-2",
+              "aValue": "#9ea4f9",
+              "bValue": "#ca92ed",
+              "deltaE": 0.073,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-3",
+              "aValue": "#9ea4f9",
+              "bValue": "#ea87c3",
+              "deltaE": 0.14,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-4",
+              "aValue": "#9ea4f9",
+              "bValue": "#c3ad30",
+              "deltaE": 0.262,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-5",
+              "aValue": "#9ea4f9",
+              "bValue": "#31c6b5",
+              "deltaE": 0.182,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-6",
+              "aValue": "#9ea4f9",
+              "bValue": "#30c0de",
+              "deltaE": 0.13,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-7",
+              "aValue": "#9ea4f9",
+              "bValue": "#67b3f9",
+              "deltaE": 0.069,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-1",
+              "b": "--chart-series-8",
+              "aValue": "#9ea4f9",
+              "bValue": "#dddfee",
+              "deltaE": 0.189,
+              "deltaL": 0.159,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-2",
+              "b": "--chart-series-3",
+              "aValue": "#ca92ed",
+              "bValue": "#ea87c3",
+              "deltaE": 0.078,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-2",
+              "b": "--chart-series-4",
+              "aValue": "#ca92ed",
+              "bValue": "#c3ad30",
+              "deltaE": 0.268,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-2",
+              "b": "--chart-series-5",
+              "aValue": "#ca92ed",
+              "bValue": "#31c6b5",
+              "deltaE": 0.236,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-2",
+              "b": "--chart-series-6",
+              "aValue": "#ca92ed",
+              "bValue": "#30c0de",
+              "deltaE": 0.195,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-2",
+              "b": "--chart-series-7",
+              "aValue": "#ca92ed",
+              "bValue": "#67b3f9",
+              "deltaE": 0.141,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-2",
+              "b": "--chart-series-8",
+              "aValue": "#ca92ed",
+              "bValue": "#dddfee",
+              "deltaE": 0.201,
+              "deltaL": 0.159,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-3",
+              "b": "--chart-series-4",
+              "aValue": "#ea87c3",
+              "bValue": "#c3ad30",
+              "deltaE": 0.236,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-3",
+              "b": "--chart-series-5",
+              "aValue": "#ea87c3",
+              "bValue": "#31c6b5",
+              "deltaE": 0.259,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-3",
+              "b": "--chart-series-6",
+              "aValue": "#ea87c3",
+              "bValue": "#30c0de",
+              "deltaE": 0.236,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-3",
+              "b": "--chart-series-7",
+              "aValue": "#ea87c3",
+              "bValue": "#67b3f9",
+              "deltaE": 0.198,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-3",
+              "b": "--chart-series-8",
+              "aValue": "#ea87c3",
+              "bValue": "#dddfee",
+              "deltaE": 0.207,
+              "deltaL": 0.159,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-4",
+              "b": "--chart-series-5",
+              "aValue": "#c3ad30",
+              "bValue": "#31c6b5",
+              "deltaE": 0.177,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-4",
+              "b": "--chart-series-6",
+              "aValue": "#c3ad30",
+              "bValue": "#30c0de",
+              "deltaE": 0.223,
+              "deltaL": 0.002,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-4",
+              "b": "--chart-series-7",
+              "aValue": "#c3ad30",
+              "bValue": "#67b3f9",
+              "deltaE": 0.257,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-4",
+              "b": "--chart-series-8",
+              "aValue": "#c3ad30",
+              "bValue": "#dddfee",
+              "deltaE": 0.227,
+              "deltaL": 0.161,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-5",
+              "b": "--chart-series-6",
+              "aValue": "#31c6b5",
+              "bValue": "#30c0de",
+              "deltaE": 0.068,
+              "deltaL": 0,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-5",
+              "b": "--chart-series-7",
+              "aValue": "#31c6b5",
+              "bValue": "#67b3f9",
+              "deltaE": 0.133,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-5",
+              "b": "--chart-series-8",
+              "aValue": "#31c6b5",
+              "bValue": "#dddfee",
+              "deltaE": 0.203,
+              "deltaL": 0.159,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-6",
+              "b": "--chart-series-7",
+              "aValue": "#30c0de",
+              "bValue": "#67b3f9",
+              "deltaE": 0.07,
+              "deltaL": 0.001,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-6",
+              "b": "--chart-series-8",
+              "aValue": "#30c0de",
+              "bValue": "#dddfee",
+              "deltaE": 0.196,
+              "deltaL": 0.159,
+              "min": 0.04
+            },
+            {
+              "theme": "dark",
+              "a": "--chart-series-7",
+              "b": "--chart-series-8",
+              "aValue": "#67b3f9",
+              "bValue": "#dddfee",
+              "deltaE": 0.194,
+              "deltaL": 0.16,
+              "min": 0.04
             }
           ],
           "shortfalls": [],
@@ -3489,7 +4084,7 @@
             "group": "Tokens",
             "path": "semantic",
             "default": {},
-            "values": "light and dark maps over 110 declared tokens",
+            "values": "light and dark maps over 112 declared tokens",
             "validator": "resolveSemanticOverrides",
             "doc": "Replaces a light or dark role value: surfaces, inks, elevations, brand inks.",
             "example": "{ \"semantic\": { \"dark\": { \"--surface-1\": \"…\" } } }"
@@ -3500,7 +4095,7 @@
             "group": "Tokens",
             "path": "components",
             "default": {},
-            "values": "189 declared component tokens",
+            "values": "220 declared component tokens",
             "validator": "resolveComponentOverrides",
             "doc": "Retunes one shared control metric for every component that reads it.",
             "example": "{ \"components\": { \"--control-pad-md\": \"…\" } }"
@@ -3782,15 +4377,25 @@
           "gate": [
             "chart: the series registry is closed and every series has a non-color channel",
             "chart: the default theme holds chart mode values",
+            "chart: the categorical palette is dedicated and pairwise separated",
             "graphics: diagrams, charts, and legends share one geometry and role source"
           ],
-          "statement": "A chart reads one closed series registry. Every series holds 3:1 against the chart surface, and every series carries a pattern, marker, and line channel. Separators use the chart surface token. Chart, diagram, and illustration geometry derive from one graphics source.",
-          "bound": "Series 1..8 resolve to chart tokens in both modes; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives."
+          "statement": "A chart reads one closed series registry and one dedicated categorical palette: seven chromatic inks anchored to the brand hue clear of the resolved status windows, plus one neutral ink. Series never alias UI role or text inks. Every series holds 3:1 against the chart surface, every pair clears the chart separation floor, and every series carries a pattern, marker, and line channel. Separators use the chart surface token and connectors use --chart-connector. Chart, diagram, and illustration geometry derive from one graphics source.",
+          "bound": "Series 1..8 resolve from the chart solver in both modes; each series holds 3:1 against --surface-2, every pair clears 0.04 OKLab ΔE, and every series has a unique pattern, marker, and line style. --chart-connector holds 3:1 against --surface-2. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives."
         },
         "chart.encoding": {
           "gate": "chart: the series legend is real text and pattern swatches are decorative",
-          "statement": "A chart never encodes meaning by color alone. Marks carry a pattern or marker, the legend is real text, and the figure names the values it plots.",
-          "bound": "Every chart mark carries a pattern overlay, maps through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe."
+          "statement": "A chart never encodes meaning by color alone. Marks carry a pattern or marker. Meaning reads from a real-text legend, or from direct in-situ labels paired with an accessible name or footer that enumerates the same values, and the figure names the values it plots.",
+          "bound": "Every chart mark carries a pattern overlay and maps through the series registry. A chart passes its series list to the accessible legend, or labels every mark directly in situ and enumerates the same values in its accessible name or footer. No chart paints an aria-hidden legend recipe; the 3:1 series floor in chart.marks still holds."
+        },
+        "chart.geometry": {
+          "gate": [
+            "law: every chart keeps its geometry",
+            "chart: the series registry is closed and every series has a non-color channel",
+            "chart-scale: signed bar extents anchor at zero and keep minimum marks"
+          ],
+          "statement": "A chart plot fills its slot at --graphics-chart-plot-block on one scale. Ticks sit flush and even, never overlapping; gridlines share the scale. Categories centre on marks. A signed column chart anchors every column on the zero axis: positive values grow up, negative values grow down below the zero axis, and a zero delta paints a thin tick on the zero line. Labels stay in bounds, attached, and clear; rising labels sit above their column and falling labels sit below it. Thin non-zero bands keep a thin corner and visible fill; non-tick marks share one ring. Copy stays in the canvas content box.",
+          "bound": "Reads chart plot/orientation/domain-min/domain-max, ticks, gridlines, marks, band from/to, fills, categories, value labels. Scale/centres ±1px; overlap >0.5px fails; label gap --graphics-gap-tight..--graphics-chart-label-band; marks in plot/track; a positive column bottom sits on the zero axis and covers its value (min-mark expansion outward), a negative column top sits on the zero axis and reaches its value, a zero tick is thinner than --graphics-chart-min-mark, centred on the axis at column width; thin bands radius<=h/4+0.5px, fill>=min(pitch,h/2)-0.5px; one ring; copy in canvas box ±1px."
         },
         "art.scene": {
           "gate": "law: every art scene keeps its parts inside and clear",
@@ -5354,14 +5959,16 @@
               "nameFrom": "prop"
             },
             "behavior": [
-              "The chart is one figure with one accessible name, one optional caption, one legend, and one footer.",
+              "The chart is one figure with one accessible name, one optional caption, one optional legend, and one footer.",
               "Series order is closed and fixed by the chart registry; a caller never maps a series to a raw color.",
-              "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency.",
+              "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency. Patterns paint one mode-aware chart texture ink (`--chart-pattern-ink`), a quiet wash of the chart surface tone, never an independent palette hue.",
               "Point marks use `ChartMarker`; its glyph, pattern, casing, and legend swatch come from the series registry.",
-              "The legend is real text, never an aria-hidden color key.",
+              "The legend is real text, never an aria-hidden color key. Its swatch takes a mark form from the series registry: a point glyph for point marks and only the filled patterned bar for bar marks (`ChartLegendItem.mark`). A directly labelled chart may omit the legend only when every mark is labelled in situ and the accessible name or footer enumerates the same values.",
+              "ChartColumns maps step roles through the closed series registry: totals use slot 1, a favorable direction uses slot 2, the opposite direction uses slot 3, and a zero delta uses the neutral slot 8. Role meaning is chart-local: the in-situ labels and axis position name each role, so a role chart may share slots with a series chart on the same screen. Every column anchors on the zero axis: totals and increases grow up from zero, decreases grow down below the zero axis, and a zero delta paints a flat tick on the zero line instead of a minimum slab. Sub-minimum non-zero columns expand away from the axis to one minimum mark and clamp to the domain; the signed domain includes zero inside the plot so value-axis ticks and gridlines span both signs. Paint is redundant with axis position and signed in-situ labels, so a signed column chart may omit the legend; its accessible name then enumerates role words with the same values.",
               "Plot geometry is SVG/DOM so marks stay stylable, focusable, and exposed to assistive technology.",
-              "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table.",
-              "A framed chart owns its content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them."
+              "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table. DOM bar and column marks paint the pattern from the shared graphics pattern spec inside one uniform hairline ring, matching SVG marks.",
+              "Active emphasis is by label weight on category and value labels, never by a stronger border or color. The plot fills its slot track at the token block-size, and chart copy shares the frame content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them.",
+              "Horizontal ChartBars labels every bar in situ and omits the value-axis tick strip and gridlines; domainMax only scales bar widths."
             ],
             "inset": "frame",
             "typography": {
@@ -5369,6 +5976,20 @@
                 "caption": {
                   "style": "caption",
                   "when": "Optional figure caption naming the chart subject or time scale."
+                },
+                "category": {
+                  "style": [
+                    "note",
+                    "caption"
+                  ],
+                  "when": "In-situ label naming a mark: note rung for bars beside their values, caption rung for columns under the axis."
+                },
+                "value": {
+                  "style": [
+                    "note",
+                    "caption"
+                  ],
+                  "when": "In-situ value label for a mark, on the same rung as its category label."
                 }
               }
             },
@@ -5377,7 +5998,7 @@
               "order": 13,
               "when": "Present one quantitative comparison or trend with a named series key.",
               "instead": "Use Diagram for topology data the compiler lays out. Use Table for a pure matrix.",
-              "a11y": "The figure names the chart; the legend is text and every series has a non-color channel.",
+              "a11y": "The figure names the chart; a present legend is text, every series has a non-color channel, and a legend-less chart labels every mark in situ.",
               "related": [
                 "diagram",
                 "shape",
@@ -5540,24 +6161,153 @@
               ],
               "inherits": [],
               "defaults": {}
+            },
+            {
+              "name": "ChartBarMark",
+              "props": [
+                {
+                  "name": "series",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "share",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Share of the track width for a horizontal bar. Vertical columns own their slot and value geometry in `style`, so they omit `share`."
+                },
+                {
+                  "name": "active",
+                  "type": "boolean",
+                  "optional": true,
+                  "description": ""
+                },
+                {
+                  "name": "className",
+                  "type": "string",
+                  "optional": true,
+                  "description": ""
+                },
+                {
+                  "name": "style",
+                  "type": "CSSProperties",
+                  "optional": true,
+                  "description": ""
+                },
+                {
+                  "name": "band",
+                  "type": "ChartBarMarkBand",
+                  "optional": true,
+                  "description": ""
+                }
+              ],
+              "variants": {},
+              "required": [
+                "series"
+              ],
+              "inherits": [],
+              "defaults": {
+                "active": false
+              }
+            },
+            {
+              "name": "ChartBars",
+              "props": [
+                {
+                  "name": "rows",
+                  "type": "readonly ChartBarRow[]",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "domainMax",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "variants": {},
+              "required": [
+                "rows",
+                "domainMax"
+              ],
+              "inherits": [],
+              "defaults": {}
+            },
+            {
+              "name": "ChartColumns",
+              "props": [
+                {
+                  "name": "steps",
+                  "type": "readonly ChartColumnStep[]",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "domain",
+                  "type": "ChartDomain",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "formatTick",
+                  "type": "(value: number) => string",
+                  "optional": true,
+                  "description": ""
+                },
+                {
+                  "name": "favorable",
+                  "type": "'decrease' | 'increase'",
+                  "optional": true,
+                  "description": ""
+                }
+              ],
+              "variants": {
+                "favorable": [
+                  "decrease",
+                  "increase"
+                ]
+              },
+              "required": [
+                "steps",
+                "domain"
+              ],
+              "inherits": [],
+              "defaults": {
+                "favorable": "decrease"
+              }
             }
           ],
           "seams": {
             "public": [
+              "--border-width",
+              "--chart-axis",
+              "--chart-grid",
+              "--chart-ink",
+              "--chart-muted",
               "--chart-separator",
               "--figure-caption-gap",
+              "--graphics-chart-gutter",
+              "--graphics-chart-label-band",
+              "--graphics-chart-plot-block",
+              "--graphics-chart-plot-min-inline",
+              "--graphics-chart-tick-block",
+              "--graphics-chart-track-block",
+              "--graphics-chart-value-inline",
               "--graphics-gap",
               "--graphics-gap-wide",
               "--graphics-marker",
               "--graphics-marker-lg",
               "--graphics-marker-sm",
+              "--graphics-pattern-tile",
               "--graphics-stroke-separator",
               "--icon-size-xl",
               "--radius-sm",
               "--text-caption",
               "--text-caption-tracking",
-              "--text-primary",
-              "--text-secondary"
+              "--text-note",
+              "--weight-semibold"
             ],
             "private": []
           },
@@ -6805,9 +7555,23 @@
               "--color-primary-fg",
               "--elevation-1",
               "--elevation-3",
+              "--graphics-gap",
+              "--graphics-gap-tight",
+              "--graphics-gap-wide",
+              "--graphics-illustration-arrow-half",
+              "--graphics-illustration-arrow-height",
+              "--graphics-illustration-horizon",
+              "--graphics-illustration-icon",
+              "--graphics-illustration-icon-hero",
+              "--graphics-illustration-link-lane",
+              "--graphics-illustration-medallion-hero",
+              "--graphics-illustration-u12",
+              "--graphics-illustration-u16",
+              "--graphics-illustration-u24",
+              "--graphics-illustration-u28",
+              "--graphics-illustration-u48",
               "--graphics-stroke-heavy",
               "--graphics-stroke-regular",
-              "--graphics-unit",
               "--illustration-column",
               "--illustration-columns",
               "--illustration-icon-accent",
@@ -7853,7 +8617,8 @@
               "--text-meta-tracking",
               "--text-note",
               "--text-note-tracking",
-              "--text-secondary"
+              "--text-secondary",
+              "--weight-semibold"
             ],
             "private": []
           },
@@ -9194,8 +9959,7 @@
           "icons:metrics": "node --import tsx scripts/icon-metrics.ts",
           "test:render": "node --import tsx --test tests/e2e/render.test.ts",
           "observe": "node --import tsx scripts/observe.ts",
-          "simulate:history": "node --import tsx scripts/simulate-history.ts",
-          "test:e2e": "node --import tsx --test --test-concurrency=4 tests/e2e/dev-ssr.test.ts tests/e2e/base-path.test.ts tests/e2e/observe.test.ts tests/e2e/runtime-routing-cost.test.ts",
+          "test:e2e": "node --import tsx --test --test-concurrency=4 tests/e2e/dev-ssr.test.ts tests/e2e/base-path.test.ts tests/e2e/observe.test.ts tests/e2e/runtime-routing-policy.test.ts",
           "test:surfaces": "node --import tsx --test tests/unit/surface.test.ts",
           "lint:types": "eslint .",
           "check:guards": "node --import tsx scripts/guards.ts",

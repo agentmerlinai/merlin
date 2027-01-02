@@ -17,6 +17,8 @@ import { SPACING_PROBE, formatPerimeter } from '../support/spacing.ts';
 import type { SpacingProbe } from '../support/spacing.ts';
 import type { SurfaceViolation } from '../support/surface.ts';
 import type { PrefixIconSample } from '../support/prefix-icon.ts';
+import { CHART_PROBE, formatChartViolation } from '../support/chart.ts';
+import type { ChartViolation } from '../support/chart.ts';
 import { ART_SCENE_PROBE, formatArtViolation } from '../support/art.ts';
 import type { ArtViolation } from '../support/art.ts';
 import { ILLUSTRATION_PROBE, formatIllustrationViolation } from '../support/illustration.ts';
@@ -104,6 +106,7 @@ type LawSweep = {
   illustration: string[];
   art: string[];
   figureCopy: string[];
+  chart: string[];
   interactive: Record<string, string[]>;
   state: Record<string, string[]>;
 };
@@ -214,6 +217,11 @@ function collectArt(violations: ArtViolation[], at: RouteAt, sweep: LawSweep): v
   }
 }
 
+async function probeCharts(at: string, out: string[]): Promise<void> {
+  const found = await evaluate<ChartViolation[]>(CHART_PROBE);
+  for (const violation of found) out.push(formatChartViolation(violation, at));
+}
+
 async function probeArt(at: RouteAt, sweep: LawSweep): Promise<void> {
   const reduced = await evaluate<ArtViolation[]>(ART_SCENE_PROBE);
   collectArt(reduced, at, sweep);
@@ -253,6 +261,7 @@ async function sweepRoute(
   await probeEdge(routeAt, sweep);
   await probeIllustration(routeAt, sweep.illustration);
   await probeArt(routeAt, sweep);
+  await probeCharts(at, sweep.chart);
   await probeEndpointLaws(route, viewport, sweep, tools);
 }
 
@@ -263,7 +272,7 @@ async function sweepViewport(viewport: SweepViewport, lawScript: string, sweep: 
 
 async function sweepAll(): Promise<LawSweep> {
   const sweep: LawSweep = {
-    typePanelChrome: [], overlap: [], edge: [], edgeWarnings: [], illustration: [], art: [], figureCopy: [],
+    typePanelChrome: [], overlap: [], edge: [], edgeWarnings: [], illustration: [], art: [], figureCopy: [], chart: [],
     interactive: {}, state: {},
   };
   const lawScript = readLaw(await readTypeContract());
@@ -343,6 +352,11 @@ test('law: every art scene keeps its parts inside and clear', async () => {
 
 test('law: every figure copy stays in its scene content box', async () => {
   const { figureCopy: failures } = await collectLawSweep();
+  assert.equal(failures.length, 0, failures.slice(0, 20).join('\n\n'));
+});
+
+test('law: every chart keeps its geometry', async () => {
+  const { chart: failures } = await collectLawSweep();
   assert.equal(failures.length, 0, failures.slice(0, 20).join('\n\n'));
 });
 
@@ -571,4 +585,167 @@ test('law canary: the diagram gate catches text past its node', async () => {
 
   await draw('Short', true);
   assert.deepEqual(await page.evaluate<DiagramOverflow[]>(DIAGRAM_PROBE), [], 'a label inside its node is clean');
+});
+
+test('law canary: the chart geometry gate catches vertical scale, tick, label, thin-band, edge, and copy defects', async () => {
+  const page = await canaryPage();
+  const TOKENS = ':root{--graphics-pattern-pitch:4px;--graphics-gap-tight:2px;--graphics-chart-label-band:24px;--graphics-chart-plot-block:100px}';
+  const SHEET = `html,body{margin:0}${TOKENS}.fig{width:340px}.cv{position:relative;padding:16px;box-sizing:border-box}.row{display:flex;align-items:flex-end}.g{position:relative;width:40px;height:100px;flex:none}.st{position:relative;width:248px;height:124px;flex:none}.plot{position:absolute;left:0;right:0;bottom:0;height:100px}.tick{position:absolute;right:0;width:30px;height:16px;font:12px/16px sans-serif;text-align:right}.grid{position:absolute;left:0;right:0;height:2px;background:#bbb}.brick{position:absolute;width:60px;box-sizing:border-box;border-radius:2px;box-shadow:inset 0 0 0 1px #888}.fill{display:block;position:absolute;inset:1px;background-image:linear-gradient(#000,#000)}.cat{position:absolute;top:0;width:60px;font:12px/16px sans-serif;text-align:center}.cats{position:relative;margin-left:40px;width:248px;height:16px}.val{position:absolute;width:40px;height:16px;font:12px/16px sans-serif;text-align:center}.copy{padding-inline:16px}`;
+  type V = {
+    tick10Top?: number; tick5Top?: number; tick5Value?: string; grid5Bottom?: number; extraTick?: boolean;
+    cats?: number[]; brick1Radius?: string; brick1FillStyle?: string; brick2Shadow?: string;
+    brick2Left?: number; label0Bottom?: number; label0Left?: number; copyPad?: string; orientation?: string;
+  };
+  const vChart = (o: V = {}): string => {
+    const cats = (o.cats ?? [10, 94, 178]).map((left, i) => `<span class="cat" data-chart-category style="left:${left}px">${'ABC'[i]}</span>`).join('');
+    const labels = [
+      `<span class="val" data-chart-value-label style="left:${o.label0Left ?? 20}px;bottom:${o.label0Bottom ?? 64}px">+8</span>`,
+      '<span class="val" data-chart-value-label style="left:104px;bottom:32px">-1</span>',
+      '<span class="val" data-chart-value-label style="left:188px;bottom:44px">+3</span>',
+    ].join('');
+    return `<div class="fig" data-chart><div class="cv" role="img" aria-label="c">`
+      + `<div class="row"><div class="g">`
+      + `<span class="tick" data-chart-tick data-chart-tick-value="10" style="top:${o.tick10Top ?? 0}px">10</span>`
+      + `<span class="tick" data-chart-tick data-chart-tick-value="${o.tick5Value ?? '5'}" style="top:${o.tick5Top ?? 42}px">5</span>`
+      + (o.extraTick ? '<span class="tick" data-chart-tick data-chart-tick-value="5" style="top:42px">5</span>' : '')
+      + '<span class="tick" data-chart-tick data-chart-tick-value="0" style="top:84px">0</span></div>'
+      + `<div class="st"><div class="plot" data-chart-plot data-chart-orientation="${o.orientation ?? 'vertical'}" data-chart-domain-min="0" data-chart-domain-max="10">`
+      + `<span class="grid" data-chart-gridline data-chart-tick-value="10" style="bottom:99px"></span>`
+      + `<span class="grid" data-chart-gridline data-chart-tick-value="5" style="bottom:${o.grid5Bottom ?? 49}px"></span>`
+      + '<span class="brick" data-chart-mark style="left:10px;bottom:0;height:60px"><span class="fill" data-chart-fill></span></span>'
+      + `<span class="brick" data-chart-mark style="left:94px;bottom:20px;height:8px;border-radius:${o.brick1Radius ?? '1px'}"><span class="fill" data-chart-fill style="${o.brick1FillStyle ?? ''}"></span></span>`
+      + `<span class="brick" data-chart-mark data-chart-active style="left:${o.brick2Left ?? 178}px;bottom:0;height:40px${o.brick2Shadow ? `;${o.brick2Shadow}` : ''}"><span class="fill" data-chart-fill></span></span>`
+      + labels + '</div></div></div>'
+      + `<div class="cats">${cats}</div></div>`
+      + `<div class="copy" data-art-copy style="padding-inline:${o.copyPad ?? '16px'}"><div data-art-slot="footer">foot</div></div></div>`;
+  };
+  const draw = (body: string): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>${SHEET}</style>${body}`));
+  const rules = async (): Promise<string[]> =>
+    (await page.evaluate<ChartViolation[]>(CHART_PROBE)).map((v) => v.rule);
+  const bad: Array<[string, V, string]> = [
+    ['tick straddling the gutter top', { tick10Top: -8 }, 'chart.tick-outside-plot'],
+    ['tick off its linear position', { tick5Top: 20 }, 'chart.tick-centre'],
+    ['compressed gridline', { grid5Bottom: 44 }, 'chart.scale-linear'],
+    ['overlapping ticks', { extraTick: true }, 'chart.tick-overlap'],
+    ['off-centre category', { cats: [20, 94, 178] }, 'chart.category-centre'],
+    ['missing category', { cats: [10, 94] }, 'chart.category-count'],
+    ['value label outside the stage', { label0Bottom: 130 }, 'chart.value-label-outside-plot'],
+    ['value label detached from its mark', { label0Bottom: 90 }, 'chart.value-label-outside-plot'],
+    ['value label over a tick', { label0Left: -20, label0Bottom: 84 }, 'chart.value-label-over-tick'],
+    ['thin brick with a full radius', { brick1Radius: '4px' }, 'chart.thin-band'],
+    ['thin brick with no fill window', { brick1FillStyle: 'height:0px' }, 'chart.thin-band'],
+    ['active mark with a stronger ring', { brick2Shadow: 'box-shadow:inset 0 0 0 2px #888' }, 'chart.edge-treatment'],
+    ['mark outside the plot', { brick2Left: 230 }, 'chart.mark-outside-track'],
+    ['copy slot outside the canvas content box', { copyPad: '0px' }, 'chart.copy-edge'],
+    ['empty tick value attribute', { tick5Value: '' }, 'chart.tick-centre'],
+    ['invalid orientation attribute', { orientation: 'diagonal' }, 'chart.scale-linear'],
+    ['hidden thin fill window', { brick1FillStyle: 'display:none' }, 'chart.thin-band'],
+  ];
+  for (const [name, opts, rule] of bad) {
+    await draw(vChart(opts));
+    assert.ok((await rules()).includes(rule), `${name} fails ${rule}`);
+  }
+  await draw(vChart({ tick10Top: -8 }));
+  assert.ok((await rules()).includes('chart.tick-centre'), 'a straddling tick also fails its centre');
+  await draw(vChart());
+  assert.deepEqual(await page.evaluate<ChartViolation[]>(CHART_PROBE), [], 'a lawful vertical chart passes (active mark shares the uniform ring)');
+});
+
+test('law canary: the chart geometry gate catches signed column zero-anchor, value-reach, and zero-tick defects', async () => {
+  const page = await canaryPage();
+  const TOKENS = ':root{--graphics-pattern-pitch:4px;--graphics-gap-tight:2px;--graphics-chart-label-band:24px;--graphics-chart-plot-block:100px;--graphics-chart-min-mark:3px}';
+  const SHEET = `html,body{margin:0}${TOKENS}.fig{width:440px}.cv{position:relative;padding:16px;box-sizing:border-box}.st{position:relative;width:400px;height:148px}.plot{position:absolute;left:0;right:0;bottom:24px;height:100px}.mark{position:absolute;width:70px;box-sizing:border-box;border-radius:1px;box-shadow:inset 0 0 0 1px #888}.fill{display:block;position:absolute;inset:1px;background-image:linear-gradient(#000,#000)}.tick{position:absolute;width:70px;height:1px;background:#555;box-shadow:none;transform:translateY(50%)}.val{position:absolute;width:40px;height:16px;font:12px/16px sans-serif;text-align:center}.cat{position:absolute;top:0;width:70px;font:12px/16px sans-serif;text-align:center}.cats{position:relative;margin-left:0;width:400px;height:16px}`;
+  type V = {
+    posBottom?: number; posHeight?: number;
+    negBottom?: number; negHeight?: number; deltaFrom?: number;
+    zeroBottom?: number; zeroHeight?: number; zeroWidth?: number;
+    negLabelBottom?: number;
+  };
+  const vChart = (o: V = {}): string => {
+    const cats = [15, 115, 215, 315].map((left, i) => `<span class="cat" data-chart-category style="left:${left}px">${'ABCD'[i]}</span>`).join('');
+    return `<div class="fig" data-chart><div class="cv" role="img" aria-label="c"><div class="st">`
+      + `<div class="plot" data-chart-plot data-chart-orientation="vertical" data-chart-domain-min="-10" data-chart-domain-max="10">`
+      + `<span class="mark" data-chart-mark data-chart-band-kind="total" data-chart-from="0" data-chart-to="8" style="left:15px;bottom:${o.posBottom ?? 50}px;height:${o.posHeight ?? 40}px"><span class="fill" data-chart-fill></span></span>`
+      + `<span class="mark" data-chart-mark data-chart-band-kind="delta" data-chart-from="${o.deltaFrom ?? 0}" data-chart-to="-4" style="left:115px;bottom:${o.negBottom ?? 30}px;height:${o.negHeight ?? 20}px"><span class="fill" data-chart-fill></span></span>`
+      + `<span class="tick" data-chart-mark data-chart-band-kind="delta" data-chart-from="0" data-chart-to="0" style="left:215px;width:${o.zeroWidth ?? 70}px;bottom:${o.zeroBottom ?? 50}px;height:${o.zeroHeight ?? 1}px"></span>`
+      + `<span class="mark" data-chart-mark data-chart-band-kind="total" data-chart-from="0" data-chart-to="6" style="left:315px;bottom:50px;height:30px"><span class="fill" data-chart-fill></span></span>`
+      + `<span class="val" data-chart-value-label style="left:30px;bottom:92px">+8</span>`
+      + `<span class="val" data-chart-value-label style="left:130px;bottom:${o.negLabelBottom ?? 12}px">-4</span>`
+      + `<span class="val" data-chart-value-label style="left:230px;bottom:52px">0</span>`
+      + `<span class="val" data-chart-value-label style="left:330px;bottom:82px">+6</span>`
+      + '</div></div>'
+      + `<div class="cats" style="margin-left:0">${cats}</div></div></div>`;
+  };
+  const draw = (body: string): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>${SHEET}</style>${body}`));
+  const rules = async (): Promise<string[]> =>
+    (await page.evaluate<ChartViolation[]>(CHART_PROBE)).map((v) => v.rule);
+  const bad: Array<[string, V, string]> = [
+    ['positive column off the zero axis', { posBottom: 56 }, 'chart.zero-anchor'],
+    ['positive column stops short of its value', { posHeight: 15 }, 'chart.zero-anchor'],
+    ['positive column expands past its minimum mark', { posHeight: 46 }, 'chart.zero-anchor'],
+    ['negative column off the zero axis', { negBottom: 36, negHeight: 20 }, 'chart.zero-anchor'],
+    ['negative column stops short of its value', { negBottom: 36, negHeight: 14 }, 'chart.zero-anchor'],
+    ['negative column expands past its minimum mark', { negBottom: 20, negHeight: 30 }, 'chart.zero-anchor'],
+    ['negative column spans from a nonzero level', { deltaFrom: 2 }, 'chart.zero-anchor'],
+    ['zero step painted as a minimum slab', { zeroHeight: 10 }, 'chart.zero-step'],
+    ['zero tick off the zero axis', { zeroBottom: 60 }, 'chart.zero-step'],
+    ['zero tick narrower than its column slot', { zeroWidth: 20 }, 'chart.zero-step'],
+    ['negative label above its column', { negLabelBottom: 56 }, 'chart.value-label-outside-plot'],
+  ];
+  for (const [name, opts, rule] of bad) {
+    await draw(vChart(opts));
+    assert.ok((await rules()).includes(rule), `${name} fails ${rule}`);
+  }
+  await draw(vChart());
+  assert.deepEqual(await page.evaluate<ChartViolation[]>(CHART_PROBE), [], 'a lawful signed column chart passes');
+});
+
+test('law canary: the chart geometry gate catches horizontal track, tick, and label defects', async () => {
+  const page = await canaryPage();
+  const TOKENS = ':root{--graphics-pattern-pitch:4px;--graphics-gap-tight:2px;--graphics-chart-label-band:24px;--graphics-chart-plot-block:100px}';
+  const SHEET = `html,body{margin:0}${TOKENS}.fig{width:320px}.cv{position:relative;padding:16px;box-sizing:border-box}.bars{position:relative;height:88px;width:288px;margin:0;padding:0;list-style:none;font:12px/16px sans-serif}.nm{position:absolute;left:0;width:50px;height:16px}.trk{position:absolute;left:60px;width:200px;height:24px}.m{display:block;height:24px;position:relative;border-radius:2px;box-shadow:inset 0 0 0 1px #888}.fill{display:block;position:absolute;inset:1px;background-image:linear-gradient(#000,#000)}.vl{position:absolute;width:20px;height:16px}.hg{position:absolute;top:0;bottom:0;width:2px;background:#bbb}.tc{position:absolute;top:68px;width:200px;height:16px}.ht{position:absolute;width:20px;height:16px;line-height:16px}.copy{padding-inline:16px}`;
+  type H = { tick0Left?: number; tick5Left?: number; tick10Transform?: string; cellLeft?: number; valueLeft?: number; name1Top?: number };
+  const hChart = (o: H = {}): string => {
+    const row = (top: number, nameTop: number, widthPct: number, label: string, value: string, valLeft: number): string =>
+      `<li class="nm" data-chart-category style="top:${nameTop}px">${label}</li>`
+      + `<li class="trk" style="top:${top}px"><span class="hg" data-chart-gridline data-chart-tick-value="5" style="left:99px"></span><span class="hg" data-chart-gridline data-chart-tick-value="10" style="left:199px"></span><span class="m" data-chart-mark style="width:${widthPct}%"><span class="fill" data-chart-fill></span></span></li>`
+      + `<li class="vl" data-chart-value-label style="left:${valLeft}px;top:${nameTop}px">${value}</li>`;
+    return `<div class="fig" data-chart><div class="cv" role="img" aria-label="c">`
+      + '<ul class="bars" data-chart-plot data-chart-orientation="horizontal" data-chart-domain-min="0" data-chart-domain-max="10">'
+      + row(8, o.name1Top ?? 12, 50, 'Alpha', '5', o.valueLeft ?? 268)
+      + row(40, 44, 80, 'Beta', '8', 268)
+      + `<li class="tc" style="left:${o.cellLeft ?? 60}px">`
+      + `<span class="ht" data-chart-tick data-chart-tick-value="0" style="left:${o.tick0Left ?? 0}px">0</span>`
+      + `<span class="ht" data-chart-tick data-chart-tick-value="5" style="left:${o.tick5Left ?? 100}px;transform:translateX(-50%)">5</span>`
+      + `<span class="ht" data-chart-tick data-chart-tick-value="10" style="left:200px;transform:${o.tick10Transform ?? 'translateX(-100%)'}">10</span>`
+      + '</li></ul></div>'
+      + '<div class="copy" data-art-copy><div data-art-slot="footer">foot</div></div></div>';
+  };
+  const draw = (body: string): Promise<unknown> => page.goto('data:text/html,' + encodeURIComponent(
+    `<!doctype html><style>${SHEET}</style>${body}`));
+  const rules = async (): Promise<string[]> =>
+    (await page.evaluate<ChartViolation[]>(CHART_PROBE)).map((v) => v.rule);
+  const bad: Array<[string, H, string]> = [
+    ['first tick overhanging its cell', { tick0Left: -6 }, 'chart.tick-outside-plot'],
+    ['last tick overhanging its cell', { tick10Transform: 'translateX(-50%)' }, 'chart.tick-outside-plot'],
+    ['tick off its linear position', { tick5Left: 70 }, 'chart.tick-centre'],
+    ['tick cell not sharing the track span', { cellLeft: 54 }, 'chart.scale-linear'],
+    ['value label over the track', { valueLeft: 240 }, 'chart.value-label-outside-plot'],
+    ['category off the mark row centre', { name1Top: 0 }, 'chart.category-centre'],
+  ];
+  for (const [name, opts, rule] of bad) {
+    await draw(hChart(opts));
+    assert.ok((await rules()).includes(rule), `${name} fails ${rule}`);
+  }
+  await draw(hChart());
+  assert.deepEqual(await page.evaluate<ChartViolation[]>(CHART_PROBE), [], 'a lawful horizontal chart passes');
+});
+
+test('law canary: an SVG chart with no plot is outside the chart geometry gate', async () => {
+  const page = await canaryPage();
+  await page.goto('data:text/html,' + encodeURIComponent(
+    '<!doctype html><style>html,body{margin:0}</style><div data-chart role="img" aria-label="svg chart">svg</div>'));
+  assert.deepEqual(await page.evaluate<ChartViolation[]>(CHART_PROBE), [], 'an SVG chart with no plot is skipped, not failed');
 });

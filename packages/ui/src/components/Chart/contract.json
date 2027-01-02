@@ -8,14 +8,16 @@
     "nameFrom": "prop"
   },
   "behavior": [
-    "The chart is one figure with one accessible name, one optional caption, one legend, and one footer.",
+    "The chart is one figure with one accessible name, one optional caption, one optional legend, and one footer.",
     "Series order is closed and fixed by the chart registry; a caller never maps a series to a raw color.",
-    "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency.",
+    "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency. Patterns paint one mode-aware chart texture ink (`--chart-pattern-ink`), a quiet wash of the chart surface tone, never an independent palette hue.",
     "Point marks use `ChartMarker`; its glyph, pattern, casing, and legend swatch come from the series registry.",
-    "The legend is real text, never an aria-hidden color key.",
+    "The legend is real text, never an aria-hidden color key. Its swatch takes a mark form from the series registry: a point glyph for point marks and only the filled patterned bar for bar marks (`ChartLegendItem.mark`). A directly labelled chart may omit the legend only when every mark is labelled in situ and the accessible name or footer enumerates the same values.",
+    "ChartColumns maps step roles through the closed series registry: totals use slot 1, a favorable direction uses slot 2, the opposite direction uses slot 3, and a zero delta uses the neutral slot 8. Role meaning is chart-local: the in-situ labels and axis position name each role, so a role chart may share slots with a series chart on the same screen. Every column anchors on the zero axis: totals and increases grow up from zero, decreases grow down below the zero axis, and a zero delta paints a flat tick on the zero line instead of a minimum slab. Sub-minimum non-zero columns expand away from the axis to one minimum mark and clamp to the domain; the signed domain includes zero inside the plot so value-axis ticks and gridlines span both signs. Paint is redundant with axis position and signed in-situ labels, so a signed column chart may omit the legend; its accessible name then enumerates role words with the same values.",
     "Plot geometry is SVG/DOM so marks stay stylable, focusable, and exposed to assistive technology.",
-    "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table.",
-    "A framed chart owns its content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them."
+    "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table. DOM bar and column marks paint the pattern from the shared graphics pattern spec inside one uniform hairline ring, matching SVG marks.",
+    "Active emphasis is by label weight on category and value labels, never by a stronger border or color. The plot fills its slot track at the token block-size, and chart copy shares the frame content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them.",
+    "Horizontal ChartBars labels every bar in situ and omits the value-axis tick strip and gridlines; domainMax only scales bar widths."
   ],
   "inset": "frame",
   "typography": {
@@ -23,6 +25,14 @@
       "caption": {
         "style": "caption",
         "when": "Optional figure caption naming the chart subject or time scale."
+      },
+      "category": {
+        "style": ["note", "caption"],
+        "when": "In-situ label naming a mark: note rung for bars beside their values, caption rung for columns under the axis."
+      },
+      "value": {
+        "style": ["note", "caption"],
+        "when": "In-situ value label for a mark, on the same rung as its category label."
       }
     }
   },
@@ -31,7 +41,7 @@
     "order": 13,
     "when": "Present one quantitative comparison or trend with a named series key.",
     "instead": "Use Diagram for topology data the compiler lays out. Use Table for a pure matrix.",
-    "a11y": "The figure names the chart; the legend is text and every series has a non-color channel.",
+    "a11y": "The figure names the chart; a present legend is text, every series has a non-color channel, and a legend-less chart labels every mark in situ.",
     "related": [
       "diagram",
       "shape",

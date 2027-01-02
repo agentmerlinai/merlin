@@ -1,4 +1,4 @@
-import { Chart, ChartMarker, ChartPatternDefs, ChartSeries, useChartPattern } from '@merlin/ui';
+import { Chart, ChartBars, ChartColumns, ChartMarker, ChartPatternDefs, ChartSeries, chartDomain, roleLegend, useChartPattern, type ChartBarRow, type ChartColumnStep } from '@merlin/ui';
 
 const bars = [
   { label: 'Lorem', value: 45, series: 1 },
@@ -12,10 +12,22 @@ const LINE_SERIES = [
 ];
 
 const domRows = [
-  { label: 'Live 30m', series: 1, width: 100, value: '$4.733' },
-  { label: 'Batch 30m', series: 2, width: 74, value: '$6.137' },
-  { label: 'Bg8h 30m', series: 3, width: 61, value: '$6.220' },
+  { label: 'Live 30m', series: 1, value: 4.733, display: '$4.733' },
+  { label: 'Batch 30m', series: 2, value: 6.137, display: '$6.137' },
+  { label: 'Bg8h 30m', series: 3, value: 6.22, display: '$6.220' },
 ];
+const domBarRows: ChartBarRow[] = domRows.map((row) => ({ id: row.label, label: row.label, value: row.value, display: row.display, series: row.series }));
+/* Domain bounds sit on the nice tick grid around every value and zero, so
+   ticks cover the data without extending past the track. */
+const domDomainMax = chartDomain(domRows.map((row) => row.value)).max;
+
+const columnSteps: ChartColumnStep[] = [
+  { id: 'start', label: 'Start', kind: 'total', value: 8, display: '8' },
+  { id: 'cut', label: 'Cut', kind: 'delta', value: -3, display: '-3' },
+  { id: 'flat', label: 'Flat', kind: 'delta', value: 0, display: '0' },
+  { id: 'end', label: 'End', kind: 'total', value: 5, display: '5' },
+];
+const columnDomain = chartDomain(columnSteps.map((step) => step.value));
 
 function Bar({ x, value, series }: { x: number; value: number; series: number }) {
   const pattern = useChartPattern(series);
@@ -44,22 +56,11 @@ export const chartShowcase = {
           {bars.map((bar, index) => <Bar key={bar.label} x={24 + index * 100} value={bar.value} series={bar.series} />)}
         </svg>
       </Chart>
-      <Chart
-        label="DOM bar list of three options: Live 30m $4.733, Batch 30m $6.137, Bg8h 30m $6.220."
-        series={domRows.map((row) => ({ label: row.label, value: row.value, series: row.series }))}
-      >
-        <div className="ds-chart-bars">
-          {domRows.map((row) => (
-            <div key={row.label} className="ds-chart-bar-row">
-              <span className="ds-chart-bar-name">{row.label}</span>
-              <span className="ds-chart-bar-track">
-                <span className={`chart-bar chart-bar--${String(row.series)}`} data-chart-mark=""
-                  style={{ inlineSize: `${String(row.width)}%` }} />
-              </span>
-              <span className="ds-chart-bar-value">{row.value}</span>
-            </div>
-          ))}
-        </div>
+      <Chart label="DOM bar list of three options: Live 30m $4.733, Batch 30m $6.137, Bg8h 30m $6.220.">
+        <ChartBars rows={domBarRows} domainMax={domDomainMax} />
+      </Chart>
+      <Chart label="Signed columns of a cut of 3 from 8 to 5, with a flat step at 0." series={roleLegend(columnSteps)}>
+        <ChartColumns steps={columnSteps} domain={columnDomain} formatTick={(value) => (value < 0 ? `-${String(-value)}` : String(value))} />
       </Chart>
       <Chart
         label="Line chart of two series at three steps. Alpha rises from 3 to 6 then drops to 4; Beta rises from 2 to 5 and holds. Circle and square markers name each series."

@@ -82,3 +82,7 @@
 }
 
 .body { grid-column: 2; color: var(--text-secondary); }
+
+/* Inline emphasis inside a row body keeps the part rung and takes the one
+   token weight; the type law exempts exactly this descendant pattern. */
+.body strong, .body em { font-weight: var(--weight-semibold); }

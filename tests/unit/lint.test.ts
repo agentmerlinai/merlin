@@ -12,6 +12,12 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const CONFIG = path.join(ROOT, '.stylelintrc.mjs');
 const BUTTON = 'packages/ui/src/components/Button/Button.module.css';
 const SITE = 'apps/web/src/styles/site.css';
+const CHART = 'packages/ui/src/components/Chart/Chart.module.css';
+/* Kit sheets consume --graphics-* tokens; a calc(N * --graphics-unit)
+   literal re-derives a value the theme already owns (chart.geometry). */
+const UNIT_LITERAL = /calc\(\d+(?:\.\d+)?\s*\*\s*var\(--graphics-unit\)\)|calc\(var\(--graphics-unit\)\s*\*\s*\d+(?:\.\d+)?\)/;
+const unitLiteralsIn = (code: string): string[] => code.split('\n')
+  .filter((line) => UNIT_LITERAL.test(line.replace(/--[\w-]+\s*:[^;}]+/g, '')));
 
 const SIZE_BLOCK = `
 .root { font: var(--weight-semibold) var(--font-metrics-control) var(--font-body); }
@@ -150,6 +156,20 @@ test('lint: a page sheet composes surfaces and paints no shadow or role class', 
   assert.equal(only(role, 'merlin/surface-stack').length, 1, 'a page cannot copy a surface role class');
 });
 
+test('lint: a kit sheet spells no graphics-unit literal', async () => {
+  for (const code of [
+    '.root { padding: calc(4 * var(--graphics-unit)); }',
+    '.root { padding: calc(var(--graphics-unit) * 4); }',
+    '.root { inline-size: calc(100% + 24 * var(--graphics-unit)); }',
+    '.root { inset-inline-start: calc(-12 * var(--graphics-unit)); }',
+  ]) {
+    assert.equal(only(await lint(code), 'merlin/graphics-literal').length, 1, code);
+  }
+  assert.equal(only(await lint('.root { gap: var(--graphics-gap); }'), 'merlin/graphics-literal').length, 0, 'a token read passes');
+  assert.equal(only(await lint('.root { inline-size: calc(var(--diagram-w) * var(--graphics-unit)); }'), 'merlin/graphics-literal').length, 0, 'a measured size passes');
+  assert.equal(only(await lint('.x { gap: calc(var(--page-u) * 8); }', SITE), 'merlin/graphics-literal').length, 0, 'page sheets stay out of scope');
+});
+
 test('lint: the real Button sheet passes every rule', async () => {
   const code = readFileSync(path.join(ROOT, BUTTON), 'utf8');
   const warnings = await lint(code);
@@ -231,6 +251,15 @@ test('lint: a layout paints no perimeter', async () => {
   assert.equal(only(frame, 'merlin/perimeter').length, 1, 'a layout may not paint the frame');
   const divider = await lint('.x { border-top: var(--border-width) solid var(--border-muted); }', LAYOUT);
   assert.equal(only(divider, 'merlin/perimeter').length, 0, 'a single-side divider separates bands');
+});
+
+test('lint: the Chart sheet spells no graphics-unit literal', async () => {
+  assert.deepEqual(unitLiteralsIn('.x { block-size: calc(192 * var(--graphics-unit)); }'),
+    ['.x { block-size: calc(192 * var(--graphics-unit)); }'], 'canary: the ban catches a literal');
+  assert.deepEqual(unitLiteralsIn('.x { block-size: var(--chart-plot-block-size); }'), [], 'canary: a token read passes');
+  assert.deepEqual(unitLiteralsIn(':root { --chart-plot-block-size: calc(192 * var(--graphics-unit)); }'), [], 'canary: a custom-property definition owns its number');
+  const code = readFileSync(path.join(ROOT, CHART), 'utf8');
+  assert.deepEqual(unitLiteralsIn(code), [], `${CHART} re-derives graphics-unit lengths; read the --graphics-* / --chart-* token the theme owns`);
 });
 
 test('lint: the real L2 layout sheet passes every rule', async () => {

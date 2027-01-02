@@ -4,15 +4,15 @@
 
 .scene {
   container: illustration / inline-size;
-  --illustration-grid: calc(4 * var(--graphics-unit));
-  --illustration-link-lane: minmax(calc(72 * var(--graphics-unit)), 0.6fr);
-  --illustration-icon-hero: calc(22 * var(--graphics-unit));
+  --illustration-grid: var(--graphics-gap);
+  --illustration-link-lane: minmax(var(--graphics-illustration-link-lane), 0.6fr);
+  --illustration-icon-hero: var(--graphics-illustration-icon-hero);
   /* Art glyphs stay at or above the duotone floor (ICON_ROLES.art.minSize). */
-  --illustration-icon-support: calc(20 * var(--graphics-unit));
-  --illustration-icon-artifact: calc(20 * var(--graphics-unit));
-  --illustration-icon-accent: calc(20 * var(--graphics-unit));
-  --illustration-medallion-hero: calc(30 * var(--graphics-unit));
-  --illustration-medallion-support: calc(24 * var(--graphics-unit));
+  --illustration-icon-support: var(--graphics-illustration-icon);
+  --illustration-icon-artifact: var(--graphics-illustration-icon);
+  --illustration-icon-accent: var(--graphics-illustration-icon);
+  --illustration-medallion-hero: var(--graphics-illustration-medallion-hero);
+  --illustration-medallion-support: var(--graphics-illustration-u24);
   --illustration-column: auto;
   --illustration-columns: none;
 }
@@ -20,7 +20,7 @@
 .stage {
   position: relative;
   isolation: isolate;
-  padding: calc(16 * var(--graphics-unit)) calc(8 * var(--graphics-unit));
+  padding: var(--graphics-illustration-u16) var(--graphics-gap-wide);
   min-inline-size: 0;
 }
 
@@ -34,7 +34,7 @@
 .track {
   display: grid;
   grid-template-columns: var(--illustration-columns);
-  grid-template-rows: auto auto minmax(calc(8 * var(--graphics-unit)), auto);
+  grid-template-rows: auto auto minmax(var(--graphics-gap-wide), auto);
   align-items: center;
   justify-items: center;
   justify-content: center;
@@ -45,7 +45,7 @@
 /* A bypass link owns a roof lane above every figure and adds one track row.
    Figures and normal links shift down one row so the axes keep their lanes. */
 .track.hasBypass {
-  grid-template-rows: auto auto auto minmax(calc(8 * var(--graphics-unit)), auto);
+  grid-template-rows: auto auto auto minmax(var(--graphics-gap-wide), auto);
 }
 
 .hasBypass .figure { grid-row: 2 / span 3; }
@@ -63,7 +63,7 @@
   justify-items: center;
   inline-size: 100%;
   min-inline-size: 0;
-  padding-inline: calc(12 * var(--graphics-unit));
+  padding-inline: var(--graphics-illustration-u12);
 }
 
 .paint {
@@ -89,9 +89,9 @@
 .figureWash {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: calc(-12 * var(--graphics-unit));
-  inline-size: calc(100% + 24 * var(--graphics-unit));
-  block-size: calc(100% + 8 * var(--graphics-unit));
+  inset-inline-start: calc(-1 * var(--graphics-illustration-u12));
+  inline-size: calc(100% + var(--graphics-illustration-u24));
+  block-size: calc(100% + var(--graphics-gap-wide));
   pointer-events: none;
 }
 
@@ -158,15 +158,15 @@
   grid-row: 2;
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--graphics-unit));
+  gap: var(--graphics-gap-wide);
   inline-size: auto;
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
 .kind-hero .body {
-  gap: calc(12 * var(--graphics-unit));
-  padding: calc(12 * var(--graphics-unit)) calc(16 * var(--graphics-unit));
+  gap: var(--graphics-illustration-u12);
+  padding: var(--graphics-illustration-u12) var(--graphics-illustration-u16);
   border: var(--graphics-stroke-heavy) solid var(--illustration-line);
   border-radius: calc(2 * var(--radius-xl)) var(--radius-lg) calc(2 * var(--radius-xl)) var(--radius-lg);
   background: var(--illustration-wash);
@@ -174,8 +174,8 @@
 }
 
 .kind-support .body {
-  gap: calc(12 * var(--graphics-unit));
-  padding: calc(8 * var(--graphics-unit)) calc(16 * var(--graphics-unit));
+  gap: var(--graphics-illustration-u12);
+  padding: var(--graphics-gap-wide) var(--graphics-illustration-u16);
   border: var(--graphics-stroke-regular) solid var(--illustration-line);
   border-radius: var(--radius-full) var(--radius-lg) var(--radius-lg) var(--radius-full);
   background: var(--illustration-wash);
@@ -183,7 +183,7 @@
 }
 
 .kind-artifact .body {
-  padding: calc(4 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  padding: var(--graphics-gap) var(--graphics-illustration-u12);
   border: var(--border-width) solid var(--illustration-line);
   border-radius: var(--radius-full);
   background: var(--illustration-wash);
@@ -195,7 +195,7 @@
   display: flex;
   justify-content: center;
   inline-size: 100%;
-  padding-block-start: calc(8 * var(--graphics-unit));
+  padding-block-start: var(--graphics-gap-wide);
 }
 
 .rail .figure {
@@ -223,9 +223,9 @@
   grid-row: 2;
   display: inline-flex;
   align-items: center;
-  gap: calc(8 * var(--graphics-unit));
+  gap: var(--graphics-gap-wide);
   max-inline-size: 100%;
-  padding: calc(4 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  padding: var(--graphics-gap) var(--graphics-illustration-u12);
   border: var(--border-width) solid var(--illustration-line);
   border-radius: var(--radius-full);
   background: var(--art-surface);
@@ -280,7 +280,7 @@
 .copy {
   display: flex;
   flex-direction: column;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   min-inline-size: 0;
 }
 
@@ -327,8 +327,8 @@
 .badgeDot {
   display: inline-block;
   flex: none;
-  inline-size: calc(4 * var(--graphics-unit));
-  block-size: calc(4 * var(--graphics-unit));
+  inline-size: var(--graphics-gap);
+  block-size: var(--graphics-gap);
   /* The dot sits on the badge's art surface. The figure line (brand outline)
      is too close to that surface in dark mode; the primary ink holds 3:1 in
      both themes and satisfies the ink law. */
@@ -349,10 +349,10 @@
   justify-self: center;
   display: inline-flex;
   align-items: center;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   max-inline-size: 100%;
-  margin-block-end: calc(4 * var(--graphics-unit));
-  padding: calc(4 * var(--graphics-unit)) calc(8 * var(--graphics-unit));
+  margin-block-end: var(--graphics-gap);
+  padding: var(--graphics-gap) var(--graphics-gap-wide);
   border: var(--border-width) solid var(--illustration-line);
   border-radius: var(--radius-full);
   background: var(--art-surface);
@@ -385,14 +385,14 @@
 }
 
 .linkMark.horizontal {
-  inline-size: calc(48 * var(--graphics-unit));
-  block-size: calc(24 * var(--graphics-unit));
+  inline-size: var(--graphics-illustration-u48);
+  block-size: var(--graphics-illustration-u24);
 }
 
 .linkMark.vertical {
   display: none;
-  inline-size: calc(24 * var(--graphics-unit));
-  block-size: calc(48 * var(--graphics-unit));
+  inline-size: var(--graphics-illustration-u24);
+  block-size: var(--graphics-illustration-u48);
 }
 
 .linkMark path {
@@ -405,10 +405,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   inline-size: 100%;
   min-inline-size: 0;
-  padding-block-start: calc(4 * var(--graphics-unit));
+  padding-block-start: var(--graphics-gap);
 }
 
 .linkLabel,
@@ -437,15 +437,15 @@
 .template-page .body {
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(8 * var(--graphics-unit));
-  padding: calc(12 * var(--graphics-unit)) calc(16 * var(--graphics-unit));
+  gap: var(--graphics-gap-wide);
+  padding: var(--graphics-illustration-u12) var(--graphics-illustration-u16);
 }
 
 .pageHead,
 .draftHead {
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--graphics-unit));
+  gap: var(--graphics-gap-wide);
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -453,7 +453,7 @@
 .pageAction {
   display: inline-flex;
   align-items: center;
-  padding: calc(4 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  padding: var(--graphics-gap) var(--graphics-illustration-u12);
   border: var(--border-width) solid var(--illustration-line);
   border-radius: var(--radius-full);
   background: var(--illustration-line);
@@ -465,13 +465,13 @@
 .pageChecks {
   display: flex;
   flex-direction: column;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
 }
 
 .pageCheck {
   display: inline-flex;
   align-items: center;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   font: var(--text-caption);
   letter-spacing: var(--text-caption-tracking);
   color: var(--text-primary);
@@ -479,15 +479,15 @@
 
 .pageCheck svg {
   flex: none;
-  inline-size: calc(12 * var(--graphics-unit));
-  block-size: calc(12 * var(--graphics-unit));
+  inline-size: var(--graphics-illustration-u12);
+  block-size: var(--graphics-illustration-u12);
 }
 
 .template-draft .body {
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(4 * var(--graphics-unit));
-  padding: calc(8 * var(--graphics-unit)) calc(12 * var(--graphics-unit));
+  gap: var(--graphics-gap);
+  padding: var(--graphics-gap-wide) var(--graphics-illustration-u12);
   border: var(--graphics-stroke-regular) solid var(--illustration-line);
   border-radius: var(--radius-sm);
   box-shadow: none;
@@ -496,13 +496,13 @@
 .sketchLines {
   display: flex;
   flex-direction: column;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   inline-size: 100%;
 }
 
 .sketchLines span {
   display: block;
-  block-size: calc(2 * var(--graphics-unit));
+  block-size: var(--graphics-gap-tight);
   border-radius: var(--radius-full);
   background: var(--illustration-line);
 }
@@ -540,12 +540,12 @@
   grid-row: 1;
   display: grid;
   grid-template-columns: subgrid;
-  grid-template-rows: calc(12 * var(--graphics-unit)) auto;
+  grid-template-rows: var(--graphics-illustration-u12) auto;
   align-items: center;
-  row-gap: calc(4 * var(--graphics-unit));
+  row-gap: var(--graphics-gap);
   inline-size: 100%;
   min-inline-size: 0;
-  padding-block: calc(4 * var(--graphics-unit)) 0;
+  padding-block: var(--graphics-gap) 0;
 }
 
 [data-bypass-tone="ink"],
@@ -567,9 +567,9 @@
 /* One single-ink route layer owns the bar, drops, and arrowhead. */
 .bypass-route {
   --bypass-width: var(--graphics-stroke-heavy);
-  --bypass-radius: calc(8 * var(--graphics-unit));
-  --bypass-arrow-half: calc(6 * var(--graphics-unit));
-  --bypass-arrow-height: calc(10 * var(--graphics-unit));
+  --bypass-radius: var(--graphics-gap-wide);
+  --bypass-arrow-half: var(--graphics-illustration-arrow-half);
+  --bypass-arrow-height: var(--graphics-illustration-arrow-height);
   grid-column: 1 / -1;
   grid-row: 1 / -1;
   display: grid;
@@ -664,7 +664,7 @@
 
 @container illustration (max-width: 64rem) {
   .stage {
-    padding: calc(12 * var(--graphics-unit)) calc(4 * var(--graphics-unit));
+    padding: var(--graphics-illustration-u12) var(--graphics-gap);
   }
 
   .track {
@@ -681,7 +681,7 @@
     grid-column: auto;
     grid-row: auto;
     inline-size: 100%;
-    padding-inline: calc(12 * var(--graphics-unit));
+    padding-inline: var(--graphics-illustration-u12);
   }
 
   .paint {
@@ -690,14 +690,14 @@
 
   .figureWash {
     inset-block: 0;
-    inset-inline-start: calc(-12 * var(--graphics-unit));
-    inline-size: calc(100% + 24 * var(--graphics-unit));
+    inset-inline-start: calc(-1 * var(--graphics-illustration-u12));
+    inline-size: calc(100% + var(--graphics-illustration-u24));
     block-size: 100%;
   }
 
   .badge {
     grid-row: auto;
-    margin-block-end: calc(4 * var(--graphics-unit));
+    margin-block-end: var(--graphics-gap);
   }
 
   .link {
@@ -707,7 +707,7 @@
     grid-column: auto;
     grid-row: auto;
     inline-size: 100%;
-    padding-block: calc(4 * var(--graphics-unit));
+    padding-block: var(--graphics-gap);
   }
 
   .linkMark.horizontal {
@@ -739,9 +739,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc(4 * var(--graphics-unit));
-    padding-block: calc(4 * var(--graphics-unit));
-    padding-inline: calc(12 * var(--graphics-unit));
+    gap: var(--graphics-gap);
+    padding-block: var(--graphics-gap);
+    padding-inline: var(--graphics-illustration-u12);
   }
 
   .hasBypass .figure[data-art-bypass-anchor] .paint {
@@ -769,7 +769,7 @@
 
   .hasBypass > .link.retired { display: none; }
   .hasBypass > .figure[data-art-state="retired"] {
-    margin-block-start: calc(8 * var(--graphics-unit));
+    margin-block-start: var(--graphics-gap-wide);
   }
 
   /* Stacked bypass paints a vertical drop between source and target. */
@@ -777,7 +777,7 @@
     display: block;
     align-self: center;
     inline-size: 0;
-    block-size: calc(12 * var(--graphics-unit));
+    block-size: var(--graphics-illustration-u12);
   }
 
   .bypass-route {
@@ -837,7 +837,7 @@
   grid-template-rows: auto auto auto auto;
   align-items: start;
   gap: 0;
-  column-gap: calc(8 * var(--graphics-unit));
+  column-gap: var(--graphics-gap-wide);
   padding-inline-start: 0;
   border-inline-start: 0;
 }
@@ -850,7 +850,7 @@
   grid-column: var(--illustration-column);
   grid-row: 2 / span 2;
   inline-size: 100%;
-  padding-inline: calc(12 * var(--graphics-unit));
+  padding-inline: var(--graphics-illustration-u12);
 }
 
 .timelineTrack .badge {
@@ -868,7 +868,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -880,7 +880,7 @@
   align-self: center;
   justify-self: stretch;
   flex-direction: column;
-  padding: calc(4 * var(--graphics-unit)) calc(8 * var(--graphics-unit));
+  padding: var(--graphics-gap) var(--graphics-gap-wide);
   border: var(--border-width) solid var(--illustration-line);
   border-radius: var(--radius-full);
   background: var(--illustration-wash);
@@ -899,14 +899,14 @@
   grid-row: 4;
   flex-direction: column;
   align-items: center;
-  padding-block-start: calc(16 * var(--graphics-unit));
+  padding-block-start: var(--graphics-illustration-u16);
 }
 
 [data-art] .timelineTrack .markNode {
   flex: none;
-  inline-size: calc(16 * var(--graphics-unit));
-  block-size: calc(16 * var(--graphics-unit));
-  margin-block: calc(4 * var(--graphics-unit));
+  inline-size: var(--graphics-illustration-u16);
+  block-size: var(--graphics-illustration-u16);
+  margin-block: var(--graphics-gap);
   border: var(--graphics-stroke-regular) solid var(--color-primary-fg);
   border-radius: var(--radius-full);
   background: var(--art-ink-primary);
@@ -928,7 +928,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(4 * var(--graphics-unit));
+  gap: var(--graphics-gap);
   min-inline-size: 0;
   max-inline-size: 100%;
   text-align: center;
@@ -952,8 +952,8 @@
   display: block;
   flex: none;
   inline-size: var(--graphics-stroke-heavy);
-  block-size: calc(16 * var(--graphics-unit));
-  margin-block: calc(4 * var(--graphics-unit));
+  block-size: var(--graphics-illustration-u16);
+  margin-block: var(--graphics-gap);
   background: var(--art-ink-accent);
 }
 
@@ -966,8 +966,8 @@
 
 .timelineTrack .horizonSvg {
   display: block;
-  inline-size: calc(80 * var(--graphics-unit));
-  block-size: calc(24 * var(--graphics-unit));
+  inline-size: var(--graphics-illustration-horizon);
+  block-size: var(--graphics-illustration-u24);
   max-inline-size: 100%;
   overflow: visible;
 }
@@ -995,7 +995,7 @@
   justify-self: stretch;
   inline-size: 100%;
   block-size: var(--graphics-stroke-regular);
-  margin-block-start: calc(28 * var(--graphics-unit));
+  margin-block-start: var(--graphics-illustration-u28);
   pointer-events: none;
 }
 
@@ -1013,8 +1013,8 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: calc(8 * var(--graphics-unit));
-    padding-inline-start: calc(16 * var(--graphics-unit));
+    gap: var(--graphics-gap-wide);
+    padding-inline-start: var(--graphics-illustration-u16);
     border-inline-start: var(--graphics-stroke-regular) solid var(--color-primary-fg);
   }
 
@@ -1037,12 +1037,12 @@
 
   .timelineTrack .mark {
     justify-content: flex-start;
-    padding-inline: calc(12 * var(--graphics-unit));
+    padding-inline: var(--graphics-illustration-u12);
   }
 
   .timelineTrack .mark-epoch {
     align-self: stretch;
-    padding-inline: calc(8 * var(--graphics-unit));
+    padding-inline: var(--graphics-gap-wide);
   }
 
   .timelineTrack .mark-milestone,
@@ -1066,7 +1066,7 @@
   }
 
   .timelineTrack .thresholdGate {
-    inline-size: calc(24 * var(--graphics-unit));
+    inline-size: var(--graphics-illustration-u24);
     block-size: var(--graphics-stroke-heavy);
   }
 
@@ -1080,8 +1080,8 @@
 
   .timelineTrack .horizonVertical {
     display: block;
-    inline-size: calc(24 * var(--graphics-unit));
-    block-size: calc(48 * var(--graphics-unit));
+    inline-size: var(--graphics-illustration-u24);
+    block-size: var(--graphics-illustration-u48);
   }
 
   [data-art] .timelineTrack .axisRail,

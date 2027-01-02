@@ -61,7 +61,9 @@ test('observe: a fresh probe covers the model in both directions', async () => {
       continue;
     }
     for (const label of observed.variants) {
-      if (label === 'default' || label === 'specimen') continue;
+      /* Part-scoped instances (`Part:label`, incl. extreme specimens) are
+         checked by the parts direction above, not the variant direction. */
+      if (label === 'default' || label === 'specimen' || label.includes(':')) continue;
       const [group, value] = label.split('=');
       if (!component.variants[group]?.includes(value)) problems.push(`${name}: unmodeled variant "${label}"`);
     }

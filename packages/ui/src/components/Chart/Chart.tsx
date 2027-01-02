@@ -1,7 +1,10 @@
 import { useContext, useId, type CSSProperties, type ReactNode } from 'react';
-import { GRAPHICS } from '@merlin/theme/graphics';
+import { GRAPHICS, patternSvgGeometry } from '@merlin/theme/graphics';
 import { ArtFrame } from '../../internal/ArtFrame';
-import { CHART_SERIES, chartPatternId, chartSeriesOf, type ChartMarker as ChartMarkerKind, type ChartPatternName } from '../../graphics/chart-series';
+import {
+  CHART_SERIES, chartPatternId, chartSeriesOf,
+  type ChartLegendMark, type ChartMarker as ChartMarkerKind, type ChartPatternName,
+} from '../../graphics/chart-series';
 import { ChartContext, useChartPattern } from '../../graphics/chart-context';
 import styles from './Chart.module.css';
 
@@ -12,6 +15,7 @@ export type ChartLegendItem = {
   label: string;
   value?: string;
   series: number;
+  mark?: ChartLegendMark;
 };
 
 export type ChartProps = {
@@ -106,25 +110,18 @@ export function ChartSeries({ series, children }: { series: number; children: Re
   return <g style={style} data-chart-mark="">{children}</g>;
 }
 
+/* Geometry is single-sourced in the theme graphics spec, shared with the
+   CSS pattern vars DOM marks paint; dots stay solid separator circles. */
 function PatternShape({ pattern }: { pattern: ChartPatternName }) {
-  switch (pattern) {
-    case 'diagonal':
-      return <path d="M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6" />;
-    case 'diagonal-reverse':
-      return <path d="M0 0 L8 8 M-2 6 L2 10 M6 -2 L10 2" />;
-    case 'dots':
-      return <><circle cx="2" cy="2" r="1" /><circle cx="6" cy="6" r="1" /></>;
-    case 'horizontal':
-      return <path d="M0 2 H8 M0 6 H8" />;
-    case 'vertical':
-      return <path d="M2 0 V8 M6 0 V8" />;
-    case 'grid':
-      return <path d="M0 2 H8 M0 6 H8 M2 0 V8 M6 0 V8" />;
-    case 'cross':
-      return <path d="M0 8 L8 0 M0 0 L8 8" />;
-    default:
-      return <path d="M0 6 L4 2 L8 6" />;
-  }
+  const geometry = patternSvgGeometry(pattern);
+  return (
+    <>
+      {geometry.paths.map((d) => <path key={d} d={d} />)}
+      {geometry.circles.map((c) => (
+        <circle key={`${c.cx}:${c.cy}:${c.r}`} cx={c.cx} cy={c.cy} r={c.r} fill="var(--chart-pattern-ink)" stroke="none" />
+      ))}
+    </>
+  );
 }
 
 function PatternDefs({ prefix }: { prefix: string }) {
@@ -138,7 +135,7 @@ function PatternDefs({ prefix }: { prefix: string }) {
           height={GRAPHICS.pattern.tile}
           patternUnits="userSpaceOnUse"
           fill="none"
-          stroke="var(--chart-separator)"
+          stroke="var(--chart-pattern-ink)"
           strokeWidth={GRAPHICS.pattern.stroke}
         >
           <PatternShape pattern={series.pattern} />
@@ -154,17 +151,18 @@ export function ChartPatternDefs() {
   return <PatternDefs prefix={prefix} />;
 }
 
-function ChartSwatch({ series }: { series: number }) {
+function ChartSwatch({ series, mark = 'point' }: { series: number; mark?: ChartLegendMark }) {
   const contextPrefix = useContext(ChartContext);
   const generated = useChartPrefix();
   const config = chartSeriesOf(series);
   const local = `${contextPrefix ?? generated}-swatch-${String(config.index)}`;
+  const pattern = `url(#${chartPatternId(local, series)})`;
   return (
     <svg className={styles['swatch']} viewBox="0 0 16 16" aria-hidden="true" focusable="false" style={{ color: `var(${config.token})` }}>
       <PatternDefs prefix={local} />
       <rect width="16" height="16" fill="currentColor" />
-      <rect width="16" height="16" fill={`url(#${chartPatternId(local, series)})`} data-chart-pattern />
-      <MarkerShapes marker={config.marker} pattern={`url(#${chartPatternId(local, series)})`} />
+      <rect width="16" height="16" fill={pattern} data-chart-pattern />
+      {mark === 'bar' ? null : <MarkerShapes marker={config.marker} pattern={pattern} />}
     </svg>
   );
 }
@@ -174,7 +172,7 @@ export function ChartLegend({ items }: { items: readonly ChartLegendItem[] }) {
     <ul className={styles['legend']}>
       {items.map((item) => (
         <li key={item.series} className={styles['legendItem']}>
-          <ChartSwatch series={item.series} />
+          <ChartSwatch series={item.series} mark={item.mark ?? 'point'} />
           <span className={styles['legendLabel']}>{item.label}</span>
           {item.value !== undefined ? <span className={styles['legendValue']}>{item.value}</span> : null}
         </li>
@@ -196,7 +194,7 @@ export function Chart({ id, label, caption, series, footer, className, framed = 
         legend={series && series.length > 0 ? <ChartLegend items={series} /> : undefined}
         footer={footer}
         framed={framed}
-        className={className}
+        className={[styles['frame'] ?? '', className ?? ''].filter(Boolean).join(' ')}
         data-chart=""
       >
         <div className={styles['chart']}>{children}</div>

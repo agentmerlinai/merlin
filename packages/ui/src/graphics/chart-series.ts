@@ -47,3 +47,57 @@ export function chartSeriesOf(index: number): ChartSeriesConfig {
 }
 
 export const chartPatternId = (prefix: string, index: number): string => `${prefix}-series-${String(chartSeriesOf(index).index)}`;
+
+export type FavorableDirection = 'decrease' | 'increase';
+
+export type ChartRole = 'total' | 'decrease' | 'increase' | 'zero';
+
+export type ChartRoleStep = {
+  readonly kind: 'total' | 'delta';
+  readonly value: number;
+};
+
+/* Role slots read the leading categorical slots, the same palette a series
+   chart uses. Meaning is chart-local: in-situ labels and axis position name
+   its roles; a legend is optional when every mark is labelled in situ.
+   Zero keeps the neutral ink; a favorable and an
+   adverse delta take the next two chromatic slots. Slots 5..7 stay unused
+   categorical headroom in the closed registry. */
+export const CHART_ROLE_SERIES: Readonly<Record<ChartRole, number>> = Object.freeze({
+  total: 1, decrease: 2, increase: 3, zero: 8,
+});
+
+export const CHART_ROLE_LABELS: Readonly<Record<ChartRole, string>> = Object.freeze({
+  total: 'Total', decrease: 'Decrease', increase: 'Increase', zero: 'No change',
+});
+
+const CHART_ROLE_ORDER: readonly ChartRole[] = ['total', 'decrease', 'increase', 'zero'];
+
+export function roleOf(kind: 'total' | 'delta', value: number): ChartRole {
+  if (kind === 'total') return 'total';
+  if (!Number.isFinite(value)) throw new Error(`chart: role value must be finite, got ${String(value)}`);
+  if (value === 0) return 'zero';
+  return value < 0 ? 'decrease' : 'increase';
+}
+
+export function roleSeries(role: ChartRole, favorable: FavorableDirection = 'decrease'): number {
+  if (role === 'total' || role === 'zero') return CHART_ROLE_SERIES[role];
+  const favorableRole: ChartRole = favorable === 'decrease' ? 'decrease' : 'increase';
+  return CHART_ROLE_SERIES[role === favorableRole ? 'decrease' : 'increase'];
+}
+
+export type ChartLegendMark = 'point' | 'bar';
+
+export type ChartRoleLegendItem = { label: string; series: number; mark: ChartLegendMark };
+
+export function roleLegend(
+  steps: readonly ChartRoleStep[],
+  favorable: FavorableDirection = 'decrease',
+): ChartRoleLegendItem[] {
+  const present = new Set(steps.map((step) => roleOf(step.kind, step.value)));
+  return CHART_ROLE_ORDER.filter((role) => present.has(role)).map((role) => ({
+    label: CHART_ROLE_LABELS[role],
+    series: roleSeries(role, favorable),
+    mark: 'bar',
+  }));
+}

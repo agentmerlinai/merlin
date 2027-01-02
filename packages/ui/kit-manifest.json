@@ -970,14 +970,16 @@
           "nameFrom": "prop"
         },
         "behavior": [
-          "The chart is one figure with one accessible name, one optional caption, one legend, and one footer.",
+          "The chart is one figure with one accessible name, one optional caption, one optional legend, and one footer.",
           "Series order is closed and fixed by the chart registry; a caller never maps a series to a raw color.",
-          "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency.",
+          "Every series carries a pattern and a marker channel so meaning survives color collapse and color-vision deficiency. Patterns paint one mode-aware chart texture ink (`--chart-pattern-ink`), a quiet wash of the chart surface tone, never an independent palette hue.",
           "Point marks use `ChartMarker`; its glyph, pattern, casing, and legend swatch come from the series registry.",
-          "The legend is real text, never an aria-hidden color key.",
+          "The legend is real text, never an aria-hidden color key. Its swatch takes a mark form from the series registry: a point glyph for point marks and only the filled patterned bar for bar marks (`ChartLegendItem.mark`). A directly labelled chart may omit the legend only when every mark is labelled in situ and the accessible name or footer enumerates the same values.",
+          "ChartColumns maps step roles through the closed series registry: totals use slot 1, a favorable direction uses slot 2, the opposite direction uses slot 3, and a zero delta uses the neutral slot 8. Role meaning is chart-local: the in-situ labels and axis position name each role, so a role chart may share slots with a series chart on the same screen. Every column anchors on the zero axis: totals and increases grow up from zero, decreases grow down below the zero axis, and a zero delta paints a flat tick on the zero line instead of a minimum slab. Sub-minimum non-zero columns expand away from the axis to one minimum mark and clamp to the domain; the signed domain includes zero inside the plot so value-axis ticks and gridlines span both signs. Paint is redundant with axis position and signed in-situ labels, so a signed column chart may omit the legend; its accessible name then enumerates role words with the same values.",
           "Plot geometry is SVG/DOM so marks stay stylable, focusable, and exposed to assistive technology.",
-          "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table.",
-          "A framed chart owns its content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them."
+          "A chart with values supplies a text equivalent through its accessible name, caption, visible values, or footer table. DOM bar and column marks paint the pattern from the shared graphics pattern spec inside one uniform hairline ring, matching SVG marks.",
+          "Active emphasis is by label weight on category and value labels, never by a stronger border or color. The plot fills its slot track at the token block-size, and chart copy shares the frame content inset; DOM and SVG marks declare `data-chart-mark` so the painted-perimeter law reads them.",
+          "Horizontal ChartBars labels every bar in situ and omits the value-axis tick strip and gridlines; domainMax only scales bar widths."
         ],
         "inset": "frame",
         "typography": {
@@ -985,6 +987,20 @@
             "caption": {
               "style": "caption",
               "when": "Optional figure caption naming the chart subject or time scale."
+            },
+            "category": {
+              "style": [
+                "note",
+                "caption"
+              ],
+              "when": "In-situ label naming a mark: note rung for bars beside their values, caption rung for columns under the axis."
+            },
+            "value": {
+              "style": [
+                "note",
+                "caption"
+              ],
+              "when": "In-situ value label for a mark, on the same rung as its category label."
             }
           }
         },
@@ -993,7 +1009,7 @@
           "order": 13,
           "when": "Present one quantitative comparison or trend with a named series key.",
           "instead": "Use Diagram for topology data the compiler lays out. Use Table for a pure matrix.",
-          "a11y": "The figure names the chart; the legend is text and every series has a non-color channel.",
+          "a11y": "The figure names the chart; a present legend is text, every series has a non-color channel, and a legend-less chart labels every mark in situ.",
           "related": [
             "diagram",
             "shape",
@@ -1156,24 +1172,153 @@
           ],
           "inherits": [],
           "defaults": {}
+        },
+        {
+          "name": "ChartBarMark",
+          "props": [
+            {
+              "name": "series",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "share",
+              "type": "number",
+              "optional": true,
+              "description": "Share of the track width for a horizontal bar. Vertical columns own their slot and value geometry in `style`, so they omit `share`."
+            },
+            {
+              "name": "active",
+              "type": "boolean",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "style",
+              "type": "CSSProperties",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "band",
+              "type": "ChartBarMarkBand",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "variants": {},
+          "required": [
+            "series"
+          ],
+          "inherits": [],
+          "defaults": {
+            "active": false
+          }
+        },
+        {
+          "name": "ChartBars",
+          "props": [
+            {
+              "name": "rows",
+              "type": "readonly ChartBarRow[]",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "domainMax",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "variants": {},
+          "required": [
+            "rows",
+            "domainMax"
+          ],
+          "inherits": [],
+          "defaults": {}
+        },
+        {
+          "name": "ChartColumns",
+          "props": [
+            {
+              "name": "steps",
+              "type": "readonly ChartColumnStep[]",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "domain",
+              "type": "ChartDomain",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "formatTick",
+              "type": "(value: number) => string",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "favorable",
+              "type": "'decrease' | 'increase'",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "variants": {
+            "favorable": [
+              "decrease",
+              "increase"
+            ]
+          },
+          "required": [
+            "steps",
+            "domain"
+          ],
+          "inherits": [],
+          "defaults": {
+            "favorable": "decrease"
+          }
         }
       ],
       "seams": {
         "public": [
+          "--border-width",
+          "--chart-axis",
+          "--chart-grid",
+          "--chart-ink",
+          "--chart-muted",
           "--chart-separator",
           "--figure-caption-gap",
+          "--graphics-chart-gutter",
+          "--graphics-chart-label-band",
+          "--graphics-chart-plot-block",
+          "--graphics-chart-plot-min-inline",
+          "--graphics-chart-tick-block",
+          "--graphics-chart-track-block",
+          "--graphics-chart-value-inline",
           "--graphics-gap",
           "--graphics-gap-wide",
           "--graphics-marker",
           "--graphics-marker-lg",
           "--graphics-marker-sm",
+          "--graphics-pattern-tile",
           "--graphics-stroke-separator",
           "--icon-size-xl",
           "--radius-sm",
           "--text-caption",
           "--text-caption-tracking",
-          "--text-primary",
-          "--text-secondary"
+          "--text-note",
+          "--weight-semibold"
         ],
         "private": []
       },
@@ -2421,9 +2566,23 @@
           "--color-primary-fg",
           "--elevation-1",
           "--elevation-3",
+          "--graphics-gap",
+          "--graphics-gap-tight",
+          "--graphics-gap-wide",
+          "--graphics-illustration-arrow-half",
+          "--graphics-illustration-arrow-height",
+          "--graphics-illustration-horizon",
+          "--graphics-illustration-icon",
+          "--graphics-illustration-icon-hero",
+          "--graphics-illustration-link-lane",
+          "--graphics-illustration-medallion-hero",
+          "--graphics-illustration-u12",
+          "--graphics-illustration-u16",
+          "--graphics-illustration-u24",
+          "--graphics-illustration-u28",
+          "--graphics-illustration-u48",
           "--graphics-stroke-heavy",
           "--graphics-stroke-regular",
-          "--graphics-unit",
           "--illustration-column",
           "--illustration-columns",
           "--illustration-icon-accent",
@@ -3469,7 +3628,8 @@
           "--text-meta-tracking",
           "--text-note",
           "--text-note-tracking",
-          "--text-secondary"
+          "--text-secondary",
+          "--weight-semibold"
         ],
         "private": []
       },

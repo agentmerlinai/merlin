@@ -16,8 +16,14 @@
    sees two tints as two tones without holding them side by side. */
 
 import { deltaEOk, deltaLOk } from './oklch.ts';
+import { CHART_SERIES_COUNT, CHART_SERIES_MIN_DISTINCTION } from './chart-palette.ts';
 
 export const MIN_DISTINCTION = 0.02;
+
+/* Every ordered chart slot is one categorical palette: a pair that collapses
+   below the floor turns two series into one mark. */
+const CHART_PAIRS = Array.from({ length: CHART_SERIES_COUNT }, (_, index) => `--chart-series-${String(index + 1)}`)
+  .flatMap((a, index, all) => all.slice(index + 1).map((b) => ({ a, b, min: CHART_SERIES_MIN_DISTINCTION })));
 
 /* The pairs the kit composes as one meaning axis, plus the compositions the
    diagram paints: a tile's fill against the band and the frame it sits on.
@@ -34,6 +40,7 @@ export const SEPARATION_PAIRS: ReadonlyArray<{ a: string; b: string; min: number
   /* A loud tile is content too; its container fill carries the highlight. */
   { a: '--color-primary-container', b: '--surface-1', min: MIN_DISTINCTION },
   { a: '--color-accent-container', b: '--surface-1', min: MIN_DISTINCTION },
+  ...CHART_PAIRS,
 ]);
 
 export type SeparationReading = {

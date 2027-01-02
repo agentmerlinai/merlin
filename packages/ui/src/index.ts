@@ -35,9 +35,15 @@ export * from './components/Illustration/Illustration';
 export { compileIllustration, illustrationSpecProblems } from '../illustration';
 export * from '../illustration-contract';
 export * from './components/Chart/Chart';
-export { CHART_SERIES, CHART_SERIES_LIMIT, chartSeriesOf } from './graphics/chart-series';
+export * from './components/Chart/ChartBars';
+export * from './components/Chart/ChartColumns';
+export { chartDomain, chartTicks, valueShare } from './graphics/chart-scale';
+export type { ChartDomain, SignedBarExtent } from './graphics/chart-scale';
+export {
+  CHART_ROLE_LABELS, CHART_ROLE_SERIES, CHART_SERIES, CHART_SERIES_LIMIT, chartSeriesOf, roleLegend, roleOf, roleSeries,
+} from './graphics/chart-series';
 export { useChartPattern } from './graphics/chart-context';
-export type { ChartSeriesConfig } from './graphics/chart-series';
+export type { ChartRole, ChartSeriesConfig, FavorableDirection } from './graphics/chart-series';
 export { ART_SCENE_MARKERS } from '../contract';
 export * from './components/Tabs/Tabs';
 /* A foundation primitive, not a catalogued composition: one icon recipe for

@@ -15,12 +15,23 @@
       "target": "components/merlin/chart/Chart.tsx"
     },
     {
+      "path": "packages/ui/src/components/Chart/ChartBars.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/chart/ChartBars.tsx"
+    },
+    {
+      "path": "packages/ui/src/components/Chart/ChartColumns.tsx",
+      "type": "registry:component",
+      "target": "components/merlin/chart/ChartColumns.tsx"
+    },
+    {
       "path": "packages/ui/src/components/Chart/contract.json",
       "type": "registry:file",
       "target": "components/merlin/chart/contract.json"
     }
   ],
   "dependencies": [
+    ": String(band.from),\n        ",
     "react"
   ],
   "registryDependencies": [

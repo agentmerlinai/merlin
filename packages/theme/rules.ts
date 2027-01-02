@@ -367,19 +367,35 @@ export const DESIGN_RULES = {
     gate: [
       'chart: the series registry is closed and every series has a non-color channel',
       'chart: the default theme holds chart mode values',
+      'chart: the categorical palette is dedicated and pairwise separated',
       'graphics: diagrams, charts, and legends share one geometry and role source',
     ],
     statement:
-      'A chart reads one closed series registry. Every series holds 3:1 against the chart surface, and every series carries a pattern, marker, and line channel. Separators use the chart surface token. Chart, diagram, and illustration geometry derive from one graphics source.',
+      'A chart reads one closed series registry and one dedicated categorical palette: seven chromatic inks anchored to the brand hue clear of the resolved status windows, plus one neutral ink. Series never alias UI role or text inks. Every series holds 3:1 against the chart surface, every pair clears the chart separation floor, and every series carries a pattern, marker, and line channel. Separators use the chart surface token and connectors use --chart-connector. Chart, diagram, and illustration geometry derive from one graphics source.',
     bound:
-      'Series 1..8 resolve to chart tokens in both modes; each series holds 3:1 against --surface-2 and has a unique pattern, marker, and line style. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives.',
+      'Series 1..8 resolve from the chart solver in both modes; each series holds 3:1 against --surface-2, every pair clears 0.04 OKLab ΔE, and every series has a unique pattern, marker, and line style. --chart-connector holds 3:1 against --surface-2. A separator uses --chart-separator. Shapes, connectors, and charts read --graphics-* tokens; no raw dash literal survives.',
   },
   'chart.encoding': {
     gate: 'chart: the series legend is real text and pattern swatches are decorative',
     statement:
-      'A chart never encodes meaning by color alone. Marks carry a pattern or marker, the legend is real text, and the figure names the values it plots.',
+      'A chart never encodes meaning by color alone. Marks carry a pattern or marker. Meaning reads from a real-text legend, or from direct in-situ labels paired with an accessible name or footer that enumerates the same values, and the figure names the values it plots.',
     bound:
-      'Every chart mark carries a pattern overlay, maps through the series registry, passes the series list to the accessible legend, and paints no aria-hidden legend recipe.',
+      'Every chart mark carries a pattern overlay and maps through the series registry. A chart passes its series list to the accessible legend, or labels every mark directly in situ and enumerates the same values in its accessible name or footer. No chart paints an aria-hidden legend recipe; the 3:1 series floor in chart.marks still holds.',
+  },
+  /* A chart is lawful when its encoding is right, but a tick can still paint
+     past the plot it labels. This law binds the painted geometry the static
+     chart rules cannot see; the probe reads boxes, declared domain values,
+     and computed styles, never the inline styles of the code under test. */
+  'chart.geometry': {
+    gate: [
+      'law: every chart keeps its geometry',
+      'chart: the series registry is closed and every series has a non-color channel',
+      'chart-scale: signed bar extents anchor at zero and keep minimum marks',
+    ],
+    statement:
+      'A chart plot fills its slot at --graphics-chart-plot-block on one scale. Ticks sit flush and even, never overlapping; gridlines share the scale. Categories centre on marks. A signed column chart anchors every column on the zero axis: positive values grow up, negative values grow down below the zero axis, and a zero delta paints a thin tick on the zero line. Labels stay in bounds, attached, and clear; rising labels sit above their column and falling labels sit below it. Thin non-zero bands keep a thin corner and visible fill; non-tick marks share one ring. Copy stays in the canvas content box.',
+    bound:
+      'Reads chart plot/orientation/domain-min/domain-max, ticks, gridlines, marks, band from/to, fills, categories, value labels. Scale/centres ±1px; overlap >0.5px fails; label gap --graphics-gap-tight..--graphics-chart-label-band; marks in plot/track; a positive column bottom sits on the zero axis and covers its value (min-mark expansion outward), a negative column top sits on the zero axis and reaches its value, a zero tick is thinner than --graphics-chart-min-mark, centred on the axis at column width; thin bands radius<=h/4+0.5px, fill>=min(pitch,h/2)-0.5px; one ring; copy in canvas box ±1px.',
   },
   /* Art owns its internal composition, so the page overlap law skips it. That
      exemption is not lawless: every marked content part stays inside the scene
