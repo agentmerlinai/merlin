@@ -26,7 +26,9 @@
   margin-top: var(--space-4); padding-top: var(--space-3);
   border-top: var(--border-width) solid var(--border-muted);
 }
-.docs-tree-group[data-in-path] .docs-tree-group-label {
+/* The marker sits on the label itself: it is the styled box the type law
+   exempts for its state weight, so no ancestor state leaks to other text. */
+.docs-tree-group-label[data-active] {
   color: var(--text-primary); font-weight: var(--weight-semibold);
 }
 /* Roots outrank their children: primary ink here, secondary ink below. */

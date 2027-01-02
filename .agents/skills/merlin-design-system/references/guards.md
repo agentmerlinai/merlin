@@ -73,8 +73,12 @@ An id not in this table is static (below) or `review`; read `gate` in
   Canaries: `tests/unit/lint.test.ts`.
 - `tests/e2e/pages-*.test.ts` — the runtime law: every route in
   `apps/web/routes.ts` at the three `tests/support/viewports.ts` sizes. Each box
-  reads one declared style tuple, family included; a component part must match a
-  style its contract declares. Every panel fits and keeps its content inside;
+  direct-text box reads one declared style tuple, weight and family included;
+  a component part must match a style its contract declares. Weight exemptions
+  are named and narrow: the element itself carries `data-active`, or a
+  `strong`/`em` descendant of a declared part takes the semibold token. Math
+  internals and the `.brand` lockup are out of scope by recorded boundary.
+  Every panel fits and keeps its content inside;
   the page never overflows horizontally. Every
   diagram node holds its own text: art escapes the overlap law, so the probe
   reads the painted label against the node box. A diagram paints its wide

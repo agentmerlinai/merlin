@@ -45,8 +45,7 @@ button { font: inherit; }
   position: absolute; left: var(--space-4); top: calc(var(--space-12) * -1); z-index: var(--layer-transient);
   background: var(--color-action); color: var(--on-action);
   padding: var(--space-3) var(--space-4); border-radius: var(--control-radius);
-  font-size: var(--font-size-label); line-height: var(--font-leading-label);
-  font-weight: var(--weight-bold); text-decoration: none;
+  font: var(--text-label); letter-spacing: var(--text-label-tracking); text-decoration: none;
 }
 .skip-link:focus { top: var(--space-4); }
 
@@ -84,7 +83,7 @@ button { font: inherit; }
 .nav-links a {
   display: inline-flex; align-items: center; justify-content: center;
   min-inline-size: var(--space-12); min-height: var(--space-12);
-  font-size: var(--font-size-label); line-height: var(--font-leading-label); color: var(--text-secondary);
+  font: var(--text-label); letter-spacing: var(--text-label-tracking); color: var(--text-secondary);
   text-decoration: none; transition: color 0.15s; touch-action: manipulation;
 }
 .nav-links a:hover { color: var(--text-primary); }

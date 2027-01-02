@@ -117,6 +117,11 @@ export type LawBox = {
   tag: string; cls: string; text: string; component: string | null; part: string | null;
   allowed: string[] | null; why: string | null; size: number; leading: number;
   weight: string; track: number; family: string;
+  /* State weight exemption: only the element carrying data-active itself. */
+  dataActive?: boolean;
+  /* strong/em descendant of a declared part: may take the semibold token. */
+  emphasis?: boolean;
+  emphasisWeight?: string;
 };
 
 
@@ -632,6 +637,12 @@ export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
     return box;
   };
   const tuples = STYLES.map(measure);
+  const semiboldProbe = document.createElement('div');
+  semiboldProbe.style.cssText = 'position:absolute;visibility:hidden';
+  semiboldProbe.style.fontWeight = root.getPropertyValue('--weight-semibold').trim();
+  document.body.appendChild(semiboldProbe);
+  const semiboldWeight = getComputedStyle(semiboldProbe).fontWeight;
+  semiboldProbe.remove();
   /* A box inside a component with no part is page content in a slot. It must
      still ride a style, but the component does not own it. */
   const placement = (el) => {
@@ -642,11 +653,19 @@ export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
     const allowed = PARTS[component]?.[part];
     return { component, part, allowed: allowed ?? [], why: allowed ? null : 'undeclared part' };
   };
+  /* Named scope exclusions, each with its boundary: KaTeX internals size by
+     TeX script state, not host tokens (the Math container still inherits
+     page type); the .brand lockup sets the brand face on purpose (site
+     chrome only, revisit when a brand type token joins the scale). */
   const owned = (el) => !el.closest('[data-art]')
     && !el.closest('.ds-demo')
+    && !el.closest('[data-component="Math"]')
+    && !el.closest('.brand')
     && el.checkVisibility({ visibilityProperty: true })
     && el.getBoundingClientRect().width > 0;
-  const boxes = [...document.querySelectorAll('h1, h2, h3, .eyebrow, p, [data-type-part]')]
+  const directText = (el) => [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
+  const boxes = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, span, strong, em, a, dt, dd, td, th, button, summary, label, [data-type-part]')]
+    .filter(directText)
     .filter(owned)
     .map((el) => {
       const cs = getComputedStyle(el);
@@ -661,6 +680,9 @@ export const readLaw = ({ styles, parts }: TypeContract): string => `(() => {
         weight: cs.fontWeight,
         track: ratio(cs),
         family: firstFamily(cs.fontFamily),
+        dataActive: (() => { const v = el.getAttribute('data-active'); return v !== null && v !== 'false'; })(),
+        emphasis: (el.tagName === 'STRONG' || el.tagName === 'EM') && !el.hasAttribute('data-type-part') && el.closest('[data-type-part]') !== null,
+        emphasisWeight: semiboldWeight,
       };
     });
   const panels = [...document.querySelectorAll('.page-section')].map((panel) => {
@@ -688,9 +710,14 @@ export const familyOf = (value = '') => (value.split(',')[0] || '').trim().repla
 
 
 
+/* Weight is part of the tuple for every box. Two named exemptions only:
+   the element itself carries data-active (state emphasis), or it is a
+   strong/em descendant of a declared part taking the semibold token. */
 export const sameTuple = (box: LawBox, role: LawTuple): boolean => Math.abs(box.size - role.size) < 0.5
   && Math.abs(box.leading - role.leading) < 0.01
-  && (box.part === null || box.weight === role.weight)
+  && (box.weight === role.weight
+    || box.dataActive === true
+    || (box.emphasis === true && box.emphasisWeight !== undefined && box.weight === box.emphasisWeight))
   && Math.abs(box.track - role.track) < 0.001
   && familyOf(box.family) === familyOf(role.family);
 

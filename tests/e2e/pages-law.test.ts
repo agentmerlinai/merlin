@@ -26,7 +26,7 @@ import type { IllustrationViolation } from '../support/illustration.ts';
 import type { EdgeViolation } from '../support/edge.ts';
 import { routes } from '../../apps/web/routes.ts';
 import { EDGE_WARNED_ROUTES, activePage, asCdp, baseUrl, evaluate, goto, gotoApplied, navigate, readLaw, readTypeContract, registerPagesHarness, setViewport, sharedBrowser, styleOf, tupleOf, waitFor, waitForFonts } from '../support/pages-harness.ts';
-import type { LawProbe, SlotViolation, SurfaceProbe, TargetProbe } from '../support/pages-harness.ts';
+import type { LawBox, LawProbe, LawTuple, SlotViolation, SurfaceProbe, TargetProbe } from '../support/pages-harness.ts;
 
 registerPagesHarness();
 
@@ -741,6 +741,25 @@ test('law canary: the chart geometry gate catches horizontal track, tick, and la
   }
   await draw(hChart());
   assert.deepEqual(await page.evaluate<ChartViolation[]>(CHART_PROBE), [], 'a lawful horizontal chart passes');
+});
+
+/* The type law's weight rule, proven on synthetic boxes: the gate must
+   reject off-scale and tokenless-weight text, and pass only the two named
+   exemptions (self data-active, part-descendant emphasis at semibold). */
+test('law canary: the type tuple rejects off-scale and mismatched weight, passes named exemptions', () => {
+  const tuples: LawTuple[] = [
+    { style: 'note', size: 14, leading: 1.6, weight: '400', track: 0, family: 'Inter' },
+  ];
+  const box = (over: Partial<LawBox>): LawBox => ({
+    tag: 'span', cls: '', text: 'x', component: null, part: null, allowed: null, why: null,
+    size: 14, leading: 1.6, weight: '400', track: 0, family: 'Inter', ...over,
+  });
+  assert.equal(tupleOf(box({ size: 22 }), tuples), undefined, 'off-scale span fails');
+  assert.equal(tupleOf(box({ tag: 'strong', weight: '700' }), tuples), undefined, 'mismatched strong fails');
+  assert.ok(tupleOf(box({ weight: '600', dataActive: true }), tuples), 'self data-active semibold passes');
+  assert.equal(tupleOf(box({ weight: '600' }), tuples), undefined, 'ancestor-less semibold without marker fails');
+  assert.ok(tupleOf(box({ tag: 'strong', weight: '600', emphasis: true, emphasisWeight: '600' }), tuples), 'part-descendant emphasis at semibold passes');
+  assert.equal(tupleOf(box({ tag: 'strong', weight: '700', emphasis: true, emphasisWeight: '600' }), tuples), undefined, 'emphasis above semibold fails');
 });
 
 test('law canary: an SVG chart with no plot is outside the chart geometry gate', async () => {

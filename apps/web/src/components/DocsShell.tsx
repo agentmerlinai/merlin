@@ -51,7 +51,7 @@ export function DocsShell({
               >
                 <Icon name="list" className="icon docs-menu-icon" />
                 <span className="docs-menu-label">Contents</span>
-                <span className="docs-menu-current">{node.label}</span>
+                <span className="docs-menu-current" data-active="true">{node.label}</span>
                 <span className="docs-menu-chevron" aria-hidden="true" />
               </button>
             </div>
@@ -104,7 +104,7 @@ function TreeGroups({ current, sections }: {
           className="docs-tree-group"
           data-in-path={group.label === domain ? 'true' : undefined}
         >
-          <p className="docs-tree-group-label">{group.label}</p>
+          <p className="docs-tree-group-label" data-active={group.label === domain ? 'true' : undefined}>{group.label}</p>
           <TreeItems items={group.items} current={current} sections={sections} />
         </section>
       ))}
@@ -180,7 +180,7 @@ function Breadcrumb({ current }: { current: RouteId }) {
         {crumbs.map((crumb, index) => (
           <li key={crumb.id}>
             {index === crumbs.length - 1 ? (
-              <span aria-current="page">{crumb.label}</span>
+              <span aria-current="page" data-active="true">{crumb.label}</span>
             ) : (
               <a href={siteHref(crumb.href)}>{crumb.label}</a>
             )}
