@@ -11,7 +11,7 @@
       "/src/pages/home/styles.css"
     ],
     "title": "Merlin — Cheaper agents. Sealed sandboxes. Factory magic.",
-    "description": "An agent factory runtime that keeps your model and compares API costs before each request. Spot hosts, zero standing secrets.",
+    "description": "An agent factory runtime with an operator routing policy: declare provider, model, tier, and cache TTL in YAML. Spot hosts, zero standing secrets.",
     "canonical": "https://agentmerlin.ai/"
   },
   {
@@ -25,7 +25,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — architecture",
-    "description": "Your model never changes. Compare route and cache costs, pause agents during deferred calls, and run on Spot hosts without guest credentials.",
+    "description": "Your routing policy declares provider, model, tier, and cache TTL. Pause agents during deferred calls and run on Spot hosts without guest credentials.",
     "canonical": "https://agentmerlin.ai/runtime/",
     "redirect": "/runtime/"
   },
@@ -44,7 +44,7 @@
       "/src/styles/base.css"
     ],
     "title": "Merlin runtime — architecture",
-    "description": "Your model never changes. Compare route and cache costs, pause agents during deferred calls, and run on Spot hosts without guest credentials.",
+    "description": "Your routing policy declares provider, model, tier, and cache TTL. Pause agents during deferred calls and run on Spot hosts without guest credentials.",
     "canonical": "https://agentmerlin.ai/runtime/"
   },
   {
@@ -101,7 +101,7 @@
   {
     "id": "runtime-routing",
     "nav": {
-      "label": "Routing cost",
+      "label": "Routing policy",
       "parent": "runtime"
     },
     "path": "/runtime/routing/",
@@ -111,8 +111,8 @@
     "styles": [
       "/src/styles/base.css"
     ],
-    "title": "Merlin runtime — routing & cost",
-    "description": "Oxford compares route and cache costs without changing the model. Replay a conversation, compare fixed policies, and check how prefix assumptions, queue waits and optional cache warming affect the results.",
+    "title": "Merlin runtime — routing policy",
+    "description": "An illustrative Claude Code PR review from factory defaults to a declared Merlin routing policy: model fit, cache TTLs, API classes, provider pins, and the YAML policy contract.",
     "canonical": "https://agentmerlin.ai/runtime/routing/"
   },
   {

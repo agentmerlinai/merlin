@@ -7,78 +7,46 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
-      "width": 416,
-      "height": 797.66
+      "width": 309.85,
+      "height": 905.66
     },
     "groups": [],
     "nodes": [
       {
-        "id": "wire",
-        "title": "Fixed model",
-        "meta": "Route + write TTL",
-        "icon": "lightning",
+        "id": "policy",
+        "title": "Operator policy",
+        "meta": "YAML · in git",
+        "icon": "wrench",
         "size": "md",
         "shape": "card",
         "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 116,
+        "x": 62.93,
         "y": 16,
         "width": 184,
         "height": 68
       },
       {
-        "id": "feat",
-        "title": "Forecast turns",
-        "meta": "Gaps, growth, triggers",
-        "icon": "database",
+        "id": "validate",
+        "title": "Hard gates",
+        "meta": "tier · TTL · budget",
+        "icon": "shield-check",
         "size": "md",
         "shape": "card",
         "role": "control",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 116,
+        "x": 62.93,
         "y": 124,
         "width": 184,
         "height": 68
       },
       {
-        "id": "pools",
-        "title": "Price each option",
-        "meta": "Separate cache copies",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 116,
-        "y": 232,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "path",
-        "title": "Repeat option",
-        "meta": "Branch survival weight",
-        "icon": "clock-countdown",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 116,
-        "y": 340,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "gate",
-        "title": "Lowest cost?",
+        "id": "trigger",
+        "title": "Trigger listed?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -86,16 +54,16 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 150,
-        "y": 502.83,
+        "x": 96.93,
+        "y": 286.83,
         "width": 116,
         "height": 116
       },
       {
-        "id": "stay",
-        "title": "Keep pool",
-        "meta": "This turn only",
-        "icon": "shield-check",
+        "id": "primary",
+        "title": "Declared target",
+        "meta": "model · tier · TTL",
+        "icon": "lightning",
         "size": "md",
         "shape": "card",
         "role": "product",
@@ -103,14 +71,14 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 16,
-        "y": 713.66,
+        "y": 605.66,
         "width": 184,
         "height": 68
       },
       {
-        "id": "move",
-        "title": "Switch pool",
-        "meta": "This turn only",
+        "id": "fallback",
+        "title": "Next fallback",
+        "meta": "YAML order",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -118,263 +86,31 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 216,
-        "y": 713.66,
+        "x": 77.43,
+        "y": 497.66,
         "width": 184,
         "height": 68
-      }
-    ],
-    "edges": [
-      {
-        "id": "edge-0",
-        "from": "wire",
-        "to": "feat",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            208,
-            84
-          ],
-          [
-            208,
-            124
-          ]
-        ]
       },
       {
-        "id": "edge-1",
-        "from": "feat",
-        "to": "pools",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            208,
-            192
-          ],
-          [
-            208,
-            232
-          ]
-        ]
-      },
-      {
-        "id": "edge-2",
-        "from": "pools",
-        "to": "path",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            208,
-            300
-          ],
-          [
-            208,
-            340
-          ]
-        ]
-      },
-      {
-        "id": "edge-3",
-        "from": "path",
-        "to": "gate",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            208,
-            408
-          ],
-          [
-            208,
-            418
-          ],
-          [
-            269.58,
-            418
-          ],
-          [
-            269.58,
-            472.83
-          ],
-          [
-            208,
-            472.83
-          ],
-          [
-            208,
-            502.83
-          ]
-        ],
-        "label": "within wait budget",
-        "labelBox": {
-          "x": 145.42,
-          "y": 448,
-          "width": 122.16,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-4",
-        "from": "gate",
-        "to": "stay",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            188.67,
-            599.5
-          ],
-          [
-            188.67,
-            628.83
-          ],
-          [
-            196.62,
-            628.83
-          ],
-          [
-            196.62,
-            683.66
-          ],
-          [
-            108,
-            683.66
-          ],
-          [
-            108,
-            713.66
-          ]
-        ],
-        "label": "same pool",
-        "labelBox": {
-          "x": 133.29,
-          "y": 658.83,
-          "width": 61.33,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-5",
-        "from": "gate",
-        "to": "move",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            227.33,
-            599.5
-          ],
-          [
-            227.33,
-            628.83
-          ],
-          [
-            211.62,
-            628.83
-          ],
-          [
-            211.62,
-            683.66
-          ],
-          [
-            308,
-            683.66
-          ],
-          [
-            308,
-            713.66
-          ]
-        ],
-        "label": "other pool",
-        "labelBox": {
-          "x": 214.62,
-          "y": 658.83,
-          "width": 68.09,
-          "height": 14.83
-        }
-      }
-    ],
-    "stops": [],
-    "text": {
-      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
-      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
-      "legend": [
-        {
-          "mark": "role",
-          "role": "product",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Product system"
-        },
-        {
-          "mark": "role",
-          "role": "control",
-          "channel": "solid",
-          "emphasis": "strong",
-          "label": "Deterministic control plane"
-        },
-        {
-          "mark": "shape",
-          "shape": "diamond",
-          "label": "Decision"
-        }
-      ],
-      "structure": [
-        "Product system — Fixed model: Route + write TTL",
-        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
-        "Deterministic control plane — Price each option: Separate cache copies",
-        "Deterministic control plane — Repeat option: Branch survival weight",
-        "Decision — Deterministic control plane — Lowest cost?",
-        "Product system — Keep pool: This turn only",
-        "Product system — Switch pool: This turn only",
-        "Fixed model → Forecast turns",
-        "Forecast turns → Price each option",
-        "Price each option → Repeat option",
-        "Repeat option → Lowest cost? (within wait budget)",
-        "Lowest cost? → Keep pool (same pool)",
-        "Lowest cost? → Switch pool (other pool)"
-      ]
-    }
-  },
-  {
-    "id": "batch-routing",
-    "kind": "flow",
-    "direction": "RIGHT",
-    "bounds": {
-      "width": 460,
-      "height": 474
-    },
-    "groups": [],
-    "nodes": [
-      {
-        "id": "wire",
-        "title": "Fixed model",
-        "meta": "Route + write TTL",
-        "icon": "lightning",
+        "id": "proxy",
+        "title": "Proxy rewrite",
+        "meta": "modelId · tier · TTL",
+        "icon": "wrench",
         "size": "md",
         "shape": "card",
-        "role": "product",
+        "role": "control",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 26,
-        "y": 34,
+        "x": 62.93,
+        "y": 713.66,
         "width": 184,
         "height": 68
       },
       {
-        "id": "feat",
-        "title": "Forecast turns",
-        "meta": "Gaps, growth, triggers",
+        "id": "served",
+        "title": "Log served model",
+        "meta": "usage + served model",
         "icon": "database",
         "size": "md",
         "shape": "card",
@@ -382,87 +118,8 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 250,
-        "y": 16,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "pools",
-        "title": "Price each option",
-        "meta": "Separate cache copies",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 26,
-        "y": 179,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "path",
-        "title": "Repeat option",
-        "meta": "Branch survival weight",
-        "icon": "clock-countdown",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 250,
-        "y": 161,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "gate",
-        "title": "Lowest cost?",
-        "icon": "git-fork",
-        "size": "md",
-        "shape": "diamond",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 94,
-        "y": 324,
-        "width": 116,
-        "height": 116
-      },
-      {
-        "id": "stay",
-        "title": "Keep pool",
-        "meta": "This turn only",
-        "icon": "shield-check",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 250,
-        "y": 306,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "move",
-        "title": "Switch pool",
-        "meta": "This turn only",
-        "icon": "arrows-horizontal",
-        "size": "md",
-        "shape": "card",
-        "role": "product",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 250,
-        "y": 390,
+        "x": 62.93,
+        "y": 821.66,
         "width": 184,
         "height": 68
       }
@@ -470,218 +127,243 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "wire",
-        "to": "feat",
+        "from": "policy",
+        "to": "validate",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            210,
-            68
+            154.93,
+            84
           ],
           [
-            220,
-            68
-          ],
-          [
-            220,
-            50
-          ],
-          [
-            250,
-            50
+            154.93,
+            124
           ]
         ]
       },
       {
         "id": "edge-1",
-        "from": "feat",
-        "to": "pools",
+        "from": "validate",
+        "to": "trigger",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            434,
-            50
+            154.93,
+            192
           ],
           [
-            444,
-            50
+            154.93,
+            202
           ],
           [
-            444,
-            122
+            172.58,
+            202
           ],
           [
-            220,
-            122
+            172.58,
+            256.83
           ],
           [
-            220,
-            140
+            154.93,
+            256.83
           ],
           [
-            16,
-            140
-          ],
-          [
-            16,
-            213
-          ],
-          [
-            26,
-            213
+            154.93,
+            286.83
           ]
-        ]
+        ],
+        "label": "valid",
+        "labelBox": {
+          "x": 136.27,
+          "y": 232,
+          "width": 34.3,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-2",
-        "from": "pools",
-        "to": "path",
+        "from": "trigger",
+        "to": "primary",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            210,
-            213
+            135.59,
+            383.49
           ],
           [
-            220,
-            213
+            135.59,
+            412.83
           ],
           [
-            220,
-            195
+            140.17,
+            412.83
           ],
           [
-            250,
-            195
+            140.17,
+            467.66
+          ],
+          [
+            48.43,
+            467.66
+          ],
+          [
+            48.43,
+            575.66
+          ],
+          [
+            108,
+            575.66
+          ],
+          [
+            108,
+            605.66
           ]
-        ]
+        ],
+        "label": "none",
+        "labelBox": {
+          "x": 110.63,
+          "y": 442.83,
+          "width": 27.54,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-3",
-        "from": "path",
-        "to": "gate",
+        "from": "trigger",
+        "to": "fallback",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            434,
-            195
+            174.26,
+            383.5
           ],
           [
-            444,
-            195
+            174.26,
+            412.83
           ],
           [
-            444,
-            267
+            155.17,
+            412.83
           ],
           [
-            220,
-            267
+            155.17,
+            467.66
           ],
           [
-            220,
-            285
+            169.43,
+            467.66
           ],
           [
-            16,
-            285
-          ],
-          [
-            16,
-            382
-          ],
-          [
-            94,
-            382
+            169.43,
+            497.66
           ]
         ],
-        "label": "within wait budget",
+        "label": "listed",
         "labelBox": {
-          "x": 220,
-          "y": 272,
-          "width": 122.16,
+          "x": 158.17,
+          "y": 442.83,
+          "width": 41.06,
           "height": 14.83
         }
       },
       {
         "id": "edge-4",
-        "from": "gate",
-        "to": "stay",
+        "from": "primary",
+        "to": "proxy",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            190.67,
-            362.67
+            108,
+            673.66
           ],
           [
-            220,
-            362.67
+            108,
+            683.66
           ],
           [
-            220,
-            340
+            124.26,
+            683.66
           ],
           [
-            250,
-            340
+            124.26,
+            713.66
+          ]
+        ]
+      },
+      {
+        "id": "edge-5",
+        "from": "fallback",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            169.43,
+            565.66
+          ],
+          [
+            169.43,
+            575.66
+          ],
+          [
+            216,
+            575.66
+          ],
+          [
+            216,
+            683.66
+          ],
+          [
+            185.59,
+            683.66
+          ],
+          [
+            185.59,
+            713.66
           ]
         ],
-        "label": "same pool",
+        "label": "budget fits",
         "labelBox": {
-          "x": 210,
-          "y": 374,
-          "width": 61.33,
+          "x": 219,
+          "y": 632.25,
+          "width": 74.85,
           "height": 14.83
         }
       },
       {
-        "id": "edge-5",
-        "from": "gate",
-        "to": "move",
+        "id": "edge-6",
+        "from": "proxy",
+        "to": "served",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            190.67,
-            401.33
+            154.93,
+            781.66
           ],
           [
-            220,
-            401.33
-          ],
-          [
-            220,
-            424
-          ],
-          [
-            250,
-            424
+            154.93,
+            821.66
           ]
-        ],
-        "label": "other pool",
-        "labelBox": {
-          "x": 152,
-          "y": 440,
-          "width": 68.09,
-          "height": 14.83
-        }
+        ]
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
-      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
+      "alt": "Your operator routing policy declares the provider, model, API tier, and cache lifetime in YAML kept in git. Merlin validates the policy against the catalog at load time: hard gates reject unoffered tiers, invalid cache TTLs, and budgets that rule out a target. A request follows the declared target unless an operator-listed trigger fires; only then does Merlin fall back to the next listed fallback, in YAML order. The host proxy rewrites the request to the resolved modelId, tier, and cache TTL. Merlin logs the requested profile and the served model from the provider response against usage, so the bill always names the model that ran.",
+      "caption": "Declared in YAML, checked by hard gates, applied at the host proxy. Fallback fires only on triggers you list, and every turn logs the served model.",
       "legend": [
         {
           "mark": "role",
@@ -704,19 +386,20 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Fixed model: Route + write TTL",
-        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
-        "Deterministic control plane — Price each option: Separate cache copies",
-        "Deterministic control plane — Repeat option: Branch survival weight",
-        "Decision — Deterministic control plane — Lowest cost?",
-        "Product system — Keep pool: This turn only",
-        "Product system — Switch pool: This turn only",
-        "Fixed model → Forecast turns",
-        "Forecast turns → Price each option",
-        "Price each option → Repeat option",
-        "Repeat option → Lowest cost? (within wait budget)",
-        "Lowest cost? → Keep pool (same pool)",
-        "Lowest cost? → Switch pool (other pool)"
+        "Product system — Operator policy: YAML · in git",
+        "Deterministic control plane — Hard gates: tier · TTL · budget",
+        "Decision — Deterministic control plane — Trigger listed?",
+        "Product system — Declared target: model · tier · TTL",
+        "Product system — Next fallback: YAML order",
+        "Deterministic control plane — Proxy rewrite: modelId · tier · TTL",
+        "Deterministic control plane — Log served model: usage + served model",
+        "Operator policy → Hard gates",
+        "Hard gates → Trigger listed? (valid)",
+        "Trigger listed? → Declared target (none)",
+        "Trigger listed? → Next fallback (listed)",
+        "Declared target → Proxy rewrite",
+        "Next fallback → Proxy rewrite (budget fits)",
+        "Proxy rewrite → Log served model"
       ]
     }
   },
@@ -725,78 +408,46 @@ export const readings: DiagramDrawing['readings'] = [
     "kind": "flow",
     "direction": "DOWN",
     "bounds": {
-      "width": 677,
-      "height": 384
+      "width": 477,
+      "height": 600
     },
     "groups": [],
     "nodes": [
       {
-        "id": "wire",
-        "title": "Fixed model",
-        "meta": "Route + write TTL",
-        "icon": "lightning",
+        "id": "policy",
+        "title": "Operator policy",
+        "meta": "YAML · in git",
+        "icon": "wrench",
         "size": "md",
         "shape": "card",
         "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 116,
-        "y": 26,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "feat",
-        "title": "Forecast turns",
-        "meta": "Gaps, growth, triggers",
-        "icon": "database",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 150,
-        "y": 158,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "pools",
-        "title": "Price each option",
-        "meta": "Separate cache copies",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
         "x": 16,
-        "y": 290,
+        "y": 26,
         "width": 184,
         "height": 68
       },
       {
-        "id": "path",
-        "title": "Repeat option",
-        "meta": "Branch survival weight",
-        "icon": "clock-countdown",
+        "id": "validate",
+        "title": "Hard gates",
+        "meta": "tier · TTL · budget",
+        "icon": "shield-check",
         "size": "md",
         "shape": "card",
         "role": "control",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 377,
-        "y": 26,
+        "x": 127,
+        "y": 134,
         "width": 184,
         "height": 68
       },
       {
-        "id": "gate",
-        "title": "Lowest cost?",
+        "id": "trigger",
+        "title": "Trigger listed?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -804,31 +455,31 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 411,
-        "y": 134,
+        "x": 161,
+        "y": 242,
         "width": 116,
         "height": 116
       },
       {
-        "id": "stay",
-        "title": "Keep pool",
-        "meta": "This turn only",
-        "icon": "shield-check",
+        "id": "primary",
+        "title": "Declared target",
+        "meta": "model · tier · TTL",
+        "icon": "lightning",
         "size": "md",
         "shape": "card",
         "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 277,
-        "y": 290,
+        "x": 27,
+        "y": 398,
         "width": 184,
         "height": 68
       },
       {
-        "id": "move",
-        "title": "Switch pool",
-        "meta": "This turn only",
+        "id": "fallback",
+        "title": "Next fallback",
+        "meta": "YAML order",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -836,8 +487,40 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 477,
-        "y": 290,
+        "x": 227,
+        "y": 398,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "proxy",
+        "title": "Proxy rewrite",
+        "meta": "modelId · tier · TTL",
+        "icon": "wrench",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 127,
+        "y": 506,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "served",
+        "title": "Log served model",
+        "meta": "usage + served model",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 277,
+        "y": 26,
         "width": 184,
         "height": 68
       }
@@ -845,202 +528,251 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "wire",
-        "to": "feat",
+        "from": "policy",
+        "to": "validate",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            208,
+            108,
             94
           ],
           [
-            208,
-            104
+            108,
+            114
           ],
           [
-            242,
-            104
+            219,
+            114
           ],
           [
-            242,
-            158
+            219,
+            134
           ]
         ]
       },
       {
         "id": "edge-1",
-        "from": "feat",
-        "to": "pools",
+        "from": "validate",
+        "to": "trigger",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            242,
-            226
+            219,
+            202
           ],
           [
-            242,
-            260
-          ],
-          [
-            108,
-            260
-          ],
-          [
-            108,
-            290
+            219,
+            242
           ]
-        ]
+        ],
+        "label": "valid",
+        "labelBox": {
+          "x": 184,
+          "y": 202,
+          "width": 34.3,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-2",
-        "from": "pools",
-        "to": "path",
+        "from": "trigger",
+        "to": "primary",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            108,
-            358
+            199.67,
+            338.67
           ],
           [
-            108,
+            199.67,
             368
           ],
           [
-            238,
+            119,
             368
           ],
           [
-            238,
-            270
-          ],
-          [
-            372,
-            270
-          ],
-          [
-            372,
-            104
-          ],
-          [
-            338,
-            104
-          ],
-          [
-            338,
-            16
-          ],
-          [
-            469,
-            16
-          ],
-          [
-            469,
-            26
+            119,
+            398
           ]
-        ]
+        ],
+        "label": "none",
+        "labelBox": {
+          "x": 174,
+          "y": 368,
+          "width": 27.54,
+          "height": 14.83
+        }
       },
       {
         "id": "edge-3",
-        "from": "path",
-        "to": "gate",
+        "from": "trigger",
+        "to": "fallback",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            469,
-            94
+            238.33,
+            338.67
           ],
           [
-            469,
-            134
+            238.33,
+            378
+          ],
+          [
+            319,
+            378
+          ],
+          [
+            319,
+            398
           ]
         ],
-        "label": "within wait budget",
+        "label": "listed",
         "labelBox": {
-          "x": 470,
-          "y": 94,
-          "width": 122.16,
+          "x": 202,
+          "y": 378,
+          "width": 41.06,
           "height": 14.83
         }
       },
       {
         "id": "edge-4",
-        "from": "gate",
-        "to": "stay",
+        "from": "primary",
+        "to": "proxy",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            449.67,
-            230.67
+            119,
+            466
           ],
           [
-            449.67,
-            280
+            119,
+            476
           ],
           [
-            369,
-            280
+            188.33,
+            476
           ],
           [
-            369,
-            290
+            188.33,
+            506
+          ]
+        ]
+      },
+      {
+        "id": "edge-5",
+        "from": "fallback",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            319,
+            466
+          ],
+          [
+            319,
+            476
+          ],
+          [
+            249.67,
+            476
+          ],
+          [
+            249.67,
+            506
           ]
         ],
-        "label": "same pool",
+        "label": "budget fits",
         "labelBox": {
-          "x": 450,
-          "y": 266,
-          "width": 61.33,
+          "x": 250,
+          "y": 476,
+          "width": 74.85,
           "height": 14.83
         }
       },
       {
-        "id": "edge-5",
-        "from": "gate",
-        "to": "move",
+        "id": "edge-6",
+        "from": "proxy",
+        "to": "served",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
-            488.33,
-            230.67
+            219,
+            574
           ],
           [
-            488.33,
-            260
+            219,
+            584
           ],
           [
-            569,
-            260
+            349,
+            584
           ],
           [
-            569,
-            290
+            349,
+            476
+          ],
+          [
+            449,
+            476
+          ],
+          [
+            449,
+            368
+          ],
+          [
+            315,
+            368
+          ],
+          [
+            315,
+            212
+          ],
+          [
+            349,
+            212
+          ],
+          [
+            349,
+            104
+          ],
+          [
+            238,
+            104
+          ],
+          [
+            238,
+            16
+          ],
+          [
+            369,
+            16
+          ],
+          [
+            369,
+            26
           ]
-        ],
-        "label": "other pool",
-        "labelBox": {
-          "x": 570,
-          "y": 246,
-          "width": 68.09,
-          "height": 14.83
-        }
+        ]
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
-      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
+      "alt": "Your operator routing policy declares the provider, model, API tier, and cache lifetime in YAML kept in git. Merlin validates the policy against the catalog at load time: hard gates reject unoffered tiers, invalid cache TTLs, and budgets that rule out a target. A request follows the declared target unless an operator-listed trigger fires; only then does Merlin fall back to the next listed fallback, in YAML order. The host proxy rewrites the request to the resolved modelId, tier, and cache TTL. Merlin logs the requested profile and the served model from the provider response against usage, so the bill always names the model that ran.",
+      "caption": "Declared in YAML, checked by hard gates, applied at the host proxy. Fallback fires only on triggers you list, and every turn logs the served model.",
       "legend": [
         {
           "mark": "role",
@@ -1063,19 +795,20 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Fixed model: Route + write TTL",
-        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
-        "Deterministic control plane — Price each option: Separate cache copies",
-        "Deterministic control plane — Repeat option: Branch survival weight",
-        "Decision — Deterministic control plane — Lowest cost?",
-        "Product system — Keep pool: This turn only",
-        "Product system — Switch pool: This turn only",
-        "Fixed model → Forecast turns",
-        "Forecast turns → Price each option",
-        "Price each option → Repeat option",
-        "Repeat option → Lowest cost? (within wait budget)",
-        "Lowest cost? → Keep pool (same pool)",
-        "Lowest cost? → Switch pool (other pool)"
+        "Product system — Operator policy: YAML · in git",
+        "Deterministic control plane — Hard gates: tier · TTL · budget",
+        "Decision — Deterministic control plane — Trigger listed?",
+        "Product system — Declared target: model · tier · TTL",
+        "Product system — Next fallback: YAML order",
+        "Deterministic control plane — Proxy rewrite: modelId · tier · TTL",
+        "Deterministic control plane — Log served model: usage + served model",
+        "Operator policy → Hard gates",
+        "Hard gates → Trigger listed? (valid)",
+        "Trigger listed? → Declared target (none)",
+        "Trigger listed? → Next fallback (listed)",
+        "Declared target → Proxy rewrite",
+        "Next fallback → Proxy rewrite (budget fits)",
+        "Proxy rewrite → Log served model"
       ]
     }
   },
@@ -1085,15 +818,15 @@ export const readings: DiagramDrawing['readings'] = [
     "direction": "RIGHT",
     "bounds": {
       "width": 684,
-      "height": 329
+      "height": 438
     },
     "groups": [],
     "nodes": [
       {
-        "id": "wire",
-        "title": "Fixed model",
-        "meta": "Route + write TTL",
-        "icon": "lightning",
+        "id": "policy",
+        "title": "Operator policy",
+        "meta": "YAML · in git",
+        "icon": "wrench",
         "size": "md",
         "shape": "card",
         "role": "product",
@@ -1101,15 +834,15 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 26,
-        "y": 58,
+        "y": 16,
         "width": 184,
         "height": 68
       },
       {
-        "id": "feat",
-        "title": "Forecast turns",
-        "meta": "Gaps, growth, triggers",
-        "icon": "database",
+        "id": "validate",
+        "title": "Hard gates",
+        "meta": "tier · TTL · budget",
+        "icon": "shield-check",
         "size": "md",
         "shape": "card",
         "role": "control",
@@ -1117,45 +850,13 @@ export const readings: DiagramDrawing['readings'] = [
         "emphasis": "strong",
         "depth": 0,
         "x": 250,
-        "y": 34,
+        "y": 51,
         "width": 184,
         "height": 68
       },
       {
-        "id": "pools",
-        "title": "Price each option",
-        "meta": "Separate cache copies",
-        "icon": "hard-drive",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 474,
-        "y": 16,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "path",
-        "title": "Repeat option",
-        "meta": "Branch survival weight",
-        "icon": "clock-countdown",
-        "size": "md",
-        "shape": "card",
-        "role": "control",
-        "channel": "solid",
-        "emphasis": "strong",
-        "depth": 0,
-        "x": 26,
-        "y": 203,
-        "width": 184,
-        "height": 68
-      },
-      {
-        "id": "gate",
-        "title": "Lowest cost?",
+        "id": "trigger",
+        "title": "Trigger listed?",
         "icon": "git-fork",
         "size": "md",
         "shape": "diamond",
@@ -1163,31 +864,31 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 295.33,
-        "y": 179,
+        "x": 94,
+        "y": 161,
         "width": 116,
         "height": 116
       },
       {
-        "id": "stay",
-        "title": "Keep pool",
-        "meta": "This turn only",
-        "icon": "shield-check",
+        "id": "primary",
+        "title": "Declared target",
+        "meta": "model · tier · TTL",
+        "icon": "lightning",
         "size": "md",
         "shape": "card",
         "role": "product",
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
-        "x": 474,
-        "y": 161,
+        "x": 250,
+        "y": 196,
         "width": 184,
         "height": 68
       },
       {
-        "id": "move",
-        "title": "Switch pool",
-        "meta": "This turn only",
+        "id": "fallback",
+        "title": "Next fallback",
+        "meta": "YAML order",
         "icon": "arrows-horizontal",
         "size": "md",
         "shape": "card",
@@ -1195,8 +896,40 @@ export const readings: DiagramDrawing['readings'] = [
         "channel": "solid",
         "emphasis": "strong",
         "depth": 0,
+        "x": 250,
+        "y": 280,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "proxy",
+        "title": "Proxy rewrite",
+        "meta": "modelId · tier · TTL",
+        "icon": "wrench",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
         "x": 474,
-        "y": 245,
+        "y": 165.5,
+        "width": 184,
+        "height": 68
+      },
+      {
+        "id": "served",
+        "title": "Log served model",
+        "meta": "usage + served model",
+        "icon": "database",
+        "size": "md",
+        "shape": "card",
+        "role": "control",
+        "channel": "solid",
+        "emphasis": "strong",
+        "depth": 0,
+        "x": 26,
+        "y": 354,
         "width": 184,
         "height": 68
       }
@@ -1204,202 +937,259 @@ export const readings: DiagramDrawing['readings'] = [
     "edges": [
       {
         "id": "edge-0",
-        "from": "wire",
-        "to": "feat",
+        "from": "policy",
+        "to": "validate",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             210,
-            92
+            50
           ],
           [
             220,
-            92
+            50
           ],
           [
             220,
-            68
+            85
           ],
           [
             250,
-            68
+            85
           ]
         ]
       },
       {
         "id": "edge-1",
-        "from": "feat",
-        "to": "pools",
+        "from": "validate",
+        "to": "trigger",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             434,
-            68
+            85
           ],
           [
             444,
-            68
+            85
           ],
           [
             444,
-            50
+            157
+          ],
+          [
+            220,
+            157
+          ],
+          [
+            220,
+            122
+          ],
+          [
+            16,
+            122
+          ],
+          [
+            16,
+            219
+          ],
+          [
+            94,
+            219
+          ]
+        ],
+        "label": "valid",
+        "labelBox": {
+          "x": 444,
+          "y": 72,
+          "width": 34.3,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-2",
+        "from": "trigger",
+        "to": "primary",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            190.67,
+            199.67
+          ],
+          [
+            220,
+            199.67
+          ],
+          [
+            220,
+            230
+          ],
+          [
+            250,
+            230
+          ]
+        ],
+        "label": "none",
+        "labelBox": {
+          "x": 220,
+          "y": 186,
+          "width": 27.54,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-3",
+        "from": "trigger",
+        "to": "fallback",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            190.67,
+            238.33
+          ],
+          [
+            230,
+            238.33
+          ],
+          [
+            230,
+            314
+          ],
+          [
+            250,
+            314
+          ]
+        ],
+        "label": "listed",
+        "labelBox": {
+          "x": 188,
+          "y": 300,
+          "width": 41.06,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-4",
+        "from": "primary",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            434,
+            230
+          ],
+          [
+            444,
+            230
+          ],
+          [
+            444,
+            188.17
           ],
           [
             474,
-            50
+            188.17
           ]
         ]
       },
       {
-        "id": "edge-2",
-        "from": "pools",
-        "to": "path",
+        "id": "edge-5",
+        "from": "fallback",
+        "to": "proxy",
+        "arrow": "end",
+        "channel": "solid",
+        "tone": "neutral",
+        "points": [
+          [
+            434,
+            314
+          ],
+          [
+            454,
+            314
+          ],
+          [
+            454,
+            210.83
+          ],
+          [
+            474,
+            210.83
+          ]
+        ],
+        "label": "budget fits",
+        "labelBox": {
+          "x": 464,
+          "y": 300,
+          "width": 74.85,
+          "height": 14.83
+        }
+      },
+      {
+        "id": "edge-6",
+        "from": "proxy",
+        "to": "served",
         "arrow": "end",
         "channel": "solid",
         "tone": "neutral",
         "points": [
           [
             658,
-            50
+            199.5
           ],
           [
             668,
-            50
+            199.5
           ],
           [
             668,
-            122
+            271.5
           ],
           [
-            444,
-            122
+            464,
+            271.5
           ],
           [
-            444,
-            140
-          ],
-          [
-            220,
-            140
+            464,
+            386
           ],
           [
             220,
-            164
+            386
+          ],
+          [
+            220,
+            315
           ],
           [
             16,
-            164
+            315
           ],
           [
             16,
-            237
+            388
           ],
           [
             26,
-            237
+            388
           ]
         ]
-      },
-      {
-        "id": "edge-3",
-        "from": "path",
-        "to": "gate",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            210,
-            237
-          ],
-          [
-            295.33,
-            237
-          ]
-        ],
-        "label": "within wait budget",
-        "labelBox": {
-          "x": 88,
-          "y": 188,
-          "width": 122.16,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-4",
-        "from": "gate",
-        "to": "stay",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            392,
-            217.67
-          ],
-          [
-            444,
-            217.67
-          ],
-          [
-            444,
-            195
-          ],
-          [
-            474,
-            195
-          ]
-        ],
-        "label": "same pool",
-        "labelBox": {
-          "x": 412,
-          "y": 180,
-          "width": 61.33,
-          "height": 14.83
-        }
-      },
-      {
-        "id": "edge-5",
-        "from": "gate",
-        "to": "move",
-        "arrow": "end",
-        "channel": "solid",
-        "tone": "neutral",
-        "points": [
-          [
-            392,
-            256.33
-          ],
-          [
-            444,
-            256.33
-          ],
-          [
-            444,
-            279
-          ],
-          [
-            474,
-            279
-          ]
-        ],
-        "label": "other pool",
-        "labelBox": {
-          "x": 412,
-          "y": 230,
-          "width": 68.09,
-          "height": 14.83
-        }
       }
     ],
     "stops": [],
     "text": {
-      "alt": "Oxford keeps the model fixed. It estimates output size and duration from the medians of the last 32 completed turns, with fallbacks of 512 output tokens and 15 seconds. It prices each route and cache write TTL on a separate copy of the cache. Oxford uses the gap distribution to simulate pauses and forecasts appends, edits and compactions, and whether a user or tool triggers the next request. Held-out tests fit these forecasts on the other dataset. Every option faces the same deterministic paths over a fixed number of turns. Each path repeats its option, updates cache entries and falls back to Live if the remaining session wait budget rules out that option. Each future cost counts in proportion to the chance the branch survives to that turn. Oxford picks the lowest expected provider cost within budget, breaking ties by shorter queue wait. It uses the winning pool for this request only and decides again on the next request.",
-      "caption": "Each option faces the same future requests but builds its own cache. The shorter queue wins a cost tie. Pool-switch penalties and margins are off by default and never appear on the provider bill.",
+      "alt": "Your operator routing policy declares the provider, model, API tier, and cache lifetime in YAML kept in git. Merlin validates the policy against the catalog at load time: hard gates reject unoffered tiers, invalid cache TTLs, and budgets that rule out a target. A request follows the declared target unless an operator-listed trigger fires; only then does Merlin fall back to the next listed fallback, in YAML order. The host proxy rewrites the request to the resolved modelId, tier, and cache TTL. Merlin logs the requested profile and the served model from the provider response against usage, so the bill always names the model that ran.",
+      "caption": "Declared in YAML, checked by hard gates, applied at the host proxy. Fallback fires only on triggers you list, and every turn logs the served model.",
       "legend": [
         {
           "mark": "role",
@@ -1422,19 +1212,20 @@ export const readings: DiagramDrawing['readings'] = [
         }
       ],
       "structure": [
-        "Product system — Fixed model: Route + write TTL",
-        "Deterministic control plane — Forecast turns: Gaps, growth, triggers",
-        "Deterministic control plane — Price each option: Separate cache copies",
-        "Deterministic control plane — Repeat option: Branch survival weight",
-        "Decision — Deterministic control plane — Lowest cost?",
-        "Product system — Keep pool: This turn only",
-        "Product system — Switch pool: This turn only",
-        "Fixed model → Forecast turns",
-        "Forecast turns → Price each option",
-        "Price each option → Repeat option",
-        "Repeat option → Lowest cost? (within wait budget)",
-        "Lowest cost? → Keep pool (same pool)",
-        "Lowest cost? → Switch pool (other pool)"
+        "Product system — Operator policy: YAML · in git",
+        "Deterministic control plane — Hard gates: tier · TTL · budget",
+        "Decision — Deterministic control plane — Trigger listed?",
+        "Product system — Declared target: model · tier · TTL",
+        "Product system — Next fallback: YAML order",
+        "Deterministic control plane — Proxy rewrite: modelId · tier · TTL",
+        "Deterministic control plane — Log served model: usage + served model",
+        "Operator policy → Hard gates",
+        "Hard gates → Trigger listed? (valid)",
+        "Trigger listed? → Declared target (none)",
+        "Trigger listed? → Next fallback (listed)",
+        "Declared target → Proxy rewrite",
+        "Next fallback → Proxy rewrite (budget fits)",
+        "Proxy rewrite → Log served model"
       ]
     }
   }

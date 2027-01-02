@@ -6,7 +6,7 @@
       "path": "/",
       "kind": "home",
       "title": "Merlin — Cheaper agents. Sealed sandboxes. Factory magic.",
-      "description": "An agent factory runtime that keeps your model and compares API costs before each request. Spot hosts, zero standing secrets.",
+      "description": "An agent factory runtime with an operator routing policy: declare provider, model, tier, and cache TTL in YAML. Spot hosts, zero standing secrets.",
       "sections": []
     },
     {
@@ -14,7 +14,7 @@
       "path": "/runtime/",
       "kind": "runtime-overview",
       "title": "Merlin runtime — architecture",
-      "description": "Your model never changes. Compare route and cache costs, pause agents during deferred calls, and run on Spot hosts without guest credentials.",
+      "description": "Your routing policy declares provider, model, tier, and cache TTL. Pause agents during deferred calls and run on Spot hosts without guest credentials.",
       "sections": [
         {
           "id": "freeze-and-resume",
@@ -30,7 +30,7 @@
         },
         {
           "id": "routing",
-          "label": "Routing & cost"
+          "label": "Routing policy"
         },
         {
           "id": "queueing",
@@ -149,40 +149,40 @@
       "id": "runtime-routing",
       "path": "/runtime/routing/",
       "kind": "runtime-routing",
-      "title": "Merlin runtime — routing & cost",
-      "description": "Oxford compares route and cache costs without changing the model. Replay a conversation, compare fixed policies, and check how prefix assumptions, queue waits and optional cache warming affect the results.",
+      "title": "Merlin runtime — routing policy",
+      "description": "An illustrative Claude Code PR review from factory defaults to a declared Merlin routing policy: model fit, cache TTLs, API classes, provider pins, and the YAML policy contract.",
       "sections": [
         {
+          "id": "claude-code-fit",
+          "label": "Claude Code policy fit"
+        },
+        {
+          "id": "model-fit",
+          "label": "Model fit"
+        },
+        {
+          "id": "cache-ttl",
+          "label": "Cache TTL"
+        },
+        {
+          "id": "api-class",
+          "label": "API classes"
+        },
+        {
+          "id": "provider-fit",
+          "label": "Providers and suppliers"
+        },
+        {
+          "id": "policy-contract",
+          "label": "Policy contract"
+        },
+        {
+          "id": "queue-budget",
+          "label": "Queue budget"
+        },
+        {
           "id": "calculator",
-          "label": "The calculator"
-        },
-        {
-          "id": "same-agent",
-          "label": "Queue time and cache life"
-        },
-        {
-          "id": "routing",
-          "label": "How a decision works"
-        },
-        {
-          "id": "cost-results",
-          "label": "Results and limits"
-        },
-        {
-          "id": "gap-model",
-          "label": "Forecast calibration"
-        },
-        {
-          "id": "sensitivity",
-          "label": "Sensitivity checks"
-        },
-        {
-          "id": "cache-warming",
-          "label": "Opt-in cache warming"
-        },
-        {
-          "id": "fleet",
-          "label": "Fleet costs"
+          "label": "Policy sandbox"
         }
       ]
     },
