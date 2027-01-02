@@ -25,7 +25,6 @@ function motionSlowMs(): number {
 function observeWhenSettled(node: HTMLElement, threshold: number, waitMs: number, show: () => void): () => void {
   let timer: number | undefined;
   let intersecting = false;
-  let observer: IntersectionObserver;
   const cancelTimer = (): void => {
     window.clearTimeout(timer);
     timer = undefined;
@@ -45,7 +44,9 @@ function observeWhenSettled(node: HTMLElement, threshold: number, waitMs: number
       }
     }, waitMs);
   };
-  observer = new IntersectionObserver(
+  /* Observer callbacks fire async, so the const below is assigned before
+     stop/restartTimer (which close over it) can ever run. */
+  const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         /* Ratio, not isIntersecting: the latter stays true below the
