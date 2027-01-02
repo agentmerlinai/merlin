@@ -8,7 +8,7 @@ import { paragraph, prose, section } from '../runtime-helpers';
    wait, so time-freeze makes batch look live; only a VM freezes reliably,
    so microVMs are required, and the same VM carries isolation and host-side credentials; host-side egress
    interception then makes routing and credential substitution possible, and
-   the router's savings are proven on the routing & cost page. Section eyebrows
+   the routing policy trade-offs are priced on the routing policy page. Section eyebrows
    repeat child labels verbatim, so the
    shell rail drops them instead of naming one destination twice. Section
    icons reuse the diagram's node glyphs, so a heading and its diagram node
@@ -29,7 +29,7 @@ export const runtimeOverview = defineNestedSurface({
           id: 'top',
           level: 1,
           title: 'Runtime architecture',
-          lead: 'Merlin keeps your model and optimizes its traffic. Harnesses expect live timing; a deferred reply takes hours. When waiting pays, Merlin freezes the whole VM — clocks included — runs the deferred call underneath, and resumes as if live. Same format, same timing. Only a VM freezes this cleanly.',
+          lead: 'Merlin runs your agents behind one localhost proxy and applies your routing policy. You declare provider, model, API tier, and cache lifetime; Merlin selects only from the targets and fallbacks you declare. Harnesses expect live timing; a deferred reply takes hours. When you defer a call, Merlin freezes the whole VM — clocks included — runs the deferred call underneath, and resumes as if live. Same format, same timing. Only a VM freezes this cleanly.',
         },
         children: [],
       },
@@ -57,11 +57,12 @@ export const runtimeOverview = defineNestedSurface({
           { kind: 'p', runs: ['What a snapshot seals, what it excludes, and where credentials live: ', linkRun('/runtime/isolation/', 'Isolation'), '.'] },
         ]),
       ], undefined, 'shield-check'),
-      section('routing', 'Routing & cost', 'One egress point. The cheaper path, per agent, per turn.', [
+      section('routing', 'Routing policy', 'One egress point. Your rules, per agent, per turn.', [
         prose('routing-prose', [
-          paragraph('The guest calls one localhost endpoint. The host supplies credentials and Oxford compares the permitted API routes and cache lifetimes for the same model. The lowest estimated bill wins. If costs tie, Oxford prefers the shorter wait.'),
-          paragraph('A discounted call can cost more if the cache expires in the queue. Oxford accounts for that wait and can enforce a session limit on frozen time. When the host suspends the agent, it saves the guest to disk and resumes it on reply.'),
-          { kind: 'p', runs: ['Compare simulated bills, waits and cache assumptions in ', linkRun('/runtime/routing/#same-agent', 'Routing & cost'), '.'] },
+          paragraph('The guest calls one localhost endpoint. The host supplies credentials and applies your routing policy: the declared provider, model, API tier, and cache lifetime.'),
+          paragraph('A discounted tier can cost more if the cache expires in the queue. Your policy sets the frozen-wait budget and the slow-success timeout. Fallbacks fire only on the triggers you list, in your declared order.'),
+          paragraph('When the host suspends the agent, it saves the guest to disk and resumes it on reply. When no listed target fits the budget, the call fails with an explicit policy error.'),
+          { kind: 'p', runs: ['Precedence, fallback order, and the declared budget: ', linkRun('/runtime/routing/#policy-contract', 'Routing policy'), '.'] },
         ]),
       ], undefined, 'arrows-horizontal'),
       section('queueing', 'Queueing', 'Scale is a fleet pulling one queue.', [

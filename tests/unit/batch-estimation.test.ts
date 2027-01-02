@@ -12,18 +12,6 @@ import {
   WORKLOAD_AGGREGATES,
   estimateQueue,
   feeRateFor,
-  applyCandidate,
-  applyContextPolicy,
-  candidateTiers,
-  chooseCacheWrite,
-  chooseCandidate,
-  chooseEval,
-  chooseTurn,
-  deadlineThresholdProbability,
-  dominates,
-  evaluateCandidate,
-  expectedFrozenCost,
-  meetsDeadline,
   priceTurn,
   slackFeasibleProbability,
   switchCostUsd,
@@ -39,11 +27,11 @@ import {
   type ProviderProfile,
   type Tier,
 } from '../../apps/web/src/data/batch-catalog.ts';
-import { STEPS, TIE_MARGIN, suspendCostFor } from '../../apps/web/src/data/batch-workloads.ts';
+import { STEPS, suspendCostFor } from '../../apps/web/src/data/batch-workloads.ts';
 import { deepseekOffPeakShareAt, offPeakShareAt } from '../../apps/web/src/data/batch-catalog-shared.ts';
 import { erlangC, meanWaitPerVisit, little } from '../../apps/web/src/data/batch-queue.ts';
 import {
-  BREAK_EVEN, COLD_COMPARISON, COST_TOTALS, PUBLISHED_RUNS, WORKLOAD_RESULTS, breakEvenBatchCache,
+  BREAK_EVEN, COLD_COMPARISON, COST_TOTALS, OPERATOR_WORKLOAD_ROUTES, PUBLISHED_MIX, PUBLISHED_RUNS, WORKLOAD_RESULTS, breakEvenBatchCache,
 } from '../../apps/web/src/data/batch-simulation.ts';
 
 const custom = (
@@ -149,7 +137,7 @@ test('turns scale token cost linearly', () => {
 });
 
 test('fanout: agent count scales total work, not the critical path', () => {
-  // Fixed live route at negligible load: isolates scaling from auto
+  // Fixed live route at negligible load: isolates scaling from route choice
   // re-routing and queue waits, which legitimately change with load.
   const solo = singleTurnCustom({ mode: 'live', jobsPerHour: 1 });
   const oneOne = singleTurnCustom({ mode: 'live', jobsPerHour: 1, fanoutChildren: 1 });
@@ -176,14 +164,16 @@ test('fanout: agents claim individually — no gang constraint; solo default unc
   assert.equal(estimateQueue().familySize, 1);
 });
 
-test('defaults leave every key default output unchanged', () => {
+test('defaults are a declared live plan with no router fields', () => {
   const result = estimateQueue();
-  // Values recorded before the external-environment model was removed.
-  assert.ok(Math.abs(result.expectedCostPer1000! - 66.41796803652967) < 1e-9);
-  assert.ok(Math.abs(result.liveExpectedCostPer1000! - 100.892) < 1e-9);
-  assert.ok(Math.abs(result.batchExpectedCostPer1000! - 81.17971461187214) < 1e-9);
+  assert.equal(ESTIMATION_DEFAULTS.mode, 'live');
+  assert.equal('cacheMarginZ' in ESTIMATION_DEFAULTS, false);
+  assert.equal('sessionLocked' in ESTIMATION_DEFAULTS, false);
+  assert.equal('deadlinePenaltyUsd' in ESTIMATION_DEFAULTS, false);
+  assert.equal(result.expectedCostPer1000, result.liveExpectedCostPer1000);
+  assert.equal(result.savingVsLive, 0);
+  assert.ok(result.routes.every((route) => route.route === 'live'));
   assert.equal(result.peakRamGiB, 25);
-  assert.ok(Math.abs(result.meanCompletionSeconds! - 11953.23000010239) < 1e-6);
   assert.ok(Math.abs(result.snapshotCostPerAttemptUsd - 0.0001395357686453577) < 1e-12);
 });
 
@@ -337,10 +327,10 @@ test('custom 9-turn batch job incurs 9 visits and 9 full batch waits', () => {
   assert.ok((result.meanCompletionSeconds ?? 0) >= 9 * wait);
 });
 
-test('mixed auto route selection honors the tie margin only for discounted tiers', () => {
-  const result = estimateQueue();
-  const liveStep = result.routes.find((r) => r.route === 'live');
-  assert.ok(liveStep !== undefined); // some warm steps stay live at 2% margin
+test('declared mode keeps its declared tier', () => {
+  assert.ok(estimateQueue().routes.every((route) => route.route === 'live'));
+  const batch = estimateQueue({ ...ESTIMATION_DEFAULTS, mode: 'batch', machineDiskGiB: 1e9 });
+  assert.ok(batch.routes.every((route) => route.route === 'batch'));
 });
 
 // ---------------------------------------------------------------------------
@@ -487,9 +477,9 @@ test('window-bound frozen sizing is null when no hard expiry applies, else excee
 });
 
 test('RAM saving is positive when frozen suspension offloads memory', () => {
-  const result = estimateQueue();
+  const result = estimateQueue({ ...ESTIMATION_DEFAULTS, mode: 'live' }, undefined, OPERATOR_WORKLOAD_ROUTES);
   assert.ok(result.ramSaving > 0);
-  assert.ok(result.autoRamHoursPer1000 < result.liveRamHoursPer1000);
+  assert.ok(result.planRamHoursPer1000 < result.liveRamHoursPer1000);
 });
 
 // ---------------------------------------------------------------------------
@@ -598,41 +588,30 @@ test('estimated Gemini reads exclude trailing recompute tokens', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Auto screening: capacity / deadline / machine before savings
+// Declared-plan screening: capacity / deadline / machine before savings
 // ---------------------------------------------------------------------------
 
-test('auto falls back to a feasible route when the cheapest misses the deadline', () => {
-  const r = singleTurnCustom({ jobsPerHour: 10, deadlineSeconds: 600 });
-  assert.equal(r.feasible, true);
-  assert.equal(r.routes[0]?.route, 'live');
+test('declared batch breaching deadline is infeasible and never falls back to live', () => {
+  const r = singleTurnCustom({ mode: 'batch', jobsPerHour: 10, deadlineSeconds: 600, machineDiskGiB: 1e9 });
+  assert.equal(r.feasible, false);
+  assert.equal(r.expectedCostPer1000, null);
+  assert.equal(r.savingVsLive, null);
+  assert.equal(r.routes[0]?.route, 'batch');
 });
 
-test('auto falls back when the cheapest plan does not fit machine disk', () => {
-  const r = singleTurnCustom({ jobsPerHour: 100, machineDiskGiB: 5 });
-  assert.equal(r.feasible, true);
-  assert.equal(r.fitsMachine, true);
-  assert.notEqual(r.routes[0]?.route, 'batch');
+test('declared batch that does not fit machine disk is infeasible, not rerouted', () => {
+  const r = singleTurnCustom({ mode: 'batch', jobsPerHour: 100, machineDiskGiB: 5 });
+  assert.equal(r.feasible, false);
+  assert.equal(r.fitsMachine, false);
+  assert.equal(r.routes[0]?.route, 'batch');
 });
 
-test('auto never returns negative saving or a plan costlier than feasible live', () => {
-  for (const profile of ['openai-gpt-6-luna', 'openai-gpt-6.1-terra', 'openrouter-openai-gpt-6-luna', 'openrouter-deepseek-v4.1-flash-1214']) {
-    for (const jobsPerHour of [100, 300, 1000]) {
-      const auto = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: profile, jobsPerHour, mode: 'auto' });
-      const live = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: profile, jobsPerHour, mode: 'live' });
-      assert.equal(auto.feasible, true, `${profile}@${jobsPerHour}`);
-      assert.equal(live.feasible, true, `${profile}@${jobsPerHour}`);
-      assert.ok(auto.expectedCostPer1000! <= live.expectedCostPer1000! + 1e-9, `${profile}@${jobsPerHour}`);
-      assert.ok(auto.savingVsLive! >= -1e-12, `${profile}@${jobsPerHour}`);
-    }
-  }
-});
-
-test('auto finds a feasible mix without a fixed search budget', () => {
-  const r = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 300, mode: 'auto' });
-  assert.equal(r.feasible, true);
-  assert.equal(r.reason, null);
-  assert.ok(r.savingVsLive! >= 0);
-  assert.ok(r.routes.every((route) => (route.route as string) !== 'flex'));
+test('unoffered forced route is infeasible with null cost and saving', () => {
+  const r = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'deepseek-flash', mode: 'batch' });
+  assert.equal(r.feasible, false);
+  assert.ok(r.reason?.includes('not offered'));
+  assert.equal(r.expectedCostPer1000, null);
+  assert.equal(r.savingVsLive, null);
 });
 
 test('no feasible plan: forced route breaching deadline reports no savings', () => {
@@ -680,15 +659,15 @@ test('default machine disk fits the default sizing plan', () => {
 // Derived snapshot pricing, hold-resident routing, break-even readouts
 // ---------------------------------------------------------------------------
 
-test('cheap models save under Auto at derived snapshot pricing (no flat-cost cliff)', () => {
+test('cheap models save under the declared operator routes at derived snapshot pricing', () => {
   for (const profileId of ['openai-gpt-6-luna', 'anthropic-haiku-5.5', 'openrouter-openai-gpt-6-luna', 'openrouter-deepseek-v4.1-flash-1214']) {
-    const r = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId, jobsPerHour: 100 });
+    const r = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId, jobsPerHour: 100, mode: 'live' }, undefined, OPERATOR_WORKLOAD_ROUTES);
     assert.equal(r.feasible, true, profileId);
     assert.ok(r.savingVsLive! > 0, `${profileId} saving ${r.savingVsLive}`);
     assert.ok(r.batchApiSavingPer1000! > 0, profileId);
     assert.ok(r.snapshotCostPerAttemptUsd > 0, profileId);
-    // Luna/Haiku also win all-batch outright; DeepSeek saves per-step in
-    // Auto even though its all-batch break-even ceiling is below snapshot.
+    // Luna/Haiku also win all-batch outright; DeepSeek saves on the declared
+    // mix even though its all-batch break-even ceiling is below snapshot.
     if (profileId !== 'openrouter-deepseek-v4.1-flash-1214') {
       assert.ok(r.snapshotCostPerAttemptUsd < r.breakEvenSnapshotPerAttemptUsd!, profileId);
     }
@@ -702,33 +681,32 @@ test('derived snapshot cost rises with host and disk rates; override pins it', (
   const pinned = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, snapshotCostOverrideUsd: 0.001 });
   assert.ok(Math.abs(pinned.snapshotCostPerAttemptUsd - 0.001) < 1e-12);
   // At the old flat $0.001 the all-batch baseline loses to live on snapshot
-  // alone for Luna, yet Auto still finds saving via hold/live steps.
+  // alone for Luna; the declared live plan then saves exactly nothing.
   assert.ok(pinned.batchExpectedCostPer1000! > pinned.liveExpectedCostPer1000!);
   assert.ok(pinned.snapshotCostPerAttemptUsd > pinned.breakEvenSnapshotPerAttemptUsd!);
-  assert.ok(pinned.savingVsLive! > 0);
+  assert.equal(pinned.savingVsLive, 0);
 });
 
-test('zero snapshot override bounds Auto at the all-batch API-only saving frontier', () => {
-  const r = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, snapshotCostOverrideUsd: 0 });
+test('zero snapshot override bounds declared batch at the all-batch API-only saving frontier', () => {
+  const r = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, snapshotCostOverrideUsd: 0, mode: 'batch', machineDiskGiB: 1e9 });
   assert.equal(r.snapshotCostPerAttemptUsd, 0);
   assert.ok(r.expectedCostPer1000! <= r.batchExpectedCostPer1000! + 1e-9);
   assert.ok(r.savingVsLive! > 0);
 });
 
-test('hold-resident routing wins when freezing is priced out at low load', () => {
+test('declared batch never becomes hold-resident on its own', () => {
   const r = estimateQueue({
-    ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 10,
+    ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 10, mode: 'batch',
     snapshotMiB: 512, diskWriteUsdPerGiB: 1, hostUsdPerSlotHour: 0.001, machineDiskGiB: 100_000,
   });
   assert.equal(r.feasible, true);
-  assert.ok(r.routes.some((x) => x.tierLabel.includes('hold')));
-  assert.ok(r.costsPer1000!.holding > 0);
-  assert.ok(r.savingVsLive! > 0);
+  assert.ok(r.routes.every((x) => !x.tierLabel.includes('hold')));
+  assert.ok(r.routes.every((x) => x.route === 'batch'));
 });
 
 test('batchCacheScale sensitivity: less realized batch cache, less saving', () => {
-  const full = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, batchCacheScale: 1 });
-  const degraded = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, batchCacheScale: 0 });
+  const full = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, mode: 'batch', machineDiskGiB: 1e9, batchCacheScale: 1 });
+  const degraded = estimateQueue({ ...ESTIMATION_DEFAULTS, profileId: 'openai-gpt-6-luna', jobsPerHour: 100, mode: 'batch', machineDiskGiB: 1e9, batchCacheScale: 0 });
   assert.ok(degraded.batchExpectedCostPer1000! > full.batchExpectedCostPer1000!);
   assert.ok(degraded.savingVsLive! < full.savingVsLive!);
   assert.ok(degraded.notes.some((n) => n.includes('batchCacheScale')));
@@ -741,10 +719,10 @@ test('batchCacheScale sensitivity: less realized batch cache, less saving', () =
 const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 
 for (const [column, field] of [
-  ['liveOnly', 'liveExpectedCostPer1000'], ['batchOnly', 'batchExpectedCostPer1000'], ['automatic', 'expectedCostPer1000'],
+  ['liveOnly', 'liveExpectedCostPer1000'], ['batchOnly', 'batchExpectedCostPer1000'], ['policy', 'expectedCostPer1000'],
 ] as const) {
   test(`published ${column} cost reconciles the workload rows and default calculator`, () => {
-    const per1000 = estimateQueue()[field];
+    const per1000 = PUBLISHED_MIX[field];
     assert.notEqual(per1000, null);
     near(COST_TOTALS[column], Number(per1000) * PUBLISHED_RUNS / 1000);
     near(COST_TOTALS[column], WORKLOAD_RESULTS.reduce((total, row) => total + row[column], 0));
@@ -753,9 +731,9 @@ for (const [column, field] of [
 
 test('cold comparison uses a cold live baseline, with the same Batch expected cost', () => {
   assert.ok(COLD_COMPARISON.liveOnly > COST_TOTALS.liveOnly);
-  assert.ok(COLD_COMPARISON.automatic > COST_TOTALS.automatic);
+  assert.ok(COLD_COMPARISON.policy > COST_TOTALS.policy);
   near(COLD_COMPARISON.batchOnly, COST_TOTALS.batchOnly);
-  near(COLD_COMPARISON.savingVsLive, 1 - COLD_COMPARISON.automatic / COLD_COMPARISON.liveOnly);
+  near(COLD_COMPARISON.savingVsLive, 1 - COLD_COMPARISON.policy / COLD_COMPARISON.liveOnly);
 });
 
 test('the token-only threshold equates posted Live and Batch token charges', () => {
@@ -889,51 +867,16 @@ test('slackFeasibleProbability decreases with need and spans the 5-point quantil
 });
 
 // ---------------------------------------------------------------------------
-// Phase 0 corrections: one picker, deadline gate, clock metadata, switch cost
+// Declared routes, wait overrides, clock metadata, switch cost
 // ---------------------------------------------------------------------------
 
-test('chooseTurn picks a discounted candidate only when it beats live by the margin', () => {
-  const profile = profileById('anthropic-sonnet-5.6');
-  const step = { ...customStep(), inputTokens: 100_000, outputTokens: 2_000, liveCache: 0.85, batchCache: 0.85, newTokenShare: 0.02 };
-  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, snapshotCostOverrideUsd: 0, jobsPerHour: 10 };
-  const live = priceTurn(profile, 'live', step, input);
-  const batch = priceTurn(profile, 'batch', step, input);
-  assert.ok(batch.expectedCost < live.expectedCost);
-  assert.equal(chooseTurn([live, batch], live, 1).tier.id, 'batch');
-  // Raising sd beyond the saving must keep live.
-  const noisy = { ...batch, expectedCostSd: live.expectedCost };
-  assert.equal(chooseTurn([live, noisy], live, 1).tier.id, 'live');
-  // Equal-cost ties stay live (flat margin gate).
-  assert.equal(chooseTurn([live, { ...batch, expectedCost: live.expectedCost }], live, 1).tier.id, 'live');
-  // Defaults keep the margin z at 1; session lock and penalty are inert by default.
-  assert.equal(ESTIMATION_DEFAULTS.cacheMarginZ, 1);
-  assert.equal(ESTIMATION_DEFAULTS.sessionLocked, true);
-  assert.equal(ESTIMATION_DEFAULTS.deadlinePenaltyUsd, 0);
-  assert.equal(TIE_MARGIN, 0.02);
-});
-
-test('priceTurn waitSeconds and meetsDeadline respect tierWaitSeconds overrides', () => {
+test('priceTurn waitSeconds respects tierWaitSeconds overrides', () => {
   const profile = profileById('anthropic-sonnet-5.6');
   const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, tierWaitSeconds: { batch: 50 } };
   const live = priceTurn(profile, 'live', customStep(), input);
   const batch = priceTurn(profile, 'batch', customStep(), input);
   assert.equal(batch.waitSeconds, 50);
   assert.equal(live.waitSeconds, 0);
-  assert.equal(meetsDeadline(live, 0), true);
-  assert.equal(meetsDeadline(batch, 60), true);
-  assert.equal(meetsDeadline(batch, 40), false);
-});
-
-test('expected-cost deadline rule: threshold derives from cost and penalty', () => {
-  const frozen = 0.01;
-  const live = 0.02;
-  assert.equal(expectedFrozenCost(frozen, live, 1, 0.5), frozen);
-  assert.equal(expectedFrozenCost(frozen, live, 0, 0.5), live + 0.5);
-  const pStar = deadlineThresholdProbability(frozen, live, 0, 0.5);
-  assert.ok(Math.abs(pStar - 0.5 / 0.51) < 1e-12);
-  assert.ok(Math.abs(expectedFrozenCost(frozen, live, pStar, 0.5) - live) < 1e-12);
-  assert.ok(deadlineThresholdProbability(frozen, live, 0.01, 0.5) > pStar);
-  assert.equal(deadlineThresholdProbability(frozen, live, 0, 0), 0);
 });
 
 test('switchCostUsd prices lost cache reads plus write premium across profiles', () => {
@@ -953,6 +896,18 @@ test('switchCostUsd prices lost cache reads plus write premium across profiles',
   assert.ok(Math.abs(small - expected) < 1e-15);
 });
 
+test('fixedRoutes pins routes verbatim even when another tier is cheaper', () => {
+  const workload = workloadSteps('mixed', WORKLOAD_AGGREGATES.mixed);
+  const pinned = estimateQueue(
+    { ...ESTIMATION_DEFAULTS, mode: 'live', machineDiskGiB: 1e9 },
+    workload,
+    OPERATOR_WORKLOAD_ROUTES,
+  );
+  for (const route of pinned.routes) assert.equal(route.route, OPERATOR_WORKLOAD_ROUTES[route.id]);
+  const cheaperBatch = estimateQueue({ ...ESTIMATION_DEFAULTS, mode: 'batch', machineDiskGiB: 1e9 }, workload);
+  assert.ok(cheaperBatch.routes.every((route) => route.route === 'batch'));
+});
+
 test('offPeakShareAt uses the DeepSeek UTC weekday peak clock from the catalog', () => {
   const deepseek = profileById('deepseek-flash');
   const wednesdayPeak = Date.UTC(2026, 5, 3, 2, 0);
@@ -963,81 +918,4 @@ test('offPeakShareAt uses the DeepSeek UTC weekday peak clock from the catalog',
   assert.equal(offPeakShareAt(deepseek, sunday), 1);
   assert.equal(deepseekOffPeakShareAt(wednesdayOff), 1);
   assert.equal(offPeakShareAt(profileById('anthropic-sonnet-5.6'), wednesdayPeak), 1);
-});
-
-// ---------------------------------------------------------------------------
-// Phase 3: candidate plane (model x tier x effort x context), TTL, affinity
-// ---------------------------------------------------------------------------
-
-test('context policies shape tokens: tail-masking keeps prefix, prefix-compaction invalidates cache', () => {
-  const profile = profileById('anthropic-sonnet-5.6');
-  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id, cacheMode: 'estimated' as const, survival: () => ({ p: 1, sd: 0, n: 100 }) };
-  const base = { ...customStep(), inputTokens: 100_000, prefixShare: 0.8 };
-  const masked = applyContextPolicy(base, { kind: 'tail-masking', keepShare: 0.5 });
-  assert.equal(masked.inputTokens, 90_000);
-  assert.ok(Math.abs((masked.prefixShare ?? 0) - 80_000 / 90_000) < 1e-12);
-  assert.ok(priceTurn(profile, 'live', masked, input).face.cacheRead > 0);
-  const compacted = applyContextPolicy(base, { kind: 'prefix-compaction', keepShare: 0.5 });
-  assert.equal(compacted.inputTokens, 50_000);
-  assert.equal(compacted.prefixShare, 0);
-  assert.equal(priceTurn(profile, 'live', compacted, input).face.cacheRead, 0);
-  const effort = applyCandidate(base, { profileId: profile.id, tierId: 'live', effort: 0.5 });
-  assert.equal(effort.outputTokens, base.outputTokens * 0.5);
-  assert.equal(applyCandidate(base, { profileId: profile.id, tierId: 'live', effort: 1 }).outputTokens, base.outputTokens);
-});
-
-test('cross-profile candidate chooser is locked to task boundaries, prices switch cost, and preserves defaults', () => {
-  const sonnet = profileById('anthropic-sonnet-5.6');
-  const haiku = profileById('anthropic-haiku-5.5');
-  const step = { ...customStep(), inputTokens: 50_000, outputTokens: 2_000, liveCache: 0.5, newTokenShare: 0.02 };
-  const input = { ...ESTIMATION_DEFAULTS, profileId: sonnet.id, cacheMode: 'measured' as const };
-  const baseline = { profileId: sonnet.id, tierId: 'live' as const };
-  const cheaper = { profileId: haiku.id, tierId: 'live' as const };
-  const locked = chooseCandidate([cheaper], baseline, step, input);
-  assert.equal(locked.chosen.profileId, sonnet.id);
-  assert.equal(locked.evals.length, 1);
-  const open = chooseCandidate([cheaper], baseline, { ...step, taskBoundary: true }, input);
-  assert.equal(open.evals.length, 2);
-  assert.equal(open.chosen.profileId, haiku.id);
-  const plain = evaluateCandidate(cheaper, step, input);
-  const withSwitch = evaluateCandidate(cheaper, step, input, { profile: sonnet, cachedPrefixTokens: step.inputTokens * step.liveCache });
-  assert.ok(withSwitch.expectedCost > plain.expectedCost);
-  // Defaults: one candidate matching status quo equals priceTurn exactly.
-  const single = chooseCandidate([baseline], baseline, step, input);
-  assert.equal(single.chosen.expectedCost, priceTurn(sonnet, 'live', step, input).expectedCost);
-  assert.equal(single.chosen.effort, 1);
-  assert.equal(single.chosen.contextPolicy.kind, 'full');
-  // Joint picker + cross-profile dominance operate over one shared eval list.
-  const evals = open.evals;
-  assert.equal(chooseEval(evals, 1, evals[0]), open.chosen);
-  assert.ok(dominates(evals[0], evals[0]));
-  assert.ok(candidateTiers(evals, 0).includes(0));
-});
-
-test('provider affinity pays switch cost on cross-provider candidate at task boundary', () => {
-  const sonnet = profileById('anthropic-sonnet-5.6');
-  const sol = profileById('openai-gpt-6.2-sol');
-  const step = { ...customStep(), inputTokens: 40_000, outputTokens: 1_000, liveCache: 0.6, taskBoundary: true };
-  const input = { ...ESTIMATION_DEFAULTS, profileId: sonnet.id, cacheMode: 'measured' as const };
-  const baseline = { profileId: sonnet.id, tierId: 'live' as const };
-  const cand = { profileId: sol.id, tierId: 'live' as const };
-  const plain = evaluateCandidate(cand, step, input);
-  const priced = evaluateCandidate(cand, step, input, { profile: sonnet, cachedPrefixTokens: step.inputTokens * step.liveCache });
-  assert.ok(priced.expectedCost > plain.expectedCost);
-  const res = chooseCandidate([cand], baseline, step, input);
-  assert.ok(res.evals.length === 2);
-});
-
-test('chooseCacheWrite trades write premium against expected next-turn read saving', () => {
-  const profile = profileById('anthropic-sonnet-5.6');
-  const tier = tierById(profile, 'live');
-  const price = priceFor(profile, 'live', 100_000);
-  const input = { ...ESTIMATION_DEFAULTS, profileId: profile.id };
-  const tiny = chooseCacheWrite(tier, price, input, 1_000, 10, 60, () => 1);
-  assert.equal(tiny?.id, '5m');
-  const large = chooseCacheWrite(tier, price, input, 100_000, 1_000_000, 1_800, () => 1);
-  assert.equal(large?.id, '1h');
-  const longGap = chooseCacheWrite(tier, price, input, 100_000, 1_000_000, 3_600, () => 1);
-  assert.equal(longGap?.id, '1h');
-  assert.equal(chooseCacheWrite(tier, price, input, 100_000, 1_000_000, 3_601, () => 1), tier.cache.writes[0]);
 });

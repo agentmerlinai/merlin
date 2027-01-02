@@ -42,7 +42,7 @@ export const runtimeDurability = defineNestedSurface({
         prose('boundary-prose', [
           paragraph('Merlin watches VM traffic at the host, so it can snapshot at the one moment that is always complete: when the agent issues its next inference call and blocks on the reply. Every tool the harness chose has run. Their in-guest side effects are in the sealed disk. No new decision has been made. The snapshot point is therefore a clean cut with nothing in flight inside the guest.'),
           { kind: 'h3', text: 'Deferred: swap to disk, wait, resume.' },
-          { kind: 'p', runs: ['If the traffic optimizer sends the call down a deferred path, the snapshot doubles as the freeze: the VM swaps to disk while the provider works, and resumes on reply as if live. That cycle is owned by ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
+          { kind: 'p', runs: ['If your routing policy sends the call to a deferred tier, the snapshot doubles as the freeze: the VM swaps to disk while the provider works, and resumes on reply as if live. That cycle is owned by ', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '.'] },
           { kind: 'h3', text: 'Live: keep running, snapshot retained.' },
           paragraph('If the call stays live, the agent keeps running in RAM. The snapshot is not discarded; it is retained as the last complete resume point. A crash before the next inference call returns the agent to that point — tools run since then are not re-run, because from the resume point they never happened. Work done in the guest after the snapshot is lost, and the recorded outcome decides what happens next.'),
         ]),
@@ -119,7 +119,7 @@ export const runtimeDurability = defineNestedSurface({
       ], undefined, 'shield-check'),
       section('next', 'Next: isolation', 'A complete resume point, sealed properly.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['Between turns, a reclaimed host loses nothing queued — the queue reassigns the turn-job (see Queueing). Durability needs the snapshot to be sealed, private and credential-free to be worth restoring anywhere — that boundary is ', linkRun('/runtime/isolation/', 'Isolation'), '. Freeze handles the planned deferred wait (', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '); routing decides live versus deferred (', linkRun('/runtime/routing/', 'Routing & cost'), '); and the clocks a crash carries across a restore are owned by ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
+          { kind: 'p', runs: ['Between turns, a reclaimed host loses nothing queued — the queue reassigns the turn-job (see Queueing). Durability needs the snapshot to be sealed, private and credential-free to be worth restoring anywhere — that boundary is ', linkRun('/runtime/isolation/', 'Isolation'), '. Freeze handles the planned deferred wait (', linkRun('/runtime/freeze-and-resume/', 'Freeze, resume'), '); routing policy applies your declared tier, model, and TTL (', linkRun('/runtime/routing/', 'Routing policy'), '); and the clocks a crash carries across a restore are owned by ', linkRun('/runtime/queueing/', 'Queueing'), '.'] },
         ]),
       ], undefined, 'arrow-right'),
     ],

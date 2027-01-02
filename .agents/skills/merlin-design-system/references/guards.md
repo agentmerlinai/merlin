@@ -88,9 +88,12 @@ An id not in this table is static (below) or `review`; read `gate` in
   a 30ch reading measure, content inset by the inspector pad, and no hidden
   scroll when docked.
 - `tests/unit/coverage.test.ts` — the law reads the manifest, the visual set is
-  hero-only, and the ordered e2e suite names every browser file.
-- `tests/visual/site.spec.ts` — hero baselines for `/` and `/batch/` at desktop
-  and phone. Baseline changes are reviewed diffs, never routine verification.
+  hero shots plus named below-fold witnesses, and the ordered e2e suite names
+  every browser file.
+- `tests/visual/site.spec.ts` — hero baselines for `/` and `/runtime/` at
+  desktop and phone, plus element witnesses for page-local deterministic
+  sections the runtime law cannot judge (`#security`, `#pr-review-trace`).
+  Baseline changes are reviewed diffs, never routine verification.
 - `npm run check` / `scripts/check-ui.ts` — the fast inner loop. It maps changed
   files to components and routes, runs mapped unit tests and the heading-prefix
   geometry probe against the dev server, and escalates shared tokens, layouts,

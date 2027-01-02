@@ -1,5 +1,5 @@
 import {
-  CATALOG_SOURCES as S, GEMINI_CACHE, OPENAI_ULTRAFAST_PROMO_NOTE, anthropicCacheForModel, automaticCache, openaiCacheForModel,
+  CATALOG_SOURCES as S, GEMINI_CACHE, OPENAI_ULTRAFAST_PROMO_MULTIPLIER, OPENAI_ULTRAFAST_PROMO_NOTE, anthropicCacheForModel, automaticCache, openaiCacheForModel,
   makeProfile, makeTier, meteredPrice, rateBands, scaleBands, usdPrice, withCacheNote,
   type Cache, type ProviderProfile, type Route, type Tier, type TierOptions,
 } from './batch-catalog-shared.ts';
@@ -24,7 +24,7 @@ const orNote = (tag: string, bands: Tier['bands'], detail: string): string => {
   const long = bands.length > 1
     ? ' Long band uses the pinned upstream list price; the OpenRouter endpoint API exposes the base rate and warns that upfront estimates exclude threshold increases.'
     : '';
-  return `Pinned ${tag}; OpenRouter purchase/BYOK fees are separate and no Auto blend is priced.${long} ${detail}`;
+  return `Pinned ${tag}; OpenRouter purchase/BYOK fees are separate and no vendor blended rate is priced.${long} ${detail}`;
 };
 const orTier = (
   route: Route, modelId: string, tag: string, api: string, bands: Tier['bands'], cache: Cache,
@@ -71,7 +71,7 @@ const orOpenAIPriority = (modelId: string, bands: Tier['bands'], cache: Cache): 
   { note: 'The actual tag is openai/fast with service_tier=priority. Ultrafast is a distinct verified tier on Sol/Astra and is not folded into this route.' },
 );
 const orOpenAIUltrafast = (modelId: string, bands: Tier['bands'], cache: Cache): Tier => orTier(
-  'ultrafast', modelId, 'openai/ultrafast', '/v1/responses', scaleBands(bands, 3), cache,
+  'ultrafast', modelId, 'openai/ultrafast', '/v1/responses', scaleBands(bands, OPENAI_ULTRAFAST_PROMO_MULTIPLIER), cache,
   [S.openaiPricing, S.openaiUltrafast, S.openaiCaching],
   { note: `Endpoint rates match OpenAI promotional Ultrafast pricing. ${OPENAI_ULTRAFAST_PROMO_NOTE} No future OpenRouter rate is extrapolated.` },
 );
@@ -134,7 +134,7 @@ const orDeepseekProfile = makeProfile(
   [
     orTier('live', 'deepseek/deepseek-v4.1-flash-1214', 'morph/fp8', '/v1/chat/completions',
       rateBands(usdPrice(0.075, 0.004, 0.075, 0.27)), orDeepseekCache, [S.deepseekPricing, S.deepseekCaching],
-      { note: 'Morph standard is pinned, not DeepSeek direct or Auto. Batch uses the same supplier tag with independent :batch rates.' }),
+      { note: 'Morph standard is pinned, not DeepSeek direct or a blended rate. Batch uses the same supplier tag with independent :batch rates.' }),
     orTier('priority', 'deepseek/deepseek-v4.1-flash-1214', 'morph/fast', '/v1/chat/completions',
       rateBands(usdPrice(0.585, 0.045, 0.585, 2.365)), orDeepseekCache, [S.openrouterServiceTiers],
       { note: 'Morph/fast is the actual priority tag. Fireworks ultrafast is the separate ultrafast tier below, not this route.' }),

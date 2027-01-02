@@ -338,7 +338,15 @@
   border-radius: var(--radius-sm);
   transform-origin: left;
 }
+.cost-cut__fill--live { flex: 1 1 auto; }
+.cost-cut__fill--auto { flex: 0 0 auto; }
+.cost-cut__cut {
+  flex: 0 0 auto;
+  margin-inline-start: var(--space-2);
+  border-radius: var(--radius-sm);
+}
 .cost-cut[data-phase='armed'] .cost-cut__fill { transform: scaleX(0); }
+.cost-cut[data-phase='armed'] .cost-cut__cut,
 .cost-cut[data-phase='armed'] .cost-cut__num {
   opacity: 0;
   transform: translateY(calc(-1 * var(--space-2)));
@@ -346,16 +354,21 @@
 .cost-cut[data-phase='shown'] .cost-cut__fill {
   transition: transform var(--motion-slow) var(--ease-entrance);
 }
+.cost-cut[data-phase='shown'] .cost-cut__cut {
+  transition:
+    opacity var(--motion-base) var(--ease-entrance) var(--motion-fast),
+    transform var(--motion-base) var(--ease-entrance) var(--motion-fast);
+}
 .cost-cut[data-phase='shown'] .cost-cut__num {
   transition:
     opacity var(--motion-base) var(--ease-entrance),
     transform var(--motion-base) var(--ease-entrance);
 }
-/* Legend + note centre on the figure width; scoped to this chart so other
-   Chart legends keep start alignment. */
+/* Legend + note centre on the figure width, as in the previous layout. */
 .cost-cut-chart [data-art-slot='legend'] ul { justify-content: center; }
 .cost-cut__note {
   text-align: center;
+  text-wrap: balance;
   margin: 0;
   font: var(--text-caption);
   letter-spacing: var(--text-caption-tracking);
@@ -364,6 +377,7 @@
 .cost-cut__note a {
   color: var(--color-accent-fg);
   text-underline-offset: var(--space-0_5);
+  white-space: nowrap;
 }
 
 /* Quartermaster sandbox fleet: a dense grid of identical one-agent

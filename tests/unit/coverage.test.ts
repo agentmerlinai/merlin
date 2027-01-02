@@ -1,7 +1,8 @@
 /* Coverage guards. The browser law sweeps the manifest, so adding a route
-   joins it by existing; the visual gate keeps the home and batch hero shots
-   plus one below-fold home witness, and that boundary is guarded here
-   against silent regrowth. */
+   joins it by existing; the visual gate keeps the hero shots plus named
+   below-fold witnesses for page-local deterministic sections the runtime
+   law cannot judge, and that boundary is guarded here against silent
+   regrowth. */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,13 +43,16 @@ test('law: the art sweep reads the manifest and the viewport matrix', () => {
   assert.match(source, /law: every figure copy stays in its scene content box/);
 });
 
-test('visual: the home and batch hero shots and the home security witness carry baselines', () => {
+test('visual: the hero shots and the named below-fold witnesses carry baselines', () => {
   const spec = read('tests/visual/site.spec.ts');
   for (const route of ['/', '/runtime/']) {
     assert.ok(routes.some((item) => item.path === route), `${route} is a manifest route`);
     assert.ok(spec.includes(`path: '${route}'`), `${route} has a hero shot`);
   }
   assert.match(spec, /#security/, 'the home security section has a below-fold witness');
+  assert.ok(routes.some((item) => item.path === '/runtime/routing/'), 'the walkthrough route is a manifest route');
+  assert.ok(spec.includes(`'/runtime/routing/'`), 'the walkthrough trace has a below-fold witness');
+  assert.match(spec, /#pr-review-trace/, 'the walkthrough witness names its section anchor');
   assert.doesNotMatch(spec, /VISUAL_ROUTES/, 'the retired full-route matrix does not return');
 });
 

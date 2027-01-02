@@ -9,7 +9,7 @@ export const RUNTIME_OVERVIEW_SECTIONS: RuntimeSectionMeta[] = [
   { id: 'freeze-and-resume', label: 'Freeze, resume' },
   { id: 'durability', label: 'Durability' },
   { id: 'isolation', label: 'Isolation' },
-  { id: 'routing', label: 'Routing & cost' },
+  { id: 'routing', label: 'Routing policy' },
   { id: 'queueing', label: 'Queueing' },
   { id: 'spawning', label: 'Spawning' },
   { id: 'lifecycle-hooks', label: 'Lifecycle hooks' },
@@ -62,14 +62,14 @@ export const RUNTIME_QUEUEING_SECTIONS: RuntimeSectionMeta[] = [
 ];
 
 export const RUNTIME_ROUTING_SECTIONS: RuntimeSectionMeta[] = [
-  { id: 'calculator', label: 'The calculator' },
-  { id: 'same-agent', label: 'Queue time and cache life' },
-  { id: 'routing', label: 'How a decision works' },
-  { id: 'cost-results', label: 'Results and limits' },
-  { id: 'gap-model', label: 'Forecast calibration' },
-  { id: 'sensitivity', label: 'Sensitivity checks' },
-  { id: 'cache-warming', label: 'Opt-in cache warming' },
-  { id: 'fleet', label: 'Fleet costs' },
+  { id: 'claude-code-fit', label: 'Claude Code policy fit' },
+  { id: 'model-fit', label: 'Model fit' },
+  { id: 'cache-ttl', label: 'Cache TTL' },
+  { id: 'api-class', label: 'API classes' },
+  { id: 'provider-fit', label: 'Providers and suppliers' },
+  { id: 'policy-contract', label: 'Policy contract' },
+  { id: 'queue-budget', label: 'Queue budget' },
+  { id: 'calculator', label: 'Policy sandbox' },
 ];
 
 export const RUNTIME_TOOLING_SECTIONS: RuntimeSectionMeta[] = [

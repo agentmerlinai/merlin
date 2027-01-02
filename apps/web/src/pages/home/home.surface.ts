@@ -2,14 +2,15 @@ import { defineNestedSurface, type NestedElement } from '@merlin/surface/source'
 import { repo, spotListDiscountPercent } from '../../data/project.ts';
 import { DOCUMENTS } from '../../docs/plan.ts';
 
-/* Why: the homepage tells one story in five beats — a model-preserving
-   traffic optimizer, resilient hosts under a checkpoint
-   that outlives them, zero standing secrets, and transparent compatibility
-   with the reader's harness and Docker image — then opens and closes on the
-   same GitHub-star and docs pair. It names no "Kubernetes" or "orchestrator":
-   the reader gets the shape without the jargon. Detail lives on /runtime/; numbers come from the one
-   cost model and the shared Spot list constants in data/project.ts, so the home
-   cannot drift from the routing & cost or durability pages. */
+/* Why: the homepage tells one story in five beats — an operator routing
+   policy with catalog-backed policy scenarios, resilient hosts under a
+   checkpoint that outlives them, zero standing secrets, and transparent
+   compatibility with the reader's harness and Docker image — then opens and
+   closes on the same GitHub-star and docs pair. It names no "Kubernetes" or
+   "orchestrator": the reader gets the shape without the jargon. Detail lives
+   on /runtime/; numbers come from the one catalog comparison and the shared
+   Spot list constants in data/project.ts, so the home cannot drift from the
+   routing policy or durability pages. */
 
 const header = (
   id: string,
@@ -72,7 +73,7 @@ export const home = defineNestedSurface({
               children: [
                 header('top-header', 1, {
                   title: 'Cheaper agents. Sealed sandboxes. Factory magic.',
-                  lead: 'An agent factory runtime. Never switches your model. Looks for the cheapest safe path. Survives lost Spot hosts. Zero standing secrets.',
+                  lead: 'An agent factory runtime with an operator routing policy: declare provider, model, tier, and cache TTL in YAML. Survives lost Spot hosts. Zero standing secrets.',
                 }),
                 actions('top-actions'),
               ],
@@ -85,8 +86,8 @@ export const home = defineNestedSurface({
         'batch',
         {
           eyebrow: '01 · Lower cost per job',
-          title: 'Can a slower route cost less?',
-          lead: 'A Batch discount can disappear if the cache expires in the queue. Oxford, Merlin’s automatic routing policy, estimates token costs across routes before each request. It can stay on Live when waiting would not save money.',
+          title: 'The right model and route. Your call.',
+          lead: 'A generic harness tunes defaults for a generic workload. Your mix of main-loop turns, subagents, and reviews has its own shape. Tuning routing to that shape closes the gap between default spend and what the work costs.',
         },
         [
           { id: 'saving-figure', type: 'Mount', props: { island: 'cost-cut' }, children: [] },

@@ -157,12 +157,16 @@ export const ANTHROPIC_CACHE = anthropicCache(512);
 // Anthropic prompt-caching minimums by model family/version (prompt-caching.md).
 // 512: Fable/Mythos 5.x, Opus 5/5.5/5.6, Sonnet 5.5/5.6, Haiku 5.5. 1024: Opus 4.8/4.1,
 // Sonnet 5/4.6. 2048: Opus 4.7. 4096: Opus 4.6/4.5, Haiku 4.5. Unknown models keep the 512 default.
+/* Optional regex groups are undefined at runtime although the match array
+   types them as string; read them through a type that admits absence. */
+const matchGroup = (match: readonly (string | undefined)[], index: number): string => match[index] ?? '';
+
 export const anthropicMinTokens = (modelId: string): number => {
   const m = modelId.toLowerCase().match(/(opus|sonnet|haiku|fable|mythos)[-.](\d+)(?:[-.](\d+))?/);
   if (!m) return 512;
-  const [, family, majorText, minorText] = m;
-  const major = Number(majorText);
-  const minor = minorText === undefined ? 0 : Number(minorText);
+  const family = m[1];
+  const major = Number(matchGroup(m, 2));
+  const minor = Number(matchGroup(m, 3));
   if (major >= 5) return family === 'sonnet' && major === 5 && minor === 0 ? 1_024 : 512;
   if (family === 'opus' && minor === 7) return 2_048;
   if ((family === 'opus' && (minor === 6 || minor === 5)) || (family === 'haiku' && minor === 5)) return 4_096;
@@ -186,8 +190,8 @@ export const OPENAI_LEGACY_CACHE = makeCache(1_024, 0, 86_400, [
 export const openaiCacheForModel = (modelId: string): Cache => {
   const m = modelId.toLowerCase().match(/gpt-(\d+)(?:[.](\d+))?/);
   if (!m) return OPENAI_LEGACY_CACHE;
-  const major = Number(m[1]);
-  const minor = m[2] === undefined ? 0 : Number(m[2]);
+  const major = Number(matchGroup(m, 1));
+  const minor = Number(matchGroup(m, 2));
   return major > 5 || (major === 5 && minor >= 6) ? OPENAI_CACHE : OPENAI_LEGACY_CACHE;
 };
 
@@ -196,11 +200,13 @@ export const GEMINI_CACHE = makeCache(4_096, 2_050, null, [
 ], 'Implicit RAM is best-effort up to 24h and SSD up to 12h, without guaranteed retention or storage fees. The trailing 2,050 tokens are recomputed; current writes have no surcharge. No explicit storage/write rate is pinned.');
 
 export const automaticCache = (note: string): Cache => makeCache(0, 0, null, [
-  cacheWrite('implicit', 'Automatic (default)', 86_400, 1),
+  cacheWrite('implicit', 'Implicit (default)', 86_400, 1),
 ], `${note} No fixed TTL or minimum is published; 86,400s is a planning seed, not a vendor guarantee.`);
 
-// OpenAI Ultrafast promo ends 2027-02-28 PT, then 6x Standard; rates here stay pinned and are not repriced by the cache-only price-date control.
-export const OPENAI_ULTRAFAST_PROMO_NOTE = 'Rates pinned 2026-12-23 (USD/M). Promotional Ultrafast pricing ends 2027-02-28 PT, then 6x Standard from 2027-03-01; the future rate is not substituted here and the cache-only price-date control does not reprice Ultrafast.';
+export const OPENAI_ULTRAFAST_PROMO_MULTIPLIER = 3;
+export const OPENAI_ULTRAFAST_POST_PROMO_MULTIPLIER = 6;
+// One source for both multipliers: promo rate is pinned here; post-promo 6x is never substituted into catalog bands.
+export const OPENAI_ULTRAFAST_PROMO_NOTE = `Rates pinned 2026-12-23 (USD/M). Promotional Ultrafast pricing ends 2027-02-28 PT, then ${OPENAI_ULTRAFAST_POST_PROMO_MULTIPLIER}x Standard from 2027-03-01; the future rate is not substituted here and the cache-only price-date control does not reprice Ultrafast.`;
 
 const ROUTE_LABELS: Record<Route, string> = {
   live: 'Live', batch: 'Batch', background2h: 'Background 2h',
@@ -208,24 +214,12 @@ const ROUTE_LABELS: Record<Route, string> = {
 };
 
 export const makeTier = (
-  id: Route,
-  endpoint: string,
-  sources: readonly string[],
-  bands: Tier['bands'],
-  cache: Cache,
+  id: Route, endpoint: string, sources: readonly string[], bands: Tier['bands'], cache: Cache,
   options: TierOptions = {},
 ): Tier => ({
-  id,
-  label: ROUTE_LABELS[id],
-  endpoint,
-  sources,
-  bands,
-  cache,
-  typicalWaitSeconds: 0,
-  targetSeconds: null,
-  expirySeconds: null,
-  freezeWhileWaiting: false,
-  expiredBilling: 'unknown',
+  id, label: ROUTE_LABELS[id], endpoint, sources, bands, cache,
+  typicalWaitSeconds: 0, targetSeconds: null, expirySeconds: null,
+  freezeWhileWaiting: false, expiredBilling: 'unknown',
   ...options,
 });
 

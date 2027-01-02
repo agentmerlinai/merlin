@@ -18,6 +18,9 @@ import {
 } from '../../packages/ui/diagram-contract.ts';
 import { GALLERY_IDS } from '../../apps/web/src/pages/diagrams/gallery.ts';
 import type { KitManifest } from '../../packages/ui/contract.ts';
+import {
+  ANTHROPIC_BATCH_URL, ANTHROPIC_COST_INTELLIGENCE_URL, CC_TTL_DEFAULTS_URL, TRACELAB_URL,
+} from '../../apps/web/src/data/claude-code-sources.ts';
 
 /* The build artifact has no declaration file. The render gate tests that built
    module, so the boundary names its one export instead of loading the source. */
@@ -111,15 +114,17 @@ test('render: home exposes one heading and its mounted story region', () => {
   const closeStart = html.indexOf('id="close"');
   assert.deepEqual(ctaPair(html.slice(closeStart)), expectedPair, 'the footer closes with the same pair');
   const text = html.replace(/<[^>]+>/g, ' ').toLowerCase();
-  for (const term of ['kubernetes', 'orchestrator', 'model your workload', 'how the fleet runs']) {
-    assert.ok(!text.includes(term), `home copy names "${term}"`);
-  }
-  /* Positioning: outcomes, not mechanisms — a model-preserving automatic
-     routing policy, density beyond RAM, zero standing secrets. */
-  for (const term of ['automatic routing policy', 'harness-agnostic runtime', 'sandbox boundary', 'never switches', 'cheapest safe path', 'zero standing secrets']) {
+  /* Positioning: an operator routing policy declared in YAML; one harness-agnostic
+     runtime with a sandbox boundary and zero standing secrets. */
+  for (const term of ['operator routing policy', 'declare provider, model, tier, and cache ttl', 'harness-agnostic runtime', 'sandbox boundary', 'zero standing secrets']) {
     assert.ok(text.includes(term), `home copy states "${term}"`);
   }
-  assert.ok(!text.includes('work can wait'), 'home copy drops the waiting frame');
+  for (const term of [
+    'kubernetes', 'orchestrator', 'model your workload', 'how the fleet runs', 'work can wait',
+    'never switches', 'automatic routing policy', 'cheapest safe path',
+  ]) {
+    assert.ok(!text.includes(term), `home copy avoids "${term}"`);
+  }
 });
 
 test('render: every route closes with one footer landmark and one authorship line', () => {
@@ -647,4 +652,33 @@ test('render: every kit component has exactly one page', () => {
     .map((route) => route.params?.component ?? '')
     .sort();
   assert.deepEqual(pages, manifest.components.map((component) => kebab(component.name)).sort());
+});
+
+test('render: home cost-cut figure and routing fit chapter render the subscription policy model', () => {
+  const homeHtml = renderRoute('home');
+  const batchStart = homeHtml.indexOf('id="batch"');
+  const batchEnd = homeHtml.indexOf('id="durability"');
+  assert.ok(batchStart > 0 && batchEnd > batchStart, 'home renders batch section');
+  const batch = homeHtml.slice(batchStart, batchEnd);
+  for (const text of [
+    '-56.7%', '$17.92', '$7.76', '$10.16', 'Savings', 'Claude Code defaults', 'Tuned policy',
+    'tunes defaults for a generic workload', 'standard API rates', '59.2%',
+    'See the full policy and cost breakdown', href('/runtime/routing/#claude-code-fit'),
+  ]) {
+    assert.ok(batch.includes(text), `home batch figure includes ${text}`);
+  }
+  for (const retired of ['fable 5.2', 'not an invoice', 'Modelled session token cost', 'API-key defaults (5m main cache)']) {
+    assert.ok(!batch.toLowerCase().includes(retired.toLowerCase()), `home batch figure drops ${retired}`);
+  }
+
+  const routingHtml = renderRoute('runtime-routing');
+  assert.ok(routingHtml.includes('id="claude-code-fit"'), 'routing page renders claude-code-fit section');
+  for (const text of [
+    'Claude Code policy fit', '$17.9156', '$19.0341', '$7.7601', '-56.7%', '-59.2%',
+    CC_TTL_DEFAULTS_URL, ANTHROPIC_COST_INTELLIGENCE_URL, ANTHROPIC_BATCH_URL, TRACELAB_URL,
+    'One PR review on defaults.', 'Open policy sandbox', 'data-island="runtime-pr-review"',
+    'id="model-fit"', 'id="cache-ttl"', 'id="api-class"', 'id="provider-fit"', 'id="policy-contract"', 'id="queue-budget"', 'id="calculator"',
+  ]) {
+    assert.ok(routingHtml.includes(text), `routing fit chapter includes ${text}`);
+  }
 });

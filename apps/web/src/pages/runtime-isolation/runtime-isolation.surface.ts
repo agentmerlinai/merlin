@@ -338,7 +338,7 @@ export const runtimeIsolation = defineNestedSurface({
           paragraph('Some credentials must be minted or signed where they are used — cloud IAM authenticators, short-lived cluster tokens. Those take a second path, and it is an exception to “no live secret inside”: a thin exec plugin in the guest asks a host broker over vsock, and the broker returns a short-lived, narrowly scoped credential. That credential is inside the guest and a steered guest can steal and spend it; scope and lifetime are what bound its value. Deferred holding and the live-form reply are owned by Freeze, resume. No header, no swap: SSH and raw databases use Git-over-HTTPS or a host protocol proxy.'),
         ]),
         callout('secrets-callout', 'Configured is protected. Unconfigured is the builder’s risk.', [
-          paragraph('A name with a host override carries a placeholder in the guest and a real credential only on a granted wire. A name without one passes through exactly as the builder left it — if the image ships a live key under an unconfigured name, no proxy swap protects it, because no swap was configured. Overrides are host configuration, not inspection: the orchestrator enables secret-free guests; it does not police them. The proxy traps calls; the core speaks the provider protocol. When waiting pays is a pricing question — see Routing and the Cost model.'),
+          paragraph('A name with a host override carries a placeholder in the guest and a real credential only on a granted wire. A name without one passes through exactly as the builder left it — if the image ships a live key under an unconfigured name, no proxy swap protects it, because no swap was configured. Overrides are host configuration, not inspection: the host enables secret-free guests; it does not police them. The proxy traps calls; the core speaks the provider protocol. Which calls may defer is declared in your routing policy.'),
         ]),
       ]),
       section('limits', 'Limits', 'What this does not stop.', [
@@ -365,7 +365,7 @@ export const runtimeIsolation = defineNestedSurface({
           ],
         },
         prose('backends-next', [
-          { kind: 'p', runs: ['The VM freeze requires also isolates. When is a call deferred? ', linkRun('/runtime/routing/', 'Routing & cost'), '.'] },
+          { kind: 'p', runs: ['The VM freeze requires also isolates. Which model, tier, and budget govern deferral: ', linkRun('/runtime/routing/', 'Routing policy'), '.'] },
         ]),
       ]),
     ],

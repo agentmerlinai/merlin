@@ -1,5 +1,5 @@
 import {
-  CATALOG_SOURCES as S, GEMINI_CACHE, OPENAI_CACHE, OPENAI_ULTRAFAST_PROMO_NOTE, anthropicCacheForModel, automaticCache,
+  CATALOG_SOURCES as S, GEMINI_CACHE, OPENAI_CACHE, OPENAI_ULTRAFAST_PROMO_MULTIPLIER, OPENAI_ULTRAFAST_PROMO_NOTE, anthropicCacheForModel, automaticCache,
   deepseekOffPeakShareAt, makeProfile, makeTier, meteredPrice, rateBands, scaleBands, usdPrice,
   withCacheNote, withFutureWrite,
   type Cache, type ProviderProfile, type Tier, type TierOptions,
@@ -94,7 +94,7 @@ const openaiProfile = (
   openaiTier('background8h', scaleBands(bands, 0.6)),
   openaiTier('batch', scaleBands(bands, 0.5)),
   openaiTier('priority', scaleBands(bands, 2)),
-  ...(ultrafast ? [openaiTier('ultrafast', scaleBands(bands, 3))] : []),
+  ...(ultrafast ? [openaiTier('ultrafast', scaleBands(bands, OPENAI_ULTRAFAST_PROMO_MULTIPLIER))] : []),
 ]);
 const openaiBands = (
   input: number, output: number, readMultiplier: number, longInput: number, longOutput: number,
@@ -154,7 +154,7 @@ const geminiProfile = (id: string, model: string, modelId: string, input: number
 };
 
 const deepseekCache = automaticCache(
-  'Direct automatic disk cache is best-effort and usually clears within hours to days. Peak rates are pinned; the 0.5 off-peak clock multiplier applies to every bucket. No direct Batch API is documented.',
+  'Direct implicit disk cache is best-effort and usually clears within hours to days. Peak rates are pinned; the 0.5 off-peak clock multiplier applies to every bucket. No direct Batch API is documented.',
 );
 const deepseekLive = makeTier(
   'live', 'https://api.deepseek.com/chat/completions · model="deepseek-flash"',

@@ -27,8 +27,8 @@
      visits, snapshot disk and slot load scale by familySize; completion
      is the per-member critical path (members run in parallel, desynced).
      Per-turn tool time (toolSecondsPerJob) is unchanged per member and
-     drives fitted-survival age in estimated mode. Auto chooses per
-     step among live / freeze / hold by expected cost. Snapshot $ is derived
+     drives fitted-survival age in estimated mode. The caller declares
+     the route per step (EstimationInputs.mode or fixedRoutes). Snapshot $ is derived
      (freeze/restore seconds at the host slot rate + snapshot GiB write and
      wait storage), never a bare constant, unless an override is set.
    - External environments declared by a profile are the owner's systems,
@@ -54,9 +54,8 @@
      root/delta is not already local pays a transfer edge (time + $/GiB)
      on the miss share only; hit share 1 (default) pays nothing.
      Capacity, deadline and machine fit are screened BEFORE
-     any saving is reported. Auto enumerates nondominated per-step routes and
-     picks the cheapest feasible mix; all-live is the fallback unless a
-     discounted mix beats it by TIE_MARGIN. Window (expiry-bound) frozen
+     any saving is reported. An infeasible declared plan reports no cost.
+     Window (expiry-bound) frozen
      sizing exists only when EVERY frozen turn has a hard expiry bound, and
      includes resume (restore) delay. */
 
@@ -77,7 +76,6 @@ import {
   HARDWARE,
   SIMULATION,
   STEPS,
-  TIE_MARGIN,
   WORKLOADS,
   sizingJobs,
   type SlackQuantiles,
@@ -122,9 +120,9 @@ export type EstimationInputs = {
   prefillTokensPerSecond: number;
   liveFixedSeconds: number;
   freezeRestoreSeconds: number;
-  /* 'auto' picks the cheapest tier per step (TIE_MARGIN gated); any other
-     value forces that route and is infeasible if the profile does not offer it. */
-  mode: 'auto' | Route;
+  /* Declared route for every step without a fixedRoutes pin; infeasible
+     if the profile does not offer it. */
+  mode: Route;
   profileId: string;
   /* Per-route wait override in seconds; empty uses catalog typicalWaitSeconds. */
   tierWaitSeconds: Partial<Record<Route, number>>;
@@ -168,15 +166,6 @@ export type EstimationInputs = {
   batchCacheScale: number;
   /* Fitted survival resolver for estimated mode; null = no evidence, no hits. */
   survival: CacheSurvivalResolver | null;
-  /* Multiplier on cache-cost sd for the uncertainty margin in chooseEval:
-     a discounted tier must beat live by max(TIE_MARGIN, z·sd). */
-  cacheMarginZ: number;
-  /* Cross-profile routing stays within the session's provider/model lineage
-     unless the switch cost is paid (additive; default inert). */
-  sessionLocked: boolean;
-  /* Lateness penalty (USD) for a frozen tier that misses the interactive
-     deadline (expected-cost deadline rule; additive, default 0 inert). */
-  deadlinePenaltyUsd: number;
 };
 
 export const ESTIMATION_DEFAULTS: EstimationInputs = {
@@ -196,7 +185,7 @@ export const ESTIMATION_DEFAULTS: EstimationInputs = {
   prefillTokensPerSecond: 10_000,
   liveFixedSeconds: HARDWARE.liveOverheadSeconds,
   freezeRestoreSeconds: 2,
-  mode: 'auto',
+  mode: 'live',
   profileId: DEFAULT_PROFILE.id,
   fanoutChildren: 0,
   shards: 1,
@@ -224,9 +213,6 @@ export const ESTIMATION_DEFAULTS: EstimationInputs = {
   snapshotCostOverrideUsd: null,
   batchCacheScale: 1,
   survival: null,
-  cacheMarginZ: 1,
-  sessionLocked: true,
-  deadlinePenaltyUsd: 0,
 };
 
 export type WorkloadSelection = 'mixed' | WorkloadId | 'custom';
@@ -297,7 +283,7 @@ type Output = {
   expectedCostPer1000: number | null;
   costsPer1000: CostBreakdown | null;
   savingVsLive: number | null;
-  autoRamHoursPer1000: number;
+  planRamHoursPer1000: number;
   liveRamHoursPer1000: number;
   ramSaving: number;
   /* Derived snapshot $ for one frozen attempt (batch tier scrubbed to the
@@ -354,29 +340,53 @@ export const WORKLOAD_AGGREGATES: Record<WorkloadSelection, WorkloadAggregates> 
   custom: { inputTokensPerJob: 12_000, inputPerOutput: 20, toolSecondsPerJob: 2, turnsPerJob: CUSTOM_SEED_TURNS, liveCache: 0, batchCache: 0 },
 };
 
+type StepScaling = {
+  selection: WorkloadSelection;
+  templates: readonly Step[];
+  aggregates: WorkloadAggregates;
+  base: WorkloadAggregates;
+  inputRatio: number;
+  outputRatio: number;
+  toolRatio: number;
+  liveShift: number;
+  batchShift: number;
+};
+
+const outputRatioFor = (base: WorkloadAggregates, aggregates: WorkloadAggregates): number => {
+  const targetOutput = aggregates.inputPerOutput > 0 ? aggregates.inputTokensPerJob / aggregates.inputPerOutput : 0;
+  const baseOutput = base.inputTokensPerJob === 0 ? 0 : base.inputTokensPerJob / base.inputPerOutput;
+  return baseOutput === 0 ? 0 : targetOutput / baseOutput;
+};
+
+const scaledToolSeconds = (step: Step, scale: number, scaling: StepScaling): number =>
+  scaling.base.toolSecondsPerJob === 0
+    ? (scaling.aggregates.toolSecondsPerJob * scale) / scaling.templates.length
+    : step.toolSeconds * scale * scaling.toolRatio;
+
+const scaleStep = (step: Step, scaling: StepScaling): Step => {
+  const scale = scaleOf(scaling.selection, step);
+  return {
+    ...step,
+    inputTokens: step.inputTokens * scale * scaling.inputRatio,
+    outputTokens: step.outputTokens * scale * scaling.outputRatio,
+    toolSeconds: scaledToolSeconds(step, scale, scaling),
+    liveCache: clamp01(step.liveCache + scaling.liveShift),
+    batchCache: clamp01(step.batchCache + scaling.batchShift),
+  };
+};
+
 const scaleSteps = (selection: WorkloadSelection, templates: readonly Step[], aggregates: WorkloadAggregates): readonly Step[] => {
   if (selection === 'custom') return templates;
   const base = perTurnAggregates(selection, templates);
-  const inputRatio = base.inputTokensPerJob === 0 ? 0 : aggregates.inputTokensPerJob / base.inputTokensPerJob;
-  const targetOutput = aggregates.inputPerOutput > 0 ? aggregates.inputTokensPerJob / aggregates.inputPerOutput : 0;
-  const baseOutput = base.inputTokensPerJob === 0 ? 0 : base.inputTokensPerJob / base.inputPerOutput;
-  const outputRatio = baseOutput === 0 ? 0 : targetOutput / baseOutput;
-  const toolRatio = base.toolSecondsPerJob === 0 ? 0 : aggregates.toolSecondsPerJob / base.toolSecondsPerJob;
-  const liveShift = aggregates.liveCache - base.liveCache;
-  const batchShift = aggregates.batchCache - base.batchCache;
-  return templates.map((step) => {
-    const scale = scaleOf(selection, step);
-    return {
-      ...step,
-      inputTokens: step.inputTokens * scale * inputRatio,
-      outputTokens: step.outputTokens * scale * outputRatio,
-      toolSeconds: base.toolSecondsPerJob === 0
-        ? (aggregates.toolSecondsPerJob * scale) / templates.length
-        : step.toolSeconds * scale * toolRatio,
-      liveCache: clamp01(step.liveCache + liveShift),
-      batchCache: clamp01(step.batchCache + batchShift),
-    };
-  });
+  const scaling: StepScaling = {
+    selection, templates, aggregates, base,
+    inputRatio: base.inputTokensPerJob === 0 ? 0 : aggregates.inputTokensPerJob / base.inputTokensPerJob,
+    outputRatio: outputRatioFor(base, aggregates),
+    toolRatio: base.toolSecondsPerJob === 0 ? 0 : aggregates.toolSecondsPerJob / base.toolSecondsPerJob,
+    liveShift: aggregates.liveCache - base.liveCache,
+    batchShift: aggregates.batchCache - base.batchCache,
+  };
+  return templates.map((step) => scaleStep(step, scaling));
 };
 
 const customStep = (aggregates: WorkloadAggregates): Step => ({
@@ -550,12 +560,11 @@ export type TurnEval = {
   latencyExtra: number;
   /* Worst-case frozen attempts for expiry-bound sizing. */
   boundFrozenVisits: number;
-  /* Joint candidate identity: profile x tier x write class x effort x context. */
+  /* Evaluated identity: profile x tier x write class x effort. */
   profileId: string;
   tierId: Route;
   cacheWriteId: string | undefined;
   effort: number;
-  contextPolicy: ContextPolicy;
 };
 
 const breakdownSum = (b: CostBreakdown): number =>
@@ -605,28 +614,33 @@ const cacheableReadTokens = (tier: Tier, matchedTokens: number, deltaTokens: num
 
 /* Estimated mode: the caller predicts the eligible prefix share and
    supplies a fitted survival resolver, or predicts read shares directly.
-   Sd travels with the prediction so chooseEval prices uncertainty. A
+   Sd travels with the prediction for caller-side uncertainty reporting. A
    resolver miss on the prefix path means no resident prefix: zero hits,
    never the heuristic. */
+const prefixCacheRead = (tier: Tier, step: Step, input: EstimationInputs, prefixShare: number) => {
+  const prefix = step.inputTokens * clamp01(prefixShare);
+  const cacheable = cacheableReadTokens(tier, prefix, step.inputTokens - prefix);
+  if (cacheable <= 0) return { cached: 0, cachedSd: 0 };
+  const est = survivalEstimate(tier, step, input);
+  if (!est) return { cached: 0, cachedSd: 0 };
+  return { cached: cacheable * clamp01(est.p), cachedSd: cacheable * Math.max(0, est.sd) };
+};
+
+const directCacheRead = (tier: Tier, step: Step, input: EstimationInputs) => {
+  const frozen = tier.freezeWhileWaiting;
+  const share = clamp01(frozen ? step.batchCache * clamp01(input.batchCacheScale) : step.liveCache);
+  const cached = step.inputTokens * share;
+  const cachedSd = step.inputTokens * Math.max(0, frozen ? (step.batchCacheSd ?? 0) : (step.liveCacheSd ?? 0));
+  return { cached, cachedSd };
+};
+
+const estimatedCacheRead = (tier: Tier, step: Step, input: EstimationInputs) =>
+  input.survival && step.prefixShare !== undefined
+    ? prefixCacheRead(tier, step, input, step.prefixShare)
+    : directCacheRead(tier, step, input);
+
 const estimatedSplit = (tier: Tier, step: Step, input: EstimationInputs, price: ReturnType<typeof priceFor>) => {
-  let cached = 0;
-  let cachedSd = 0;
-  if (input.survival && step.prefixShare !== undefined) {
-    const prefix = step.inputTokens * clamp01(step.prefixShare);
-    const cacheable = cacheableReadTokens(tier, prefix, step.inputTokens - prefix);
-    if (cacheable > 0) {
-      const est = survivalEstimate(tier, step, input);
-      if (est) {
-        cached = cacheable * clamp01(est.p);
-        cachedSd = cacheable * Math.max(0, est.sd);
-      }
-    }
-  } else {
-    const frozen = tier.freezeWhileWaiting;
-    const share = clamp01(frozen ? step.batchCache * clamp01(input.batchCacheScale) : step.liveCache);
-    cached = step.inputTokens * share;
-    cachedSd = step.inputTokens * Math.max(0, frozen ? (step.batchCacheSd ?? 0) : (step.liveCacheSd ?? 0));
-  }
+  const { cached, cachedSd } = estimatedCacheRead(tier, step, input);
   const uncached = Math.max(0, step.inputTokens - cached);
   const byClass = classWriteSplit(tier, step, input, price, uncached);
   const written = byClass?.written ?? Math.min(uncached, step.inputTokens * clamp01(input.writeShare ?? step.newTokenShare));
@@ -714,7 +728,7 @@ export type CacheEntryState = {
   readonly createdMs: number;
   readonly refreshFloorMs: number;
 };
-/* Replace changed entries and lists. Candidate clones can share everything else. */
+/* Replace changed entries and lists. Cloned states can share everything else. */
 export type CacheState = Map<string, readonly CacheEntryState[]> & {
   /* A lineage's tokenizer estimate survives pool switches and expiry. */
   staticAnchor?: { readonly raw: number; readonly tokens: number };
@@ -1062,19 +1076,38 @@ type Attempt = {
   latency: number;
 };
 
-const evalTurn = (tier: Tier, step: Step, input: EstimationInputs, profile: ProviderProfile, liveEv: TurnEval | null, hold = false, holdRatePerSecond = 0): TurnEval => {
-  const frozen = tier.freezeWhileWaiting;
-  const split = cacheSplit(tier, step, input, profile);
-  const wait = tierWait(tier, input);
-  const face = successBreakdown(tier, step, input, profile, split, frozen && !hold ? snapshotCostForAttempt(input, wait) : 0);
-  /* Hold-resident: slot time through the whole wait is the local cost
-     (rate already utilization-scaled by the caller); no snapshot. */
-  if (hold) face.holding = wait * Math.max(0, holdRatePerSecond);
-  const fail = failureBreakdown(tier, face, input, profile);
+type TurnTotals = {
+  cost: CostBreakdown;
+  segment: number;
+  queueVisits: number;
+  frozenVisits: number;
+  latency: number;
+  latencyExtra: number;
+  failureProb: number;
+};
+
+const zeroTurnTotals = (): TurnTotals => ({
+  cost: zeroBreakdown(), segment: 0, queueVisits: 0, frozenVisits: 0,
+  latency: 0, latencyExtra: 0, failureProb: 0,
+});
+
+const addAttempt = (totals: TurnTotals, prob: number, attempt: Attempt): void => {
+  if (prob <= 0) return;
+  addScaled(totals.cost, attempt.breakdown, prob);
+  totals.segment += prob * attempt.segment;
+  totals.queueVisits += prob * attempt.queueVisits;
+  totals.frozenVisits += prob * attempt.frozenVisits;
+  totals.latency += prob * attempt.latency;
+};
+
+const addRetryDelay = (totals: TurnTotals, prob: number, delay: number): void => {
+  totals.latencyExtra += prob * delay;
+};
+
+const buildAttempts = (tier: Tier, step: Step, input: EstimationInputs, face: CostBreakdown, fail: CostBreakdown, split: ReturnType<typeof cacheSplit>, frozen: boolean, hold: boolean, wait: number) => {
   const tool = step.toolSeconds * input.toolScale;
   const prefill = (split.ordinary + split.written) / input.prefillTokensPerSecond;
   const baseLive = input.liveFixedSeconds + step.outputTokens / input.liveTokensPerSecond + prefill + tool;
-
   const success: Attempt = hold
     ? { breakdown: face, segment: wait + input.freezeRestoreSeconds + tool, queueVisits: 1, frozenVisits: 0, latency: 0 }
     : frozen
@@ -1082,66 +1115,80 @@ const evalTurn = (tier: Tier, step: Step, input: EstimationInputs, profile: Prov
       : { breakdown: face, segment: baseLive, queueVisits: 1, frozenVisits: 0, latency: 0 };
   const failLatency = tier.id === 'batch' ? (tier.expirySeconds ?? tier.targetSeconds ?? wait) : 0;
   const failure: Attempt = {
-    breakdown: fail,
-    segment: success.segment,
-    queueVisits: success.queueVisits,
-    frozenVisits: success.frozenVisits,
-    latency: frozen && !hold ? failLatency : 0,
+    breakdown: fail, segment: success.segment, queueVisits: success.queueVisits,
+    frozenVisits: success.frozenVisits, latency: frozen && !hold ? failLatency : 0,
   };
+  return { success, failure };
+};
 
+const blendLiveFallback = (totals: TurnTotals, success: Attempt, failure: Attempt, liveEv: TurnEval, p: number, delay: number): void => {
+  addAttempt(totals, 1 - p, success);
+  addAttempt(totals, p, failure);
+  addRetryDelay(totals, p, delay);
+  // One live success ends the turn; do not blend its failure probability again.
+  addScaled(totals.cost, liveEv.face, p);
+  totals.segment += p * liveEv.segment;
+  totals.queueVisits += p * liveEv.queueVisits;
+  totals.latencyExtra += p * liveEv.latencyExtra;
+};
+
+const blendResubmit = (totals: TurnTotals, success: Attempt, failure: Attempt, p: number, n: number, delay: number): void => {
+  let reach = 1;
+  for (let k = 0; k <= n; k++) {
+    addAttempt(totals, reach * (1 - p), success);
+    addAttempt(totals, reach * p, failure);
+    if (k < n) addRetryDelay(totals, reach * p, delay);
+    reach *= p;
+  }
+  totals.failureProb = reach;
+};
+
+const blendAttempts = (
+  totals: TurnTotals, success: Attempt, failure: Attempt, tier: Tier,
+  input: EstimationInputs, liveEv: TurnEval | null, p: number, n: number, delay: number,
+): void => {
+  if (p <= 0) {
+    addAttempt(totals, 1, success);
+  } else if (n > 0 && input.retryPolicy === 'live' && liveEv && liveEv.tier.id !== tier.id) {
+    blendLiveFallback(totals, success, failure, liveEv, p, delay);
+  } else {
+    blendResubmit(totals, success, failure, p, n, delay);
+  }
+};
+
+const turnEvalResult = (
+  tier: Tier, input: EstimationInputs, profile: ProviderProfile, hold: boolean,
+  face: CostBreakdown, totals: TurnTotals, boundFrozenVisits: number, expectedCostSd: number,
+): TurnEval => ({
+  tier, hold, cost: totals.cost, face,
+  faceCost: breakdownSum(face),
+  expectedCost: breakdownSum(totals.cost),
+  expectedCostSd,
+  failureProb: totals.failureProb, segment: totals.segment, queueVisits: totals.queueVisits,
+  frozenVisits: totals.frozenVisits, latency: totals.latency, latencyExtra: totals.latencyExtra,
+  boundFrozenVisits,
+  profileId: profile.id, tierId: tier.id, cacheWriteId: selectedWrite(tier, input)?.id,
+  effort: 1,
+});
+
+const evalTurn = (tier: Tier, step: Step, input: EstimationInputs, profile: ProviderProfile, liveEv: TurnEval | null, hold = false, holdRatePerSecond = 0): TurnEval => {
+  const frozen = tier.freezeWhileWaiting;
+  const split = cacheSplit(tier, step, input, profile);
+  const wait = tierWait(tier, input);
+  const face = successBreakdown(tier, step, input, profile, split, frozen && !hold ? snapshotCostForAttempt(input, wait) : 0);
+  /* Hold-resident time replaces a snapshot with utilization-scaled slot cost. */
+  if (hold) face.holding = wait * Math.max(0, holdRatePerSecond);
+  const fail = failureBreakdown(tier, face, input, profile);
+  const { success, failure } = buildAttempts(tier, step, input, face, fail, split, frozen, hold, wait);
   const p = tier.id === 'batch' ? clamp01(input.expiryRate) : 0;
   const n = Math.max(0, Math.floor(input.retryCount));
   const delay = Math.max(0, input.retryDelaySeconds);
-  const cost = zeroBreakdown();
-  let segment = 0, queueVisits = 0, frozenVisits = 0, latency = 0, latencyExtra = 0, failureProb = 0;
-  const add = (prob: number, a: Attempt): void => {
-    if (prob <= 0) return;
-    addScaled(cost, a.breakdown, prob);
-    segment += prob * a.segment;
-    queueVisits += prob * a.queueVisits;
-    frozenVisits += prob * a.frozenVisits;
-    latency += prob * a.latency;
-  };
-  const addDelay = (prob: number): void => {
-    latencyExtra += prob * delay;
-  };
-
-  if (p <= 0) {
-    add(1, success);
-  } else if (n > 0 && input.retryPolicy === 'live' && liveEv && liveEv.tier.id !== tier.id) {
-    add(1 - p, success);
-    add(p, failure);
-    addDelay(p);
-    // One live success ends the turn; p is not applied to the live attempt.
-    addScaled(cost, liveEv.face, p);
-    segment += p * liveEv.segment;
-    queueVisits += p * liveEv.queueVisits;
-    latencyExtra += p * liveEv.latencyExtra;
-  } else {
-    let reach = 1;
-    for (let k = 0; k <= n; k++) {
-      add(reach * (1 - p), success);
-      add(reach * p, failure);
-      if (k < n) addDelay(reach * p);
-      reach *= p;
-    }
-    failureProb = reach;
-  }
-
+  const totals = zeroTurnTotals();
+  blendAttempts(totals, success, failure, tier, input, liveEv, p, n, delay);
   const boundFrozenVisits = !frozen || hold ? 0 : (p > 0 && input.retryPolicy === 'resubmit' ? n + 1 : 1);
-  /* Cache sd at face prices; retry blending keeps the single-attempt sd
-     as the planning uncertainty (conservative at small expiry rates). */
+  /* Retry blending conservatively keeps the single-attempt cache sd. */
   const expectedCostSd = (split.cachedSd * Math.max(0, split.price.input - split.price.cacheRead) * clockFactorFor(profile, input)) / 1_000_000;
-  return {
-    tier, hold, cost, face,
-    faceCost: breakdownSum(face),
-    expectedCost: breakdownSum(cost),
-    expectedCostSd,
-    failureProb, segment, queueVisits, frozenVisits, latency, latencyExtra,
-    boundFrozenVisits,
-    profileId: profile.id, tierId: tier.id, cacheWriteId: selectedWrite(tier, input)?.id,
-    effort: 1, contextPolicy: { kind: 'full' },
-  };
+  return turnEvalResult(tier, input, profile, hold, face, totals, boundFrozenVisits, expectedCostSd);
 };
 
 /* Per-turn public pricing for replay/simulation. Same arithmetic as
@@ -1195,51 +1242,6 @@ export const priceStatefulTurn = (
   return { outcome, priced };
 };
 
-type Priceable = { tier: Tier; expectedCost: number; expectedCostSd: number };
-
-/* Single pure Auto picker shared by estimateQueue and replay/simulation:
-   choose the cheapest non-live candidate that beats the live baseline by
-   max(TIE_MARGIN·live, z·sd of the saving). */
-export const chooseTurn = <T extends Priceable>(cands: readonly T[], live: T, cacheMarginZ = 1): T => {
-  let best = live;
-  for (const e of cands) {
-    if (e === live) continue;
-    if (e.expectedCost < best.expectedCost) best = e;
-  }
-  if (best === live) return live;
-  const margin = Math.max(TIE_MARGIN * live.expectedCost, Math.max(0, cacheMarginZ) * Math.hypot(best.expectedCostSd, live.expectedCostSd));
-  return best.expectedCost < live.expectedCost - margin ? best : live;
-};
-
-/* Interactive deadline gate: a candidate meets the deadline when it is live
-   or its provider wait fits in the turn's slack. */
-export const meetsDeadline = (price: Pick<TurnPrice, 'tier' | 'waitSeconds'>, slackSec: number): boolean =>
-  price.tier.id === 'live' || price.waitSeconds <= slackSec;
-
-/* Expected cost of freezing a turn: if slack misses the wait, the turn falls
-   back to live and pays the lateness penalty. */
-export const expectedFrozenCost = (
-  frozenExpectedCost: number,
-  liveExpectedCost: number,
-  feasibleProb: number,
-  deadlinePenaltyUsd = 0,
-): number => {
-  const p = clamp01(feasibleProb);
-  return p * frozenExpectedCost + (1 - p) * (liveExpectedCost + Math.max(0, deadlinePenaltyUsd));
-};
-
-/* Break-even feasibility probability: freezing wins when p exceeds this. */
-export const deadlineThresholdProbability = (
-  frozenExpectedCost: number,
-  liveExpectedCost: number,
-  marginUsd: number,
-  deadlinePenaltyUsd = 0,
-): number => {
-  const denom = liveExpectedCost + Math.max(0, deadlinePenaltyUsd) - frozenExpectedCost;
-  if (denom <= 0) return 1;
-  return clamp01((Math.max(0, deadlinePenaltyUsd) + Math.max(0, marginUsd)) / denom);
-};
-
 /* Cost of switching provider/model mid-session: the cached prefix is read at
    ordinary input instead of cache-read price, plus any cache-write premium
    to re-establish the prefix on the next provider's live tier. */
@@ -1257,167 +1259,6 @@ export const switchCostUsd = (
   const lostRead = tokens * Math.max(0, price.input - price.cacheRead);
   const writePremium = tokens * Math.max(0, writePrice - price.input);
   return (lostRead + writePremium) / 1_000_000;
-};
-
-/* Routing candidate: model x tier x cache-write class x effort x context
-   policy. Defaults (no cacheWriteId, effort 1, full context) are the
-   status-quo single-profile behavior. */
-export type ContextPolicy =
-  | { readonly kind: 'full' }
-  | { readonly kind: 'tail-masking'; readonly keepShare: number }
-  | { readonly kind: 'prefix-compaction'; readonly keepShare: number };
-export type Candidate = {
-  readonly profileId: string;
-  readonly tierId: Route;
-  readonly cacheWriteId?: string;
-  readonly effort?: number;
-  readonly contextPolicy?: ContextPolicy;
-};
-
-/* Context shaping: tail-masking shrinks the uncached tail and keeps the
-   cached prefix; prefix-compaction shrinks input inside the prefix and
-   therefore invalidates its cache (no reads). */
-export const applyContextPolicy = (step: Step, policy: ContextPolicy = { kind: 'full' }): Step => {
-  if (policy.kind === 'full') return step;
-  const keep = clamp01(policy.keepShare);
-  if (policy.kind === 'tail-masking') {
-    const prefix = step.prefixShare !== undefined
-      ? step.inputTokens * clamp01(step.prefixShare)
-      : step.inputTokens * clamp01(step.liveCache);
-    const tail = Math.max(0, step.inputTokens - prefix);
-    const inputTokens = prefix + tail * keep;
-    return {
-      ...step, inputTokens,
-      prefixShare: step.prefixShare !== undefined && inputTokens > 0 ? clamp01(prefix / inputTokens) : step.prefixShare,
-      newTokenShare: inputTokens > 0 ? Math.min(1, (step.newTokenShare * step.inputTokens) / inputTokens) : step.newTokenShare,
-    };
-  }
-  return {
-    ...step, inputTokens: step.inputTokens * keep,
-    liveCache: 0, batchCache: 0, prefixShare: 0, liveCacheSd: 0, batchCacheSd: 0, writeSharesByClass: undefined,
-  };
-};
-
-export const applyCandidate = (step: Step, candidate: Candidate): Step => {
-  const shaped = applyContextPolicy(step, candidate.contextPolicy ?? { kind: 'full' });
-  const effort = Math.max(0, candidate.effort ?? 1);
-  return effort === 1 ? shaped : { ...shaped, outputTokens: shaped.outputTokens * effort };
-};
-
-/* Cross-profile candidate eval: shapes the step, prices its own profile, and
-   adds the cache-switch cost when the baseline profile differs. Cross-profile
-   switches are locked to task boundaries unless sessionLocked is false. */
-export const evaluateCandidate = (
-  candidate: Candidate,
-  step: Step,
-  input: EstimationInputs,
-  baseline?: { profile: ProviderProfile; cachedPrefixTokens: number },
-): TurnEval => {
-  const profile = profileById(candidate.profileId);
-  const shaped = applyCandidate(step, candidate);
-  const shapedInput: EstimationInputs = {
-    ...input, profileId: profile.id,
-    cacheWriteIds: candidate.cacheWriteId
-      ? { ...input.cacheWriteIds, [candidate.tierId]: candidate.cacheWriteId }
-      : input.cacheWriteIds,
-  };
-  const tier = tierById(profile, candidate.tierId);
-  const liveTier = profile.tiers.find((t) => t.id === 'live') ?? profile.tiers[0];
-  const liveEv = candidate.tierId !== 'live' && input.retryPolicy === 'live'
-    ? evalTurn(liveTier, shaped, shapedInput, profile, null) : null;
-  const ev = evalTurn(tier, shaped, shapedInput, profile, liveEv);
-  const switchUsd = baseline && baseline.profile.id !== profile.id
-    ? switchCostUsd(baseline.profile, profile, baseline.cachedPrefixTokens, shapedInput) : 0;
-  return {
-    ...ev,
-    profileId: profile.id, tierId: tier.id,
-    cacheWriteId: candidate.cacheWriteId ?? selectedWrite(tier, shapedInput)?.id,
-    effort: candidate.effort ?? 1, contextPolicy: candidate.contextPolicy ?? { kind: 'full' },
-    expectedCost: ev.expectedCost + switchUsd,
-  };
-};
-
-/* Joint Auto chooser over candidates: baseline is the status-quo candidate;
-   another candidate must beat it by max(TIE_MARGIN·baseline, z·sd). */
-export const chooseCandidate = (
-  candidates: readonly Candidate[],
-  baseline: Candidate,
-  step: Step,
-  input: EstimationInputs,
-): { chosen: TurnEval; evals: TurnEval[] } => {
-  const baselineProfile = profileById(baseline.profileId);
-  const cachedPrefixTokens = step.inputTokens * (step.prefixShare !== undefined
-    ? clamp01(step.prefixShare) : clamp01(step.liveCache));
-  const baseEv = evaluateCandidate(baseline, step, input);
-  const warm = step.liveCache > 0 || step.prefixShare !== undefined;
-  const allowed = (c: Candidate): boolean => {
-    if (c.profileId === baseline.profileId) return true;
-    if (input.sessionLocked && !step.taskBoundary) return false;
-    const next = profileById(c.profileId);
-    // Provider affinity: a cross-provider switch while cache-warm is only
-    // priced when the switch cost is included (evaluateCandidate does).
-    return next.provider === baselineProfile.provider || warm || step.taskBoundary === true;
-  };
-  const evals = [
-    baseEv,
-    ...candidates
-      .filter((c) => c.profileId !== baseline.profileId && c.tierId === baseline.tierId && allowed(c))
-      .map((c) => evaluateCandidate(c, step, input, { profile: baselineProfile, cachedPrefixTokens })),
-  ];
-  return { chosen: chooseTurn(evals, baseEv, input.cacheMarginZ), evals };
-};
-
-/* Per-step TTL choice from gap survival: pay the write premium only when the
-   expected next-turn read saving (survival at the gap) exceeds it. */
-export const chooseCacheWrite = (
-  tier: Tier,
-  price: ReturnType<typeof priceFor>,
-  input: EstimationInputs,
-  cachedPrefixTokens: number,
-  nextReadTokens: number,
-  gapSec: number,
-  survivalAt: (ttlClass: string, ageSec: number) => number,
-): CacheWrite | undefined => {
-  const tokens = Math.max(0, cachedPrefixTokens);
-  const reads = Math.max(0, nextReadTokens);
-  if (tier.cache.writes.length <= 1) return tier.cache.writes[0];
-  const readGap = Math.max(0, price.input - price.cacheRead) / 1_000_000;
-  let best = tier.cache.writes[0];
-  let bestCost = Number.POSITIVE_INFINITY;
-  for (const write of tier.cache.writes) {
-    const writePrice = price.input * write.multiplier;
-    const premium = (tokens * Math.max(0, writePrice - price.input)) / 1_000_000;
-    const p = write.ttlSeconds >= gapSec ? clamp01(survivalAt(write.id, gapSec)) : 0;
-    const cost = premium - p * reads * readGap;
-    if (cost < bestCost - 1e-15) { best = write; bestCost = cost; }
-  }
-  return best;
-};
-
-export const chooseEval = (evals: readonly TurnEval[], cacheMarginZ = 1, baseline?: TurnEval): TurnEval => {
-  const live = baseline ?? evals.find((e) => e.tier.id === 'live' && e.profileId === evals[0]?.profileId) ?? evals.find((e) => e.tier.id === 'live') ?? evals[0];
-  return chooseTurn(evals, live, cacheMarginZ);
-};
-
-export const dominates = (a: TurnEval, b: TurnEval): boolean =>
-  a.expectedCost <= b.expectedCost + 1e-12
-  && a.segment <= b.segment + 1e-12
-  && a.queueVisits <= b.queueVisits + 1e-12
-  && a.frozenVisits <= b.frozenVisits + 1e-12
-  && a.latency <= b.latency + 1e-12
-  && a.latencyExtra <= b.latencyExtra + 1e-12
-  && a.boundFrozenVisits <= b.boundFrozenVisits + 1e-12
-  && a.failureProb <= b.failureProb + 1e-12;
-
-/* Nondominated per-step tiers: a tier that costs more and uses at least as
-   much of every resource can never improve a feasible or violation-minimal mix. */
-export const candidateTiers = (evals: readonly TurnEval[], liveIdx: number): number[] => {
-  const indices = evals.map((_, i) => i).filter((i) => {
-    const e = evals[i];
-    return !evals.some((other, j) => j !== i && dominates(other, e)
-      && (j < i || !dominates(e, other)));
-  });
-  return indices.includes(liveIdx) ? indices : [...indices, liveIdx];
 };
 
 type Mix = {
@@ -1468,10 +1309,31 @@ type Assess = {
 const batchCacheScaleNote = (scale: number): string | null =>
   scale === 1 ? null : `batchCacheScale ${scale.toFixed(2)}: measured batchCache scaled down for frozen/hold tiers (realized-discount sensitivity)`;
 
-export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, workload?: WorkloadSteps, fixedRoutes?: Readonly<Record<string, Route>>): Output => {
-  /* Fan-out: aggregates are per agent; a run carries familySize
-     independent agents, so total turns (and every total derived from
-     turns) scale. Completion divides back out: members run in parallel. */
+type EstimateBase = {
+  input: EstimationInputs;
+  fanoutChildren: number;
+  familySize: number;
+  selected: WorkloadSteps;
+  profile: ProviderProfile;
+  offered: ReadonlySet<Route>;
+  forcedRouteOffered: boolean;
+  liveTier: Tier;
+  lambda: number;
+  snapshot: number;
+  pool: ReturnType<typeof poolShape>;
+  peakRamGiB: number;
+};
+
+type EstimateContext = EstimateBase & {
+  baselineUtil: number;
+  matrix: TurnEval[][];
+  liveOptIdx: number[];
+  fixedIdx: (number | null)[];
+  fixedInvalid: boolean;
+};
+
+/* Fan-out scales total work, while completion remains the member critical path. */
+const workloadForEstimate = (input: EstimationInputs, workload?: WorkloadSteps) => {
   const fanoutChildren = Math.max(0, Math.floor(input.fanoutChildren || 0));
   const familySize = fanoutChildren + 1;
   const baseWorkload = workload ?? MIXED_WORKLOAD;
@@ -1479,289 +1341,417 @@ export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, wor
     ...baseWorkload,
     turnsPerStep: baseWorkload.turnsPerStep.map((t) => t * familySize),
   };
+  return { fanoutChildren, familySize, selected };
+};
+
+const estimateBaseContext = (input: EstimationInputs, workload?: WorkloadSteps): EstimateBase => {
+  const shape = workloadForEstimate(input, workload);
   const profile = profileById(input.profileId);
   const offered = new Set(profile.tiers.map((t) => t.id));
-  const forcedRouteOffered = input.mode === 'auto' || offered.has(input.mode);
+  const forcedRouteOffered = offered.has(input.mode);
   const liveIdx = Math.max(0, profile.tiers.findIndex((t) => t.id === 'live'));
   const liveTier = profile.tiers[liveIdx];
-  const lambda = input.jobsPerHour / 3600;
-  const snapshot = effectiveSnapshot(input);
-  const pool = poolShape(input);
-  const peakRamGiB = input.activeSlots * input.vmMiB / 1024;
+  return {
+    input, ...shape, profile, offered, forcedRouteOffered, liveTier,
+    lambda: input.jobsPerHour / 3600,
+    snapshot: effectiveSnapshot(input),
+    pool: poolShape(input),
+    peakRamGiB: input.activeSlots * input.vmMiB / 1024,
+  };
+};
 
-  // Per-step option matrix: one standard eval per tier plus a hold-resident
-  // eval per frozen tier. Hold rate is the host slot rate scaled by the
-  // all-live baseline utilization (idle capacity has ~no shadow price;
-  // saturated capacity pays the full slot rate). Exogenous to the chosen
-  // mix so candidate costs stay comparable inside the exact search.
-  const liveEvals = selected.steps.map((step) => evalTurn(liveTier, step, input, profile, null));
-  const baselineUtil = input.activeSlots > 0
-    ? clamp01(lambda * selected.steps.reduce((sum, _step, i) => sum + selected.weights[i] * selected.turnsPerStep[i] * liveEvals[i].segment, 0) / input.activeSlots)
+const liveEvalsFor = (context: EstimateBase): TurnEval[] =>
+  context.selected.steps.map((step) => evalTurn(context.liveTier, step, context.input, context.profile, null));
+
+const baselineUtilization = (context: EstimateBase, liveEvals: readonly TurnEval[]): number =>
+  context.input.activeSlots > 0
+    ? clamp01(context.lambda * context.selected.steps.reduce((sum, _step, i) => sum + context.selected.weights[i] * context.selected.turnsPerStep[i] * liveEvals[i].segment, 0) / context.input.activeSlots)
     : 0;
-  const holdRatePerSecond = Math.max(0, input.hostUsdPerSlotHour) / 3600 * baselineUtil;
-  const matrix: TurnEval[][] = selected.steps.map((step, i) => {
-    const liveEv = liveEvals[i];
-    const evals: TurnEval[] = [];
-    for (const tier of profile.tiers) {
-      if (tier.id === 'live') { evals.push(liveEv); continue; }
-      evals.push(evalTurn(tier, step, input, profile, liveEv));
-      if (tier.freezeWhileWaiting) evals.push(evalTurn(tier, step, input, profile, liveEv, true, holdRatePerSecond));
-    }
-    return evals;
-  });
-  const liveOptIdx: number[] = matrix.map((evals) => Math.max(0, evals.findIndex((e) => e.tier.id === 'live')));
-  const optIdxOf = (i: number, route: Route, hold: boolean): number =>
-    matrix[i].findIndex((e) => e.tier.id === route && e.hold === hold);
-  const fixedIdx: (number | null)[] = selected.steps.map((step, i) => {
+
+/* Hold pricing uses all-live utilization so declared-plan costs stay comparable. */
+const stepEvaluations = (context: EstimateBase, step: Step, i: number, liveEvals: readonly TurnEval[], holdRatePerSecond: number): TurnEval[] => {
+  const liveEv = liveEvals[i];
+  const evals: TurnEval[] = [];
+  for (const tier of context.profile.tiers) {
+    if (tier.id === 'live') { evals.push(liveEv); continue; }
+    evals.push(evalTurn(tier, step, context.input, context.profile, liveEv));
+    if (tier.freezeWhileWaiting) evals.push(evalTurn(tier, step, context.input, context.profile, liveEv, true, holdRatePerSecond));
+  }
+  return evals;
+};
+
+const matrixFor = (context: EstimateBase, liveEvals: readonly TurnEval[], holdRatePerSecond: number): TurnEval[][] =>
+  context.selected.steps.map((step, i) => stepEvaluations(context, step, i, liveEvals, holdRatePerSecond));
+
+const optIdxOf = (matrix: readonly (readonly TurnEval[])[], i: number, route: Route, hold: boolean): number =>
+  matrix[i].findIndex((e) => e.tier.id === route && e.hold === hold);
+
+const fixedIndices = (context: EstimateBase, matrix: TurnEval[][], fixedRoutes?: Readonly<Record<string, Route>>): (number | null)[] =>
+  context.selected.steps.map((step, i) => {
     const route = fixedRoutes?.[step.id];
     if (!route) return null;
-    const idx = optIdxOf(i, route, false);
+    const idx = optIdxOf(matrix, i, route, false);
     return idx >= 0 ? idx : -2;
   });
-  const fixedInvalid = fixedIdx.includes(-2);
 
-  const aggregate = (assignment: readonly number[]): Mix => {
-    let active = 0, liveActive = 0, visits = 0, queueVisits = 0;
-    let frozenLatencyTotal = 0, latencyExtraTotal = 0;
-    let costPer1000 = 0, failurePerJob = 0;
-    let liveExpectedPer1000 = 0, batchExpected = 0, batchSnapshot = 0, turnsPer1000 = 0, hasBatch = false;
-    let boundWindowWaitPerJob = 0, boundFrozenVisitsPerJob = 0;
-    let allFrozenBounded = true, hasFrozen = false;
-    const brk = zeroBreakdown();
-    const routes: Mix['routes'][number][] = [];
-    for (let i = 0; i < selected.steps.length; i++) {
-      const step = selected.steps[i];
-      const m = selected.weights[i] * selected.turnsPerStep[i];
-      const chosen = matrix[i][assignment[i]];
-      const liveEv = matrix[i][liveOptIdx[i]];
-      turnsPer1000 += m * 1000;
-      active += m * chosen.segment;
-      liveActive += m * liveEv.segment;
-      visits += m * chosen.frozenVisits;
-      queueVisits += m * chosen.queueVisits;
-      frozenLatencyTotal += m * chosen.latency;
-      latencyExtraTotal += m * chosen.latencyExtra;
-      costPer1000 += m * chosen.expectedCost * 1000;
-      failurePerJob += m * chosen.failureProb;
-      if (chosen.tier.freezeWhileWaiting && !chosen.hold) {
-        hasFrozen = true;
-        boundFrozenVisitsPerJob += m * chosen.boundFrozenVisits;
-        if (chosen.tier.expirySeconds != null) {
-          boundWindowWaitPerJob += m * chosen.boundFrozenVisits * chosen.tier.expirySeconds;
-        } else allFrozenBounded = false;
-      }
-      addScaled(brk, chosen.cost, m * 1000);
-      routes.push({ id: step.id, label: step.label, route: chosen.tier.id, tierLabel: chosen.hold ? `${chosen.tier.label} · hold` : chosen.tier.label, endpoint: chosen.tier.endpoint });
-      liveExpectedPer1000 += m * liveEv.expectedCost * 1000;
-      const batchOptIdx = optIdxOf(i, 'batch', false);
-      if (batchOptIdx >= 0) {
-        hasBatch = true;
-        batchExpected += m * matrix[i][batchOptIdx].expectedCost * 1000;
-        batchSnapshot += m * matrix[i][batchOptIdx].cost.snapshot * 1000;
-      }
-    }
-    return {
-      profile, assignment, active, liveActive, visits, queueVisits,
-      frozenLatencyTotal, latencyExtraTotal, costPer1000,
-      failurePerJob, boundWindowWaitPerJob, boundFrozenVisitsPerJob,
-      allFrozenBounded: allFrozenBounded && hasFrozen, hasFrozen, brk, routes,
-      liveExpectedPer1000, batchExpectedPer1000: hasBatch ? batchExpected : null,
-      batchSnapshotPer1000: hasBatch ? batchSnapshot : null, turnsPer1000,
-      batchAvailable: offered.has('batch'), forcedRouteOffered,
-      sizingDiskGiB: null,
-    };
-  };
+const createEstimateContext = (input: EstimationInputs, workload?: WorkloadSteps, fixedRoutes?: Readonly<Record<string, Route>>): EstimateContext => {
+  const base = estimateBaseContext(input, workload);
+  const liveEvals = liveEvalsFor(base);
+  const baselineUtil = baselineUtilization(base, liveEvals);
+  const holdRatePerSecond = Math.max(0, input.hostUsdPerSlotHour) / 3600 * baselineUtil;
+  const matrix = matrixFor(base, liveEvals, holdRatePerSecond);
+  const liveOptIdx: number[] = matrix.map((evals) => Math.max(0, evals.findIndex((e) => e.tier.id === 'live')));
+  const fixedIdx = fixedIndices(base, matrix, fixedRoutes);
+  return { ...base, baselineUtil, matrix, liveOptIdx, fixedIdx, fixedInvalid: fixedIdx.includes(-2) };
+};
 
-  const assess = (mix: Mix): Assess => {
-    const offeredLoad = lambda * mix.active;
-    const stable = pool.perShardSlots > 0 && offeredLoad / pool.shards < pool.perShardSlots;
-    const meanVisitWait = stable ? meanWaitPerVisit(
-      pool.perShardSlots, offeredLoad / pool.shards, mix.active / Math.max(1e-9, mix.queueVisits),
-      input.arrivalVariation, input.serviceVariation,
-    ) : null;
-    const visitWaitTotal = stable && meanVisitWait !== null ? mix.queueVisits * meanVisitWait : 0;
-    const completion = stable
-      ? (mix.active + visitWaitTotal + mix.frozenLatencyTotal + mix.latencyExtraTotal) / familySize : null;
-    // Frozen residency includes resume: restore service per frozen attempt
-    // plus the mean slot wait of its restore visit.
-    const resumePerJob = stable && meanVisitWait !== null
-      ? mix.visits * (input.freezeRestoreSeconds + transferSeconds(input, snapshot) + meanVisitWait) : mix.visits * (input.freezeRestoreSeconds + transferSeconds(input, snapshot));
-    const meanFrozenJobs = stable && mix.visits > 0 ? little(lambda, mix.frozenLatencyTotal + resumePerJob) : null;
-    const meanFrozenDiskGiB = meanFrozenJobs === null ? null : meanFrozenJobs * snapshot / 1024;
-    const sizingFrozenJobs = meanFrozenJobs === null ? null : sizingJobs(meanFrozenJobs);
-    const sizingFrozenDiskGiB = sizingFrozenJobs === null ? null : sizingFrozenJobs * snapshot / 1024;
-    const boundResume = mix.boundFrozenVisitsPerJob * (input.freezeRestoreSeconds + transferSeconds(input, snapshot) + (meanVisitWait ?? 0));
-    const windowFrozenJobs = stable && mix.allFrozenBounded
-      ? little(lambda, mix.boundWindowWaitPerJob + boundResume) : null;
-    const windowFrozenDiskGiB = windowFrozenJobs === null ? null : windowFrozenJobs * snapshot / 1024;
-    const effectivePeakRamGiB = peakRamGiB;
-    const fitsMachine = effectivePeakRamGiB <= input.machineRamGiB
-      && (sizingFrozenDiskGiB === null || sizingFrozenDiskGiB <= input.machineDiskGiB);
-
-    let reason: string | null = null;
-    if (!forcedRouteOffered) {
-      reason = `route '${input.mode}' not offered by ${profile.id}`;
-    } else if (fixedInvalid) {
-      reason = `fixed route not offered by ${profile.id}`;
-    } else if (!stable) {
-      reason = `overloaded (offered ${offeredLoad.toFixed(1)} of ${pool.fleetSlots} slots)`;
-    } else if (input.deadlineSeconds !== null && completion !== null && completion > input.deadlineSeconds) {
-      reason = `deadline unmet (mean completion ${Math.round(completion)}s > ${input.deadlineSeconds}s)`;
-    } else if (!fitsMachine) {
-      reason = effectivePeakRamGiB > input.machineRamGiB
-        ? `peak RAM ${peakRamGiB.toFixed(1)} GiB exceeds machine ${input.machineRamGiB} GiB`
-        : `sizing disk ${sizingFrozenDiskGiB?.toFixed(1)} GiB exceeds machine ${input.machineDiskGiB} GiB`;
-    }
-    let violation = 0;
-    if (pool.fleetSlots > 0) violation += Math.max(0, offeredLoad / pool.fleetSlots - 1);
-    if (input.deadlineSeconds !== null && completion !== null && input.deadlineSeconds > 0) {
-      violation += Math.max(0, completion / input.deadlineSeconds - 1);
-    }
-    if (sizingFrozenDiskGiB !== null && input.machineDiskGiB > 0) {
-      violation += Math.max(0, sizingFrozenDiskGiB / input.machineDiskGiB - 1);
-    }
-    if (effectivePeakRamGiB > input.machineRamGiB && input.machineRamGiB > 0) {
-      violation += Math.max(0, effectivePeakRamGiB / input.machineRamGiB - 1);
-    }
-    mix.sizingDiskGiB = sizingFrozenDiskGiB;
-    return {
-      mix, offeredLoad, stable, meanVisitWait,
-      meanCompletionSeconds: completion,
-      meanFrozenJobs, meanFrozenDiskGiB, sizingFrozenJobs, sizingFrozenDiskGiB,
-      windowFrozenJobs, windowFrozenDiskGiB, fitsMachine,
-      feasible: reason === null, reason, violation,
-    };
-  };
-
-  // Preferred assignment: fixed pin > forced mode > cheapest per step.
-  const preferred: number[] = selected.steps.map((step, i) => {
-    const fixed = fixedIdx[i];
+// Declared assignment: fixed pin wins; otherwise the declared mode route.
+const preferredAssignment = (context: EstimateContext): number[] =>
+  context.selected.steps.map((_step, i) => {
+    const fixed = context.fixedIdx[i];
     if (fixed !== null && fixed >= 0) return fixed;
-    if (input.mode !== 'auto') {
-      const idx = optIdxOf(i, input.mode, false);
-      return idx >= 0 ? idx : liveOptIdx[i];
-    }
-    return matrix[i].indexOf(chooseEval(matrix[i], input.cacheMarginZ));
+    const idx = optIdxOf(context.matrix, i, context.input.mode, false);
+    return idx >= 0 ? idx : context.liveOptIdx[i];
   });
 
-  let finalMix = aggregate(preferred);
-  let final = assess(finalMix);
+type AggregateTotals = {
+  active: number;
+  liveActive: number;
+  visits: number;
+  queueVisits: number;
+  frozenLatencyTotal: number;
+  latencyExtraTotal: number;
+  costPer1000: number;
+  failurePerJob: number;
+  liveExpectedPer1000: number;
+  batchExpected: number;
+  batchSnapshot: number;
+  turnsPer1000: number;
+  hasBatch: boolean;
+  boundWindowWaitPerJob: number;
+  boundFrozenVisitsPerJob: number;
+  allFrozenBounded: boolean;
+  hasFrozen: boolean;
+  brk: CostBreakdown;
+  routes: Mix['routes'][number][];
+};
 
-  // Auto: exact search over the product of nondominated per-step tiers.
-  // Preferred is cost-only and can be infeasible under capacity/deadline/disk;
-  // this replaces the old budget-limited repair with an exact feasible min-cost
-  // choice and an all-live baseline guard.
-  if (input.mode === 'auto' && forcedRouteOffered && !fixedRoutes && !fixedInvalid) {
-    const allLive = [...liveOptIdx];
-    const allLiveMix = aggregate(allLive);
-    const allLiveAssess = assess(allLiveMix);
-    const candidates = selected.steps.map((_, i) => candidateTiers(matrix[i], liveOptIdx[i]));
-    const assignment = [...liveOptIdx];
-    const feasible: Assess[] = [];
-    const fallback: Assess[] = [];
-    const visit = (i: number): void => {
-      if (i < assignment.length) {
-        for (const t of candidates[i]) { assignment[i] = t; visit(i + 1); }
-        return;
-      }
-      const a = assess(aggregate(assignment));
-      if (a.feasible) feasible.push(a); else fallback.push(a);
-    };
-    visit(0);
-    const bestFeasible = feasible.reduce<Assess | null>((best, a) =>
-      !best || a.mix.costPer1000 < best.mix.costPer1000 - 1e-12 ? a : best, null);
-    const bestFallback = fallback.reduce<Assess | null>((best, a) =>
-      !best || a.violation < best.violation - 1e-12
-        || (Math.abs(a.violation - best.violation) <= 1e-12 && a.mix.costPer1000 < best.mix.costPer1000)
-        ? a : best, null);
-    if (!bestFeasible && !bestFallback) throw new Error('auto route search found no candidate');
-    const chosen = bestFeasible
-      ? (allLiveAssess.feasible
-        && bestFeasible.mix.costPer1000 >= (1 - TIE_MARGIN) * allLiveMix.costPer1000
-        ? allLiveAssess : bestFeasible)
-      : bestFallback;
-    if (chosen === null) throw new Error('auto route search found no candidate');
-    final = chosen;
-    finalMix = chosen.mix;
+const zeroAggregateTotals = (): AggregateTotals => ({
+  active: 0, liveActive: 0, visits: 0, queueVisits: 0,
+  frozenLatencyTotal: 0, latencyExtraTotal: 0, costPer1000: 0, failurePerJob: 0,
+  liveExpectedPer1000: 0, batchExpected: 0, batchSnapshot: 0, turnsPer1000: 0, hasBatch: false,
+  boundWindowWaitPerJob: 0, boundFrozenVisitsPerJob: 0, allFrozenBounded: true, hasFrozen: false,
+  brk: zeroBreakdown(), routes: [],
+});
+
+const addChosenTotals = (totals: AggregateTotals, chosen: TurnEval, liveEv: TurnEval, m: number): void => {
+  totals.turnsPer1000 += m * 1000;
+  totals.active += m * chosen.segment;
+  totals.liveActive += m * liveEv.segment;
+  totals.visits += m * chosen.frozenVisits;
+  totals.queueVisits += m * chosen.queueVisits;
+  totals.frozenLatencyTotal += m * chosen.latency;
+  totals.latencyExtraTotal += m * chosen.latencyExtra;
+  totals.costPer1000 += m * chosen.expectedCost * 1000;
+  totals.failurePerJob += m * chosen.failureProb;
+};
+
+const addFrozenBound = (totals: AggregateTotals, chosen: TurnEval, m: number): void => {
+  if (chosen.tier.freezeWhileWaiting && !chosen.hold) {
+    totals.hasFrozen = true;
+    totals.boundFrozenVisitsPerJob += m * chosen.boundFrozenVisits;
+    if (chosen.tier.expirySeconds != null) {
+      totals.boundWindowWaitPerJob += m * chosen.boundFrozenVisits * chosen.tier.expirySeconds;
+    } else totals.allFrozenBounded = false;
   }
+};
 
-  const mix = finalMix;
-  const batchTier = profile.tiers.find((t) => t.id === 'batch') ?? profile.tiers.find((t) => t.freezeWhileWaiting);
-  const snapshotCostPerAttemptUsd = batchTier ? snapshotCostForAttempt(input, tierWait(batchTier, input)) : 0;
+const addRouteAndBreakdown = (totals: AggregateTotals, step: Step, chosen: TurnEval, liveEv: TurnEval, m: number): void => {
+  addScaled(totals.brk, chosen.cost, m * 1000);
+  totals.routes.push({ id: step.id, label: step.label, route: chosen.tier.id, tierLabel: chosen.hold ? `${chosen.tier.label} · hold` : chosen.tier.label, endpoint: chosen.tier.endpoint });
+  totals.liveExpectedPer1000 += m * liveEv.expectedCost * 1000;
+};
+
+const addBatchBaseline = (context: EstimateContext, i: number, m: number, totals: AggregateTotals): void => {
+  const batchOptIdx = optIdxOf(context.matrix, i, 'batch', false);
+  if (batchOptIdx >= 0) {
+    totals.hasBatch = true;
+    totals.batchExpected += m * context.matrix[i][batchOptIdx].expectedCost * 1000;
+    totals.batchSnapshot += m * context.matrix[i][batchOptIdx].cost.snapshot * 1000;
+  }
+};
+
+const aggregateStep = (context: EstimateContext, assignment: readonly number[], i: number, totals: AggregateTotals): void => {
+  const step = context.selected.steps[i];
+  const m = context.selected.weights[i] * context.selected.turnsPerStep[i];
+  const chosen = context.matrix[i][assignment[i]];
+  const liveEv = context.matrix[i][context.liveOptIdx[i]];
+  addChosenTotals(totals, chosen, liveEv, m);
+  addFrozenBound(totals, chosen, m);
+  addRouteAndBreakdown(totals, step, chosen, liveEv, m);
+  addBatchBaseline(context, i, m, totals);
+};
+
+const mixFromTotals = (context: EstimateContext, assignment: readonly number[], totals: AggregateTotals): Mix => ({
+  profile: context.profile, assignment,
+  active: totals.active, liveActive: totals.liveActive, visits: totals.visits, queueVisits: totals.queueVisits,
+  frozenLatencyTotal: totals.frozenLatencyTotal, latencyExtraTotal: totals.latencyExtraTotal, costPer1000: totals.costPer1000,
+  failurePerJob: totals.failurePerJob, boundWindowWaitPerJob: totals.boundWindowWaitPerJob, boundFrozenVisitsPerJob: totals.boundFrozenVisitsPerJob,
+  allFrozenBounded: totals.allFrozenBounded && totals.hasFrozen, hasFrozen: totals.hasFrozen, brk: totals.brk, routes: totals.routes,
+  liveExpectedPer1000: totals.liveExpectedPer1000, batchExpectedPer1000: totals.hasBatch ? totals.batchExpected : null,
+  batchSnapshotPer1000: totals.hasBatch ? totals.batchSnapshot : null, turnsPer1000: totals.turnsPer1000,
+  batchAvailable: context.offered.has('batch'), forcedRouteOffered: context.forcedRouteOffered,
+  sizingDiskGiB: null,
+});
+
+const aggregate = (context: EstimateContext, assignment: readonly number[]): Mix => {
+  const totals = zeroAggregateTotals();
+  for (let i = 0; i < context.selected.steps.length; i++) {
+    aggregateStep(context, assignment, i, totals);
+  }
+  return mixFromTotals(context, assignment, totals);
+};
+
+type AssessmentFacts = {
+  offeredLoad: number;
+  stable: boolean;
+  meanVisitWait: number | null;
+  completion: number | null;
+  meanFrozenJobs: number | null;
+  meanFrozenDiskGiB: number | null;
+  sizingFrozenJobs: number | null;
+  sizingFrozenDiskGiB: number | null;
+  windowFrozenJobs: number | null;
+  windowFrozenDiskGiB: number | null;
+  fitsMachine: boolean;
+  effectivePeakRamGiB: number;
+};
+
+const queueAssessment = (context: EstimateContext, mix: Mix) => {
+  const offeredLoad = context.lambda * mix.active;
+  const stable = context.pool.perShardSlots > 0 && offeredLoad / context.pool.shards < context.pool.perShardSlots;
+  const meanVisitWait = stable ? meanWaitPerVisit(
+    context.pool.perShardSlots, offeredLoad / context.pool.shards, mix.active / Math.max(1e-9, mix.queueVisits),
+    context.input.arrivalVariation, context.input.serviceVariation,
+  ) : null;
+  const visitWaitTotal = stable && meanVisitWait !== null ? mix.queueVisits * meanVisitWait : 0;
+  const completion = stable
+    ? (mix.active + visitWaitTotal + mix.frozenLatencyTotal + mix.latencyExtraTotal) / context.familySize : null;
+  return { offeredLoad, stable, meanVisitWait, completion };
+};
+
+/* Frozen residency includes restore service and the restore visit's queue wait. */
+const resumePerJobFor = (context: EstimateContext, mix: Mix, stable: boolean, meanVisitWait: number | null): number =>
+  stable && meanVisitWait !== null
+    ? mix.visits * (context.input.freezeRestoreSeconds + transferSeconds(context.input, context.snapshot) + meanVisitWait)
+    : mix.visits * (context.input.freezeRestoreSeconds + transferSeconds(context.input, context.snapshot));
+
+const meanFrozenAssessment = (context: EstimateContext, mix: Mix, stable: boolean, meanVisitWait: number | null) => {
+  const resumePerJob = resumePerJobFor(context, mix, stable, meanVisitWait);
+  const meanFrozenJobs = stable && mix.visits > 0 ? little(context.lambda, mix.frozenLatencyTotal + resumePerJob) : null;
+  const meanFrozenDiskGiB = meanFrozenJobs === null ? null : meanFrozenJobs * context.snapshot / 1024;
+  const sizingFrozenJobs = meanFrozenJobs === null ? null : sizingJobs(meanFrozenJobs);
+  const sizingFrozenDiskGiB = sizingFrozenJobs === null ? null : sizingFrozenJobs * context.snapshot / 1024;
+  return { meanFrozenJobs, meanFrozenDiskGiB, sizingFrozenJobs, sizingFrozenDiskGiB };
+};
+
+const windowFrozenAssessment = (context: EstimateContext, mix: Mix, stable: boolean, meanVisitWait: number | null) => {
+  const boundResume = mix.boundFrozenVisitsPerJob * (context.input.freezeRestoreSeconds + transferSeconds(context.input, context.snapshot) + (meanVisitWait ?? 0));
+  const windowFrozenJobs = stable && mix.allFrozenBounded
+    ? little(context.lambda, mix.boundWindowWaitPerJob + boundResume) : null;
+  const windowFrozenDiskGiB = windowFrozenJobs === null ? null : windowFrozenJobs * context.snapshot / 1024;
+  return { windowFrozenJobs, windowFrozenDiskGiB };
+};
+
+const machineFitFor = (context: EstimateContext, sizingFrozenDiskGiB: number | null, effectivePeakRamGiB: number): boolean =>
+  effectivePeakRamGiB <= context.input.machineRamGiB
+  && (sizingFrozenDiskGiB === null || sizingFrozenDiskGiB <= context.input.machineDiskGiB);
+
+const infeasibilityReason = (context: EstimateContext, facts: AssessmentFacts): string | null => {
+  if (!context.forcedRouteOffered) return `route '${context.input.mode}' not offered by ${context.profile.id}`;
+  if (context.fixedInvalid) return `fixed route not offered by ${context.profile.id}`;
+  if (!facts.stable) return `overloaded (offered ${facts.offeredLoad.toFixed(1)} of ${context.pool.fleetSlots} slots)`;
+  if (context.input.deadlineSeconds !== null && facts.completion !== null && facts.completion > context.input.deadlineSeconds) {
+    return `deadline unmet (mean completion ${Math.round(facts.completion)}s > ${context.input.deadlineSeconds}s)`;
+  }
+  if (!facts.fitsMachine) return facts.effectivePeakRamGiB > context.input.machineRamGiB
+    ? `peak RAM ${context.peakRamGiB.toFixed(1)} GiB exceeds machine ${context.input.machineRamGiB} GiB`
+    : `sizing disk ${facts.sizingFrozenDiskGiB?.toFixed(1)} GiB exceeds machine ${context.input.machineDiskGiB} GiB`;
+  return null;
+};
+
+const violationFor = (context: EstimateContext, facts: AssessmentFacts): number => {
+  let violation = 0;
+  if (context.pool.fleetSlots > 0) violation += Math.max(0, facts.offeredLoad / context.pool.fleetSlots - 1);
+  if (context.input.deadlineSeconds !== null && facts.completion !== null && context.input.deadlineSeconds > 0) {
+    violation += Math.max(0, facts.completion / context.input.deadlineSeconds - 1);
+  }
+  if (facts.sizingFrozenDiskGiB !== null && context.input.machineDiskGiB > 0) {
+    violation += Math.max(0, facts.sizingFrozenDiskGiB / context.input.machineDiskGiB - 1);
+  }
+  if (facts.effectivePeakRamGiB > context.input.machineRamGiB && context.input.machineRamGiB > 0) {
+    violation += Math.max(0, facts.effectivePeakRamGiB / context.input.machineRamGiB - 1);
+  }
+  return violation;
+};
+
+const assess = (context: EstimateContext, mix: Mix): Assess => {
+  const queue = queueAssessment(context, mix);
+  const frozen = meanFrozenAssessment(context, mix, queue.stable, queue.meanVisitWait);
+  const window = windowFrozenAssessment(context, mix, queue.stable, queue.meanVisitWait);
+  const effectivePeakRamGiB = context.peakRamGiB;
+  const fitsMachine = machineFitFor(context, frozen.sizingFrozenDiskGiB, effectivePeakRamGiB);
+  const facts: AssessmentFacts = { ...queue, ...frozen, ...window, effectivePeakRamGiB, fitsMachine };
+  const reason = infeasibilityReason(context, facts);
+  const violation = violationFor(context, facts);
+  mix.sizingDiskGiB = facts.sizingFrozenDiskGiB;
+  return {
+    mix, offeredLoad: facts.offeredLoad, stable: facts.stable, meanVisitWait: facts.meanVisitWait,
+    meanCompletionSeconds: facts.completion,
+    meanFrozenJobs: facts.meanFrozenJobs, meanFrozenDiskGiB: facts.meanFrozenDiskGiB,
+    sizingFrozenJobs: facts.sizingFrozenJobs, sizingFrozenDiskGiB: facts.sizingFrozenDiskGiB,
+    windowFrozenJobs: facts.windowFrozenJobs, windowFrozenDiskGiB: facts.windowFrozenDiskGiB, fitsMachine,
+    feasible: reason === null, reason, violation,
+  };
+};
+
+type Economics = {
+  snapshotCostPerAttemptUsd: number;
+  batchApiSavingPer1000: number | null;
+  breakEvenSnapshotPerAttemptUsd: number | null;
+  liveRamHours: number;
+  planRamHours: number;
+};
+
+const economicSummary = (context: EstimateContext, mix: Mix): Economics => {
+  const batchTier = context.profile.tiers.find((t) => t.id === 'batch') ?? context.profile.tiers.find((t) => t.freezeWhileWaiting);
+  const snapshotCostPerAttemptUsd = batchTier ? snapshotCostForAttempt(context.input, tierWait(batchTier, context.input)) : 0;
   const batchApiSavingPer1000 = mix.batchExpectedPer1000 !== null && mix.batchSnapshotPer1000 !== null
     ? mix.liveExpectedPer1000 - (mix.batchExpectedPer1000 - mix.batchSnapshotPer1000) : null;
   const breakEvenSnapshotPerAttemptUsd = batchApiSavingPer1000 === null ? null
     : mix.turnsPer1000 > 0 ? Math.max(0, batchApiSavingPer1000) / mix.turnsPer1000 : 0;
-  const liveRamHours = 1000 * (mix.liveActive * input.vmMiB / 1024) / 3600;
-  const autoRamHours = 1000 * (mix.active * input.vmMiB / 1024 + mix.visits * input.freezeRestoreSeconds * input.suspendedKiB / 1_048_576 + mix.frozenLatencyTotal * input.suspendedKiB / 1_048_576) / 3600;
+  const liveRamHours = 1000 * (mix.liveActive * context.input.vmMiB / 1024) / 3600;
+  const planRamHours = 1000 * (mix.active * context.input.vmMiB / 1024 + mix.visits * context.input.freezeRestoreSeconds * context.input.suspendedKiB / 1_048_576 + mix.frozenLatencyTotal * context.input.suspendedKiB / 1_048_576) / 3600;
+  return { snapshotCostPerAttemptUsd, batchApiSavingPer1000, breakEvenSnapshotPerAttemptUsd, liveRamHours, planRamHours };
+};
 
-  // Baselines are unscreened expected costs: they come from the final mix's
-  // aggregates regardless of feasibility. Only the chosen plan's cost,
-  // breakdown, and saving are gated on feasibility.
-  const costs = {
-    liveExpectedCostPer1000: mix.liveExpectedPer1000,
-    batchExpectedCostPer1000: mix.batchExpectedPer1000,
-    expectedCostPer1000: final.feasible ? mix.costPer1000 : null,
-    costsPer1000: final.feasible ? mix.brk : null,
-    savingVsLive: final.feasible && mix.liveExpectedPer1000 > 0
-      ? 1 - mix.costPer1000 / mix.liveExpectedPer1000 : null,
-  };
+type CostSummary = Pick<Output, 'liveExpectedCostPer1000' | 'batchExpectedCostPer1000' | 'expectedCostPer1000' | 'costsPer1000' | 'savingVsLive'>;
 
+// Baselines stay unscreened; only chosen-plan cost and saving are feasibility-gated.
+const costSummary = (mix: Mix, final: Assess): CostSummary => ({
+  liveExpectedCostPer1000: mix.liveExpectedPer1000,
+  batchExpectedCostPer1000: mix.batchExpectedPer1000,
+  expectedCostPer1000: final.feasible ? mix.costPer1000 : null,
+  costsPer1000: final.feasible ? mix.brk : null,
+  savingVsLive: final.feasible && mix.liveExpectedPer1000 > 0
+    ? 1 - mix.costPer1000 / mix.liveExpectedPer1000 : null,
+});
+
+const baseNotes = (context: EstimateContext, mix: Mix): string[] => {
   const notes: string[] = [];
   notes.push('failureRate: expected failed turns per job (runs fail when any turn exhausts retries; live fallback succeeds once on live when retryCount>=1)');
   notes.push('costsPer1000: expected breakdown (clock-discounted, expiry/retry blended); parts sum to expectedCostPer1000 (chosen plan)');
   notes.push(`liveExpectedCostPer1000: unscreened all-live expected cost (expiry/retry blended) for ${mix.profile.id}; reported even when the chosen plan is infeasible`);
   if (mix.batchExpectedPer1000 !== null) notes.push(`batchExpectedCostPer1000: unscreened all-batch expected cost (expiry/retry blended) for ${mix.profile.id}; reported even when the chosen plan is infeasible`);
   else notes.push('batchExpectedCostPer1000: null — profile offers no batch API');
-  notes.push(input.cacheMode === 'measured'
+  notes.push(context.input.cacheMode === 'measured'
     ? 'cacheMode measured: liveCache/batchCache/newTokenShare read as measured — no TTL decay, no second minimum/recompute gate on actual hits'
-    : 'cacheMode estimated: caller-predicted prefix/read shares with fitted survival and per-class write pricing; auto margin adds z·sd cache uncertainty to the flat tie margin');
-  notes.push(`payment ${input.payment}: fee ${(feeRateFor(input, mix.profile) * 100).toFixed(2)}% on discounted API token cost`);
-  if (mix.profile.clock) notes.push(`offPeakShare ${input.offPeakShare.toFixed(4)}: share of discounted token spend at ${mix.profile.clock.offPeakMultiplier}x (harmonic factor ${clockFactorFor(mix.profile, input).toFixed(4)})`);
+    : 'cacheMode estimated: caller-predicted prefix/read shares with fitted survival and per-class write pricing');
+  notes.push(`payment ${context.input.payment}: fee ${(feeRateFor(context.input, mix.profile) * 100).toFixed(2)}% on discounted API token cost`);
+  if (mix.profile.clock) notes.push(`offPeakShare ${context.input.offPeakShare.toFixed(4)}: share of discounted token spend at ${mix.profile.clock.offPeakMultiplier}x (harmonic factor ${clockFactorFor(mix.profile, context.input).toFixed(4)})`);
+  return notes;
+};
+
+const addFrozenNotes = (notes: string[], mix: Mix): void => {
   if (mix.hasFrozen && !mix.allFrozenBounded) notes.push('windowFrozen*: null — not every frozen turn has a hard expiry bound (no extrapolation from mixed tiers)');
   if (mix.hasFrozen && mix.allFrozenBounded) notes.push('windowFrozen*: expiry-bound residency; includes resume (restore) delay');
-  notes.push(input.snapshotCostOverrideUsd !== null
-    ? `snapshotCostPerAttemptUsd: $${snapshotCostPerAttemptUsd.toFixed(5)} (flat override, scaled by snapshotMiB/128)`
-    : `snapshotCostPerAttemptUsd: $${snapshotCostPerAttemptUsd.toFixed(5)} derived (2×freezeRestoreSeconds at $${input.hostUsdPerSlotHour}/slot-hour + snapshot GiB write/storage); hold-resident turns pay wait×slot-rate×baseline utilization (${(baselineUtil * 100).toFixed(0)}%) instead`);
-  const cacheScaleNote = batchCacheScaleNote(input.batchCacheScale);
-  if (cacheScaleNote) notes.push(cacheScaleNote);
-  if (fanoutChildren > 0) notes.push(`fanout 1:${fanoutChildren}: ${familySize} independent agents per run, one VM each; turns, frozen visits, snapshot disk and slot load scale x${familySize}; completion is the per-member critical path; each agent claims its next turn-job individually — no gang resume, no lockstep freeze`);
-  if (pool.shards > 1) notes.push(`queue shards ${pool.shards}: each shard is its own pool of ${pool.perShardSlots} slots (fleet ${pool.fleetSlots}); equal total slots wait longer than one pool — the pooling cost of affinity partitioning`);
-  if (clamp01(input.rootCacheHitShare) < 1) notes.push(`root cache hit share ${pctLabel(input.rootCacheHitShare)}: the miss share pays delta transfer ($${numLabel(input.transferUsdPerGiB)}/GiB at ${numLabel(input.transferGiBPerSecond)} GiB/s) on every snapshot cycle`);
+};
 
-  return {
-    feasible: final.feasible,
-    reason: final.reason,
-    failureRate: mix.failurePerJob,
-    notes,
-    stable: final.stable,
-    utilization: final.feasible && final.stable && pool.fleetSlots > 0 ? final.offeredLoad / pool.fleetSlots : null,
-    offeredLoad: final.offeredLoad,
-    shards: pool.shards,
-    fleetSlots: pool.fleetSlots,
-    meanSlotWaitSeconds: final.feasible && final.meanVisitWait !== null ? final.meanVisitWait : null,
-    meanCompletionSeconds: final.feasible ? final.meanCompletionSeconds : null,
-    perTaskActiveSeconds: mix.active,
-    fanoutChildren,
-    familySize,
-    batchVisitsPerJob: mix.visits,
-    meanFrozenJobs: final.feasible ? final.meanFrozenJobs : null,
-    meanFrozenDiskGiB: final.feasible ? final.meanFrozenDiskGiB : null,
-    sizingFrozenJobs: final.feasible ? final.sizingFrozenJobs : null,
-    sizingFrozenDiskGiB: final.feasible ? final.sizingFrozenDiskGiB : null,
-    windowFrozenJobs: final.feasible ? final.windowFrozenJobs : null,
-    windowFrozenDiskGiB: final.feasible ? final.windowFrozenDiskGiB : null,
-    peakRamGiB,
-    fitsMachine: final.fitsMachine,
-    snapshotWritesGiBPer1000: mix.visits * 1000 * snapshot / 1024,
-    routes: mix.routes,
-    batchAvailable: mix.batchAvailable,
-    ...costs,
-    autoRamHoursPer1000: autoRamHours,
-    liveRamHoursPer1000: liveRamHours,
-    ramSaving: 1 - autoRamHours / liveRamHours,
-    snapshotCostPerAttemptUsd,
-    batchApiSavingPer1000,
-    breakEvenSnapshotPerAttemptUsd,
-  };
+const addSnapshotNotes = (context: EstimateContext, notes: string[], snapshotCostPerAttemptUsd: number): void => {
+  notes.push(context.input.snapshotCostOverrideUsd !== null
+    ? `snapshotCostPerAttemptUsd: $${snapshotCostPerAttemptUsd.toFixed(5)} (flat override, scaled by snapshotMiB/128)`
+    : `snapshotCostPerAttemptUsd: $${snapshotCostPerAttemptUsd.toFixed(5)} derived (2×freezeRestoreSeconds at $${context.input.hostUsdPerSlotHour}/slot-hour + snapshot GiB write/storage); hold-resident turns pay wait×slot-rate×baseline utilization (${(context.baselineUtil * 100).toFixed(0)}%) instead`);
+  const cacheScaleNote = batchCacheScaleNote(context.input.batchCacheScale);
+  if (cacheScaleNote) notes.push(cacheScaleNote);
+};
+
+const addShapeNotes = (context: EstimateContext, notes: string[]): void => {
+  if (context.fanoutChildren > 0) notes.push(`fanout 1:${context.fanoutChildren}: ${context.familySize} independent agents per run, one VM each; turns, frozen visits, snapshot disk and slot load scale x${context.familySize}; completion is the per-member critical path; each agent claims its next turn-job individually — no gang resume, no lockstep freeze`);
+  if (context.pool.shards > 1) notes.push(`queue shards ${context.pool.shards}: each shard is its own pool of ${context.pool.perShardSlots} slots (fleet ${context.pool.fleetSlots}); equal total slots wait longer than one pool — the pooling cost of affinity partitioning`);
+  if (clamp01(context.input.rootCacheHitShare) < 1) notes.push(`root cache hit share ${pctLabel(context.input.rootCacheHitShare)}: the miss share pays delta transfer ($${numLabel(context.input.transferUsdPerGiB)}/GiB at ${numLabel(context.input.transferGiBPerSecond)} GiB/s) on every snapshot cycle`);
+};
+
+const estimateNotes = (context: EstimateContext, mix: Mix, snapshotCostPerAttemptUsd: number): string[] => {
+  const notes = baseNotes(context, mix);
+  addFrozenNotes(notes, mix);
+  addSnapshotNotes(context, notes, snapshotCostPerAttemptUsd);
+  addShapeNotes(context, notes);
+  return notes;
+};
+
+const planStatusOutput = (context: EstimateContext, mix: Mix, final: Assess, notes: string[]) => ({
+  feasible: final.feasible,
+  reason: final.reason,
+  failureRate: mix.failurePerJob,
+  notes,
+  stable: final.stable,
+  utilization: final.feasible && final.stable && context.pool.fleetSlots > 0 ? final.offeredLoad / context.pool.fleetSlots : null,
+  offeredLoad: final.offeredLoad,
+  shards: context.pool.shards,
+  fleetSlots: context.pool.fleetSlots,
+  meanSlotWaitSeconds: final.feasible && final.meanVisitWait !== null ? final.meanVisitWait : null,
+  meanCompletionSeconds: final.feasible ? final.meanCompletionSeconds : null,
+});
+
+const workloadOutput = (context: EstimateContext, mix: Mix, final: Assess) => ({
+  perTaskActiveSeconds: mix.active,
+  fanoutChildren: context.fanoutChildren,
+  familySize: context.familySize,
+  batchVisitsPerJob: mix.visits,
+  meanFrozenJobs: final.feasible ? final.meanFrozenJobs : null,
+  meanFrozenDiskGiB: final.feasible ? final.meanFrozenDiskGiB : null,
+  sizingFrozenJobs: final.feasible ? final.sizingFrozenJobs : null,
+  sizingFrozenDiskGiB: final.feasible ? final.sizingFrozenDiskGiB : null,
+  windowFrozenJobs: final.feasible ? final.windowFrozenJobs : null,
+  windowFrozenDiskGiB: final.feasible ? final.windowFrozenDiskGiB : null,
+});
+
+const machineOutput = (context: EstimateContext, mix: Mix, final: Assess) => ({
+  peakRamGiB: context.peakRamGiB,
+  fitsMachine: final.fitsMachine,
+  snapshotWritesGiBPer1000: mix.visits * 1000 * context.snapshot / 1024,
+  routes: mix.routes,
+  batchAvailable: mix.batchAvailable,
+});
+
+const ramOutput = (economics: Economics) => ({
+  planRamHoursPer1000: economics.planRamHours,
+  liveRamHoursPer1000: economics.liveRamHours,
+  ramSaving: 1 - economics.planRamHours / economics.liveRamHours,
+});
+
+const snapshotOutput = (economics: Economics) => ({
+  snapshotCostPerAttemptUsd: economics.snapshotCostPerAttemptUsd,
+  batchApiSavingPer1000: economics.batchApiSavingPer1000,
+  breakEvenSnapshotPerAttemptUsd: economics.breakEvenSnapshotPerAttemptUsd,
+});
+
+const outputFor = (context: EstimateContext, mix: Mix, final: Assess, economics: Economics, costs: CostSummary, notes: string[]): Output => ({
+  ...planStatusOutput(context, mix, final, notes),
+  ...workloadOutput(context, mix, final),
+  ...machineOutput(context, mix, final),
+  ...costs,
+  ...ramOutput(economics),
+  ...snapshotOutput(economics),
+});
+
+export const estimateQueue = (input: EstimationInputs = ESTIMATION_DEFAULTS, workload?: WorkloadSteps, fixedRoutes?: Readonly<Record<string, Route>>): Output => {
+  const context = createEstimateContext(input, workload, fixedRoutes);
+  const preferred = preferredAssignment(context);
+  const mix = aggregate(context, preferred);
+  const final = assess(context, mix);
+  const economics = economicSummary(context, mix);
+  const costs = costSummary(mix, final);
+  const notes = estimateNotes(context, mix, economics.snapshotCostPerAttemptUsd);
+  return outputFor(context, mix, final, economics, costs, notes);
 };

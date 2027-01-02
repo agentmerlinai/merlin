@@ -22,6 +22,11 @@ export const copilotDocsUrl = 'https://docs.github.com/en/copilot/concepts/agent
 export const firecrackerSnapshotUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md';
 export const firecrackerGettingStartedUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md';
 export const firecrackerCloneNetworkUrl = 'https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/network-for-clones.md';
+/* Operator routing policy external issue references — hosted once here. */
+export const litellmAliasIssueUrl = 'https://github.com/BerriAI/litellm/issues/21665';
+export const litellmFallbackIssueUrl = 'https://github.com/BerriAI/litellm/issues/55964';
+export const zeroclawFallbackIssueUrl = 'https://github.com/zeroclaw-labs/zeroclaw/issues/8138';
+export const agentgatewayCacheIssueUrl = 'https://github.com/agentgateway/agentgateway/issues/2572';
 export const awsSpotTerminationUrl = 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html';
 export const awsSpotUrl = 'https://aws.amazon.com/ec2/spot/';
 /* Provider Spot list maxima ("many types"), compute only — home and Durability

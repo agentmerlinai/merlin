@@ -8,8 +8,14 @@ export const HOME_LOADERS = {
   'mark-orbit': async () => ({ default: (await import('../../../islands/mark-orbit/MarkOrbit')).MarkOrbit }),
   'cost-cut': async () => {
     const { costCutFor } = await import('./cost-cut/CostCut');
-    const costs = document.querySelector<HTMLElement>('[data-oxford-usd]')?.dataset;
-    return { default: costCutFor(Number(costs?.liveUsd), Number(costs?.oxfordUsd)) };
+    /* Rebuild the exact server inputs from SSR data-* values so hydration
+       matches byte for byte; no pricing model enters the home bundle. */
+    const costs = document.querySelector<HTMLElement>('.cost-cut')?.dataset;
+    return { default: costCutFor({
+      baselineLabel: costs?.baselineLabel ?? '', policyLabel: costs?.policyLabel ?? '',
+      baselineUsd: Number(costs?.baselineUsd), policyUsd: Number(costs?.policyUsd),
+      note: costs?.note ?? '',
+    }) };
   },
   'disposable-hosts': async () => ({ default: (await import('./disposable-hosts/DisposableHosts')).DisposableHosts }),
   'sealed-lockers': async () => ({ default: (await import('./sealed-lockers/SealedLockers')).SealedLockers }),

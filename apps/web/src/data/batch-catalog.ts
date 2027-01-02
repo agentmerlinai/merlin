@@ -1,10 +1,10 @@
-/* Public estimator contract. Facts are pinned to CATALOG_DATE; no runtime fetches or Auto-rate blending. */
+/* Public estimator contract. Facts are pinned to CATALOG_DATE; no runtime fetches or blended-rate pricing. */
 import { DIRECT_PROFILES } from './batch-catalog-direct.ts';
 import { OPENROUTER_PROFILES } from './batch-catalog-openrouter.ts';
 import type { Price, ProviderProfile, Route, Tier } from './batch-catalog-shared.ts';
 
 export {
-  CATALOG_DATE, DEEPSEEK_OFF_PEAK_SHARE, OPENROUTER_FEES,
+  CATALOG_DATE, DEEPSEEK_OFF_PEAK_SHARE, OPENAI_ULTRAFAST_POST_PROMO_MULTIPLIER, OPENAI_ULTRAFAST_PROMO_MULTIPLIER, OPENROUTER_FEES,
 } from './batch-catalog-shared.ts';
 export type {
   Route, Price, CacheWrite, Cache, Tier, ProviderProfile,

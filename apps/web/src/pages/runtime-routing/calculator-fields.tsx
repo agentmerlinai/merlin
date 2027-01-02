@@ -55,9 +55,11 @@ export function SelectField({ id, label, value, onChange, children }: {
   );
 }
 
-export function Stat({ label, value }: { label: string; value: ReactNode }) {
+export function Stat({ label, value, className = 'batch-calc-stat', ...rest }: {
+  label: string; value: ReactNode; className?: string;
+} & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className="batch-calc-stat">
+    <div className={className} {...rest}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>

@@ -1,5 +1,5 @@
 /* Batch workload facts and shared math: step templates, hardware, simulation
-   constants, tie margin, snapshot cost, and Poisson sizing. This module owns
+   constants, snapshot cost, and Poisson sizing. This module owns
    no provider pricing — route/tier/price facts live in batch-catalog.ts.
 
    Token and cache columns on Step are MEASURED values from the workload
@@ -44,9 +44,6 @@ export type Step = {
   /* Slack quantiles [p10, p25, p50, p75, p90] in seconds to the next
      interactive deadline; absent = deadline feasibility is the caller's rule. */
   readonly slackQuantiles?: SlackQuantiles;
-  /* Optional task-boundary flag: cross-profile routing is locked to task
-     boundaries when EstimationInputs.sessionLocked is true (default). */
-  readonly taskBoundary?: boolean;
 };
 
 export const WORKLOADS: readonly Workload[] = [
@@ -71,9 +68,6 @@ export const STEPS: readonly Step[] = [
   { id: 'implement-migration', workload: 'migration', label: 'Implement migration', inputTokens: 65_000, outputTokens: 6_000, liveCache: 0.7, batchCache: 0.5, newTokenShare: 0.05, toolSeconds: 90 },
   { id: 'repair-migration', workload: 'migration', label: 'Repair migration', inputTokens: 80_000, outputTokens: 1_000, liveCache: 0.9, batchCache: 0.2, newTokenShare: 0.02, toolSeconds: 0 },
 ];
-
-/* A discounted tier must beat live expected cost by this margin (2%). */
-export const TIE_MARGIN = 0.02;
 
 export const SIMULATION = {
   tasksPerWorkload: 1_000,
@@ -100,6 +94,12 @@ export const suspendCostFor = (snapshotMiB: number): number =>
 export const sizingJobs = (meanJobs: number): number => meanJobs + 3 * Math.sqrt(Math.max(0, meanJobs));
 
 export const formatUsd = (value: number): string => `$${value.toFixed(2)}`;
+export const formatSignedUsd = (value: number, digits = 2): string => {
+  if (Math.abs(value) < 1e-9) return `$${(0).toFixed(digits)}`;
+  return `${value < 0 ? '-' : '+'}$${Math.abs(value).toFixed(digits)}`;
+};
 export const formatPercent = (fraction: number, digits = 1): string => `${(fraction * 100).toFixed(digits)}%`;
+export const formatSignedPercent = (fraction: number, digits = 1): string =>
+  `${fraction > 0 ? '+' : ''}${formatPercent(fraction, digits)}`;
 export const formatNumber = (value: number, digits = 1): string => value.toFixed(digits);
 export const formatCoeff = (value: number): string => value.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');

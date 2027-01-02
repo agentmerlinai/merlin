@@ -74,7 +74,7 @@ export const HOME: Home = {
   kind: 'home',
   title: 'Merlin — Cheaper agents. Sealed sandboxes. Factory magic.',
   description:
-    'An agent factory runtime that keeps your model and compares API costs before each request. Spot hosts, zero standing secrets.',
+    'An agent factory runtime with an operator routing policy: declare provider, model, tier, and cache TTL in YAML. Spot hosts, zero standing secrets.',
 };
 
 export type DocumentNode = {
@@ -102,7 +102,7 @@ const DOCUMENTS: DocumentNode[] = [
     kind: 'runtime-overview',
     title: 'Merlin runtime — architecture',
     description:
-      'Your model never changes. Compare route and cache costs, pause agents during deferred calls, and run on Spot hosts without guest credentials.',
+      'Your routing policy declares provider, model, tier, and cache TTL. Pause agents during deferred calls and run on Spot hosts without guest credentials.',
     children: [
       {
         id: 'runtime-freeze-and-resume',
@@ -133,12 +133,12 @@ const DOCUMENTS: DocumentNode[] = [
       },
       {
         id: 'runtime-routing',
-        label: 'Routing cost',
+        label: 'Routing policy',
         path: '/runtime/routing/',
         kind: 'runtime-routing',
-        title: 'Merlin runtime — routing & cost',
+        title: 'Merlin runtime — routing policy',
         description:
-          'Oxford compares route and cache costs without changing the model. Replay a conversation, compare fixed policies, and check how prefix assumptions, queue waits and optional cache warming affect the results.',
+          'An illustrative Claude Code PR review from factory defaults to a declared Merlin routing policy: model fit, cache TTLs, API classes, provider pins, and the YAML policy contract.',
       },
       {
         id: 'runtime-queueing',
@@ -178,6 +178,9 @@ const DOCUMENTS: DocumentNode[] = [
       },
     ],
   },
+  // Naming rule: proper nouns come from Arthurian lore only (Merlin, Galahad);
+  // features and mechanisms use functional labels (Routing policy). Kingsman
+  // tailoring names and seam-grid labels are retired.
   {
     id: 'galahad',
     group: 'How work runs',

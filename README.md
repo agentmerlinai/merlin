@@ -9,7 +9,7 @@
 
 ![Status: under construction](https://img.shields.io/badge/status-under_construction-orange?style=flat-square)
 
-Merlin is an agent factory runtime in development that never switches your model. Warm prompts stay cheap on the Live API; cold work uses the Batch API. Agents run on Spot, survive lost hosts, and hold zero standing secrets.
+Merlin is an agent factory runtime in development with an operator routing policy, never an automatic router. You declare the provider, model, API tier, and cache TTL; Merlin applies them at its localhost proxy and follows your explicit fallback rules. Agents run on Spot, survive lost hosts, and hold zero standing secrets.
 
 ## Developing Merlin
 

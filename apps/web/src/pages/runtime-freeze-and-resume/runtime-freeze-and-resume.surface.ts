@@ -6,7 +6,7 @@ import { callout, paragraph, prose, section } from '../runtime-helpers';
    on. Harnesses assume live timing and would time out on a batch wait, so
    time-freeze makes batch look live; only a VM freezes reliably. Isolation
    owns what a snapshot seals (the boundary the required VM carries); queueing
-   owns the clocks; routing and the cost model own the choice and price. */
+   owns the clocks; routing policy declares the target and budget. */
 export const runtimeFreezeAndResume = defineNestedSurface({
   id: 'runtime-freeze-and-resume',
   primaryAction: '/runtime/durability/',
@@ -40,7 +40,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
             label: 'From request to response',
             items: [
               'Request: the agent calls its model endpoint. Merlin intercepts the request at the host boundary.',
-              'Route: live or deferred — by policy, urgency, cost. Never a different model. Live calls never freeze.',
+              'Route: the target your policy declares — provider, model, API tier, cache lifetime. Fallbacks fire only on listed triggers. Live calls never freeze.',
               'Wait: deferral selected → VM to disk, clocks and timers frozen. To the guest, no time passes.',
               'Resume: reply back, VM restored on the same host, answer in live form. The agent never knew.',
             ],
@@ -69,7 +69,7 @@ export const runtimeFreezeAndResume = defineNestedSurface({
       ]),
       section('next', 'Next: isolation', 'The required VM also isolates.', [
         prose('next-prose', [
-          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. When deferral is chosen, and what it costs, is decided in ', linkRun('/runtime/routing/', 'Routing & cost'), '. A host crash is not a freeze: ', linkRun('/runtime/durability/', 'Durability'), ' owns resume after loss, where freeze owns the planned deferred wait.'] },
+          { kind: 'p', runs: ['Freeze needs a whole VM, and that VM brings a hard boundary with it. ', linkRun('/runtime/isolation/', 'Isolation'), ' shows what a snapshot seals, what it excludes, and where credentials live. Which deferred targets and budgets apply is declared in ', linkRun('/runtime/routing/', 'Routing policy'), '. A host crash is not a freeze: ', linkRun('/runtime/durability/', 'Durability'), ' owns resume after loss, where freeze owns the planned deferred wait.'] },
         ]),
       ]),
     ],
