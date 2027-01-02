@@ -134,6 +134,15 @@
 /* Chart showcase: the DOM bar list exercises framed HTML text and marks. */
 .ds-chart-variants { display: grid; gap: var(--space-8); }
 
+/* The catalog tree outgrows a short viewport; the sticky aside owns no scroll
+   path, so its last rows sit below the fold unreachable. Bound it to the
+   space below the sticky offset and let it scroll itself. */
+.document-frame__aside {
+  max-block-size: calc(100svh - var(--chrome-h) - 2 * var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* Illustration variants stack with one rhythm while each scene keeps its grid. */
 .ds-illustration-variants {
   display: grid;
