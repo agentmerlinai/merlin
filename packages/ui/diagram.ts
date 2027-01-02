@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DIAGRAM } from '@merlin/theme/diagram';
-import { RAIL_MIN, RAIL_MIN_EM } from '@merlin/theme/layout';
+import { RAIL_MIN_EM } from '@merlin/theme/layout';
 import { ICON_NAMES } from '@merlin/theme/kits';
 import { DEFAULT_SCALE } from '@merlin/theme/scale';
 import { DEFAULT_TYPE, resolveFonts } from '@merlin/theme/fonts';
@@ -988,7 +988,7 @@ const chainEdges = (spec: DiagramSpec): DiagramEdgeSpec[] => {
   const parents: (string | undefined)[] = [undefined, ...(spec.groups ?? []).map((group) => group.id)];
   return parents.flatMap((parent) => {
     const peers = spec.nodes.filter((node) => node.parent === parent);
-    return peers.slice(1).map((node, index) => ({ from: peers[index]?.id ?? '', to: node.id, layoutOnly: true }) as DiagramEdgeSpec);
+    return peers.slice(1).map((node, index) => ({ from: peers[index]?.id ?? '', to: node.id, layoutOnly: true }));
   });
 };
 
@@ -1627,6 +1627,25 @@ function stackGapPlan(
   return { top, heights, childY, totalHeight: cursor + DIAGRAM.root.pad };
 }
 
+/* Loud lookups for stack invariants: a missing entry is a compiler bug, never a silent skip. */
+function mustGet<K, V>(map: ReadonlyMap<K, V>, key: K, what: string): V {
+  const value = map.get(key);
+  if (value === undefined) throw new Error(`${what}: "${String(key)}"`);
+  return value;
+}
+
+function mustAt<T>(items: readonly T[], index: number, what: string): T {
+  const value = items[index];
+  if (value === undefined) throw new Error(`${what}: index ${index}`);
+  return value;
+}
+
+function mustLast<T>(items: readonly T[], what: string): T {
+  const value = items.at(-1);
+  if (value === undefined) throw new Error(`${what}: empty list`);
+  return value;
+}
+
 function stackRootContainer(
   spec: DiagramSpec,
   plans: ScopePlans,
@@ -1636,6 +1655,8 @@ function stackRootContainer(
 ): ElkNode {
   const children = stackChildList(spec, directGroups, directNodes, childLayouts);
   const indexOf = new Map(children.map((child, index) => [child.id, index]));
+  const indexOfChild = (id: string): number => mustGet(indexOf, id, `diagram ${spec.id}: narrow stack lost child index`);
+  const childAt = (index: number): StackChild => mustAt(children, index, `diagram ${spec.id}: narrow stack lost child`);
   const crossings = plansAt(plans.crossing, null);
   const locals = plansAt(plans.locals, null).filter((plan) => plan.edge.from !== plan.edge.to);
   const parentOf = (nodeId: string): string | undefined => spec.nodes.find((node) => node.id === nodeId)?.parent;
@@ -1643,7 +1664,7 @@ function stackRootContainer(
     const key = port ? parentOf(port.innerNode) : directId;
     const index = key === undefined ? undefined : indexOf.get(key);
     if (index === undefined) throw new Error(`diagram ${spec.id}: narrow stack lost a route end`);
-    const child = children[index]!;
+    const child = childAt(index);
     if (!port) return { child: index, side: end === 'source' ? 'right' : 'left', local: end === 'source' ? [child.width, child.height / 2] : [0, child.height / 2] };
     const placed = child.ports.find((candidate) => candidate.id === port.id);
     if (!placed) throw new Error(`diagram ${spec.id}: narrow stack lost boundary port "${port.id}"`);
@@ -1663,14 +1684,16 @@ function stackRootContainer(
   for (const plan of locals) {
     const srcIdx = indexOf.get(plan.edge.from); const tgtIdx = indexOf.get(plan.edge.to);
     if (srcIdx === undefined || tgtIdx === undefined) throw new Error(`diagram ${spec.id}: narrow stack lost a local route end`);
-    planned.push({ id: plan.id, src: { child: srcIdx, side: 'right', local: [children[srcIdx]!.width, children[srcIdx]!.height / 2] }, tgt: { child: tgtIdx, side: 'right', local: [children[tgtIdx]!.width, children[tgtIdx]!.height / 2] }, turnGap: -1, turnOrder: -1, exitOrder: -1, local: true });
+    const srcChild = childAt(srcIdx); const tgtChild = childAt(tgtIdx);
+    planned.push({ id: plan.id, src: { child: srcIdx, side: 'right', local: [srcChild.width, srcChild.height / 2] }, tgt: { child: tgtIdx, side: 'right', local: [tgtChild.width, tgtChild.height / 2] }, turnGap: -1, turnOrder: -1, exitOrder: -1, local: true });
   }
   const turnOf = new Map(planned.filter((p) => !p.local).map((p) => [p.id, { gap: p.turnGap, order: p.turnOrder }]));
   const exitOf = new Map(planned.filter((p) => p.src.side === 'bottom').map((p) => [p.id, { gap: p.src.child, order: p.exitOrder }]));
   const gaps = stackGapPlan(children, turnOf, exitOf);
+  const childYOf = (index: number): number => mustAt(gaps.childY, index, `diagram ${spec.id}: narrow stack lost child Y`);
   const yTurnOf = (item: Planned): number => (gaps.top.get(item.turnGap) ?? 0) + (item.turnOrder + 1) * STACK_PITCH;
   const exitYOf = (item: Planned): number => (gaps.top.get(item.src.child) ?? 0) + (item.exitOrder + 1) * STACK_PITCH;
-  const globalY = (end: StackEnd): number => gaps.childY[end.child]! + end.local[1];
+  const globalY = (end: StackEnd): number => childYOf(end.child) + end.local[1];
   const rightSpans: StackSpan[] = [];
   const leftSpans: StackSpan[] = [];
   for (const item of planned) {
@@ -1699,8 +1722,10 @@ function stackRootContainer(
   const laneLX = (item: Planned): number => x0 - DIAGRAM.root.pad - (leftCount - (leftLane.get(item.id) ?? 0)) * STACK_PITCH;
   const totalWidth = rightCount > 0 ? x0 + maxWidth + 2 * DIAGRAM.root.pad + (rightCount - 1) * STACK_PITCH : x0 + maxWidth + DIAGRAM.root.pad;
   const routesOf = (item: Planned): [number, number][] => {
+    const tgtEnd = item.tgt;
+    if (tgtEnd === undefined) throw new Error(`diagram ${spec.id}: narrow stack lost route target "${item.id}"`);
     const S: [number, number] = [round(x0 + item.src.local[0]), round(globalY(item.src))];
-    const T: [number, number] = [round(x0 + item.tgt!.local[0]), round(globalY(item.tgt!))];
+    const T: [number, number] = [round(x0 + tgtEnd.local[0]), round(globalY(tgtEnd))];
     if (item.local) return [S, [laneRX(item), S[1]], [laneRX(item), T[1]], T];
     const pts: [number, number][] = [S];
     if (item.src.side === 'right') pts.push([laneRX(item), S[1]]);
@@ -1708,10 +1733,10 @@ function stackRootContainer(
     else if (item.src.side === 'bottom') pts.push([S[0], round(exitYOf(item))], [laneRX(item), round(exitYOf(item))]);
     else throw new Error(`diagram ${spec.id}: narrow stack cannot exit side "${item.src.side}"`);
     const turnY = round(yTurnOf(item));
-    pts.push([pts.at(-1)![0], turnY]);
-    const entryX = item.tgt!.side === 'left' ? laneLX(item) : item.tgt!.side === 'right' ? laneRX(item) : T[0];
+    pts.push([mustLast(pts, `diagram ${spec.id}: narrow stack lost route point`)[0], turnY]);
+    const entryX = tgtEnd.side === 'left' ? laneLX(item) : tgtEnd.side === 'right' ? laneRX(item) : T[0];
     pts.push([round(entryX), turnY]);
-    if (item.tgt!.side === 'top') pts.push(T);
+    if (tgtEnd.side === 'top') pts.push(T);
     else pts.push([round(entryX), T[1]], T);
     return pts;
   };
@@ -1722,7 +1747,7 @@ function stackRootContainer(
   const shiftedLabels: { id: string; box: DiagramRect }[] = [];
   children.forEach((child, index) => {
     const layout = childLayouts.get(child.id);
-    const dx = x0; const dy = gaps.childY[index]!;
+    const dx = x0; const dy = childYOf(index);
     if (layout) {
       for (const node of layout.nodes) shiftedNodes.push({ ...node, x: round(node.x + dx), y: round(node.y + dy) });
       for (const group of layout.groups) shiftedGroups.push({ ...group, x: round(group.x + dx), y: round(group.y + dy) });
@@ -1731,19 +1756,20 @@ function stackRootContainer(
     }
   });
   directNodes.forEach((node) => {
-    const index = indexOf.get(node.id)!;
-    shiftedNodes.push(diagramNodeOf(spec, node, { x: x0, y: gaps.childY[index]!, ...nodeBox(spec, node) }));
+    const index = indexOfChild(node.id);
+    shiftedNodes.push(diagramNodeOf(spec, node, { x: x0, y: childYOf(index), ...nodeBox(spec, node) }));
   });
   directGroups.forEach((group) => {
-    const index = indexOf.get(group.id)!;
-    shiftedGroups.push(diagramGroupOf(spec, group, { x: x0, y: gaps.childY[index]!, width: children[index]!.width, height: children[index]!.height }));
+    const index = indexOfChild(group.id);
+    const child = childAt(index);
+    shiftedGroups.push(diagramGroupOf(spec, group, { x: x0, y: childYOf(index), width: child.width, height: child.height }));
   });
   const labelObstacles: LabelObstacles = { nodes: shiftedNodes, groups: shiftedGroups, stops: [], edges: [...shiftedWires, ...[...pointsById.values()].map((points) => ({ points }))], labels: shiftedLabels, bounds: { width: round(totalWidth), height: gaps.totalHeight } };
   const labelOf2 = (plan: CrossPlan | LocalPlan, points: [number, number][]): ElkLabel | undefined => {
     if (plan.edge.label === undefined) return undefined;
     const size = labelSize(plan.edge.label);
     for (let i = 1; i < points.length; i += 1) {
-      const a = points[i - 1]!; const b = points[i]!;
+      const a = mustAt(points, i - 1, `diagram ${spec.id}: narrow stack lost label segment start`); const b = mustAt(points, i, `diagram ${spec.id}: narrow stack lost label segment end`);
       for (const frac of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const side of [1, -1]) {
         const along = (from: number, to: number): number => round(from + (to - from) * frac);
         const box: DiagramRect = a[1] === b[1]
@@ -1757,15 +1783,17 @@ function stackRootContainer(
   const elkEdges: ElkExtendedEdge[] = [];
   const allPlans: (CrossPlan | LocalPlan)[] = [...crossings, ...locals];
   for (const plan of allPlans) {
-    const points = pointsById.get(plan.id)!;
+    const points = mustGet(pointsById, plan.id, `diagram ${spec.id}: narrow stack lost route points`);
+    const first = mustAt(points, 0, `diagram ${spec.id}: narrow stack lost route start`);
+    const last = mustLast(points, `diagram ${spec.id}: narrow stack lost route end`);
     const label = labelOf2(plan, points);
-    elkEdges.push({ id: plan.id, sources: [plan.edge.from], targets: [plan.edge.to], sections: [{ id: `${plan.id}:section`, startPoint: { x: points[0]![0], y: points[0]![1] }, endPoint: { x: points.at(-1)![0], y: points.at(-1)![1] }, bendPoints: points.slice(1, -1).map(([x, y]) => ({ x, y })) }], ...(label ? { labels: [label] } : {}) });
+    elkEdges.push({ id: plan.id, sources: [plan.edge.from], targets: [plan.edge.to], sections: [{ id: `${plan.id}:section`, startPoint: { x: first[0], y: first[1] }, endPoint: { x: last[0], y: last[1] }, bendPoints: points.slice(1, -1).map(([x, y]) => ({ x, y })) }], ...(label ? { labels: [label] } : {}) });
   }
   return {
     id: '__root__',
     width: round(totalWidth),
     height: gaps.totalHeight,
-    children: children.map((child, index) => ({ id: child.id, x: x0, y: gaps.childY[index]!, width: child.width, height: child.height })),
+    children: children.map((child, index) => ({ id: child.id, x: x0, y: childYOf(index), width: child.width, height: child.height })),
     edges: elkEdges,
   };
 }
