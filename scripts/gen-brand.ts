@@ -138,7 +138,7 @@ export async function brandArtifacts(): Promise<Map<string, Buffer>> {
     ['merlin-social-preview.png', await raster(social, 2400, 1200)],
   ]);
 }
-async function checkArtifacts(artifacts: Map<string, Buffer>): Promise<boolean> {
+function checkArtifacts(artifacts: Map<string, Buffer>): boolean {
   const stale: string[] = [];
   for (const [name, bytes] of artifacts) {
     let current: Buffer | undefined;
@@ -156,7 +156,7 @@ async function checkArtifacts(artifacts: Map<string, Buffer>): Promise<boolean> 
 async function main(): Promise<void> {
   const artifacts = await brandArtifacts();
   if (process.argv.includes('--check')) {
-    if (!(await checkArtifacts(artifacts))) process.exit(1);
+    if (!checkArtifacts(artifacts)) process.exit(1);
     return;
   }
   mkdirSync(outDir, { recursive: true });
