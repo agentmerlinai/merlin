@@ -26,7 +26,7 @@ import type { IllustrationViolation } from '../support/illustration.ts';
 import type { EdgeViolation } from '../support/edge.ts';
 import { routes } from '../../apps/web/routes.ts';
 import { EDGE_WARNED_ROUTES, activePage, asCdp, baseUrl, evaluate, goto, gotoApplied, navigate, readLaw, readTypeContract, registerPagesHarness, setViewport, sharedBrowser, styleOf, tupleOf, waitFor, waitForFonts } from '../support/pages-harness.ts';
-import type { LawBox, LawProbe, LawTuple, SlotViolation, SurfaceProbe, TargetProbe } from '../support/pages-harness.ts;
+import type { LawBox, LawProbe, LawTuple, SlotViolation, SurfaceProbe, TargetProbe } from '../support/pages-harness.ts';
 
 registerPagesHarness();
 
